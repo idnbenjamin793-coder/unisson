@@ -1,0 +1,259 @@
+// Unisson — transport temps réel.
+// Un petit client MQTT 3.1.1 (QoS 0) sur WebSocket, branché sur deux serveurs publics à la fois,
+// et des salons chiffrés de bout en bout (AES-GCM, clé tirée du code du salon, jamais envoyée).
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+// Trois relais publics à la fois : si un réseau (école, bureau) bloque un port, un autre passe.
+export const BROKERS = [
+  { url: 'wss://broker.emqx.io:8084/mqtt' },
+  { url: 'wss://broker.hivemq.com:8884/mqtt' },
+  { url: 'wss://public.cloud.shiftr.io/mqtt', user: 'public', pass: 'public' },
+];
+
+/* ---------- MQTT : encodage / décodage ---------- */
+const u16 = n => [(n >> 8) & 255, n & 255];
+const mstr = s => { const b = enc.encode(s); return [...u16(b.length), ...b]; };
+function varLen(n) { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; }
+function pkt(h, parts) {
+  let len = 0; for (const p of parts) len += p.length;
+  const vl = varLen(len), out = new Uint8Array(1 + vl.length + len);
+  out[0] = h; out.set(vl, 1);
+  let o = 1 + vl.length; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+export const encConnect = (id, keep, user, pass) => pkt(0x10, [
+  mstr('MQTT'), [4, 0x02 | (user ? 0x80 : 0) | (pass ? 0x40 : 0), ...u16(keep)], mstr(id),
+  user ? mstr(user) : [], pass ? mstr(pass) : [],
+]);
+export const encSubscribe = (pid, t) => pkt(0x82, [u16(pid), mstr(t), [0]]);
+export const encUnsubscribe = (pid, t) => pkt(0xA2, [u16(pid), mstr(t)]);
+export const encPublish = (t, payload, retain) => pkt(0x30 | (retain ? 1 : 0), [mstr(t), payload]);
+const PING = new Uint8Array([0xC0, 0]), DISCONNECT = new Uint8Array([0xE0, 0]);
+
+// Découpe un flux d'octets en paquets complets ; renvoie aussi le reste incomplet.
+export function parse(buf) {
+  const packets = []; let i = 0;
+  while (buf.length - i >= 2) {
+    let mult = 1, len = 0, j = i + 1, b;
+    do {
+      if (j >= buf.length) return { packets, rest: buf.subarray(i) };
+      b = buf[j++]; len += (b & 127) * mult; mult *= 128;
+    } while (b & 128);
+    if (j + len > buf.length) break;
+    packets.push({ h: buf[i], body: buf.subarray(j, j + len) });
+    i = j + len;
+  }
+  return { packets, rest: buf.subarray(i) };
+}
+export function readPublish(h, body) {
+  const tl = (body[0] << 8) | body[1];
+  const topic = dec.decode(body.subarray(2, 2 + tl));
+  let o = 2 + tl; if ((h >> 1) & 3) o += 2;
+  return { topic, payload: body.slice(o) };
+}
+
+/* ---------- Client MQTT avec reconnexion ---------- */
+export class MqttClient {
+  constructor(url, { onMessage, onState, user, pass } = {}) {
+    Object.assign(this, { url, onMessage, onState, user, pass });
+    this.subs = new Set(); this.pid = 1; this.state = 'idle'; this.buf = new Uint8Array(0); this.retry = 0; this.closed = true;
+  }
+  connect() { if (!this.closed) return; this.closed = false; this._open(); }
+  _set(s) { if (this.state !== s) { this.state = s; this.onState?.(s); } }
+  _id() { this.pid = (this.pid % 65000) + 1; return this.pid; }
+  _open() {
+    let ws;
+    try { ws = new WebSocket(this.url, ['mqtt']); } catch { return this._again(); }
+    ws.binaryType = 'arraybuffer'; this.ws = ws; this.buf = new Uint8Array(0); this._set('connecting');
+    const cid = 'un' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+    ws.onopen = () => ws.send(encConnect(cid, 40, this.user, this.pass));
+    ws.onmessage = e => this._data(new Uint8Array(e.data));
+    ws.onerror = () => { try { ws.close(); } catch { /* déjà fermé */ } };
+    ws.onclose = () => {
+      clearInterval(this.ping); clearTimeout(this.cto);
+      if (this.ws === ws) this.ws = null;
+      this._set('down');
+      if (!this.closed) this._again();
+    };
+    clearTimeout(this.cto);
+    this.cto = setTimeout(() => { if (this.state !== 'open') try { ws.close(); } catch { /* rien */ } }, 9000);
+  }
+  _again() {
+    clearTimeout(this.rt);
+    const d = Math.min(30000, 1000 * 2 ** this.retry++) * (0.7 + Math.random() * 0.6);
+    this.rt = setTimeout(() => { if (!this.closed) this._open(); }, d);
+  }
+  _data(chunk) {
+    const all = new Uint8Array(this.buf.length + chunk.length);
+    all.set(this.buf); all.set(chunk, this.buf.length);
+    const { packets, rest } = parse(all);
+    this.buf = rest.slice();
+    for (const p of packets) this._packet(p);
+  }
+  _packet({ h, body }) {
+    const type = h >> 4;
+    if (type === 2) { // CONNACK
+      if (body[1] !== 0) { try { this.ws.close(); } catch { /* rien */ } return; }
+      clearTimeout(this.cto); this.retry = 0; this._set('open');
+      clearInterval(this.ping); this.ping = setInterval(() => this._send(PING), 30000);
+      for (const t of this.subs) this._send(encSubscribe(this._id(), t));
+    } else if (type === 3) {
+      const { topic, payload } = readPublish(h, body);
+      this.onMessage?.(topic, payload);
+    }
+  }
+  _send(b) { const ws = this.ws; if (ws && ws.readyState === 1) { ws.send(b); return true; } return false; }
+  subscribe(t) { this.subs.add(t); if (this.state === 'open') this._send(encSubscribe(this._id(), t)); }
+  unsubscribe(t) { this.subs.delete(t); if (this.state === 'open') this._send(encUnsubscribe(this._id(), t)); }
+  publish(t, payload, retain = false) { return this.state === 'open' && this._send(encPublish(t, payload, retain)); }
+  close() {
+    this.closed = true; clearTimeout(this.rt); clearTimeout(this.cto); clearInterval(this.ping);
+    if (this.ws) { this._send(DISCONNECT); try { this.ws.close(); } catch { /* rien */ } }
+    this._set('idle');
+  }
+}
+
+/* ---------- Bus : plusieurs serveurs, mêmes sujets ---------- */
+export class Bus {
+  constructor(urls = BROKERS) {
+    this.handlers = new Map(); this.watchers = new Set();
+    this.clients = urls.map(b => new MqttClient(b.url, {
+      user: b.user, pass: b.pass,
+      onMessage: (t, p) => this.handlers.get(t)?.forEach(fn => fn(p)),
+      onState: () => this.watchers.forEach(fn => fn(this.online)),
+    }));
+  }
+  start() { this.clients.forEach(c => c.connect()); }
+  stop() { this.clients.forEach(c => c.close()); }
+  get online() { return this.clients.some(c => c.state === 'open'); }
+  onState(fn) { this.watchers.add(fn); return () => this.watchers.delete(fn); }
+  on(topic, fn) {
+    if (!this.handlers.has(topic)) { this.handlers.set(topic, new Set()); this.clients.forEach(c => c.subscribe(topic)); }
+    this.handlers.get(topic).add(fn);
+    return () => {
+      const set = this.handlers.get(topic); if (!set) return;
+      set.delete(fn);
+      if (!set.size) { this.handlers.delete(topic); this.clients.forEach(c => c.unsubscribe(topic)); }
+    };
+  }
+  publish(topic, payload) { let ok = false; for (const c of this.clients) ok = c.publish(topic, payload) || ok; return ok; }
+}
+
+/* ---------- Chiffrement des salons ---------- */
+const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+export const normRoom = id => String(id || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40);
+export async function roomKeys(roomId) {
+  const id = normRoom(roomId);
+  const topic = 'unisson/v1/' + hex(await sha('topic:' + id)).slice(0, 32);
+  const key = await crypto.subtle.importKey('raw', await sha('key:' + id), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  return { topic, key };
+}
+export async function seal(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return out;
+}
+export async function unseal(key, bytes) {
+  try {
+    if (bytes.length < 29) return null;
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
+    return JSON.parse(dec.decode(pt));
+  } catch { return null; }
+}
+const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
+export function newRoomCode() {
+  const r = crypto.getRandomValues(new Uint8Array(9));
+  return [...r].map(x => ALPHA[x % ALPHA.length]).join('');
+}
+export const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* ---------- Validation de ce qui arrive (les messages viennent d'inconnus) ---------- */
+const TYPES = new Set(['hello', 'ping', 'part', 'say', 'bye']);
+const AV = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const short = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
+export function cleanMsg(m, validLang) {
+  if (!m || typeof m !== 'object' || !TYPES.has(m.t)) return null;
+  if (typeof m.id !== 'string' || typeof m.from !== 'string' || m.id.length > 40 || m.from.length > 40) return null;
+  const o = { t: m.t, id: m.id, from: m.from };
+  if (m.lang !== undefined) { if (!validLang(m.lang)) return null; o.lang = m.lang; }
+  if (m.name !== undefined) o.name = short(m.name, 40).trim() || '?';
+  if (m.user !== undefined) o.user = short(m.user, 30).replace(/[^\w.\-]/g, '');
+  if (typeof m.color === 'string' && /^#[0-9a-f]{6}$/i.test(m.color)) o.color = m.color;
+  if (typeof m.av === 'string' && m.av.length < 24000 && AV.test(m.av)) o.av = m.av;
+  if (m.text !== undefined) o.text = short(m.text, 1200);
+  if (m.typed) o.typed = true;
+  if ((o.t === 'say' || o.t === 'part') && (!o.lang || typeof o.text !== 'string')) return null;
+  if (o.t === 'say' && !o.text.trim()) return null;
+  return o;
+}
+
+/* ---------- Salon ---------- */
+// Évènements : join(p), update(p), leave(p), part(p, text), say(p, msg), online(bool)
+export class Room {
+  constructor(bus, roomId, me, { onEvent, validLang, silent = false } = {}) {
+    Object.assign(this, { bus, id: normRoom(roomId), me, onEvent: onEvent || (() => {}), validLang: validLang || (() => true), silent });
+    this.people = new Map(); this.seen = new Set(); this.rate = new Map(); this.muted = new Set();
+  }
+  async join() {
+    const { topic, key } = await roomKeys(this.id);
+    Object.assign(this, { topic, key });
+    this.off = this.bus.on(topic, p => this._in(p));
+    this.offState = this.bus.onState(on => { this.onEvent('online', on); if (on && !this.silent) this.hello(true); });
+    if (!this.silent) {
+      // « au revoir » préparé d'avance : il part tout de suite, même si on ferme la page
+      this.byeBox = await seal(key, { t: 'bye', id: rid(), from: this.me.id });
+      this.hello(true);
+      this.hb = setInterval(() => this.send({ t: 'ping', name: this.me.name, lang: this.me.lang }), 12000);
+    }
+    this.sweep = setInterval(() => {
+      const now = Date.now();
+      for (const [id, p] of this.people) if (now - p.last > 40000) { this.people.delete(id); this.onEvent('leave', p); }
+    }, 5000);
+  }
+  hello(full) {
+    const m = this.me;
+    return this.send({ t: 'hello', name: m.name, user: m.user, lang: m.lang, color: m.color, av: full ? m.avSmall || undefined : undefined });
+  }
+  async send(o) {
+    if (!this.key) return o;
+    o.id = o.id || rid(); o.from = this.me.id;
+    this.seen.add(o.id);
+    this.bus.publish(this.topic, await seal(this.key, o));
+    return o;
+  }
+  async _in(payload) {
+    const raw = await unseal(this.key, payload);
+    const m = cleanMsg(raw, this.validLang);
+    if (!m || this.seen.has(m.id)) return;
+    this.seen.add(m.id); if (this.seen.size > 3000) this.seen = new Set([...this.seen].slice(-1500));
+    if (m.from === this.me.id) return;
+    // anti-flood : au plus 14 messages « say » par 10 s et par personne
+    if (m.t === 'say') {
+      const now = Date.now(), list = (this.rate.get(m.from) || []).filter(x => now - x < 10000);
+      list.push(now); this.rate.set(m.from, list);
+      if (list.length > 14) return;
+    }
+    let p = this.people.get(m.from);
+    if (m.t === 'bye') { if (p) { this.people.delete(m.from); this.onEvent('leave', p); } return; }
+    const isNew = !p;
+    if (!p) { p = { id: m.from, name: m.name || '?', user: '', lang: m.lang || 'en-US', color: '#888888', av: '' }; this.people.set(m.from, p); }
+    p.last = Date.now();
+    let changed = false;
+    for (const k of ['name', 'user', 'lang', 'color', 'av']) if (m[k] && p[k] !== m[k]) { p[k] = m[k]; changed = true; }
+    if (isNew) {
+      this.onEvent('join', p);
+      if (!this.silent) { clearTimeout(this.helloT); this.helloT = setTimeout(() => this.hello(true), 300 + Math.random() * 700); }
+    } else if (changed) this.onEvent('update', p);
+    if (this.muted.has(m.from)) return;
+    if (m.t === 'part') this.onEvent('part', p, m.text);
+    if (m.t === 'say') this.onEvent('say', p, m);
+  }
+  leave() {
+    if (!this.silent && this.byeBox) this.bus.publish(this.topic, this.byeBox);
+    clearInterval(this.hb); clearInterval(this.sweep); clearTimeout(this.helloT);
+    this.off?.(); this.offState?.();
+    this.people.clear();
+  }
+}

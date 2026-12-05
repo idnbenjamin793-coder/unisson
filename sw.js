@@ -1,0 +1,20 @@
+// Unisson — service worker : l'appli s'ouvre même hors ligne. Changer CACHE à chaque version.
+const CACHE = 'unisson-v1';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/net.js', 'js/voice.js', 'js/i18n.js', 'js/data.js', 'icon.svg', 'manifest.json'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+const keep = (req, res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (/\.(jpg|png|svg)$/.test(url.pathname)) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => keep(req, res))));
+    return;
+  }
+  // Le reste : réseau d'abord (mises à jour immédiates), cache si hors ligne.
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => keep(req, res)).catch(() => caches.match(req).then(hit => hit || caches.match('index.html'))));
+});
