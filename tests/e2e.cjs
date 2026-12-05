@@ -11,7 +11,7 @@ const server = http.createServer((q, r) => {
   if (!f.startsWith(path.normalize(ROOT)) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(8765);
-const URL0 = 'http://localhost:8765/';
+const URL0 = process.env.BASE || 'http://localhost:8765/';  // BASE=https://… pour tester la version en ligne
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ✔ ' : '  ✖ ') + msg); if (!cond) fails++; };
