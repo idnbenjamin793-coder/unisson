@@ -1,4 +1,4 @@
-// Unisson — textes de l'interface. Français et anglais écrits à la main ;
+// Multichat — textes de l'interface. Français et anglais écrits à la main ;
 // les autres langues sont traduites depuis l'anglais et vérifiées à l'avance (i18n/*.json, tools/gen-i18n.mjs).
 import { translateMany, tlOf } from './voice.js';
 
@@ -21,6 +21,9 @@ const FR = {
   'nav.home': 'Accueil', 'nav.explore': 'Explorer', 'nav.live': 'Direct', 'nav.msgs': 'Messages', 'nav.me': 'Profil',
   'feed.yourStory': 'Ta story',
   'feed.compose': 'Partage un moment…', 'ex.all': 'Toutes',
+  'feed.now': 'En ce moment', 'feed.new': 'Nouvelles publications',
+  'cr.local': 'Vidéo trop lourde pour être partagée : elle reste sur cet appareil.',
+  'cr.later': 'Pas de réseau pour l’instant : ta publication partira dès le retour de la connexion.',
   'feed.translated': 'Traduit de : {lang}',
   'feed.original': 'Voir l’original',
   'feed.seeTr': 'Voir la traduction',
@@ -37,7 +40,7 @@ const FR = {
   'feed.try': 'Essayer',
   'feed.share': 'Partager', 'feed.save': 'Enregistrer', 'feed.saved': 'Enregistré', 'feed.delete': 'Supprimer',
   'feed.copied': 'Lien copié',
-  'feed.demo': 'Les comptes du fil sont des démos. Tes publications restent sur cet appareil.',
+  'feed.demo': 'Une partie des comptes du fil sont des démos. Ce que tu publies est visible par tout le monde sur Multichat.',
   'feed.end': 'Tu es à jour',
   'cm.title': 'Commentaires',
   'cm.empty': 'Aucun commentaire. Lance la conversation !',
@@ -76,7 +79,7 @@ const FR = {
   'st.reset': 'Effacer mes données',
   'st.resetQ': 'Tout effacer sur cet appareil ? Ton profil et tes publications seront supprimés.',
   'st.credits': 'Photos : Unsplash, via Lorem Picsum.',
-  'st.about': 'Unisson · version de démonstration',
+  'st.about': 'Multichat · version de démonstration',
   'st.uiAuto': 'Interface traduite automatiquement',
   'st.install': 'Installer l’appli',
   'st.headset': 'J’ai des écouteurs',
@@ -100,14 +103,14 @@ const FR = {
   'lv.demoSub': 'Démo : {name} parle {lang}, tu l’entends dans ta langue.',
   'lv.recent': 'Tes salons récents',
   'lv.offline': 'Connexion au direct…',
-  'lv.noSR': 'Ton navigateur ne reconnaît pas la voix. Ouvre Unisson dans Chrome, Edge ou Safari. En attendant, tu peux écrire : tes messages sont traduits et lus à voix haute chez les autres.',
+  'lv.noSR': 'Ton navigateur ne reconnaît pas la voix. Ouvre Multichat dans Chrome, Edge ou Safari. En attendant, tu peux écrire : tes messages sont traduits et lus à voix haute chez les autres.',
   'lv.how1': 'Tu parles dans ta langue',
   'lv.how2': 'Ta voix devient du texte, traduit pour chacun',
   'lv.how3': 'Chacun l’entend à voix haute dans sa langue',
   'lv.r.cafe': 'Café du monde', 'lv.r.voyage': 'Voyageurs', 'lv.r.foot': 'Foot', 'lv.r.cuisine': 'Cuisine',
   'lv.r.tech': 'Tech et IA', 'lv.r.musique': 'Musique', 'lv.r.langues': 'Échange de langues',
   'rm.invite': 'Inviter',
-  'rm.inviteText': 'Viens parler avec moi sur Unisson : chacun parle sa langue et on se comprend en direct.',
+  'rm.inviteText': 'Viens parler avec moi sur Multichat : chacun parle sa langue et on se comprend en direct.',
   'rm.copied': 'Lien copié : envoie-le à qui tu veux',
   'rm.code': 'Code',
   'rm.waiting': 'Tu es seul·e ici. Envoie le lien du salon : la personne choisit sa langue et vous vous comprenez tout de suite.',
@@ -158,7 +161,7 @@ const FR = {
   'mt.rule3': 'Ne donne jamais ton adresse, ton numéro ou d’autres informations privées.',
   'mt.rule4': 'Un problème ? Touche le drapeau pour signaler et bloquer, puis passe à la personne suivante.',
   'mt.agree': 'J’ai 18 ans ou plus et j’accepte ces règles',
-  'mt.noCall': 'Ton navigateur ne permet pas les appels vidéo. Ouvre Unisson dans Chrome, Edge, Firefox ou Safari.',
+  'mt.noCall': 'Ton navigateur ne permet pas les appels vidéo. Ouvre Multichat dans Chrome, Edge, Firefox ou Safari.',
   'mt.start': 'Lancer la Rencontre',
   'mt.tryDemo': 'Essayer avec une personne de démo',
   'mt.privacy': 'Seul ton prénom est montré, jamais ta photo de profil. L’image et le son passent directement d’un appareil à l’autre.',
@@ -276,6 +279,9 @@ const EN = {
   'nav.home': 'Home', 'nav.explore': 'Explore', 'nav.live': 'Live', 'nav.msgs': 'Messages', 'nav.me': 'Profile',
   'feed.yourStory': 'Your story',
   'feed.compose': 'Share a moment…', 'ex.all': 'All',
+  'feed.now': 'Right now', 'feed.new': 'New posts',
+  'cr.local': 'This video is too large to share: it stays on this device.',
+  'cr.later': 'No connection right now: your post will be shared as soon as you are back online.',
   'feed.translated': 'Translated from: {lang}',
   'feed.original': 'See original',
   'feed.seeTr': 'See translation',
@@ -292,7 +298,7 @@ const EN = {
   'feed.try': 'Try it',
   'feed.share': 'Share', 'feed.save': 'Save', 'feed.saved': 'Saved', 'feed.delete': 'Delete',
   'feed.copied': 'Link copied',
-  'feed.demo': 'Accounts in the feed are demos. Your posts stay on this device.',
+  'feed.demo': 'Some accounts in the feed are demos. What you post is visible to everyone on Multichat.',
   'feed.end': 'You are all caught up',
   'cm.title': 'Comments',
   'cm.empty': 'No comments yet. Start the conversation!',
@@ -331,7 +337,7 @@ const EN = {
   'st.reset': 'Delete my data',
   'st.resetQ': 'Delete everything on this device? Your profile and your posts will be removed.',
   'st.credits': 'Photos: Unsplash, via Lorem Picsum.',
-  'st.about': 'Unisson · demo version',
+  'st.about': 'Multichat · demo version',
   'st.uiAuto': 'Interface translated automatically',
   'st.install': 'Install the app',
   'st.headset': 'I am wearing headphones',
@@ -355,14 +361,14 @@ const EN = {
   'lv.demoSub': 'Demo: {name} speaks {lang}, you hear them in your language.',
   'lv.recent': 'Your recent rooms',
   'lv.offline': 'Connecting to live…',
-  'lv.noSR': 'Your browser cannot recognize speech. Open Unisson in Chrome, Edge or Safari. Meanwhile you can type: your messages are translated and read out loud for the others.',
+  'lv.noSR': 'Your browser cannot recognize speech. Open Multichat in Chrome, Edge or Safari. Meanwhile you can type: your messages are translated and read out loud for the others.',
   'lv.how1': 'You speak in your language',
   'lv.how2': 'Your voice becomes text, translated for each person',
   'lv.how3': 'Everyone hears it out loud in their own language',
   'lv.r.cafe': 'World café', 'lv.r.voyage': 'Travelers', 'lv.r.foot': 'Football', 'lv.r.cuisine': 'Cooking',
   'lv.r.tech': 'Tech and AI', 'lv.r.musique': 'Music', 'lv.r.langues': 'Language exchange',
   'rm.invite': 'Invite',
-  'rm.inviteText': 'Come talk with me on Unisson: everyone speaks their own language and we understand each other live.',
+  'rm.inviteText': 'Come talk with me on Multichat: everyone speaks their own language and we understand each other live.',
   'rm.copied': 'Link copied: send it to anyone',
   'rm.code': 'Code',
   'rm.waiting': 'You are alone here. Send the room link: the person picks their language and you understand each other right away.',
@@ -413,7 +419,7 @@ const EN = {
   'mt.rule3': 'Never give out your address, your phone number or other private information.',
   'mt.rule4': 'A problem? Tap the flag to report and block, then move on to the next person.',
   'mt.agree': 'I am 18 or older and I accept these rules',
-  'mt.noCall': 'Your browser does not support video calls. Open Unisson in Chrome, Edge, Firefox or Safari.',
+  'mt.noCall': 'Your browser does not support video calls. Open Multichat in Chrome, Edge, Firefox or Safari.',
   'mt.start': 'Start meeting people',
   'mt.tryDemo': 'Try with a demo person',
   'mt.privacy': 'Only your first name is shown, never your profile photo. Video and sound go directly from one device to the other.',
@@ -517,8 +523,11 @@ export const KEYS = Object.keys(FR);
 /* ---------- Traduction automatique de l'interface ----------
    Les libellés courts sont ambigus pour une machine (« Live » → « Vivir », « Save » → « Ahorrar »,
    « Close » → « Cerca »). On envoie le sens entre parenthèses, puis on retire la parenthèse traduite.
-   Les {variables} deviennent {0}, {1}… (sinon « {lang} » devient « {idioma} ») et « Unisson » est protégé. */
+   Les {variables} deviennent {0}, {1}… (sinon « {lang} » devient « {idioma} ») et « Multichat » est protégé. */
 export const HINTS = {
+  'feed.now': 'Right now (title above what people are sharing at this moment)', 'feed.new': 'New posts (button: new photos were just published)',
+  'cr.local': 'This video is too large to share: it stays on this device (only on my phone)',
+  'cr.later': 'No internet connection right now: your post will be shared as soon as you are back online',
   'nav.home': 'Home (main page of the app)', 'nav.explore': 'Explore (discover new content)', 'nav.live': 'Live (live broadcast)',
   'nav.msgs': 'Messages (private messages)', 'nav.me': 'Profile (my profile page)',
   'feed.live': 'LIVE (live broadcast)', 'feed.post': 'Post (publish the comment)', 'feed.join': 'Enter the live chat',
@@ -593,7 +602,7 @@ export const FIXED = {
   pt: { 'ex.all': 'Todas' },
 };
 const SAME = new Set(['g.ok']); // gardés tels quels dans toutes les langues
-const KEEP = [['Unisson', '{9}']];
+const KEEP = [['Multichat', '{9}']];
 // Texte anglais → texte à envoyer au traducteur ; renvoie aussi les noms des variables.
 export function toMT(k, tl) {
   let s = HINTS_LANG[tl]?.[k] || HINTS[k] || EN[k];

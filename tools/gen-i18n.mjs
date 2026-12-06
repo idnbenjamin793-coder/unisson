@@ -41,7 +41,7 @@ async function one(q, tl) {
 
 // Langues écrites dans un autre alphabet que le latin : il ne doit pas rester de phrase anglaise.
 const NON_LATIN = /^(am|ar|bg|bn|el|fa|gu|hi|hy|iw|ja|ka|kk|km|kn|ko|lo|mk|ml|mn|mr|my|ne|pa|ru|si|sr|ta|te|th|uk|ur|zh-CN|zh-TW)$/;
-const ALLOWED = /\b(Unisson|Google|Chrome|Edge|Safari|Apple|Microsoft|Unsplash|Lorem|Picsum|OK|AI|LIVE|Live)\b/g;
+const ALLOWED = /\b(Multichat|Google|Chrome|Edge|Safari|Apple|Microsoft|Unsplash|Lorem|Picsum|OK|AI|LIVE|Live)\b/g;
 function doubt(k, v, tl, s) {
   const src = EN[k], plainSrc = s.replace(/\s*\([^)]*\)/g, '');
   if (v.length > Math.max(48, Math.max(src.length, plainSrc.length) * 3.2)) return 'trop long';

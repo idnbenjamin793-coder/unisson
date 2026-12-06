@@ -1,4 +1,4 @@
-// Unisson — Rencontre : met en relation deux personnes au hasard, sans serveur à nous.
+// Multichat — Rencontre : met en relation deux personnes au hasard, sans serveur à nous.
 // Tout passe par un « hall » sur les relais MQTT (chiffré comme les salons). Chaque personne qui cherche
 // l'annonce toutes les 2,5 s ; des deux, celle qui a le plus petit identifiant propose un salon privé
 // tout neuf, l'autre accepte. Une proposition sans réponse expire : on en essaie une autre.

@@ -1,4 +1,4 @@
-// Unisson — caméra avec effets : filtres de couleur, filtres sur le visage et stickers.
+// Multichat — caméra avec effets : filtres de couleur, filtres sur le visage et stickers.
 // Chaque image de la caméra est redessinée dans un canevas : on peut donc la photographier,
 // la filmer (MediaRecorder) ou l'envoyer telle quelle dans un appel vidéo (captureStream).
 

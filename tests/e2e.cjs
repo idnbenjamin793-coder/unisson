@@ -1,4 +1,4 @@
-// Test de bout en bout d'Unisson dans Edge sans écran (npm run e2e).
+// Test de bout en bout de Multichat dans Edge sans écran (npm run e2e).
 // Deux personnes (FR et EN) dans deux navigateurs séparés (et une troisième, ES, pour l'appel à plusieurs),
 // micro simulé, voix et son des appels espionnés.
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -13,12 +13,15 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(8765);
 const URL0 = process.env.BASE || 'http://localhost:8765/';  // BASE=https://… pour tester la version en ligne
+// espace partagé à part pour ce test : les publications de test n'arrivent pas chez les vrais utilisateurs
+const NS = 'e2e-' + Math.random().toString(36).slice(2, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ✔ ' : '  ✖ ') + msg); if (!cond) fails++; };
 
 function inject(langs) {
   return `(() => {
+    try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); } catch (e) { /* page sans stockage */ }
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
     window.__spoken = [];
     speechSynthesis.speak = u => { if (u.text.trim()) window.__spoken.push({ text: u.text, lang: u.lang, at: Date.now() }); setTimeout(() => u.onend && u.onend(), 60); };
@@ -232,7 +235,7 @@ async function onboard(page, name, langCode, query) {
     await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
     const input = await A.$('.drop input'); await input.uploadFile(path.join(ROOT, 'img/e164.jpg'));
     await A.waitForSelector('.filters'); await click(A, '[data-act=filter][data-f=f2]');
-    await A.type('#cap', 'Mon premier post sur Unisson'); await A.type('#place', 'Bruges');
+    await A.type('#cap', 'Mon premier post sur Multichat'); await A.type('#place', 'Bruges');
     await shot(A, '11-creer');
     await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(300);
     ok(await A.$eval('.post', e => e.id.startsWith('post-m')), 'ma publication arrive en tête du fil');
@@ -333,7 +336,7 @@ async function onboard(page, name, langCode, query) {
     await A.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
     const heardA = await A.evaluate(() => window.__spoken);
     ok(heardA.length > 0 && /^fr/i.test(heardA[0].lang) && /entend|incroyable|parfaitement/i.test(heardA[0].text), 'Jake parle anglais, Benjamin l’entend en français : « ' + (heardA[0]?.text || '') + ' »');
-    // vitesse : le navigateur ne dit jamais « fin de phrase », Unisson envoie quand même après une courte pause
+    // vitesse : le navigateur ne dit jamais « fin de phrase », Multichat envoie quand même après une courte pause
     await sleep(800);
     await A.evaluate(() => { window.__spoken = []; });
     await B.evaluate(() => { window.__spoken = []; });
@@ -371,6 +374,33 @@ async function onboard(page, name, langCode, query) {
     ok(await A.$eval('#mic', e => e.classList.contains('off')), 'il se coupe quand on relâche');
     ok(await A.evaluate(() => [...document.querySelectorAll('.bub.mine p')].some(p => /appuyé/.test(p.textContent))), 'la phrase dite en appuyant est envoyée');
     await click(A, '[data-act=mode][data-v=hands]');
+
+    /* ---------- Espace partagé : ce que Benjamin publie, Jake le voit ---------- */
+    console.log('Publications partagées entre les deux comptes');
+    await B.goto(URL0 + '#home'); await B.waitForSelector('.post');
+    await B.waitForFunction(() => document.querySelectorAll('.post .who[href="#u/benjamin"]').length >= 3, { timeout: 25000 }).catch(() => {});
+    const shared = await B.$$eval('.post', l => l.filter(e => e.querySelector('.who[href="#u/benjamin"]')).map(e => ({ id: e.id, vid: !!e.querySelector('video, .vwait') })));
+    ok(shared.length >= 3, `Jake voit les 3 publications de Benjamin dans son fil (${shared.length})`);
+    const pid = shared.filter(x => !x.vid).pop()?.id || 'post-none', vpid = shared.find(x => x.vid)?.id || 'post-none';
+    const sharp = await B.waitForFunction(id => { const i = document.querySelector('#' + id + ' .pimg img'); return i && i.src.startsWith('blob:') && !i.classList.contains('netph') && i.naturalWidth > 100; }, { timeout: 25000 }, pid).then(() => true, () => false);
+    ok(sharp, 'la photo arrive en entier chez Jake (rassemblée morceau par morceau)');
+    await B.$eval('#' + vpid, e => e.scrollIntoView({ block: 'center' })).catch(() => {});
+    ok(await B.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.src.startsWith('blob:') && v.readyState >= 1; }, { timeout: 25000 }, vpid).then(() => true, () => false), 'la vidéo aussi, et elle se lit');
+    await B.$eval('#' + pid + ' [data-act=like]', e => e.click());
+    await B.goto(URL0 + '#u/benjamin'); await B.waitForSelector('.prof');
+    ok((await B.$$('.grid.pg a')).length >= 3, 'le profil de Benjamin montre ses publications');
+    await B.goto(URL0 + '#post/' + pid.slice(5)); await B.waitForSelector('.pcf input');
+    await B.type('.pcf input', 'Great photo, I love Bruges!'); await B.keyboard.press('Enter'); await sleep(300);
+    await A.goto(URL0 + '#home'); await A.waitForSelector('#' + pid);
+    ok(await A.waitForFunction(id => document.querySelector('#' + id + ' [data-act=like] .likes')?.textContent === '1', { timeout: 15000 }, pid).then(() => true, () => false), 'Benjamin voit le « j’aime » de Jake');
+    await A.goto(URL0 + '#post/' + pid.slice(5)); await A.waitForSelector('#pcms');
+    ok(await A.waitForFunction(() => !!document.querySelector('#pcms .cm a[href="#u/jake"]'), { timeout: 15000 }).then(() => true, () => false), 'et son commentaire, sous la photo');
+    await A.waitForFunction(() => !document.querySelector('#pcms .pending'), { timeout: 10000 }).catch(() => {});
+    ok(/Bruges/.test(await A.$eval('#pcms .cm:last-child', e => e.textContent).catch(() => '')), 'commentaire traduit en français : « ' + await A.$eval('#pcms .cm:last-child p', e => e.textContent).catch(() => '') + ' »');
+    await shot(A, '17b-partage');
+    await B.goto(URL0 + '#home'); await B.waitForSelector('#' + pid);
+    await A.$eval('#' + pid + ' [data-act=postmenu]', e => e.click()); await click(A, '[data-a=yes]');
+    ok(await B.waitForFunction(id => !document.querySelector('#' + id), { timeout: 15000 }, pid).then(() => true, () => false), 'Benjamin l’efface : elle disparaît aussi chez Jake');
 
     /* ---------- Rencontre : deux inconnus, vidéo et traduction instantanée ---------- */
     console.log('Rencontre au hasard (vidéo traduite)');

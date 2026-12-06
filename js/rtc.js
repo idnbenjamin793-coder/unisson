@@ -1,4 +1,4 @@
-// Unisson — appel vidéo d'égal à égal (WebRTC). Les messages de mise en relation (offre, réponse,
+// Multichat — appel vidéo d'égal à égal (WebRTC). Les messages de mise en relation (offre, réponse,
 // chemins réseau) passent par le salon chiffré ; l'image et le son vont directement d'un appareil à l'autre.
 // Méthode « négociation polie » : si les deux font une offre en même temps, l'appareil « poli » cède.
 

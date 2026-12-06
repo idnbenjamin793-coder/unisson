@@ -26,7 +26,7 @@ test('préparation pour la traduction automatique', () => {
   assert.equal(fromMT('nav.live', 'En vivo (transmisión en vivo)', []), 'En vivo');
   assert.equal(fromMT('ob.start', 'empezar', [], 'es'), 'Empezar');
   assert.equal(fromMT('g.ok', 'DE ACUERDO', []), 'OK');
-  assert.ok(toMT('lv.noSR').s.includes('{9}') && fromMT('lv.noSR', 'Abre {9} en Chrome.', []) === 'Abre Unisson en Chrome.');
+  assert.ok(toMT('lv.noSR').s.includes('{9}') && fromMT('lv.noSR', 'Abre {9} en Chrome.', []) === 'Abre Multichat en Chrome.');
 });
 
 test('un fichier vérifié pour chaque langue de l’application', () => {

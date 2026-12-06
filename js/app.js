@@ -1,4 +1,4 @@
-// Unisson — l'application.
+// Multichat — l'application.
 import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm } from './voice.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
@@ -6,6 +6,7 @@ import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, T
 import { idb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
+import { Board, chunksOf, MAX_MEDIA } from './board.js';
 import { Peer, canCall } from './rtc.js';
 
 /* ---------- Outils ---------- */
@@ -24,6 +25,7 @@ function agoShort(ts) {
   if (s < 86400) return f.format(-Math.round(s / 3600), 'hour');
   return f.format(-Math.round(s / 86400), 'day');
 }
+const today = () => { try { return new Intl.DateTimeFormat(uiLang(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); } catch { return ''; } };
 function ago(ts) {
   const s = (Date.now() - ts) / 1000, f = new Intl.RelativeTimeFormat(uiLang(), { numeric: 'auto' });
   if (s < 60) return f.format(0, 'second');
@@ -46,6 +48,8 @@ const I = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   back: '<path d="m15 5-7 7 7 7"/>',
+  up: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+  add: '<path d="M12 5v14M5 12h14"/>',
   volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9.5 5 5M22 9.5l-5 5"/>',
   keyboard: '<rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7.5 14h9"/>',
@@ -77,14 +81,15 @@ const I = {
   shuffle: '<path d="M3 7h3.5c4 0 5.5 10 10 10H21M3 17h3.5c1.6 0 2.7-1.6 3.6-3.6M13.9 9.6C14.8 8.1 15.6 7 17 7h4M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/>',
 };
 const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
-const LOGO = '<svg class="mark" viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#FF4A1C"/><circle cx="26" cy="14" r="11" fill="#2B3DF5"/><path d="M20 4.78A11 11 0 0 1 20 23.22A11 11 0 0 1 20 4.78Z" fill="#fff"/></svg>';
+// la marque : « multichat » en caractères d'imprimerie, « chat » en italique, un point vermillon
+const WM = '<span class="wm" translate="no">multi<em>chat</em></span>';
 const GREET = {
   fr: 'Salut, ça va ?', en: 'Hi, how are you?', es: 'Hola, ¿qué tal?', pt: 'Oi, tudo bem?', de: 'Hallo, wie geht’s?', it: 'Ciao, come va?',
   ja: 'こんにちは、元気？', zh: '你好，最近好吗？', ko: '안녕, 잘 지내?', ar: 'مرحبا، كيف حالك؟', he: 'היי, מה שלומך?', hi: 'नमस्ते, कैसे हो?',
   ru: 'Привет, как дела?', tr: 'Merhaba, nasılsın?', nl: 'Hoi, hoe gaat het?', pl: 'Cześć, jak się masz?', uk: 'Привіт, як справи?',
 };
 const greet = code => GREET[LANG[code]?.base] || null;
-const COLORS = ['#FF4A1C', '#2B3DF5', '#00A88F', '#E0457B', '#7A5AF8', '#C47A00'];
+const COLORS = ['#B9502C', '#3B4796', '#2F7A66', '#9A3B5A', '#6A5A9C', '#A7792B'];
 
 /* ---------- État (sur l'appareil) ---------- */
 const KEY = 'un.v1';
@@ -102,19 +107,69 @@ const KEYS12 = Object.keys(PEOPLE);
 const POSTS = DEMO_POSTS.map(p => ({ ...p, lang: PEOPLE[p.by].lang, ts: T0 - p.ago }));
 const EXTRA = EXPLORE.map((img, i) => ({ id: 'e' + i, by: KEYS12[(i * 5) % 12], img, text: '', lang: PEOPLE[KEYS12[(i * 5) % 12]].lang, ts: T0 - (90 + i * 13) * H, likes: 310 + i * 57, comments: [] }));
 let MY = [];
-const findPost = id => MY.find(p => p.id === id) || POSTS.find(p => p.id === id) || EXTRA.find(p => p.id === id);
+// Publications des autres comptes, arrivées par l'espace partagé (js/board.js), et les personnes vues là-bas
+const NET = new Map(), NETP = new Map();
 const isBlocked = id => !!S.blocked[id];
-const allComments = p => [...(p.comments || []).map(([by, text]) => ({ by, text, lang: PEOPLE[by]?.lang })), ...(S.comments[p.id] || [])].filter(c => !isBlocked(c.by));
+const netList = () => [...NET.values()].filter(p => !isBlocked(p.by)).sort((a, b) => b.ts - a.ts);
+const findPost = id => MY.find(p => p.id === id) || NET.get(id) || POSTS.find(p => p.id === id) || EXTRA.find(p => p.id === id);
+function allComments(p) {
+  const demo = (p.comments || []).map(([by, text]) => ({ by, text, lang: PEOPLE[by]?.lang }));
+  const mine = S.comments[p.id] || [], ids = new Set(mine.map(c => c.id));
+  const net = [...(board.comments.get(p.id)?.values() || [])].filter(c => !ids.has(c.id) && c.uid !== S.me?.id);
+  return [...demo, ...[...mine, ...net].sort((a, b) => (a.ts || 0) - (b.ts || 0))].filter(c => !isBlocked(c.by));
+}
 const meP = () => ({ ...S.me });
 function person(user) {
   if (S.me && user === S.me.user) return meP();
   const p = PEOPLE[user];
-  return p ? { ...p, user } : { name: user, user, lang: 'en-US', color: '#888888' };
+  if (p) return { ...p, user };
+  const n = NETP.get(user);
+  return n ? { ...n, user, net: true } : { name: user, user, lang: 'en-US', color: '#888888' };
 }
 
 /* ---------- Voix, réseau ---------- */
 const speaker = new Speaker();
 const bus = new Bus();
+
+/* ---------- Espace partagé : mes publications vues par les autres comptes ---------- */
+// Ce que je publie, aime ou commente part (chiffré) sur les relais ; ce que les autres publient arrive dans NET.
+const board = new Board(bus, {
+  me: () => S.me && { id: S.me.id, user: S.me.user, name: S.me.name, color: S.me.color, avSmall: S.me.avSmall || '' },
+  validLang, reserved: u => !!PEOPLE[u],
+  mine: {
+    posts: async () => (await Promise.all(MY.filter(p => !p.local).map(p => shareable(p).catch(() => null)))).filter(Boolean),
+    comments: () => Object.entries(S.comments).flatMap(([post, l]) => findPost(post) ? l.filter(c => c.id && c.by === S.me.user).map(c => ({ ...c, post })) : []),
+    likes: () => Object.keys(S.likes).filter(id => findPost(id)),
+  },
+  onEvent: (...a) => netEvent(...a),
+});
+let boardOn = null;
+const openBoard = () => boardOn ||= board.open(localStorage.getItem('mc.board')).catch(() => { boardOn = null; });
+function dataBlob(u) {
+  const m = /^data:([\w/+.-]+);base64,(.+)$/.exec(u || ''); if (!m) return null;
+  const b = atob(m[2]), a = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+  return new Blob([a], { type: m[1] });
+}
+// Image d'attente envoyée avec la publication : floue pour une photo (40 px), l'aperçu pour une vidéo (480 px)
+async function thumbOf(src, max, q) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const w = img.naturalWidth || max, h = img.naturalHeight || max, k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+async function shareable(p) {
+  const blob = p.video || dataBlob(p.img);
+  if (!blob || blob.size > MAX_MEDIA) return null;
+  if (typeof p.thumb !== 'string') {
+    p.thumb = await thumbOf(p.img, p.video ? 480 : 40, p.video ? 0.6 : 0.5).catch(() => '');
+    if (p.thumb.length > 50000) p.thumb = await thumbOf(p.img, 300, 0.5).catch(() => '');
+    idb.put(p).catch(() => {});
+  }
+  return { id: p.id, ts: p.ts, lang: p.lang, text: p.text, place: p.place, w: p.w, h: p.h, filter: p.filter, speech: p.speech, thumb: p.thumb, blob, mt: p.video ? p.video.type || 'video/mp4' : blob.type };
+}
+const mediaSize = p => p.video ? p.video.size : dataBlob(p.img)?.size || 1;
 
 /* ---------- Composants ---------- */
 function avatar(p, size = 32, cls = '') {
@@ -182,6 +237,7 @@ function hydrate(root = document) {
     translate(src, 'en-US', to).then(out => { el.textContent = out; }, () => {});
   }
   hydrateImages(root);
+  hydrateNet(root);
 }
 const say2 = code => greet(code) ? esc(greet(code)) : `<span data-tx="Hi, how are you?" data-to="${esc(code)}">Hi, how are you?</span>`;
 
@@ -330,7 +386,7 @@ function onboarding() {
   const other = OB.lang.startsWith('en') ? 'fr-FR' : 'en-US', otherName = other === 'fr-FR' ? 'Camille' : 'Jake';
   if (OB.step === 0) {
     app.innerHTML = `<section class="ob0">
-      <div class="brand">${LOGO}<b>unisson</b></div>
+      <div class="brand">${WM}</div>
       ${pendingRoom ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       <div class="duo big" aria-hidden="true">
         <div class="v o"><span class="bl" dir="auto">${say2(OB.lang)}</span><small>${esc(t('ob.n1', { lang: ll(OB.lang, true) }))}</small></div>
@@ -380,31 +436,128 @@ function onboarding() {
 }
 const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 18) || '';
 
+/* ---------- Espace partagé : ce qui arrive des autres comptes ---------- */
+function seePerson(m) {
+  const o = NETP.get(m.by);
+  if (!o || o.ts <= m.ts) NETP.set(m.by, { name: m.name, lang: m.lang, color: m.color, av: m.av || o?.av || '', ts: m.ts });
+}
+function netPost(m) {
+  const vid = /^video\//.test(m.mt);
+  return { id: m.id, net: true, by: m.by, img: m.thumb || '', isVid: vid, w: m.w, h: m.h, filter: vid ? '' : m.filter, text: m.text, place: m.place, lang: m.lang, ts: m.ts, likes: 0, comments: [], speech: m.speech, ready: false };
+}
+let netNew = 0, netT = 0;
+function netEvent(k, x, c) {
+  if (!S.me) return;
+  if (k === 'post') {
+    if (x.uid === S.me.id || MY.some(p => p.id === x.id)) return; // la mienne : déjà là
+    seePerson(x); NET.set(x.id, netPost(x));
+    netNew++; clearTimeout(netT); netT = setTimeout(netFlush, 450);
+  } else if (k === 'gone') {
+    if (!NET.delete(x)) return;
+    $('#post-' + CSS.escape(x))?.remove();
+    $$(`a[href="#post/${x}"]`).forEach(a => a.remove());
+    if (location.hash === '#post/' + x) location.hash = '#home';
+  } else if (k === 'comment') { if (c) seePerson(c); bump(x, true); }
+  else if (k === 'like') bump(x);
+}
+// Nouvelles publications : en haut du fil elles apparaissent tout de suite, sinon un bouton propose de remonter.
+function netFlush() {
+  const n = netNew; netNew = 0;
+  if (!n || !S.me) return;
+  const h = location.hash.replace(/^#/, ''), calm = !curSheet && !story && !TALK && !capOn && !document.activeElement?.matches?.('input, textarea');
+  if (/^(home)?$/.test(h)) return scrollY < 140 && calm ? render() : newChip();
+  if (((h === 'explore' && !$('#q')?.value) || /^u\//.test(h)) && scrollY < 140 && calm) render();
+}
+function newChip() {
+  if ($('.newposts')) return;
+  const b = document.createElement('button');
+  b.className = 'newposts'; b.dataset.act = 'newposts';
+  b.innerHTML = `${icon('up')}<span>${esc(t('feed.new'))}</span>`;
+  app.append(b);
+}
+// « j'aime » et commentaires des autres : les compteurs bougent sur place (sans redessiner la publication)
+const bumps = new Map();
+function bump(id, cm) {
+  const o = bumps.get(id);
+  if (o) { o.cm ||= cm; return; }
+  bumps.set(id, { cm });
+  setTimeout(() => { const x = bumps.get(id); bumps.delete(id); countsUI(id, x.cm); }, 250);
+}
+function countsUI(id, cm) {
+  const p = findPost(id); if (!p || !S.me) return;
+  const el = $('#post-' + CSS.escape(id));
+  if (el) {
+    const n = (p.likes || 0) + board.likeCount(id) + (S.likes[id] ? 1 : 0), lb = $('[data-act=like]', el);
+    if (lb) { $('.likes', lb).textContent = fmtN(n); lb.setAttribute('aria-label', t('feed.likes', { n: fmtN(n) })); lb.classList.add('tick'); setTimeout(() => lb.classList.remove('tick'), 500); }
+    const cb = $('[data-act=comments]', el), k = allComments(p).length;
+    if (cb) { let b = $('b', cb); if (k && !b) { b = document.createElement('b'); cb.append(b); } if (b) { if (k) b.textContent = fmtN(k); else b.remove(); } }
+  }
+  if (!cm) return;
+  const box = $('#pcms');
+  if (box && location.hash === '#post/' + id) { box.innerHTML = commentRows(p); hydrate(box); $('#pcn').textContent = allComments(p).length || ''; }
+  const sh = curSheet?.el, f = sh && $('form[data-form=comment]', sh);
+  if (f && f.dataset.id === id) { const l = $('.cms', sh); l.innerHTML = commentRows(p); hydrate(l); }
+}
+// Photos et vidéos des autres comptes : rassemblées morceau par morceau quand elles approchent de l'écran
+const NETIO = 'IntersectionObserver' in window ? new IntersectionObserver(list => {
+  for (const e of list) if (e.isIntersecting) { NETIO.unobserve(e.target); loadNet(e.target.dataset.net); }
+}, { rootMargin: '900px 0px' }) : null;
+function hydrateNet(root) {
+  for (const el of $$('[data-net]', root)) {
+    const p = NET.get(el.dataset.net); if (!p) continue;
+    if (p.ready) showNet(p); else if (NETIO) NETIO.observe(el); else loadNet(p.id);
+  }
+}
+async function loadNet(id) {
+  const p = NET.get(id); if (!p || p.ready || p.loading) return;
+  p.loading = true;
+  const blob = await board.file(id);
+  p.loading = false;
+  if (NET.get(id) !== p) return;
+  if (!blob) { setTimeout(() => hydrateNet(document), 16000); return; } // un morceau manque : on réessaiera
+  const url = URL.createObjectURL(blob);
+  if (p.isVid) p.vid = url; else p.img = url;
+  p.ready = true; showNet(p);
+}
+function showNet(p) {
+  for (const el of $$(`[data-net="${p.id}"]`)) {
+    if (p.isVid) { if (el.closest('.pimg')) refreshPost(p.id); else el.removeAttribute('data-net'); continue; }
+    el.removeAttribute('data-net');
+    const sharp = new Image();
+    sharp.onload = () => { el.src = p.img; el.classList.remove('netph'); imgReady(el); };
+    sharp.src = p.img;
+  }
+  if (!p.isVid && location.hash === '#post/' + p.id) { const bg = $('.psbg'); if (bg) bg.style.backgroundImage = `url('${p.img}')`; }
+}
+
 /* ---------- Fil ---------- */
 function storyRing(user) { return STORIES.some(s => s.by === user) ? (S.seen[user] ? 'ring seen' : 'ring') : ''; }
 // nom de la langue dans la langue elle-même, sans la variante : « 日本語 », « Español »
 const langSelf = code => String(LANG[code]?.name || lc(code)).replace(/\s*\(.*\)$/, '');
 function storiesBar() {
-  return `<div class="stories" role="list">
-    <a class="st mine" href="#create" role="listitem"><span class="stplus">${icon('plus')}</span><span><b>${esc(t('feed.yourStory'))}</b><small>${esc(langSelf(S.me.lang))}</small></span></a>
-    ${STORIES.map((s, i) => { if (isBlocked(s.by)) return ''; const a = person(s.by); return `<button class="st${S.seen[s.by] ? ' seen' : ''}${s.live ? ' lv' : ''}" data-act="story" data-i="${i}" role="listitem">${avatar(a, 40)}<span><b>${esc(s.by)}</b><small>${s.live ? `<i class="dot"></i>${esc(t('feed.live'))}` : `<span dir="auto">${esc(langSelf(a.lang))}</span>`}</small></span></button>`; }).join('')}
-  </div>`;
+  return `<section class="now"><h2 class="kick">${esc(t('feed.now'))}</h2><div class="stories" role="list">
+    <a class="st mine" href="#create" role="listitem"><span class="stimg"><span class="stplus">${icon('add')}</span></span><b>${esc(t('feed.yourStory'))}</b><small dir="auto">${esc(langSelf(S.me.lang))}</small></a>
+    ${STORIES.map((s, i) => { if (isBlocked(s.by)) return ''; const a = person(s.by); return `<button class="st${S.seen[s.by] ? ' seen' : ''}${s.live ? ' lv' : ''}" data-act="story" data-i="${i}" role="listitem" aria-label="${esc(a.name)}"><span class="stimg" style="background-image:url('${esc(s.img)}')">${avatar(a, 24)}${s.live ? `<i class="lvb">${esc(t('feed.live'))}</i>` : ''}</span><b dir="auto">${esc(a.name.split(' ')[0])}</b><small dir="auto">${s.live ? `<i class="dot"></i>` : ''}${esc(langSelf(a.lang))}</small></button>`; }).join('')}
+  </div></section>`;
 }
 // En haut du fil : publier, dans sa langue
-const composer = () => `<div class="composer">${avatar(meP(), 38)}<a href="#create" class="cmpt">${esc(t('feed.compose'))}</a>`
+const composer = () => `<div class="composer">${avatar(meP(), 34)}<a href="#create" class="cmpt">${esc(t('feed.compose'))}</a>`
   + `<a class="ib" href="#cam" aria-label="${esc(t('cam.open'))}" title="${esc(t('cam.open'))}">${icon('camera')}</a><a class="ib" href="#create" aria-label="${esc(t('cr.pick'))}" title="${esc(t('cr.pick'))}">${icon('image')}</a></div>`;
 function duoCard() {
   const me = S.me.lang, other = me.startsWith('en') ? 'fr-FR' : 'en-US';
   return `<section class="duo card">
-    <div class="duo-t"><b>${esc(t('feed.bannerT'))}</b><p>${esc(t('feed.bannerX', { lang: ll(me, true) }))}</p></div>
+    <h2 class="kick">${esc(t('feed.bannerT'))}</h2>
     <div class="pair" aria-hidden="true"><span class="bl o" dir="auto">${say2(me)}</span><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span class="bl b" dir="auto">${say2(other)}</span></div>
+    <p class="duox">${esc(t('feed.bannerX', { lang: ll(me, true) }))}</p>
     <div class="duob"><a class="btn" href="#meet">${icon('shuffle')} ${esc(t('mt.title'))}</a><a class="btn soft" href="#live">${icon('waves')} ${esc(t('feed.try'))}</a></div>
   </section>`;
 }
 const ratio = p => p.w && p.h ? `${Math.max(0.8, Math.min(1.91, p.w / p.h)).toFixed(3)}` : '1';
 const vidURL = new Map();
 const postVid = p => { if (!vidURL.has(p.id)) vidURL.set(p.id, URL.createObjectURL(p.video)); return vidURL.get(p.id); };
-const postMedia = p => p.video || p.vid
+const postMedia = p => p.net && !p.ready
+  ? `<img ${p.img ? `src="${esc(p.img)}" ` : ''}alt="" class="netph ${esc(p.filter || '')}" data-net="${esc(p.id)}">${p.isVid ? `<span class="vwait">${icon('play')}</span>` : ''}`
+  : p.video || p.vid
   ? `<video src="${esc(p.video ? postVid(p) : p.vid)}" poster="${esc(p.img)}" muted loop playsinline autoplay preload="metadata"></video>${p.speech?.length
     ? `<div class="talkbar">${talkBarHTML(p)}</div><div class="tsub" hidden></div>`
     : `<button class="ib sm vsound" data-act="vsound" aria-label="${esc(t('feed.sound'))}">${icon('mute')}</button>`}`
@@ -412,30 +565,31 @@ const postMedia = p => p.video || p.vid
 let justLiked = null; // la publication qu'on vient d'aimer : son cœur éclate une fois
 function postHTML(p, solo = false) {
   const a = person(p.by), liked = !!S.likes[p.id], saved = !!S.saved[p.id];
-  const likes = (p.likes || 0) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext');
+  const likes = (p.likes || 0) + board.likeCount(p.id) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext');
   const lang = p.lang || a.lang, other = !sameLang(lang, S.me.lang), id = esc(p.id);
   // « Écouter » : la légende lue comme un message vocal (une vidéo qui parle a déjà son bouton sur l'image)
   const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${esc(t('feed.listen'))}</span></button>` : '';
   return `<article class="post${solo ? ' solo' : ''}${justLiked === p.id ? ' justliked' : ''}" id="post-${id}">
+    <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36)}<span><b dir="auto">${esc(a.name || p.by)}</b><small dir="auto">${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a>
+      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div></header>
     <div class="pfr">
       <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
-      <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 30)}<span><b>${esc(p.by)}</b><small dir="auto">${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a></header>
-      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div>
-      <div class="pa"><div class="acts">
+    </div>
+    ${p.text ? `<div class="say"><p class="cap">${c.body}</p>${hear || c.note ? `<div class="sayf">${hear}${c.note}</div>` : ''}</div>` : ''}
+    <div class="pa"><div class="acts">
         <button class="pbtn ${liked ? 'liked' : ''}" data-act="like" data-id="${id}" aria-pressed="${liked}" aria-label="${esc(t('feed.likes', { n: fmtN(likes) }))}">${icon('heart')}<b class="likes">${fmtN(likes)}</b></button>
         <button class="pbtn" data-act="comments" data-id="${id}" aria-label="${esc(t('cm.title'))}">${icon('chat')}${n ? `<b>${fmtN(n)}</b>` : ''}</button>
         <button class="pbtn" data-act="sharepost" data-id="${id}" aria-label="${esc(t('feed.share'))}">${icon('share')}</button>
         <button class="pbtn ${saved ? 'saved' : ''}" data-act="save" data-id="${id}" aria-pressed="${saved}" aria-label="${esc(t('feed.save'))}">${icon('bookmark')}</button>
-      </div></div>
-    </div>
-    ${p.text ? `<div class="say"><p class="cap">${c.body}</p>${hear || c.note ? `<div class="sayf">${hear}${c.note}</div>` : ''}</div>` : ''}
+    </div></div>
   </article>`;
 }
 function feed() {
-  const posts = [...MY, ...POSTS].filter(p => !isBlocked(p.by));
+  // les vraies publications (les miennes et celles des autres comptes) d'abord, de la plus récente ; puis les démos
+  const posts = [...MY, ...netList()].sort((a, b) => b.ts - a.ts).concat(POSTS).filter(p => !isBlocked(p.by));
   shell({
-    head: `<header class="top home"><span class="brand">${LOGO}<b>unisson</b></span><span class="sp"></span>
-      <button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
+    head: `<header class="top home"><button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
+      <span class="mast">${WM}<small>${esc(today())}</small></span>
       <a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('chat')}</a></header>`,
     body: storiesBar() + composer() + duoCard() + posts.map(postHTML).join('') + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
     cls: 'feedv',
@@ -451,7 +605,7 @@ function postPage(id) {
     body: `<div class="psbg" style="background-image:url('${esc(p.img)}')" aria-hidden="true"></div>
       ${postHTML(p, true)}
       <section class="pauth"><a href="#u/${by}" class="who">${avatar(a, 46)}<span><b>${by}</b><small dir="auto">${esc(a.name)} · ${esc(langSelf(a.lang))} · ${esc(ago(p.ts))}</small></span></a>
-        ${mine ? '' : `<button class="btn ${S.follows[p.by] ? 'soft' : ''}" data-act="follow" data-u="${by}">${esc(t(S.follows[p.by] ? 'pf.followed' : 'pf.follow'))}</button><a class="ib" href="#chat/${by}" aria-label="${esc(t('pf.message'))}" title="${esc(t('pf.message'))}">${icon('chat')}</a>`}</section>
+        ${mine ? '' : `<button class="btn ${S.follows[p.by] ? 'soft' : ''}" data-act="follow" data-u="${by}">${esc(t(S.follows[p.by] ? 'pf.followed' : 'pf.follow'))}</button>${PEOPLE[p.by] ? `<a class="ib" href="#chat/${by}" aria-label="${esc(t('pf.message'))}" title="${esc(t('pf.message'))}">${icon('chat')}</a>` : ''}`}</section>
       <section class="pconv"><h2 class="convt">${icon('chat')}<span>${esc(t('cm.title'))}</span><b id="pcn">${n || ''}</b></h2><div class="cms" id="pcms">${commentRows(p)}</div></section>
       <form class="cmf pcf" data-form="comment" data-id="${esc(id)}">${avatar(meP(), 32)}<input class="field" name="c" maxlength="500" placeholder="${esc(t('feed.addComment'))}" aria-label="${esc(t('feed.addComment'))}" autocomplete="off" dir="auto" required><button class="tbtn">${esc(t('feed.post'))}</button></form>`,
   });
@@ -468,6 +622,8 @@ function refreshPost(id) {
 let TALK = null;
 const langName = code => { try { return new Intl.DisplayNames([uiLang()], { type: 'language' }).of(String(code).split('-')[0]); } catch { return lc(code); } };
 const postLang = p => p.lang || person(p.by).lang;
+// une vidéo filmée par quelqu'un (la mienne ou celle d'un autre compte) a son vrai son ; celles de démo n'en ont pas
+const realSound = p => !!(p.video || (p.net && p.isVid));
 function talkBarHTML(p, k = null) {
   const lang = postLang(p), same = sameLang(lang, S.me.lang), id = esc(p.id);
   if (!k) return `<button class="talkb" data-act="talk" data-id="${id}">${icon(same ? 'chat' : 'translate')}<span>${esc(same ? t('vp.subs') : t('vp.listen', { lang: langName(S.me.lang) }))}</span></button>`;
@@ -489,13 +645,13 @@ async function talkStart(id) {
   if (!same) await k.lines[0].trp; // la première phrase est prête avant de lancer la vidéo
   if (TALK !== k) return;
   v.loop = false; v.currentTime = 0; v.volume = 1;
-  v.muted = !p.video;
+  v.muted = !realSound(p);
   v.onended = () => { if (TALK !== k) return; if (k.busy) k.endAfter = true; else talkStop(); };
   v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
   k.iv = setInterval(() => talkTick(k), 100);
 }
 // démo : la voix est toujours lue ; ma vidéo : seule la traduction est lue (sa vraie voix est dans le son)
-const talkReads = k => !k.p.video || k.mode === 'tr';
+const talkReads = k => !realSound(k.p) || k.mode === 'tr';
 function talkTick(k) {
   if (TALK !== k) return;
   const due = k.lines[k.next];
@@ -510,7 +666,7 @@ async function talkLine(k, l) {
   k.busy = true;
   const text = k.mode === 'tr' ? (l.tr ?? await l.trp) : l.text;
   if (TALK !== k) return;
-  if (k.p.video) k.v.volume = 0.15;
+  if (realSound(k.p)) k.v.volume = 0.15;
   await speaker.say(text, k.mode === 'tr' ? S.me.lang : k.lang, k.p.by);
   if (TALK !== k) return;
   k.busy = false; k.v.volume = 1;
@@ -614,6 +770,7 @@ function commentsSheet(id) {
 /* ---------- Explorer ---------- */
 function explore() {
   const tiles = [];
+  tiles.push(...netList());
   POSTS.forEach((p, i) => { tiles.push(p); if (EXTRA[i]) tiles.push(EXTRA[i]); if (EXTRA[i + 12]) tiles.push(EXTRA[i + 12]); });
   tiles.splice(0, tiles.length, ...tiles.filter(p => !isBlocked(p.by)));
   const seen = new Map(); // langues présentes, dans l'ordre d'apparition : [code court, nom dans la langue]
@@ -622,14 +779,14 @@ function explore() {
   shell({
     head: `<header class="top"><label class="searchbar">${icon('search')}<input id="q" type="search" placeholder="${esc(t('ex.search'))}" aria-label="${esc(t('ex.search'))}" autocomplete="off"></label></header>`,
     body: `<div id="res"></div><div id="eg"><div class="lfil" role="group" aria-label="${esc(t('ed.lang'))}">${[['', t('ex.all')], ...langs].map(([l, name], i) => `<button class="chip${i ? '' : ' on'}" data-act="exlang" data-l="${esc(l)}" aria-pressed="${!i}" dir="auto">${esc(name)}</button>`).join('')}</div>`
-      + `<div class="grid ex">${tiles.map((p, i) => { const L = p.lang || person(p.by).lang; return `<a href="#post/${esc(p.id)}" class="${i % 6 === 1 || i % 6 === 3 ? 'tall' : ''}" data-l="${esc(tlOf(L))}"><img src="${esc(p.img)}" alt="" loading="lazy"><span class="lc">${lc(L)}</span></a>`; }).join('')}</div></div>`,
+      + `<div class="grid ex">${tiles.map((p, i) => { const L = p.lang || person(p.by).lang; return `<a href="#post/${esc(p.id)}" class="${i % 6 === 1 || i % 6 === 3 ? 'tall' : ''}" data-l="${esc(tlOf(L))}">${tileImg(p)}<span class="lc">${lc(L)}</span></a>`; }).join('')}</div></div>`,
   });
   const q = $('#q'), res = $('#res'), grid = $('#eg');
   q.addEventListener('input', () => {
     const s = q.value.trim().toLowerCase();
     grid.hidden = !!s;
     if (!s) { res.innerHTML = ''; return; }
-    const people = Object.entries(PEOPLE).filter(([u, p]) => !isBlocked(u) && (u + ' ' + p.name + ' ' + p.city + ' ' + ll(p.lang)).toLowerCase().includes(s));
+    const people = [...[...NETP.keys()].map(u => [u, person(u)]), ...Object.entries(PEOPLE)].filter(([u, p]) => !isBlocked(u) && (u + ' ' + p.name + ' ' + (p.city || '') + ' ' + ll(p.lang)).toLowerCase().includes(s));
     const rooms = PUBLIC_ROOMS.filter(r => t(r.key).toLowerCase().includes(s));
     res.innerHTML = (people.length ? `<h4 class="sec">${esc(t('ex.people'))}</h4>` + people.map(([u, p]) => `<a class="row" href="#u/${esc(u)}">${avatar({ ...p, user: u }, 44)}<span><b>${esc(u)}</b><small>${esc(p.name)} · ${esc(ll(p.lang))}</small></span></a>`).join('') : '')
       + (rooms.length ? `<h4 class="sec">${esc(t('ex.rooms'))}</h4>` + rooms.map(r => `<a class="row" href="#room/${r.id}"><span class="rdot" style="--c:${r.hue}">${icon('waves')}</span><span><b>${esc(t(r.key))}</b></span></a>`).join('') : '')
@@ -638,14 +795,18 @@ function explore() {
 }
 
 /* ---------- Profil ---------- */
+// vignette d'une grille : la photo d'une autre personne arrive floue, puis nette
+const tileImg = p => p.net && !p.ready && !p.isVid
+  ? `<img ${p.img ? `src="${esc(p.img)}" ` : ''}alt="" class="netph ${esc(p.filter || '')}" data-net="${esc(p.id)}">`
+  : `<img src="${esc(p.img)}" alt="" loading="lazy" class="${esc(p.filter || '')}">`;
 function profile(user) {
-  const mine = user === S.me.user;
-  if (!mine && !PEOPLE[user]) return explore();
+  const mine = user === S.me.user, net = !mine && !PEOPLE[user] && NETP.has(user);
+  if (!mine && !PEOPLE[user] && !net) return explore();
   const p = person(user);
-  const posts = mine ? MY : [...POSTS, ...EXTRA].filter(x => x.by === user);
-  const followers = mine ? 0 : p.followers + (S.follows[user] ? 1 : 0);
-  const following = mine ? Object.values(S.follows).filter(Boolean).length : 120 + (p.followers % 280);
-  const bio = mine ? { body: `<span dir="auto">${esc(S.me.bio || '')}</span>`, note: '' } : tr(p.bio, p.lang);
+  const posts = mine ? MY : net ? netList().filter(x => x.by === user) : [...POSTS, ...EXTRA].filter(x => x.by === user);
+  const followers = mine || net ? (S.follows[user] ? 1 : 0) : p.followers + (S.follows[user] ? 1 : 0);
+  const following = mine ? Object.values(S.follows).filter(Boolean).length : net ? 0 : 120 + (p.followers % 280);
+  const bio = mine ? { body: `<span dir="auto">${esc(S.me.bio || '')}</span>`, note: '' } : tr(p.bio || '', p.lang);
   const st = STORIES.findIndex(s => s.by === user);
   const more = `<button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button>`;
   if (!mine && isBlocked(user)) {
@@ -658,18 +819,18 @@ function profile(user) {
   shell({
     head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
     body: `<section class="prof">
-      <div class="cover" style="--c:${esc(p.color || '#888')}" aria-hidden="true"></div>
       <div class="ptop">${st >= 0 ? `<button class="plain" data-act="story" data-i="${st}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
-      <b class="pname" dir="auto">${esc(p.name)}</b>
+      <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle">@${esc(user)}</span>
       <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
       <div class="pbtns">${mine
         ? `<a class="btn soft" href="#edit">${esc(t('pf.edit'))}</a><a class="btn soft" href="#settings">${esc(t('pf.settings'))}</a>`
+        : net ? `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button>`
         : `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button><a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a><a class="btn soft" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a><a class="btn soft" href="#demo/${esc(user)}" aria-label="${esc(t('pf.call'))}" title="${esc(t('pf.call'))}">${icon('phone')}</a>`}</div>
     </section>
     <h2 class="gtab">${icon('grid')}<span>${esc(t('pf.posts'))}</span></h2>
-    ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}"><img src="${esc(x.img)}" alt="" loading="lazy" class="${esc(x.filter || '')}">${x.video ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
+    ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}">${tileImg(x)}${x.video || x.isVid || x.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
       : `<a class="emptyp" href="#create">${icon('image')}<b>${esc(t('pf.empty'))}</b></a>`}`,
   });
 }
@@ -1497,7 +1658,7 @@ async function invite(hash = R ? '#room/' + R.id : '') {
   if (!hash) return;
   const url = location.origin + location.pathname + hash;
   try {
-    if (navigator.share) { await navigator.share({ title: 'Unisson', text: t('rm.inviteText'), url }); return; }
+    if (navigator.share) { await navigator.share({ title: 'Multichat', text: t('rm.inviteText'), url }); return; }
   } catch (e) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(t('rm.inviteText') + ' ' + url); toast(t('rm.copied')); }
   catch { sheet(`<h3>${esc(t('rm.invite'))}</h3><input class="field" readonly value="${esc(url)}">`); }
@@ -2078,7 +2239,7 @@ async function callFlip() {
 
 /* ---------- Actions ---------- */
 /* ---------- Signaler, bloquer ---------- */
-// Unisson n'a pas de serveur à lui : un signalement est gardé sur cet appareil et la personne est
+// Multichat n'a pas de serveur à lui : un signalement est gardé sur cet appareil et la personne est
 // bloquée ici (plus de publications, messages, voix ni appels d'elle ; la Rencontre ne la propose plus).
 const REASONS = ['nudity', 'minor', 'harass', 'hate', 'violence', 'spam', 'other'];
 function blockUser(id, name) {
@@ -2165,6 +2326,7 @@ function toggleLike(id, on) {
   S.likes[id] = on === undefined ? !S.likes[id] : on; if (!S.likes[id]) delete S.likes[id];
   justLiked = S.likes[id] ? id : null;
   save(); refreshPost(id); justLiked = null;
+  board.like(id, !!S.likes[id]);
 }
 const ACT = {
   'close-sheet': () => closeSheet(),
@@ -2193,13 +2355,15 @@ const ACT = {
   comments: el => commentsSheet(el.dataset.id),
   sharepost: async el => {
     const p = findPost(el.dataset.id), url = location.origin + location.pathname;
-    try { if (navigator.share) return await navigator.share({ title: 'Unisson', text: p?.text || 'Unisson', url }); } catch { return; }
+    try { if (navigator.share) return await navigator.share({ title: 'Multichat', text: p?.text || 'Multichat', url }); } catch { return; }
     try { await navigator.clipboard.writeText(url); toast(t('feed.copied')); } catch { /* rien */ }
   },
   postmenu: async el => {
     const id = el.dataset.id;
     if (!await ask(t('feed.delete') + ' ?', t('feed.delete'))) return;
-    await idb.del(id).catch(() => {}); MY = MY.filter(p => p.id !== id);
+    const p = MY.find(x => x.id === id);
+    await idb.del(id).catch(() => {}); MY = MY.filter(x => x.id !== id);
+    if (p && !p.local) board.drop(id, chunksOf(mediaSize(p))); // effacée aussi chez les autres
     render();
   },
   trflip: el => {
@@ -2215,21 +2379,31 @@ const ACT = {
   publish: async () => {
     if (!CR?.img) return;
     const text = $('#cap').value.trim(), place = $('#place').value.trim();
-    const p = { id: 'm' + Date.now().toString(36), mine: true, by: S.me.user, img: CR.img, w: CR.w, h: CR.h, filter: CR.video ? '' : CR.filter, text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
+    const p = { id: 'm' + rid(), mine: true, by: S.me.user, img: CR.img, w: CR.w, h: CR.h, filter: CR.video ? '' : CR.filter, text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
     if (CR.video) p.video = CR.video;
     if (CR.video && CR.said?.length) p.speech = CR.said;
+    const sh = await shareable(p).catch(() => null);
+    if (!sh) p.local = true; // trop lourde pour l'espace partagé : seulement sur cet appareil
     try { await idb.put(p); } catch { /* reste en mémoire */ }
-    MY.unshift(p); CR = null; toast(t('cr.done'));
+    MY.unshift(p); CR = null;
     location.hash = '#home';
+    if (!sh) return toast(t('cr.local'));
+    toast(t('cr.done'));
+    await openBoard();
+    if (!await board.put(sh).catch(() => false)) toast(t('cr.later')); // partira dès que le réseau revient
   },
   testvoice: () => { speaker.unlock(); speaker.rate = S.set.rate; speaker.stop(); speaker.say(t('st.testText'), S.me.lang, 'test'); },
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; render(); },
   reset: async () => {
     if (!await ask(t('st.resetQ'), t('g.yes'))) return;
+    // mes publications partent aussi de l'espace partagé
+    for (const p of MY) if (!p.local) board.drop(p.id, chunksOf(mediaSize(p)));
+    if (MY.length) await sleep(800);
     try { localStorage.clear(); await idb.clear(); } catch { /* rien */ }
     location.hash = ''; location.reload();
   },
   newroom: () => { location.hash = '#room/' + newCode(); },
+  newposts: () => { $('.newposts')?.remove(); render(); },
   pjmode: el => { S.set.mode = el.dataset.v; save(); render(); },
   enter: el => enterRoom(el.dataset.kind, el.dataset.id),
   mode: el => {
@@ -2295,7 +2469,7 @@ const ACT = {
   camsave: () => {
     const s = CAM?.shot; if (!s) return;
     const a = document.createElement('a');
-    a.href = s.url; a.download = 'unisson-' + Date.now() + (s.kind === 'vid' ? (/mp4/.test(s.blob.type) ? '.mp4' : '.webm') : '.jpg');
+    a.href = s.url; a.download = 'multichat-' + Date.now() + (s.kind === 'vid' ? (/mp4/.test(s.blob.type) ? '.mp4' : '.webm') : '.jpg');
     document.body.append(a); a.click(); a.remove();
   },
   camuse: () => camUse(),
@@ -2370,8 +2544,9 @@ const FORMS = {
   ob: f => {
     const name = f.name.value.trim(), user = f.user.value.trim().toLowerCase();
     if (!name || !/^[a-z0-9._]{3,24}$/.test(user)) return f.reportValidity();
+    if (PEOPLE[user]) { f.user.setCustomValidity('✕'); f.reportValidity(); f.user.setCustomValidity(''); return; }
     S.me = { id: rid() + rid(), name, user, lang: OB.lang, color: OB.color, av: OB.av, avSmall: OB.avSmall, bio: '' };
-    save(); applyLang(S.me.lang); bus.start();
+    save(); applyLang(S.me.lang); bus.start(); openBoard();
     const go = pendingRoom || '#home'; pendingRoom = null;
     if (location.hash === go) render(); else location.hash = go;
   },
@@ -2387,7 +2562,9 @@ const FORMS = {
   },
   comment: f => {
     const text = f.c.value.trim(), id = f.dataset.id; if (!text) return;
-    (S.comments[id] ||= []).push({ by: S.me.user, text, lang: S.me.lang, ts: Date.now() }); save();
+    const c = { id: 'c' + rid(), by: S.me.user, text, lang: S.me.lang, ts: Date.now() };
+    (S.comments[id] ||= []).push(c); save();
+    board.comment({ ...c, post: id });
     if (f.closest('.sheet')) return commentsSheet(id);
     const p = findPost(id), box = $('#pcms'); if (!p || !box) return;
     box.innerHTML = commentRows(p); hydrate(box); f.reset();
@@ -2471,8 +2648,13 @@ async function loadMine(wait) {
   });
 }
 (async function boot() {
+  setTimeout(() => $('#splash')?.remove(), 2600);
   await loadMine(700);
   if (S.me && !validLang(S.me.lang)) S.me.lang = guessLang();
+  // anciens commentaires : un identifiant pour pouvoir les partager
+  let fixed = false;
+  for (const k in S.comments) for (const c of S.comments[k]) if (!c.id) { c.id = 'c' + rid(); fixed = true; }
+  if (fixed) save();
   applyLang(S.me ? S.me.lang : OB.lang);
   addEventListener('hashchange', () => {
     const h = location.hash || '#';
@@ -2480,7 +2662,7 @@ async function loadMine(wait) {
     render();
   });
   render();
-  if (S.me) setTimeout(() => bus.start(), 1200);
+  if (S.me) setTimeout(() => { bus.start(); openBoard(); }, 1200);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   addEventListener('online', () => { if (R) netUI(); });
 })();

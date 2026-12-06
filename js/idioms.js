@@ -1,4 +1,4 @@
-// Unisson — expressions toutes faites et argot.
+// Multichat — expressions toutes faites et argot.
 // La traduction automatique les rend souvent mot à mot (« Break a leg » → « Casse-toi une jambe »,
 // « J'ai la pêche » → « I'm fishing »). Avant de traduire, on remplace l'expression par ce qu'elle
 // veut dire, dans la même langue : la phrase devient alors juste vers TOUTES les langues d'arrivée.

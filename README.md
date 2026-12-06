@@ -1,4 +1,4 @@
-# Unisson
+# Multichat
 
 Réseau social de photos où chacun parle sa langue. Les deux « plus » :
 
@@ -9,16 +9,23 @@ Plus de 80 langues et variantes.
 
 ## Le fil
 
-- **Une mise en page à nous, pas celle d'Instagram** (mêmes fonctions, autre allure) :
-  - **Dock** flottant : les onglets dans une barre (seul l'onglet ouvert montre son nom), la Rencontre en gros bouton à part, à droite.
-  - **Stories en capsules** : nom + langue de la personne écrite dans sa langue (« 日本語 », « Español »), point rouge si elle est en direct. Puis une barre « Partage un moment… » (photo, caméra).
-  - **Publications** : la personne, le lieu et l'heure posés sur l'image, la langue en haut à droite (« JA → FR » quand c'est traduit pour toi), j'aime / commentaires / partager / enregistrer dans une pastille **à cheval sur le bord de l'image**, la légende dans une **bulle de parole** avec « Écouter » dedans, comme un message vocal. Chaque carte prend doucement **la couleur de sa photo**.
-  - **L'espace d'une publication** (en touchant une vignette) : l'image en grand sur son propre reflet flou qui bouge lentement, la personne avec « Suivre » et « Message », puis la **conversation** en bulles (les miennes à droite) et un champ pour répondre, collé en bas.
-  - **Messages** : des cartes, avec la langue et l'heure à côté du nom et le dernier message dans une petite bulle.
-  - **Mouvement** : chaque page entre en douceur, les cartes glissent en arrivant à l'écran (en cascade), les images apparaissent en fondu après un reflet de chargement, le cœur éclate quand on aime, l'onglet ouvert s'étire dans le dock, le bouton Rencontre change lentement de couleur, la barre du haut s'efface quand on descend et revient quand on remonte. Tout est coupé si le téléphone demande moins d'animations.
-  - **Explorer** en 2 colonnes, avec un **filtre par langue** (Toutes, English, 日本語, Deutsch…).
-  - **Profil** : bannière à la couleur de la personne, photo au centre, chiffres en pastilles, publications en 2 colonnes.
-  - **Publier** : deux grandes tuiles (photo ou vidéo / caméra à effets), aperçu arrondi, bouton « Partager » en bas.
+- **Partagé entre vrais comptes** (`js/board.js`) : ce que je publie, aime ou commente est vu par les autres comptes Multichat, en direct.
+  - Pas de serveur à nous : tout passe par les relais MQTT publics en messages **« retenus »** (le relais garde le dernier message de chaque sujet et le redonne à chaque nouvel arrivant), chiffrés en AES-GCM avec une clé tirée du nom de l'espace (`monde` par défaut, `localStorage["mc.board"]` pour un autre espace).
+  - Une photo ou une vidéo est coupée en **morceaux de 48 Ko**, gardés par HiveMQ et shiftr (EMQX ne garde que ~1 Ko) ; une petite image floue part avec la publication et s'affiche pendant que les morceaux arrivent. Vidéo jusqu'à 8 Mo (au-delà, elle reste sur l'appareil).
+  - Sujets : `multichat/v1/<espace>/m/<id>` (publication), `/d/<id>/<n>` (morceaux), `/c/<id>/<commentaire>`, `/l/<id>/<compte>` (j'aime). Effacer = message vide.
+  - **Réparation** : un relais public peut tout oublier. À chaque connexion, l'appareil vérifie ce que le relais redonne et republie ce qui est à lui (publications, commentaires, j'aime) ; une publication effacée est ré-effacée pendant 14 jours.
+  - Tout ce qui arrive est vérifié (`cleanPost`, `cleanComment`) : identifiants, langue, dates, taille, type d'image (pas de SVG), on ne peut pas se faire passer pour un compte de démo.
+  - Les anciennes publications de l'appareil sont partagées elles aussi à la première connexion.
+- **Une identité à nous, pas celle d'Instagram** : papier ivoire et encre, une seule couleur vive (vermillon), titres et légendes en caractères d'imprimerie (Instrument Serif), repères en petites capitales, des filets fins à la place des cartes et des ombres.
+  - **Ouverture** : les « … » de quelqu'un qui écrit (le dernier point en vermillon), le nom, puis « bonjour » dans plusieurs langues (1,7 s, dans `index.html` pour s'afficher avant tout le reste ; plus courte si le téléphone demande moins d'animations).
+  - **La une** : la langue à gauche, « multichat » et la date du jour au centre, les messages à droite.
+  - **En ce moment** : des cartes portrait (la photo du moment, la personne, sa langue écrite dans sa langue), un filet vermillon si on ne l'a pas encore vue.
+  - **Publications** : la signature au-dessus (nom en italique d'imprimerie, lieu, heure, « JA → FR »), l'image, la légende comme une **citation**, « Écouter » et la note de traduction, puis j'aime / commentaires / partager / enregistrer sous un filet. Les nouvelles publications des autres apparaissent en haut (ou un bouton « Nouvelles publications » si on a déjà descendu).
+  - **L'encart du Direct traduit** : une page d'encre au milieu du fil, « Salut, ça va ? » puis la même phrase dans une autre langue.
+  - **Onglets en mots** (Accueil, Explorer, Direct, Profil) avec un point vermillon sous l'onglet ouvert ; la Rencontre en pastille d'encre à droite (avec son nom sur les grands écrans).
+  - **L'espace d'une publication** : l'image en grand sur son reflet flou, la signature avec « Suivre », puis la **conversation** et un champ pour répondre, collé en bas.
+  - **Explorer** en 2 colonnes, avec les langues en onglets typographiques (Toutes, English, 日本語…). **Profil** comme un carnet : médaillon, nom en grand, @nom, chiffres entre deux filets, publications en 3 colonnes.
+  - **Mouvement** : chaque page entre en douceur, les éléments glissent en arrivant à l'écran, les images apparaissent en fondu (celles des autres comptes passent de floues à nettes), le cœur éclate quand on aime, la barre du haut s'efface quand on descend. Tout est coupé si le téléphone demande moins d'animations.
 - **« Écouter »** sur une publication : sa légende est lue à voix haute dans ta langue, avec la voix de la personne.
 - **Vidéos qui parlent** : quand quelqu'un filme en parlant, ce qu'il dit est écrit pendant qu'il filme, avec le moment de chaque phrase. Les autres touchent « Écouter en français » (ou leur langue) : chaque phrase est traduite et dite au bon moment, avec des sous-titres sur la vidéo ; si la traduction est plus longue que la phrase d'origine, la vidéo attend la voix. « Voix traduite / Voix d'origine » pour basculer. Sur sa propre vidéo, le vrai son baisse pendant la traduction. Les quatre vidéos de démo (`vid/`, sans son) parlent japonais, espagnol, arabe et portugais.
 
@@ -80,17 +87,21 @@ Le rapport `i18n/_rapport.txt` liste, pour chaque langue, les textes écartés (
 ## Tests
 
 ```
-npm test           # transport, chiffrement, mise en relation, messages d'appel, expressions, micro, langues
+npm test           # transport, chiffrement, espace partagé (validation, publier/aimer/commenter/effacer),
+                   # mise en relation, messages d'appel, expressions, micro, langues
 npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : vidéo qui parle écoutée en français,
                    # « Écouter » une légende, vidéo filmée en parlant, messages photo/vocal/sticker,
                    # caméra à effets, Rencontre entre deux navigateurs (vidéo + traduction, écho), signalement,
                    # appel privé à trois (vidéo et son reçus de chacun, micro rendu à la reconnaissance),
-                   # Direct FR <-> EN avec vitesse mesurée
+                   # Direct FR <-> EN avec vitesse mesurée, publications partagées entre les deux comptes
+                   # (photo et vidéo rassemblées, j'aime et commentaire traduit reçus, effacement)
+                   # Le test utilise un espace partagé à lui (rien n'arrive chez les vrais utilisateurs).
 ```
 
 ## Limites de cette version
 
-- Le fil, les stories et les messages sont des **démos** (comptes fictifs) ; tes publications restent sur ton appareil. Pour de vrais comptes partagés, il faut un serveur (Firebase par exemple).
+- Les publications, j'aime et commentaires sont **partagés entre vrais comptes**, mais sur des relais publics gratuits, sans garantie : ils peuvent oublier des messages (l'appareil republie alors les siens à sa prochaine connexion) ou limiter le volume. Avant un vrai lancement, il faut un serveur à nous (stockage des photos, comptes, modération). Les stories, les messages privés et une partie des comptes du fil restent des **démos**.
+- Les noms d'utilisateur ne sont pas réservés : deux personnes peuvent choisir le même.
 - Traduction et voix de secours : services gratuits de Google, sans garantie de volume (Google bloque une adresse quelques minutes si on lui envoie trop de phrases ; le relais vers la seconde adresse évite la panne). Pour beaucoup d'utilisateurs, passer à une API payante. La meilleure qualité pour les expressions et le ton viendrait d'une traduction par IA (Claude, DeepL), via un petit serveur à nous.
 - Relais temps réel publics : bien pour tester, pas pour un lancement. Les messages sont chiffrés, mais il faudra un relais à nous.
 - Firefox ne reconnaît pas la voix : on peut y écrire seulement.

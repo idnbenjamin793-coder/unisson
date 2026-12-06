@@ -1,4 +1,4 @@
-// Unisson — la voix : langues, reconnaissance vocale, traduction, lecture à voix haute.
+// Multichat — la voix : langues, reconnaissance vocale, traduction, lecture à voix haute.
 import { plain } from './idioms.js';
 
 /* ---------- Langues ----------

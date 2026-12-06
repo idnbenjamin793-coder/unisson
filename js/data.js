@@ -1,4 +1,4 @@
-// Unisson — contenus de démonstration (comptes fictifs). Chaque personne écrit et parle dans sa langue.
+// Multichat — contenus de démonstration (comptes fictifs). Chaque personne écrit et parle dans sa langue.
 
 export const PEOPLE = {
   'jake.nyc': { name: 'Jake Miller', lang: 'en-US', city: 'New York', color: '#2B3DF5', followers: 2481, bio: 'Basketball, pizza and long walks across bridges.' },
@@ -152,7 +152,7 @@ export const SCRIPTS = {
 
 // Premiers messages reçus dans la messagerie.
 export const THREADS = [
-  { with: 'jake.nyc', msgs: ['Hey! I saw your profile, you are on Unisson too.', 'Want to try a translated call? I speak English, you speak your language.'] },
+  { with: 'jake.nyc', msgs: ['Hey! I saw your profile, you are on Multichat too.', 'Want to try a translated call? I speak English, you speak your language.'] },
   { with: 'yuki_tokyo', msgs: ['こんにちは！写真、素敵ですね。'] },
   { with: 'carlos.mx', msgs: ['¡Hola! ¿Cómo estás? Vi que también te gusta viajar.'] },
   { with: 'noa.tlv', msgs: ['היי! מתי אתה בא לתל אביב?'] },

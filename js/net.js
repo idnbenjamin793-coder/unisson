@@ -1,4 +1,4 @@
-// Unisson — transport temps réel.
+// Multichat — transport temps réel.
 // Un petit client MQTT 3.1.1 (QoS 0) sur WebSocket, branché sur deux serveurs publics à la fois,
 // et des salons chiffrés de bout en bout (AES-GCM, clé tirée du code du salon, jamais envoyée).
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -114,15 +114,39 @@ export class MqttClient {
 }
 
 /* ---------- Bus : plusieurs serveurs, mêmes sujets ---------- */
+// Sujet MQTT avec jokers : « + » = un niveau, « # » = tout le reste.
+export function topicMatch(filter, topic) {
+  const f = filter.split('/'), t = topic.split('/');
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === '#') return true;
+    if (i >= t.length || (f[i] !== '+' && f[i] !== t[i])) return false;
+  }
+  return f.length === t.length;
+}
 export class Bus {
   constructor(urls = BROKERS) {
-    this.handlers = new Map(); this.watchers = new Set();
+    this.handlers = new Map(); this.filters = new Map(); this.watchers = new Set();
     this.clients = urls.map(b => new MqttClient(b.url, {
       user: b.user, pass: b.pass,
-      onMessage: (t, p) => this.handlers.get(t)?.forEach(fn => fn(p)),
+      onMessage: (t, p) => {
+        this.handlers.get(t)?.forEach(fn => fn(p));
+        for (const [f, set] of this.filters) if (topicMatch(f, t)) set.forEach(fn => fn(t, p, b.url));
+      },
       onState: () => this.watchers.forEach(fn => fn(this.online)),
     }));
   }
+  // Abonnement avec jokers : fn(sujet, contenu, relais). Les messages « retenus » arrivent tout de suite.
+  onMatch(filter, fn) {
+    if (!this.filters.has(filter)) { this.filters.set(filter, new Set()); this.clients.forEach(c => c.subscribe(filter)); }
+    this.filters.get(filter).add(fn);
+    return () => {
+      const set = this.filters.get(filter); if (!set) return;
+      set.delete(fn);
+      if (!set.size) { this.filters.delete(filter); this.clients.forEach(c => c.unsubscribe(filter)); }
+    };
+  }
+  // Message « retenu » : le relais le garde et le donne à chaque nouvel abonné (contenu vide = effacé).
+  retain(topic, payload, only = null) { let ok = false; for (const c of this.clients) if (!only || only(c.url)) ok = c.publish(topic, payload, true) || ok; return ok; }
   start() { this.clients.forEach(c => c.connect()); }
   stop() { this.clients.forEach(c => c.close()); }
   get online() { return this.clients.some(c => c.state === 'open'); }
@@ -154,6 +178,19 @@ export async function seal(key, obj) {
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj))));
   const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
   return out;
+}
+// Même chose pour des octets bruts (morceaux de photo ou de vidéo).
+export async function sealRaw(key, bytes) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return out;
+}
+export async function unsealRaw(key, bytes) {
+  try {
+    if (bytes.length < 29) return null;
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12)));
+  } catch { return null; }
 }
 export async function unseal(key, bytes) {
   try {

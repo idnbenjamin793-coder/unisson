@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob: https://translate.google.com; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://translate.googleapis.com https://clients5.google.com https://api.mymemory.translated.net wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://public.cloud.shiftr.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Unisson</title>
+<title>Multichat</title>
 <meta name="description" content="Le réseau social où chacun parle sa langue : partage tes photos et discute de vive voix avec le monde entier, traduit en direct.">
-<meta name="theme-color" content="#0D0E2A">
+<meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110E" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="Unisson — parle ta langue, le monde t’entend">
+<meta property="og:title" content="Multichat — parle ta langue, le monde t’entend">
 <meta property="og:description" content="Partage tes photos et parle avec le monde entier : chacun parle sa langue et entend les autres dans la sienne, en direct.">
 <meta property="og:image" content="og.png">
 <link rel="manifest" href="manifest.json">
@@ -21,13 +22,19 @@
 <link rel="preconnect" href="https://translate.google.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;display=swap">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div id="app" class="ob"><p class="boot">unisson</p></div>
+<div id="app"><p class="boot"></p></div>
+<!-- ouverture : « … » comme quelqu'un qui écrit, le nom, puis « bonjour » dans plusieurs langues -->
+<div id="splash" aria-hidden="true"><div class="sp-in">
+  <span class="sp-dots"><i></i><i></i><i></i></span>
+  <span class="sp-wm" translate="no">multi<em>chat</em></span>
+  <span class="sp-words"><b>bonjour</b><b>hello</b><b>こんにちは</b><b>hola</b><b>שלום</b><b>olá</b></span>
+</div></div>
 <div id="layer"></div>
-<noscript><p style="padding:20px;font-family:sans-serif">Unisson a besoin de JavaScript.</p></noscript>
+<noscript><p style="padding:20px;font-family:sans-serif">Multichat a besoin de JavaScript.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Unisson — photos, vidéos et messages vocaux : enregistrement et rangement sur l'appareil (IndexedDB).
+// Multichat — photos, vidéos et messages vocaux : enregistrement et rangement sur l'appareil (IndexedDB).
 
 /* ---------- Base de données de l'appareil ---------- */
 // « posts » : mes publications ; « media » : photos, vidéos et sons des messages ({ id, blob, type }).
