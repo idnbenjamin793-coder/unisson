@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -317,4 +317,11 @@
 "call.trVoice":"Điện thoại của bạn không thể quay phim và nhận dạng giọng nói của bạn cùng lúc: những người khác giờ đây sẽ nghe thấy câu của bạn được dịch và đọc to.",
 "call.srFail":"Tính năng nhận dạng giọng nói không hoạt động trên điện thoại này trong khi gọi. Nhập tin nhắn của bạn: chúng được dịch và đọc to cho những người khác.",
 "call.tapSound":"Nhấn vào để bật âm thanh",
-"call.waiting":"Chờ đợi những người khác…"}
+"call.waiting":"Chờ đợi những người khác…",
+"vp.subs":"Phụ đề",
+"vp.stop":"Dừng lại",
+"vp.tr":"Giọng nói được dịch",
+"vp.orig":"Giọng gốc",
+"cr.said":"Bạn nói trong video của mình ({n} câu): mọi người có thể nghe video được dịch sang ngôn ngữ của họ.",
+"feed.listen":"Nghe",
+"vp.listen":"Nghe: {lang}"}

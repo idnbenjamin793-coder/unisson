@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -317,4 +317,11 @@
 "call.trVoice":"Ponsel Anda tidak dapat memfilmkan dan mengenali suara Anda secara bersamaan: ponsel lain kini mendengar kalimat Anda diterjemahkan dan dibacakan.",
 "call.srFail":"Pengenalan ucapan tidak berfungsi pada ponsel ini selama panggilan berlangsung. Ketik pesan Anda: pesan tersebut diterjemahkan dan dibacakan untuk orang lain.",
 "call.tapSound":"Ketuk untuk menyalakan suara",
-"call.waiting":"Menunggu yang lain…"}
+"call.waiting":"Menunggu yang lain…",
+"vp.subs":"Subtitle",
+"vp.stop":"Hentikan",
+"vp.tr":"Suara yang diterjemahkan",
+"vp.orig":"Suara asli",
+"cr.said":"Anda berbicara dalam video Anda ({n} kalimat): semua orang dapat mendengarkannya jika diterjemahkan ke dalam bahasa mereka sendiri.",
+"feed.listen":"Dengarkan",
+"vp.listen":"Dengarkan: {lang}"}

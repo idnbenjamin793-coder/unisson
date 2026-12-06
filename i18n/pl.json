@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -317,4 +317,11 @@
 "call.trVoice":"Twój telefon nie może jednocześnie nagrywać i rozpoznawać Twojego głosu: inni słyszą teraz Twoje zdanie przetłumaczone i czytane na głos.",
 "call.srFail":"Rozpoznawanie mowy nie działa w tym telefonie podczas połączenia. Wpisz swoje wiadomości: zostaną przetłumaczone i przeczytane na głos innym.",
 "call.tapSound":"Stuknij , aby włączyć dźwięk",
-"call.waiting":"Czekam na pozostałych…"}
+"call.waiting":"Czekam na pozostałych…",
+"vp.subs":"Napisy",
+"vp.stop":"Zatrzymaj się",
+"vp.tr":"Przetłumaczony głos",
+"vp.orig":"Oryginalny głos",
+"cr.said":"Mówisz w swoim filmie ({n} zdań): każdy może go posłuchać w tłumaczeniu na swój własny język.",
+"feed.listen":"Posłuchaj",
+"vp.listen":"Posłuchaj: {lang}"}

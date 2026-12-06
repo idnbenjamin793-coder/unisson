@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -317,4 +317,11 @@
 "call.trVoice":"Il tuo telefono non può filmare e riconoscere contemporaneamente la tua voce: gli altri ora sentono la tua frase tradotta e letta ad alta voce.",
 "call.srFail":"Il riconoscimento vocale non funziona su questo telefono durante una chiamata. Scrivi i tuoi messaggi: vengono tradotti e letti ad alta voce per gli altri.",
 "call.tapSound":"Tocca per attivare l'audio",
-"call.waiting":"Aspettando gli altri..."}
+"call.waiting":"Aspettando gli altri...",
+"vp.subs":"Sottotitoli",
+"vp.stop":"Fermati",
+"vp.tr":"Voce tradotta",
+"vp.orig":"Voce originale",
+"cr.said":"Parli nel tuo video ({n} frasi): tutti possono ascoltarlo tradotto nella propria lingua.",
+"feed.listen":"Ascolta",
+"vp.listen":"Ascolta: {lang}"}

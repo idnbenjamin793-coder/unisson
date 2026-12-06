@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telefonja nem tudja egyszerre filmezni és felismerni a hangját: a többiek most hallják a mondatát lefordítva és felolvasva.",
 "call.srFail":"A beszédfelismerés nem működik ezen a telefonon hívás közben. Írja be üzeneteit: lefordítják, és felolvassák a többiek számára.",
 "call.tapSound":"Érintse meg a a hang bekapcsolásához",
-"call.waiting":"Várjuk a többieket…"}
+"call.waiting":"Várjuk a többieket…",
+"vp.subs":"Feliratok",
+"vp.stop":"Állj",
+"vp.tr":"Lefordított hang",
+"vp.orig":"Eredeti hang",
+"cr.said":"Ön beszél a videójában ({n} mondat): mindenki meghallgathatja a saját nyelvére lefordítva.",
+"feed.listen":"Hallgasd meg",
+"vp.listen":"Hallgassa meg: {lang}"}

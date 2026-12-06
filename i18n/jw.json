@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telpon sampeyan ora bisa nggawe film lan ngenali swara sampeyan ing wektu sing padha: wong liya saiki krungu ukara sampeyan diterjemahake lan diwaca kanthi banter.",
 "call.srFail":"Pangenalan ucapan ora bisa digunakake ing telpon iki nalika nelpon. Ketik pesen sampeyan: diterjemahake lan diwaca kanthi banter kanggo wong liya.",
 "call.tapSound":"Tutul kanggo nguripake swara",
-"call.waiting":"Nunggu sing liyane…"}
+"call.waiting":"Nunggu sing liyane…",
+"vp.subs":"Subtitle",
+"vp.stop":"Stop",
+"vp.tr":"Swara sing diterjemahake",
+"vp.orig":"Swara asli",
+"cr.said":"Sampeyan ngomong ing video sampeyan ({n} kalimat): kabeh wong bisa ngrungokake diterjemahake menyang basane dhewe.",
+"feed.listen":"Rungokake",
+"vp.listen":"Rungokake: {lang}"}

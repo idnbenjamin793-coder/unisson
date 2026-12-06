@@ -7,6 +7,12 @@ Réseau social de photos où chacun parle sa langue. Les deux « plus » :
 
 Plus de 80 langues et variantes.
 
+## Le fil
+
+- **Cartes arrondies** posées sur un fond teinté (pas bord à bord comme Instagram), compteurs à côté des icônes, et la langue de chaque publication : « JA → FR » quand elle est traduite pour toi. Barre d'onglets flottante, la Rencontre en relief au centre. Stories en carrés arrondis, avec la langue de chacun.
+- **« Écouter »** sur une publication : sa légende est lue à voix haute dans ta langue, avec la voix de la personne.
+- **Vidéos qui parlent** : quand quelqu'un filme en parlant, ce qu'il dit est écrit pendant qu'il filme, avec le moment de chaque phrase. Les autres touchent « Écouter en français » (ou leur langue) : chaque phrase est traduite et dite au bon moment, avec des sous-titres sur la vidéo ; si la traduction est plus longue que la phrase d'origine, la vidéo attend la voix. « Voix traduite / Voix d'origine » pour basculer. Sur sa propre vidéo, le vrai son baisse pendant la traduction. Les quatre vidéos de démo (`vid/`, sans son) parlent japonais, espagnol, arabe et portugais.
+
 ## La Rencontre (vidéo au hasard, traduite)
 
 - **Mise en relation sans serveur à nous** (`js/match.js`) : les personnes qui cherchent s'annoncent dans un « hall » chiffré sur les relais MQTT ; des deux, celle qui a le plus petit identifiant propose un salon privé tout neuf, l'autre accepte. Une proposition sans réponse expire au bout de 3,5 s. Option « seulement une autre langue ».
@@ -33,7 +39,7 @@ Plus de 80 langues et variantes.
 
 Ce qui rend le Direct rapide et juste :
 
-- **Pas d'attente du navigateur** : dès que la phrase ne bouge plus pendant 0,75 s, elle part (le navigateur attend souvent 1 à 2 s de silence). Dès 0,35 s de pause, les autres commencent déjà à la traduire.
+- **Pas d'attente du navigateur** : dès que la phrase ne bouge plus pendant 0,6 s, elle part (0,45 s pour une longue phrase ; le navigateur attend souvent 1 à 2 s de silence). Dès 0,25 s de pause, les autres commencent déjà à la traduire.
 - **Deux adresses Google en relais** : si la première est lente (plus de 0,9 s) ou bloquée, la seconde répond.
 - **Expressions toutes faites** (`js/idioms.js`) : « J'ai la flemme », « Break a leg », « Ich verstehe nur Bahnhof », « 猫の手も借りたい »… sont remplacées par leur sens avant la traduction, en 14 langues (français, anglais, espagnol, allemand, italien, portugais, russe, japonais, chinois, arabe, hébreu, hindi, coréen, turc). Sinon la traduction se fait mot à mot.
 - **Ponctuation remise** : majuscule, point, et « ? » quand la phrase est une question (sinon elle serait traduite comme une affirmation).
@@ -60,13 +66,14 @@ npm run i18n                         # refait tous les fichiers (ou : npm run i1
 npm run i18n -- --keys lv.code,g.ok  # refait seulement ces textes, dans toutes les langues
 ```
 
-Le rapport `i18n/_rapport.txt` liste, pour chaque langue, les textes écartés (l'appli affiche alors l'anglais pour ceux-là).
+Le rapport `i18n/_rapport.txt` liste, pour chaque langue, les textes écartés (l'appli affiche alors l'anglais pour ceux-là). Quand la traduction automatique se trompe malgré tout (« استمع بعد » = « écouter après » en arabe), la bonne version va dans `FIXED` (`js/i18n.js`) : le générateur la remet à chaque fois.
 
 ## Tests
 
 ```
 npm test           # transport, chiffrement, mise en relation, messages d'appel, expressions, micro, langues
-npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : messages photo/vocal/sticker,
+npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : vidéo qui parle écoutée en français,
+                   # « Écouter » une légende, vidéo filmée en parlant, messages photo/vocal/sticker,
                    # caméra à effets, Rencontre entre deux navigateurs (vidéo + traduction, écho), signalement,
                    # appel privé à trois (vidéo et son reçus de chacun, micro rendu à la reconnaissance),
                    # Direct FR <-> EN avec vitesse mesurée

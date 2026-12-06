@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -317,4 +317,11 @@
 "call.trVoice":"Simu yako haiwezi kutengeneza filamu na kutambua sauti yako kwa wakati mmoja: wengine sasa wanasikia sentensi yako ikitafsiriwa na kusomwa kwa sauti.",
 "call.srFail":"Utambuzi wa usemi haufanyi kazi kwenye simu hii wakati wa simu. Andika ujumbe wako: hutafsiriwa na kusomwa kwa sauti kwa ajili ya wengine.",
 "call.tapSound":"Gonga ili kuwasha sauti",
-"call.waiting":"Inasubiri wengine..."}
+"call.waiting":"Inasubiri wengine...",
+"vp.subs":"Manukuu",
+"vp.stop":"Acha",
+"vp.tr":"Sauti iliyotafsiriwa",
+"vp.orig":"Sauti asili",
+"cr.said":"Unazungumza katika video yako ({n} sentensi): kila mtu anaweza kuisikiliza ikitafsiriwa katika lugha yake.",
+"feed.listen":"Sikiliza",
+"vp.listen":"Sikiliza: {lang}"}

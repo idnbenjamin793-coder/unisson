@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telefonunuz aynı anda hem sesinizi kaydedip hem de tanıyamaz: artık diğerleri cümlenizin tercümesini duyacak ve yüksek sesle okuyacaktır.",
 "call.srFail":"Arama sırasında bu telefonda konuşma tanıma çalışmıyor. Mesajlarınızı yazın: tercüme edilir ve diğerleri için yüksek sesle okunur.",
 "call.tapSound":"Sesi açmak için dokunun",
-"call.waiting":"Diğerlerini bekliyoruz…"}
+"call.waiting":"Diğerlerini bekliyoruz…",
+"vp.subs":"Altyazılar",
+"vp.stop":"Durdur",
+"vp.tr":"Çevrilmiş ses",
+"vp.orig":"Orijinal ses",
+"cr.said":"Videonuzda konuşuyorsunuz ({n} cümle): herkes videoyu kendi diline çevrilerek dinleyebilir.",
+"feed.listen":"Dinle",
+"vp.listen":"Dinle: {lang}"}

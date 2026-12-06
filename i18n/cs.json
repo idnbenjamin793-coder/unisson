@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -317,4 +317,11 @@
 "call.trVoice":"Váš telefon nemůže současně natáčet a rozpoznat váš hlas: ostatní nyní slyší vaši větu přeloženou a přečtenou nahlas.",
 "call.srFail":"Během hovoru na tomto telefonu nefunguje rozpoznávání řeči. Napište své zprávy: budou přeloženy a přečteny nahlas pro ostatní.",
 "call.tapSound":"Klepnutím na zapněte zvuk",
-"call.waiting":"Čekání na ostatní…"}
+"call.waiting":"Čekání na ostatní…",
+"vp.subs":"Titulky",
+"vp.stop":"Stop",
+"vp.tr":"Přeložený hlas",
+"vp.orig":"Původní hlas",
+"cr.said":"Ve svém videu mluvíte ({n} vět): každý si jej může poslechnout přeložený do svého jazyka.",
+"feed.listen":"Poslouchejte",
+"vp.listen":"Poslouchejte: {lang}"}

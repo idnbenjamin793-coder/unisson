@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -317,4 +317,11 @@
 "call.trVoice":"Jūsų telefonas negali tuo pačiu metu filmuoti ir atpažinti jūsų balso: kiti dabar girdi išverstą ir garsiai skaitomą jūsų sakinį.",
 "call.srFail":"Kalbos atpažinimas šiame telefone neveikia pokalbio metu. Įveskite savo pranešimus: jie išverčiami ir garsiai perskaitomi kitiems.",
 "call.tapSound":"Bakstelėkite , kad įjungtumėte garsą",
-"call.waiting":"Laukiam kitų…"}
+"call.waiting":"Laukiam kitų…",
+"vp.subs":"Subtitrai",
+"vp.stop":"Sustabdyti",
+"vp.tr":"Išverstas balsas",
+"vp.orig":"Originalus balsas",
+"cr.said":"Jūs kalbate savo vaizdo įraše ({n} sakiniai): kiekvienas gali klausytis jo išversto į savo kalbą.",
+"feed.listen":"Klausytis",
+"vp.listen":"Klausytis: {lang}"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -317,4 +317,11 @@
 "call.trVoice":"Din telefon kan inte filma och känna igen din röst samtidigt: de andra hör nu din mening översättas och läsas upp.",
 "call.srFail":"Taligenkänning fungerar inte på den här telefonen under ett samtal. Skriv dina meddelanden: de översätts och läses upp för de andra.",
 "call.tapSound":"Tryck på för att slå på ljudet",
-"call.waiting":"Väntar på de andra..."}
+"call.waiting":"Väntar på de andra...",
+"vp.subs":"Undertexter",
+"vp.stop":"Stoppa",
+"vp.tr":"Översatt röst",
+"vp.orig":"Ursprunglig röst",
+"cr.said":"Du talar i din video ({n} meningar): alla kan lyssna på den översatt till sitt eget språk.",
+"feed.listen":"Lyssna",
+"vp.listen":"Lyssna: {lang}"}

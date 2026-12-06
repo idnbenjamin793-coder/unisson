@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -317,4 +317,11 @@
 "call.trVoice":"Ang iyong telepono ay hindi maaaring ma-film at makilala ang iyong boses nang sabay-sabay: naririnig na ngayon ng iba ang iyong pangungusap na isinalin at binabasa nang malakas.",
 "call.srFail":"Hindi gumagana ang speech recognition sa teleponong ito habang tumatawag. I-type ang iyong mga mensahe: isinalin ang mga ito at binabasa nang malakas para sa iba.",
 "call.tapSound":"I-tap para i-on ang tunog",
-"call.waiting":"Naghihintay sa iba..."}
+"call.waiting":"Naghihintay sa iba...",
+"vp.subs":"Mga subtitle",
+"vp.stop":"Itigil",
+"vp.tr":"Naisaling boses",
+"vp.orig":"Orihinal na boses",
+"cr.said":"Nagsasalita ka sa iyong video ({n} mga pangungusap): lahat ay maaaring makinig dito na isinalin sa kanilang sariling wika.",
+"feed.listen":"Makinig",
+"vp.listen":"Makinig: {lang}"}

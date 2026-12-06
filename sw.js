@@ -1,5 +1,5 @@
 // Unisson — service worker : l'appli s'ouvre même hors ligne. Changer CACHE à chaque version.
-const CACHE = 'unisson-v5';
+const CACHE = 'unisson-v6';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/net.js', 'js/voice.js', 'js/idioms.js', 'js/i18n.js', 'js/data.js', 'js/media.js', 'js/fx.js', 'js/match.js', 'js/rtc.js', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

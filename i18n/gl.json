@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -317,4 +317,11 @@
 "call.trVoice":"O teu teléfono non pode filmar e recoñecer a túa voz ao mesmo tempo: os demais agora escoitan a túa frase traducida e len en voz alta.",
 "call.srFail":"O recoñecemento de voz non funciona neste teléfono durante unha chamada. Escribe as túas mensaxes: tradúcense e len en voz alta para os demais.",
 "call.tapSound":"Toca para activar o son",
-"call.waiting":"Agardando polos demais..."}
+"call.waiting":"Agardando polos demais...",
+"vp.subs":"Subtítulos",
+"vp.stop":"Para",
+"vp.tr":"Voz traducida",
+"vp.orig":"Voz orixinal",
+"cr.said":"Falas no teu vídeo ({n} frases): todo o mundo pode escoitalo traducido ao seu idioma.",
+"feed.listen":"Escoita",
+"vp.listen":"Escoitar: {lang}"}

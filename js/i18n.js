@@ -184,6 +184,13 @@ const FR = {
   'call.trVoice': 'Ton téléphone ne peut pas filmer et reconnaître ta voix en même temps : les autres entendent maintenant ta phrase traduite, lue à voix haute.',
   'call.srFail': 'La reconnaissance vocale ne marche pas sur ce téléphone pendant un appel. Écris tes messages : ils sont traduits et lus à voix haute chez les autres.',
   'call.tapSound': 'Toucher pour le son',
+  'vp.listen': 'Écouter en {lang}',
+  'feed.listen': 'Écouter',
+  'vp.subs': 'Sous-titres',
+  'vp.stop': 'Arrêter',
+  'vp.tr': 'Voix traduite',
+  'vp.orig': 'Voix d’origine',
+  'cr.said': 'Tu parles dans ta vidéo ({n} phrases) : chacun pourra l’écouter traduite dans sa langue.',
   'call.start': 'Démarrer l’appel',
   'call.waiting': 'En attente des autres…',
   'call.connecting': 'Connexion…',
@@ -431,6 +438,13 @@ const EN = {
   'call.trVoice': 'Your phone cannot film and recognize your voice at the same time: the others now hear your sentence translated and read aloud.',
   'call.srFail': 'Speech recognition does not work on this phone during a call. Type your messages: they are translated and read aloud for the others.',
   'call.tapSound': 'Tap for sound',
+  'vp.listen': 'Listen in {lang}',
+  'feed.listen': 'Listen',
+  'vp.subs': 'Subtitles',
+  'vp.stop': 'Stop',
+  'vp.tr': 'Translated voice',
+  'vp.orig': 'Original voice',
+  'cr.said': 'You speak in your video ({n} sentences): everyone can listen to it translated into their own language.',
   'call.start': 'Start the call',
   'call.waiting': 'Waiting for the others…',
   'call.connecting': 'Connecting…',
@@ -540,7 +554,7 @@ export const HINTS = {
   'mt.show': 'Show (reveal the blurred image)', 'mt.next': 'Next (go to the next person)', 'mt.stop': 'Stop (stop searching)',
   'mt.other': 'Only people who speak another language', 'mt.rulesT': 'The rules (of conduct)',
   'call.effects': 'Effects (video filters)', 'call.connecting': 'Connecting… (the call)', 'call.theirCamOff': 'Their camera is turned off',
-  'call.tapSound': 'Tap (the screen) to turn on the sound', 'call.people': '{n} people (in the call)', 'call.whoReport': 'Who do you want to report? (which person)',
+  'call.tapSound': 'Tap (the screen) to turn on the sound', 'vp.listen': 'Listen: {lang} (play the video with its voice translated into this language)', 'vp.subs': 'Subtitles (of the video)', 'feed.listen': 'Listen (to the post read aloud)', 'vp.stop': 'Stop (the video)', 'vp.tr': 'Translated voice (of the video)', 'vp.orig': 'Original voice (of the person in the video)', 'call.people': '{n} people (in the call)', 'call.whoReport': 'Who do you want to report? (which person)',
   'feed.sound': 'Turn on the sound (of the video)',
   'cam.open': 'Camera (take a photo)', 'cam.stickers': 'Stickers (emoji to put on the photo)', 'cam.retake': 'Retake (take the photo again)',
   'cam.next': 'Next (next step)', 'cam.flip': 'Switch camera (front or back)',
@@ -562,6 +576,13 @@ export const HINTS_LANG = {
   ka: { 'pf.following': 'Subscriptions (accounts I follow)', 'pf.followed': 'Subscribed (I follow this account)', 'st.hands': 'Microphone always on', 'rm.handsShort': 'Microphone always on' },
   kk: { 'pf.following': 'Subscriptions (accounts I follow)', 'pf.followed': 'Subscribed (I follow this account)' },
   nl: { 'feed.join': 'Join the live chat' },
+  ar: { 'vp.listen': 'Listen in the {lang} language' },
+};
+// Traductions corrigées à la main (la traduction automatique se trompait) : gen-i18n les remet à chaque fois.
+export const FIXED = {
+  ar: { 'vp.listen': 'استمع باللغة {lang}' },
+  de: { 'vp.listen': 'Auf {lang} anhören', 'feed.listen': 'Anhören' },
+  ja: { 'feed.listen': '聞く' },
 };
 const SAME = new Set(['g.ok']); // gardés tels quels dans toutes les langues
 const KEEP = [['Unisson', '{9}']];

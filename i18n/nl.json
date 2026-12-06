@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -317,4 +317,11 @@
 "call.trVoice":"Je telefoon kan niet tegelijkertijd je stem filmen en herkennen: de anderen horen nu je zin vertaald en voorlezen.",
 "call.srFail":"Spraakherkenning werkt niet op deze telefoon tijdens een gesprek. Typ uw berichten: ze worden vertaald en voorgelezen voor de anderen.",
 "call.tapSound":"Tik op om het geluid in te schakelen",
-"call.waiting":"Wachten op de anderen..."}
+"call.waiting":"Wachten op de anderen...",
+"vp.subs":"Ondertiteling",
+"vp.stop":"Stop",
+"vp.tr":"Vertaalde stem",
+"vp.orig":"Originele stem",
+"cr.said":"Jij spreekt in je video ({n} zinnen): iedereen kan ernaar luisteren, vertaald in zijn eigen taal.",
+"feed.listen":"Luister",
+"vp.listen":"Luister: {lang}"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -317,4 +317,11 @@
 "call.trVoice":"Jou foon kan nie terselfdertyd jou stem verfilm en herken nie: die ander hoor nou jou sin vertaal en voorgelees.",
 "call.srFail":"Spraakherkenning werk nie op hierdie foon tydens 'n oproep nie. Tik jou boodskappe: hulle word vertaal en voorgelees vir die ander.",
 "call.tapSound":"Tik om die klank aan te skakel",
-"call.waiting":"Wag vir die ander..."}
+"call.waiting":"Wag vir die ander...",
+"vp.subs":"Onderskrifte",
+"vp.stop":"Stop",
+"vp.tr":"Vertaalde stem",
+"vp.orig":"Oorspronklike stem",
+"cr.said":"Jy praat in jou video ({n} sinne): almal kan daarna luister wat in hul eie taal vertaal is.",
+"feed.listen":"Luister",
+"vp.listen":"Luister: {lang}"}

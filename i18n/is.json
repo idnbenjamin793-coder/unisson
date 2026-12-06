@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -317,4 +317,11 @@
 "call.trVoice":"Síminn þinn getur ekki kvikmyndað og þekkt rödd þína á sama tíma: hinir heyra nú setninguna þína þýdda og lesna upp.",
 "call.srFail":"Talgreining virkar ekki í þessum síma meðan á símtali stendur. Sláðu inn skilaboðin þín: þau eru þýdd og lesin upp fyrir hina.",
 "call.tapSound":"Pikkaðu á til að kveikja á hljóðinu",
-"call.waiting":"Bíð eftir hinum…"}
+"call.waiting":"Bíð eftir hinum…",
+"vp.subs":"Textar",
+"vp.stop":"Stöðva",
+"vp.tr":"Þýdd rödd",
+"vp.orig":"Upprunaleg rödd",
+"cr.said":"Þú talar í myndbandinu þínu ({n} setningar): allir geta hlustað á það þýtt á sitt eigið tungumál.",
+"feed.listen":"Hlustaðu",
+"vp.listen":"Hlustaðu: {lang}"}

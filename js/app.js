@@ -224,7 +224,7 @@ let cleanup = [];
 const trail = [location.hash || '#'];
 let pendingRoom = null;
 function render() {
-  closeSheet(); closeStory();
+  closeSheet(); closeStory(); talkStop(); capStop();
   cleanup.forEach(f => f()); cleanup = [];
   TRQ.clear();
   const h = decodeURIComponent(location.hash.slice(1));
@@ -320,7 +320,7 @@ function storyRing(user) { return STORIES.some(s => s.by === user) ? (S.seen[use
 function storiesBar() {
   return `<div class="stories" role="list">
     <a class="st" href="#create" role="listitem">${avatar(meP(), 62)}<b class="add">+</b><span>${esc(t('feed.yourStory'))}</span></a>
-    ${STORIES.map((s, i) => { if (isBlocked(s.by)) return ''; const a = person(s.by); return `<button class="st" data-act="story" data-i="${i}" role="listitem">${avatar(a, 62, storyRing(s.by) + (s.live ? ' live' : ''))}${s.live ? `<b class="lv">${esc(t('feed.live'))}</b>` : ''}<span>${esc(s.by)}</span></button>`; }).join('')}
+    ${STORIES.map((s, i) => { if (isBlocked(s.by)) return ''; const a = person(s.by); return `<button class="st" data-act="story" data-i="${i}" role="listitem">${avatar(a, 62, storyRing(s.by) + (s.live ? ' live' : ''))}${s.live ? `<b class="lv">${esc(t('feed.live'))}</b>` : `<b class="stl" title="${esc(ll(a.lang))}">${lc(a.lang)}</b>`}<span>${esc(s.by)}</span></button>`; }).join('')}
   </div>`;
 }
 function duoCard() {
@@ -334,26 +334,29 @@ function duoCard() {
 const ratio = p => p.w && p.h ? `${Math.max(0.8, Math.min(1.91, p.w / p.h)).toFixed(3)}` : '1';
 const vidURL = new Map();
 const postVid = p => { if (!vidURL.has(p.id)) vidURL.set(p.id, URL.createObjectURL(p.video)); return vidURL.get(p.id); };
-const postMedia = p => p.video
-  ? `<video src="${postVid(p)}" poster="${esc(p.img)}" muted loop playsinline autoplay preload="metadata"></video><button class="ib sm vsound" data-act="vsound" aria-label="${esc(t('feed.sound'))}">${icon('mute')}</button>`
+const postMedia = p => p.video || p.vid
+  ? `<video src="${esc(p.video ? postVid(p) : p.vid)}" poster="${esc(p.img)}" muted loop playsinline autoplay preload="metadata"></video>${p.speech?.length
+    ? `<div class="talkbar">${talkBarHTML(p)}</div><div class="tsub" hidden></div>`
+    : `<button class="ib sm vsound" data-act="vsound" aria-label="${esc(t('feed.sound'))}">${icon('mute')}</button>`}`
   : `<img src="${esc(p.img)}" alt="" loading="lazy" class="${esc(p.filter || '')}">`;
 function postHTML(p) {
   const a = person(p.by), liked = !!S.likes[p.id], saved = !!S.saved[p.id];
   const likes = (p.likes || 0) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext');
-  return `<article class="post" id="post-${esc(p.id)}">
-    <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 34, storyRing(p.by))}<span><b>${esc(p.by)}</b>${p.place ? `<small dir="auto">${esc(p.place)}</small>` : ''}</span></a>
-      <span class="lc" title="${esc(ll(a.lang))}">${lc(a.lang)}</span>${p.mine ? `<button class="ib" data-act="postmenu" data-id="${esc(p.id)}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</header>
-    <div class="pimg" data-act="dbl" data-id="${esc(p.id)}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
+  const lang = p.lang || a.lang, other = !sameLang(lang, S.me.lang), id = esc(p.id);
+  return `<article class="post" id="post-${id}">
+    <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36, storyRing(p.by))}<span><b>${esc(p.by)}</b>${p.place ? `<small dir="auto">${esc(p.place)}</small>` : ''}</span></a>
+      <span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</header>
+    <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
     <div class="pa">
-      <button class="ib ${liked ? 'liked' : ''}" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="♥">${icon('heart')}</button>
-      <button class="ib" data-act="comments" data-id="${esc(p.id)}" aria-label="${esc(t('cm.title'))}">${icon('chat')}</button>
-      <button class="ib" data-act="sharepost" data-id="${esc(p.id)}" aria-label="${esc(t('feed.share'))}">${icon('send')}</button>
+      <button class="pbtn ${liked ? 'liked' : ''}" data-act="like" data-id="${id}" aria-pressed="${liked}" aria-label="${esc(t('feed.likes', { n: fmtN(likes) }))}">${icon('heart')}<b class="likes">${fmtN(likes)}</b></button>
+      <button class="pbtn" data-act="comments" data-id="${id}" aria-label="${esc(t('cm.title'))}">${icon('chat')}${n ? `<b>${fmtN(n)}</b>` : ''}</button>
+      <button class="pbtn" data-act="sharepost" data-id="${id}" aria-label="${esc(t('feed.share'))}">${icon('send')}</button>
       <span class="sp"></span>
-      <button class="ib ${saved ? 'saved' : ''}" data-act="save" data-id="${esc(p.id)}" aria-pressed="${saved}" aria-label="${esc(t('feed.save'))}">${icon('bookmark')}</button>
+      ${p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span>${esc(t('feed.listen'))}</span></button>` : ''}
+      <button class="pbtn ${saved ? 'saved' : ''}" data-act="save" data-id="${id}" aria-pressed="${saved}" aria-label="${esc(t('feed.save'))}">${icon('bookmark')}</button>
     </div>
-    <div class="pb"><b class="likes">${esc(t('feed.likes', { n: fmtN(likes) }))}</b>
+    <div class="pb">
       ${p.text ? `<p class="cap"><a href="#u/${esc(p.by)}"><b>${esc(p.by)}</b></a> ${c.body}</p>${c.note}` : ''}
-      ${n ? `<button class="more" data-act="comments" data-id="${esc(p.id)}">${esc(t('feed.comments', { n }))}</button>` : ''}
       <time>${esc(ago(p.ts))}</time></div>
   </article>`;
 }
@@ -365,16 +368,112 @@ function feed() {
       <a class="ib" href="#create" aria-label="${esc(t('cr.title'))}">${icon('plus')}</a>
       <a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('send')}</a></header>`,
     body: storiesBar() + duoCard() + posts.map(postHTML).join('') + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
+    cls: 'feedv',
   });
 }
 function postPage(id) {
   const p = findPost(id);
   if (!p) return feed();
-  shell({ head: topBar(esc(p.by), { back: true }), body: postHTML(p) });
+  shell({ head: topBar(esc(p.by), { back: true }), body: postHTML(p), cls: 'feedv' });
 }
 function refreshPost(id) {
   const el = $('#post-' + CSS.escape(id)), p = findPost(id);
   if (el && p) { el.outerHTML = postHTML(p); hydrate($('#post-' + CSS.escape(id))); }
+}
+
+/* ---------- Vidéos qui parlent ---------- */
+// Ce que dit la personne (écrit pendant qu'elle filmait, avec le moment) est lu dans ma langue, au bon moment.
+// Si la traduction dure plus longtemps que la phrase d'origine, la vidéo attend la voix. « Voix d'origine » : sa
+// langue à elle. Ses propres vidéos ont leur vrai son (baissé pendant la traduction) ; celles de démo n'en ont pas.
+let TALK = null;
+const langName = code => { try { return new Intl.DisplayNames([uiLang()], { type: 'language' }).of(String(code).split('-')[0]); } catch { return lc(code); } };
+const postLang = p => p.lang || person(p.by).lang;
+function talkBarHTML(p, k = null) {
+  const lang = postLang(p), same = sameLang(lang, S.me.lang), id = esc(p.id);
+  if (!k) return `<button class="talkb" data-act="talk" data-id="${id}">${icon(same ? 'chat' : 'translate')}<span>${esc(same ? t('vp.subs') : t('vp.listen', { lang: langName(S.me.lang) }))}</span></button>`;
+  return `<button class="talkb on" data-act="talk" data-id="${id}" aria-label="${esc(t('vp.stop'))}">${icon('pause')}</button>`
+    + (same ? '' : `<button class="talkb" data-act="talkmode" data-id="${id}">${icon(k.mode === 'tr' ? 'translate' : 'volume')}<span>${esc(t(k.mode === 'tr' ? 'vp.tr' : 'vp.orig'))} · ${lc(k.mode === 'tr' ? S.me.lang : lang)}</span></button>`);
+}
+async function talkStart(id) {
+  if (TALK?.id === id) return talkStop();
+  talkStop(); capStop();
+  const p = findPost(id), box = $(`#post-${CSS.escape(id)} .pimg`), v = box && $('video', box);
+  if (!p?.speech?.length || !v) return;
+  speaker.unlock(); speaker.stop(); speaker.rate = S.set.rate;
+  const lang = postLang(p), same = sameLang(lang, S.me.lang);
+  const k = TALK = { id, p, box, v, lang, same, mode: same ? 'orig' : 'tr', next: 0, busy: false, lines: p.speech.map(([at, text]) => ({ at, text })) };
+  if (!same) for (const l of k.lines) {
+    l.trp = translate(l.text, lang, S.me.lang).then(x => polish(x, S.me.lang) || l.text, () => l.text).then(x => { l.tr = x; if (TALK === k && k.cur === l) talkSub(k); return x; });
+  }
+  box.classList.add('talking'); talkUI(k);
+  if (!same) await k.lines[0].trp; // la première phrase est prête avant de lancer la vidéo
+  if (TALK !== k) return;
+  v.loop = false; v.currentTime = 0; v.volume = 1;
+  v.muted = !p.video;
+  v.onended = () => { if (TALK !== k) return; if (k.busy) k.endAfter = true; else talkStop(); };
+  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  k.iv = setInterval(() => talkTick(k), 100);
+}
+// démo : la voix est toujours lue ; ma vidéo : seule la traduction est lue (sa vraie voix est dans le son)
+const talkReads = k => !k.p.video || k.mode === 'tr';
+function talkTick(k) {
+  if (TALK !== k) return;
+  const due = k.lines[k.next];
+  if (!due || k.v.currentTime < due.at) return;
+  if (k.busy) { if (!k.v.paused) { k.v.pause(); k.held = true; } return; } // la phrase d'avant se dit encore : on attend
+  k.next++;
+  talkLine(k, due);
+}
+async function talkLine(k, l) {
+  k.cur = l; talkSub(k);
+  if (!talkReads(k)) return;
+  k.busy = true;
+  const text = k.mode === 'tr' ? (l.tr ?? await l.trp) : l.text;
+  if (TALK !== k) return;
+  if (k.p.video) k.v.volume = 0.15;
+  await speaker.say(text, k.mode === 'tr' ? S.me.lang : k.lang, k.p.by);
+  if (TALK !== k) return;
+  k.busy = false; k.v.volume = 1;
+  if (k.endAfter) return talkStop();
+  if (k.held) { k.held = false; k.v.play().catch(() => {}); }
+}
+function talkSub(k) {
+  const el = $('.tsub', k.box), l = k.cur; if (!el || !l) return;
+  const tr = k.mode === 'tr', main = tr ? (l.tr ?? l.text) : l.text;
+  el.hidden = false;
+  el.innerHTML = `<b dir="auto">${esc(main)}</b>${tr && S.set.orig && l.tr && l.tr !== l.text ? `<small dir="auto">${esc(l.text)}</small>` : ''}`;
+}
+function talkUI(k, off = false) { const bar = $('.talkbar', k.box); if (bar) bar.innerHTML = talkBarHTML(k.p, off ? null : k); }
+function talkStop() {
+  const k = TALK; if (!k) return;
+  TALK = null; clearInterval(k.iv); speaker.stop();
+  const v = k.v; v.onended = null; v.loop = true; v.muted = true; v.volume = 1;
+  if (v.isConnected) v.play().catch(() => {});
+  k.box.classList.remove('talking');
+  const s = $('.tsub', k.box); if (s) { s.hidden = true; s.innerHTML = ''; }
+  talkUI(k, true);
+}
+function talkMode(id) {
+  const k = TALK; if (!k || k.id !== id || k.same) return;
+  k.mode = k.mode === 'tr' ? 'orig' : 'tr';
+  speaker.stop(); // la phrase en cours s'arrête ; la suivante est dans l'autre voix
+  talkUI(k); talkSub(k);
+}
+
+// « Écouter » sur une publication : sa légende lue dans ma langue, avec la voix de la personne.
+let capOn = null;
+function capStop() { if (capOn) { capOn.classList.toggle('on', false); capOn = null; speaker.stop(); } }
+async function readCap(el) {
+  const was = capOn; capOn = null; speaker.stop();
+  for (const b of $$('.pbtn.hear.on')) b.classList.toggle('on', false);
+  if (was === el) return;
+  const p = findPost(el.dataset.id); if (!p?.text) return;
+  talkStop(); speaker.unlock(); speaker.rate = S.set.rate;
+  capOn = el; el.classList.add('on');
+  const lang = postLang(p), same = sameLang(lang, S.me.lang);
+  const text = same ? p.text : polish(await translate(p.text, lang, S.me.lang).catch(() => p.text), S.me.lang) || p.text;
+  if (capOn === el) await speaker.say(text, same ? lang : S.me.lang, p.by);
+  if (capOn === el) { capOn = null; el.classList.toggle('on', false); }
 }
 
 /* ---------- Stories ---------- */
@@ -560,6 +659,7 @@ function create() {
     nav: false,
     body: CR.img
       ? `<div class="crimg" style="aspect-ratio:${ratio(CR)}">${CR.video ? `<video src="${CR.vurl}" autoplay loop muted playsinline></video>` : `<img src="${CR.img}" alt="" class="${CR.filter}">`}</div>
+         ${CR.video && CR.said?.length ? `<p class="hint pad said">${icon('translate')} ${esc(t('cr.said', { n: CR.said.length }))}</p>` : ''}
          ${CR.video ? '' : `<div class="filters">${FILTERS.map((f, i) => `<button class="${f === CR.filter ? 'on' : ''}" data-act="filter" data-f="${f}"><img src="${CR.img}" alt="" class="${f}"><span>${esc(t('cr.f' + i))}</span></button>`).join('')}</div>`}
          <div class="pad stack"><textarea class="field" id="cap" rows="3" maxlength="1000" placeholder="${esc(t('cr.caption'))}" dir="auto">${esc(CR.text || '')}</textarea>
          <input class="field" id="place" maxlength="60" placeholder="${esc(t('cr.place'))}" value="${esc(CR.place || '')}" dir="auto">
@@ -866,7 +966,7 @@ function bindStickers(canvas, fx) {
 // appuyer = photo ; maintenir = vidéo (30 s au plus)
 function bindShutter() {
   const b = $('#shutter'); if (!b) return;
-  let hold = null, rec = null;
+  let hold = null, rec = null, said = null;
   b.addEventListener('pointerdown', e => {
     if (!CAM?.fx || CAM.shot) return;
     e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* rien */ }
@@ -876,6 +976,7 @@ function bindShutter() {
       const c = CAM, tracks = [...c.fx.captureStream(30).getVideoTracks(), ...(c.stream?.getAudioTracks() || [])];
       b.classList.add('rec'); b.style.setProperty('--p', 0);
       rec = recorder(new MediaStream(tracks), 'video', { maxMs: 30000, onTick: ms => b.style.setProperty('--p', Math.min(1, ms / 30000)), onAuto: () => finish() });
+      said = startSaid();
     }, 320);
   });
   const finish = async () => {
@@ -883,12 +984,27 @@ function bindShutter() {
     if (!rec) return;
     const r = rec; rec = null; b.classList.remove('rec');
     const { blob, ms } = await r.stop();
+    const words = await said?.stop(); said = null;
     if (ms < 500 || !blob.size) return;
-    camPreview({ blob, kind: 'vid', ms });
+    camPreview({ blob, kind: 'vid', ms, said: words?.length ? words : undefined });
   };
   b.addEventListener('pointerup', finish); b.addEventListener('pointercancel', finish);
   b.addEventListener('contextmenu', e => e.preventDefault());
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); CAM?.fx?.photo().then(blob => blob && camPreview({ blob, kind: 'img' })); } });
+}
+// Pendant qu'on filme, ce qu'on dit est écrit, avec le moment : les autres pourront écouter la vidéo dans leur
+// langue. Pas sur iPhone : la reconnaissance vocale y couperait le son de la vidéo.
+function startSaid() {
+  if (!canListen || IOS) return null;
+  const t0 = Date.now(), out = []; let at = 0;
+  const L = new Listener({
+    lang: S.me.lang, commitMs: 800,
+    onPartial: txt => { if (txt && !at) at = Date.now(); },
+    onFinal: txt => { const x = polish(txt, S.me.lang); if (x) out.push([Math.max(0, Math.round(((at || Date.now() - 1200) - t0) / 100) / 10), x]); at = 0; },
+    onError: () => {},
+  });
+  L.start();
+  return { stop: async () => { L.flush(); L.stop(); await sleep(700); return out.slice(0, 40); } };
 }
 async function camPreview(shot) {
   const c = CAM; if (!c) return;
@@ -917,7 +1033,7 @@ async function camUse() {
   // pour une publication : on passe à la légende
   if (s.kind === 'vid') {
     const v = await videoInfo(s.blob);
-    CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: s.blob, vurl: '', w: v.w || s.w, h: v.h || s.h, filter: '' };
+    CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: s.blob, vurl: '', w: v.w || s.w, h: v.h || s.h, filter: '', said: s.said };
   } else {
     const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(s.blob); });
     CR = { ...(CR || {}), img: data, video: null, vurl: '', w: s.w, h: s.h, filter: '' };
@@ -2011,6 +2127,7 @@ const ACT = {
     const text = $('#cap').value.trim(), place = $('#place').value.trim();
     const p = { id: 'm' + Date.now().toString(36), mine: true, by: S.me.user, img: CR.img, w: CR.w, h: CR.h, filter: CR.video ? '' : CR.filter, text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
     if (CR.video) p.video = CR.video;
+    if (CR.video && CR.said?.length) p.speech = CR.said;
     try { await idb.put(p); } catch { /* reste en mémoire */ }
     MY.unshift(p); CR = null; toast(t('cr.done'));
     location.hash = '#home';
@@ -2105,6 +2222,9 @@ const ACT = {
   callend: () => { endCall(); if (trail.length > 1) history.back(); else location.hash = '#live'; },
   vcinvite: el => invite('#vc/' + el.dataset.id),
   sound: () => unmuteRemote(),
+  talk: el => talkStart(el.dataset.id),
+  readcap: el => readCap(el),
+  talkmode: el => talkMode(el.dataset.id),
   unveil: () => { const c = CALL; if (!c) return; c.veil = false; clearTimeout(c.veilT); remoteUI(); },
   callreport: () => callReport(),
   cmic: () => {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEYS, HINTS, toMT, fromMT, _dicts } from '../js/i18n.js';
+import { KEYS, HINTS, FIXED, toMT, fromMT, _dicts } from '../js/i18n.js';
 import { LANGS } from '../js/voice.js';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'i18n');
@@ -15,6 +15,7 @@ test('français et anglais complets, mêmes variables', () => {
   assert.deepEqual(Object.keys(EN).sort(), Object.keys(FR).sort());
   for (const k of KEYS) assert.equal(vars(EN[k]), vars(FR[k]), k);
   for (const k of Object.keys(HINTS)) { assert.ok(KEYS.includes(k), 'indice pour une clé inconnue : ' + k); assert.equal(vars(HINTS[k]), vars(EN[k]), 'variables de l’indice ' + k); }
+  for (const [l, m] of Object.entries(FIXED)) for (const k of Object.keys(m)) { assert.ok(KEYS.includes(k), 'correction pour une clé inconnue : ' + k); assert.equal(vars(m[k]), vars(EN[k]), 'variables de la correction ' + l + ' ' + k); }
 });
 
 test('préparation pour la traduction automatique', () => {

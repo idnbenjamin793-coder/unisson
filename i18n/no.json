@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telefonen din kan ikke filme og gjenkjenne stemmen din samtidig: de andre hører nå setningen din oversatt og lest opp.",
 "call.srFail":"Talegjenkjenning fungerer ikke på denne telefonen under en samtale. Skriv inn meldingene dine: de blir oversatt og lest opp for de andre.",
 "call.tapSound":"Trykk på for å slå på lyden",
-"call.waiting":"Venter på de andre..."}
+"call.waiting":"Venter på de andre...",
+"vp.subs":"Undertekster",
+"vp.stop":"Stopp",
+"vp.tr":"Oversatt stemme",
+"vp.orig":"Original stemme",
+"cr.said":"Du snakker i videoen din ({n} setninger): alle kan lytte til den oversatt til sitt eget språk.",
+"feed.listen":"Lytt",
+"vp.listen":"Lytt: {lang}"}

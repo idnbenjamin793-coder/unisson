@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -317,4 +317,11 @@
 "call.trVoice":"Zure telefonoak ezin du zure ahotsa filmatu eta ezagutu aldi berean: besteek orain entzuten dute zure esaldia itzulita eta ozen irakurtzen.",
 "call.srFail":"Ahots-ezagutzak ez du funtzionatzen telefono honetan dei batean zehar. Idatzi zure mezuak: besteentzat itzuli eta ozen irakurtzen dira.",
 "call.tapSound":"Ukitu soinua aktibatzeko",
-"call.waiting":"Besteen zain..."}
+"call.waiting":"Besteen zain...",
+"vp.subs":"Azpitituluak",
+"vp.stop":"Gelditu",
+"vp.tr":"Itzulitako ahotsa",
+"vp.orig":"Jatorrizko ahotsa",
+"cr.said":"Zure bideoan hitz egiten duzu ({n} esaldi): bakoitzak bere hizkuntzara itzulita entzun dezake.",
+"feed.listen":"Entzun",
+"vp.listen":"Entzun: {lang}"}

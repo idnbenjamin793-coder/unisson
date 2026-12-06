@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -317,4 +317,11 @@
 "call.trVoice":"Vaš telefon ne more hkrati snemati in prepoznati vašega glasu: drugi zdaj slišijo preveden vaš stavek in ga preberejo na glas.",
 "call.srFail":"Med klicem na tem telefonu ne deluje prepoznavanje govora. Vnesite svoja sporočila: prevedena so in prebrana na glas za druge.",
 "call.tapSound":"Tapnite , da vklopite zvok",
-"call.waiting":"Čakanje na druge …"}
+"call.waiting":"Čakanje na druge …",
+"vp.subs":"Podnapisi",
+"vp.stop":"Stop",
+"vp.tr":"Preveden glas",
+"vp.orig":"Izvirni glas",
+"cr.said":"V svojem videoposnetku govorite ({n} stavkov): vsi ga lahko poslušajo prevedenega v svoj jezik.",
+"feed.listen":"Poslušaj",
+"vp.listen":"Poslušajte: {lang}"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -317,4 +317,11 @@
 "call.trVoice":"Ifoni yakho ayikwazi ukwenza ifilimu futhi ibone izwi lakho ngesikhathi esifanayo: abanye manje bezwa umusho wakho uhunyushwa futhi ufundwa phezulu.",
 "call.srFail":"Ukuqashelwa kwenkulumo akusebenzi kule foni ngesikhathi socingo. Thayipha imilayezo yakho: iyahunyushwa futhi ifundelwe abanye.",
 "call.tapSound":"Thinta ukuze uvule umsindo",
-"call.waiting":"Ilinde abanye..."}
+"call.waiting":"Ilinde abanye...",
+"vp.subs":"Imibhalo engezansi",
+"vp.stop":"Misa",
+"vp.tr":"Izwi elihunyushiwe",
+"vp.orig":"Izwi loqobo",
+"cr.said":"Ukhuluma kuvidiyo yakho ({n} imisho): wonke umuntu angayilalela ihunyushelwa olimini lwakhe.",
+"feed.listen":"Lalela",
+"vp.listen":"Lalela: {lang}"}

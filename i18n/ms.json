@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telefon anda tidak boleh merakam dan mengecam suara anda pada masa yang sama: yang lain kini mendengar ayat anda diterjemahkan dan membaca dengan kuat.",
 "call.srFail":"Pengecaman pertuturan tidak berfungsi pada telefon ini semasa panggilan. Taipkan mesej anda: ia diterjemahkan dan dibaca dengan kuat untuk yang lain.",
 "call.tapSound":"Ketik untuk menghidupkan bunyi",
-"call.waiting":"Menunggu yang lain…"}
+"call.waiting":"Menunggu yang lain…",
+"vp.subs":"Sari kata",
+"vp.stop":"Hentikan",
+"vp.tr":"Suara yang diterjemahkan",
+"vp.orig":"Suara asal",
+"cr.said":"Anda bercakap dalam video anda ({n} ayat): semua orang boleh mendengarnya diterjemahkan ke dalam bahasa mereka sendiri.",
+"feed.listen":"Dengar",
+"vp.listen":"Dengar: {lang}"}

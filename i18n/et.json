@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -317,4 +317,11 @@
 "call.trVoice":"Teie telefon ei suuda samal ajal teie häält filmida ja ära tunda: teised kuulevad nüüd teie lauset tõlgituna ja ette loetuna.",
 "call.srFail":"Kõnetuvastus ei tööta selles telefonis kõne ajal. Sisestage oma sõnumid: need tõlgitakse ja loetakse teistele ette.",
 "call.tapSound":"Heli sisselülitamiseks puudutage .",
-"call.waiting":"Ootame teisi…"}
+"call.waiting":"Ootame teisi…",
+"vp.subs":"Subtiitrid",
+"vp.stop":"Peatage",
+"vp.tr":"Tõlgitud hääl",
+"vp.orig":"Algne hääl",
+"cr.said":"Räägite oma videos ({n} lauset): igaüks saab kuulata seda oma keelde tõlgituna.",
+"feed.listen":"Kuulake",
+"vp.listen":"Kuulake: {lang}"}

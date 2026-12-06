@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telefonul dvs. nu poate filma și recunoaște vocea dvs. în același timp: ceilalți acum vă aud propoziția tradusă și citită cu voce tare.",
 "call.srFail":"Recunoașterea vorbirii nu funcționează pe acest telefon în timpul unui apel. Introduceți mesajele dvs.: sunt traduse și citite cu voce tare pentru ceilalți.",
 "call.tapSound":"Atingeți pentru a activa sunetul",
-"call.waiting":"In asteptarea celorlalti..."}
+"call.waiting":"In asteptarea celorlalti...",
+"vp.subs":"Subtitrări",
+"vp.stop":"Opriți",
+"vp.tr":"Vocea tradusă",
+"vp.orig":"Vocea originală",
+"cr.said":"Vorbești în videoclipul tău ({n} propoziții): toată lumea îl poate asculta tradus în propria limbă.",
+"feed.listen":"Ascultă",
+"vp.listen":"Ascultați: {lang}"}

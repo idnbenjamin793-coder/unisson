@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -317,4 +317,11 @@
 "call.trVoice":"El teu telèfon no pot filmar i reconèixer la teva veu al mateix temps: els altres ara escolten la teva frase traduïda i llegida en veu alta.",
 "call.srFail":"El reconeixement de veu no funciona en aquest telèfon durant una trucada. Escriu els teus missatges: es tradueixen i es llegeixen en veu alta per als altres.",
 "call.tapSound":"Toqueu per activar el so",
-"call.waiting":"Esperant els altres..."}
+"call.waiting":"Esperant els altres...",
+"vp.subs":"Subtítols",
+"vp.stop":"Atura",
+"vp.tr":"Veu traduïda",
+"vp.orig":"Veu original",
+"cr.said":"Parles al teu vídeo ({n} frases): tothom el pot escoltar traduït al seu idioma.",
+"feed.listen":"Escolta",
+"vp.listen":"Escolta: {lang}"}

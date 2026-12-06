@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGS } from '../js/voice.js';
-import { KEYS, toMT, fromMT, _dicts } from '../js/i18n.js';
+import { KEYS, toMT, fromMT, _dicts, FIXED } from '../js/i18n.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'i18n');
@@ -86,6 +86,7 @@ for (const tl of targets) {
     if (!r.why) d[t.j.k] = r.v; else bad.push(`${t.j.k} (${t.why}) : ${t.first}`);
     await sleep(250);
   }
+  for (const [k, v] of Object.entries(FIXED[lc] || FIXED[tl] || {})) if (!onlyKeys || onlyKeys.includes(k)) d[k] = v;
   for (const k of Object.keys(d)) if (k !== '_v' && !KEYS.includes(k)) delete d[k];
   fs.writeFileSync(file, JSON.stringify(d, null, 0).replace(/","/g, '",\n"') + '\n', 'utf8');
   rep[tl] = `${tl}: ${Object.keys(d).length - 1}/${KEYS.length}` + (bad.length ? '\n   ' + bad.join('\n   ') : '');

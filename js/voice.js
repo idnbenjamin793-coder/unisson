@@ -423,14 +423,18 @@ export class Listener {
   // steadyMs : plus tôt encore, on prévient (onSteady) pour que les autres préparent la traduction.
   // persist : ne jamais abandonner (appel, salon) : sur certains téléphones, un simple silence coupe la
   // reconnaissance au bout d'une seconde ; on espace alors les essais au lieu de s'arrêter pour de bon.
-  constructor({ lang, onPartial, onFinal, onSteady, onState, onError, commitMs = 750, steadyMs = 350, persist = false } = {}) {
+  // Une phrase longue part encore plus tôt (longMs) : on parle par morceaux de pensée, l'autre entend le début
+  // pendant qu'on continue.
+  constructor({ lang, onPartial, onFinal, onSteady, onState, onError, commitMs = 600, steadyMs = 250, longMs = 450, persist = false } = {}) {
     const nop = () => {};
-    Object.assign(this, { lang, commitMs, steadyMs, persist, onPartial: onPartial || nop, onFinal: onFinal || nop, onSteady: onSteady || nop, onState: onState || nop, onError: onError || nop });
+    Object.assign(this, { lang, commitMs, steadyMs, longMs, persist, onPartial: onPartial || nop, onFinal: onFinal || nop, onSteady: onSteady || nop, onState: onState || nop, onError: onError || nop });
     this.want = false; this.paused = false; this.rec = null; this.fails = 0; this.last = { text: '', at: 0 }; this.shown = '';
   }
   get state() { return !this.want ? 'off' : this.paused ? 'paused' : 'listening'; }
   start() { if (!SR) return this.onError('unsupported'); this.want = true; this.paused = false; this.fails = 0; this._go(); this.onState(this.state); }
   stop() { this.want = false; this._halt(); this.onState(this.state); }
+  // envoie tout de suite le texte provisoire (fin d'un enregistrement)
+  flush() { if (this.rec) this._commit(this.rec); }
   pause() { if (this.paused) return; this.paused = true; this._halt(); this.onState(this.state); }
   resume() { if (!this.paused) return; this.paused = false; if (this.want) this._go(); this.onState(this.state); }
   _go() {
@@ -484,7 +488,8 @@ export class Listener {
     this.shown = txt; this._clear();
     if (!txt || !this.commitMs || this.rec !== r) return;
     this.tSteady = setTimeout(() => { if (this.rec === r && this.shown === txt) this.onSteady(txt); }, this.steadyMs);
-    this.tCommit = setTimeout(() => this._commit(r), this.commitMs);
+    const wait = countUnits(txt, this.lang) >= (CHAR_LANGS.has(BASE_OF(this.lang)) ? 20 : 10) ? Math.min(this.longMs, this.commitMs) : this.commitMs;
+    this.tCommit = setTimeout(() => this._commit(r), wait);
   }
   _commit(r) {
     if (this.rec !== r) return;

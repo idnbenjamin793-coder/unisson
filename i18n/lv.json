@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -317,4 +317,11 @@
 "call.trVoice":"Jūsu tālrunis nevar vienlaikus filmēt un atpazīt jūsu balsi: citi tagad dzird jūsu teikumu tulkotu un nolasītu skaļi.",
 "call.srFail":"Sarunas laikā šajā tālrunī runas atpazīšana nedarbojas. Ierakstiet savus ziņojumus: tie tiek tulkoti un lasīti skaļi citiem.",
 "call.tapSound":"Pieskarieties , lai ieslēgtu skaņu",
-"call.waiting":"Gaidam pārējos…"}
+"call.waiting":"Gaidam pārējos…",
+"vp.subs":"Subtitri",
+"vp.stop":"Pārtraukt",
+"vp.tr":"Tulkota balss",
+"vp.orig":"Oriģinālā balss",
+"cr.said":"Jūs runājat savā videoklipā ({n} teikumi): ikviens var klausīties to tulkotu savā valodā.",
+"feed.listen":"Klausieties",
+"vp.listen":"Klausīties: {lang}"}

@@ -113,6 +113,24 @@ async function onboard(page, name, langCode, query) {
     await A.click('#post-p43 .pimg'); await A.click('#post-p43 .pimg');
     await sleep(300);
     ok(await A.$eval('#post-p43 [data-act=like]', e => e.classList.contains('liked')), 'double-tap sur la photo = j’aime');
+    // vidéo qui parle : Yuki (japonais) écoutée en français, phrase par phrase au fil de la vidéo
+    await A.evaluate(() => { window.__spoken = []; });
+    await A.$eval('#post-p82', e => e.scrollIntoView({ block: 'center' }));
+    ok(/fran/i.test(await A.$eval('#post-p82 .talkb', e => e.textContent).catch(() => '')), 'vidéo de Yuki : bouton « Écouter en français »');
+    await A.$eval('#post-p82 .talkb', e => e.click());
+    await A.waitForFunction(() => window.__spoken.length >= 2, { timeout: 15000 }).catch(() => {});
+    const vs = await A.evaluate(() => window.__spoken.map(x => x.lang + ' ' + x.text));
+    ok(vs.length >= 2 && vs.every(x => /^fr/i.test(x)) && /^\S+ [A-ZÀ-Ý]/.test(vs[0]), 'sa vidéo se dit en français, au fil de l’image : « ' + vs.map(x => x.slice(6)).join(' / ') + ' »');
+    ok(await A.$eval('#post-p82 .tsub', e => !e.hidden && e.textContent.length > 3), 'avec les sous-titres sur la vidéo');
+    await A.$eval('#post-p82 .talkb.on', e => e.click());
+    ok(await A.$eval('#post-p82 .tsub', e => e.hidden) && !await A.$('#post-p82 .talkb.on'), 'et s’arrête d’un geste');
+    // « Écouter » sur une photo : la légende de Jake (anglais) lue en français
+    await A.evaluate(() => { window.__spoken = []; });
+    await A.$eval('#post-p43 [data-act=readcap]', e => e.click());
+    await A.waitForFunction(() => window.__spoken.length > 0, { timeout: 10000 }).catch(() => {});
+    const capS = await A.evaluate(() => window.__spoken[0] || {});
+    ok(/^fr/i.test(capS.lang || '') && /pont|Brooklyn|New York/i.test(capS.text || ''), '« Écouter » lit la légende de Jake en français : « ' + (capS.text || '') + ' »');
+    ok(await A.evaluate(() => getComputedStyle(document.querySelector('#post-p43 .ctext')).position) === 'static', 'les légendes sont bien dans la publication');
     // commentaires
     await A.click('#post-p43 [data-act=comments]');
     await A.waitForSelector('.cmf input');
@@ -237,16 +255,19 @@ async function onboard(page, name, langCode, query) {
     await A.waitForFunction(() => { const c = document.querySelector('#camstage canvas'); return c && c.width !== 720; }, { timeout: 10000 }).catch(() => {});
     const sb = await (await A.$('#shutter')).boundingBox();
     await A.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2); await A.mouse.down();
-    await sleep(2200);
+    await sleep(600); await A.evaluate(() => window.__speak('Coucou tout le monde je suis à Paris'));
+    await sleep(800);
     ok(await A.$eval('#shutter', e => e.classList.contains('rec')), 'maintenir = on filme');
     await A.mouse.up();
     await A.waitForSelector('.camprev video', { timeout: 8000 }).catch(() => {});
     ok(!!await A.$('.camprev video'), 'aperçu de la vidéo filmée');
     await click(A, '[data-act=camuse]');
     await A.waitForSelector('#cap', { timeout: 8000 });
+    ok(/1/.test(await A.$eval('.said', e => e.textContent).catch(() => '')), 'ce que je dis en filmant est écrit (pour être traduit à l’oral)');
     await A.type('#cap', 'Ma première vidéo');
     await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(600);
     ok(await A.$eval('.post', e => !!e.querySelector('video')), 'la vidéo est publiée dans le fil');
+    ok(await A.$eval('.post', e => !!e.querySelector('.talkb')), 'et elle a son bouton de voix / sous-titres');
     await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.post'); await sleep(800);
     ok(await A.$eval('.post', e => { const v = e.querySelector('video'); return !!v && v.readyState >= 1; }), 'elle se lit encore après rechargement');
     await A.goto(URL0 + '#cam/jake.nyc'); await A.waitForSelector('#shutter');

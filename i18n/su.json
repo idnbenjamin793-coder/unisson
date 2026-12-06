@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telepon anjeun teu tiasa ngarekam sareng ngenalkeun sora anjeun dina waktos anu sami: anu sanés ayeuna ngadangu kalimat anjeun ditarjamahkeun sareng dibaca kalayan tarik.",
 "call.srFail":"Pangenal ucapan teu tiasa dianggo dina telepon ieu nalika nelepon. Ketik pesen anjeun: aranjeunna ditarjamahkeun sareng dibaca nyaring pikeun anu sanés.",
 "call.tapSound":"Ketok pikeun ngaktipkeun sora",
-"call.waiting":"Nungguan batur…"}
+"call.waiting":"Nungguan batur…",
+"vp.subs":"Subtitle",
+"vp.stop":"Eureun",
+"vp.tr":"Sora ditarjamahkeun",
+"vp.orig":"Sora asli",
+"cr.said":"Anjeun nyarios dina pidéo anjeun ({n} kalimat): sadayana tiasa ngadangukeun éta ditarjamahkeun kana basa sorangan.",
+"feed.listen":"Dengekeun",
+"vp.listen":"Dangukeun: {lang}"}

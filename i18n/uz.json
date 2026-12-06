@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -317,4 +317,11 @@
 "call.trVoice":"Telefoningiz bir vaqtning o'zida ovozingizni tasvirga ololmaydi va tanimaydi: endi boshqalar sizning gapingizni tarjima qilganini eshitadilar va ovoz chiqarib o'qiydilar.",
 "call.srFail":"Qo'ng'iroq paytida bu telefonda nutqni aniqlash ishlamaydi. Xabarlaringizni yozing: ular tarjima qilinadi va boshqalar uchun ovoz chiqarib o'qiladi.",
 "call.tapSound":"Ovozni yoqish uchun ga teging",
-"call.waiting":"Qolganlarni kutish..."}
+"call.waiting":"Qolganlarni kutish...",
+"vp.subs":"Subtitrlar",
+"vp.stop":"To'xtatish",
+"vp.tr":"Tarjima qilingan ovoz",
+"vp.orig":"Asl ovoz",
+"cr.said":"Videongizda gapirasiz ({n} ta jumla): hamma uni oʻz tiliga tarjima qilingan holda tinglashi mumkin.",
+"feed.listen":"Tinglang",
+"vp.listen":"Tinglang: {lang}"}

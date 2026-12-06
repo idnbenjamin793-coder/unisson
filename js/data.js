@@ -16,17 +16,19 @@ export const PEOPLE = {
 };
 
 const H = 3600e3;
+// vid + speech : vidéo qui parle. speech = [seconde, phrase dite dans la langue de la personne] : chacun l'entend
+// traduite dans sa langue, au bon moment (la vidéo attend la voix si la traduction est plus longue).
 export const POSTS = [
   { id: 'p43', by: 'jake.nyc', img: 'img/p43.jpg', place: 'Brooklyn, New York', ago: 2 * H, likes: 1243,
     text: 'Brooklyn Bridge at night never gets old. Who is visiting New York this winter?',
     comments: [['yuki_tokyo', 'ニューヨーク、いつか行ってみたい！'], ['carlos.mx', '¡Qué fotón, hermano!'], ['camille.lyon', 'Magnifique, j’y étais l’an dernier !']] },
-  { id: 'p82', by: 'yuki_tokyo', img: 'img/p82.jpg', place: '目黒川, 東京', ago: 5 * H, likes: 3410,
+  { id: 'p82', by: 'yuki_tokyo', img: 'img/p82.jpg', vid: 'vid/p82.mp4', speech: [[0.4, 'みなさん、こんにちは！今、目黒川に来ています。'], [3.6, '見てください、桜が満開です。'], [6.6, '夜はライトアップされて、もっときれいなんですよ。']], place: '目黒川, 東京', ago: 5 * H, likes: 3410,
     text: '今年も桜の季節がやってきた。毎年この瞬間が一番好き。',
     comments: [['jake.nyc', 'Beautiful! I need to see this in person someday.'], ['lena.berlin', 'Wunderschön!']] },
-  { id: 'p158', by: 'carlos.mx', img: 'img/p158.jpg', place: 'Foro Sol, CDMX', ago: 9 * H, likes: 876,
+  { id: 'p158', by: 'carlos.mx', img: 'img/p158.jpg', vid: 'vid/p158.mp4', speech: [[0.4, '¡Qué onda! Aquí en el Foro Sol, el concierto acaba de terminar.'], [4.2, 'Había como sesenta mil personas cantando al mismo tiempo.'], [7.8, 'Ya casi no tengo voz, jaja.']], place: 'Foro Sol, CDMX', ago: 9 * H, likes: 876,
     text: '¡Qué noche! El concierto estuvo increíble, todavía no tengo voz de tanto cantar.',
     comments: [['ana.rio', 'Que energia! Queria estar aí.'], ['minjun.seoul', '와 분위기 미쳤다!']] },
-  { id: 'p184', by: 'amira.cairo', img: 'img/p184.jpg', place: 'الصحراء البيضاء، مصر', ago: 14 * H, likes: 2104,
+  { id: 'p184', by: 'amira.cairo', img: 'img/p184.jpg', vid: 'vid/p184.mp4', speech: [[0.4, 'مرحباً! أنا الآن في الصحراء البيضاء.'], [3.6, 'هذه الصخور شكّلتها الرياح عبر آلاف السنين.'], [7.0, 'وعند الغروب، لا شيء يشبه هذا الهدوء.']], place: 'الصحراء البيضاء، مصر', ago: 14 * H, likes: 2104,
     text: 'غروب الشمس في الصحراء… لا شيء يشبه هذا الهدوء.',
     comments: [['noa.tlv', 'איזה שקט, מדהים'], ['wei.shanghai', '太美了！']] },
   { id: 'p108', by: 'noa.tlv', img: 'img/p108.jpg', place: 'חוף גורדון, תל אביב', ago: 20 * H, likes: 1530,
@@ -41,7 +43,7 @@ export const POSTS = [
   { id: 'p116', by: 'wei.shanghai', img: 'img/p116.jpg', place: 'Toscana, Italia', ago: 40 * H, likes: 1777,
     text: '第一次来托斯卡纳，每一条路都像一幅画。',
     comments: [['giulia.roma', 'Benvenuto in Italia! Devi assaggiare la ribollita.']] },
-  { id: 'p179', by: 'ana.rio', img: 'img/p179.jpg', place: 'Arpoador, Rio de Janeiro', ago: 52 * H, likes: 2330,
+  { id: 'p179', by: 'ana.rio', img: 'img/p179.jpg', vid: 'vid/p179.mp4', speech: [[0.4, 'Oi, gente! Fim de tarde no Arpoador.'], [3.4, 'O mar está agitado hoje, mas olha essa vista.'], [6.8, 'Se vierem ao Rio, não percam o pôr do sol daqui!']], place: 'Arpoador, Rio de Janeiro', ago: 52 * H, likes: 2330,
     text: 'Mar agitado hoje, mas a vista compensa tudo.',
     comments: [['carlos.mx', '¡Brutal esa vista!'], ['yuki_tokyo', '海がきれい！']] },
   { id: 'p75', by: 'giulia.roma', img: 'img/p75.jpg', place: 'Frascati, Lazio', ago: 60 * H, likes: 958,

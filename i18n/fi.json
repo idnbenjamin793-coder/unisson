@@ -1,4 +1,4 @@
-{"_v":"20261206T0948-319",
+{"_v":"20261206T1111-326",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -317,4 +317,11 @@
 "call.trVoice":"Puhelimesi ei voi kuvata ja tunnistaa ääntäsi samanaikaisesti: muut kuulevat nyt lauseesi käännettynä ja luettavan ääneen.",
 "call.srFail":"Puheentunnistus ei toimi tässä puhelimessa puhelun aikana. Kirjoita viestisi: ne käännetään ja luetaan ääneen muille.",
 "call.tapSound":"Ota ääni käyttöön napauttamalla .",
-"call.waiting":"Muita odotellessa…"}
+"call.waiting":"Muita odotellessa…",
+"vp.subs":"Tekstitykset",
+"vp.stop":"Pysäytä",
+"vp.tr":"Käännetty ääni",
+"vp.orig":"Alkuperäinen ääni",
+"cr.said":"Puhut videossasi ({n} lausetta): jokainen voi kuunnella sen käännettynä omalle kielelleen.",
+"feed.listen":"Kuuntele",
+"vp.listen":"Kuuntele: {lang}"}
