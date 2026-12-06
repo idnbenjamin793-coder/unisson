@@ -17,6 +17,13 @@ const sameLang = (a, b) => tlOf(a) === tlOf(b);
 const ll = (code, inline) => langLabel(code, uiLang(), inline);
 const lc = code => String(code).split('-')[0].toUpperCase();
 const fmtN = n => new Intl.NumberFormat(uiLang(), n >= 10000 ? { notation: 'compact' } : {}).format(n);
+function agoShort(ts) {
+  const s = (Date.now() - ts) / 1000, f = new Intl.RelativeTimeFormat(uiLang(), { numeric: 'auto', style: 'short' });
+  if (s < 60) return f.format(0, 'second');
+  if (s < 3600) return f.format(-Math.round(s / 60), 'minute');
+  if (s < 86400) return f.format(-Math.round(s / 3600), 'hour');
+  return f.format(-Math.round(s / 86400), 'day');
+}
 function ago(ts) {
   const s = (Date.now() - ts) / 1000, f = new Intl.RelativeTimeFormat(uiLang(), { numeric: 'auto' });
   if (s < 60) return f.format(0, 'second');
@@ -174,6 +181,7 @@ function hydrate(root = document) {
     const src = el.dataset.tx, to = el.dataset.to; el.removeAttribute('data-tx');
     translate(src, 'en-US', to).then(out => { el.textContent = out; }, () => {});
   }
+  hydrateImages(root);
 }
 const say2 = code => greet(code) ? esc(greet(code)) : `<span data-tx="Hi, how are you?" data-to="${esc(code)}">Hi, how are you?</span>`;
 
@@ -199,21 +207,78 @@ function setMyLang(code) {
 }
 
 /* ---------- Coquille ---------- */
+let lastPage = '';
 function shell({ head = '', body = '', nav = true, cls = '' }) {
+  const page = location.hash.split('/').slice(0, 2).join('/'), fresh = page !== lastPage;
+  lastPage = page;
   app.className = cls;
-  app.innerHTML = `${head}<main id="main">${body}</main>${nav ? navBar() : ''}`;
+  app.innerHTML = `${head}<main id="main" class="${fresh ? 'enter' : ''}">${body}</main>${nav ? navBar() : ''}`;
   hydrate(app);
+  if (fresh) reveal(app);
 }
+/* ---------- Mouvement ---------- */
+// Les éléments arrivent en glissant quand ils entrent à l'écran (en cascade au chargement de la page).
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RV = !CALM && 'IntersectionObserver' in window ? new IntersectionObserver(list => {
+  for (const e of list) if (e.isIntersecting) { e.target.classList.add('in'); RV.unobserve(e.target); }
+}, { rootMargin: '0px 0px -6% 0px' }) : null;
+function reveal(root) {
+  if (!RV) return;
+  const born = performance.now(); let k = 0;
+  for (const el of $$('main .post, main .grid a, main .st, main .row, main .composer, main .duo, main .pauth, main .pconv .cm, main .prof > *, main .drop', root)) {
+    el.classList.add('rv');
+    el.style.setProperty('--rvd', Math.min(k++, 8) * 55 + 'ms');
+    RV.observe(el);
+  }
+  setTimeout(() => { for (const el of $$('.rv:not(.in)', root)) el.style.removeProperty('--rvd'); }, 700 + Math.max(0, born - performance.now()));
+}
+// Images : un reflet animé pendant le chargement, puis l'image apparaît en fondu. La carte prend la couleur de sa photo.
+const LOADED = new Set(), AMB = new Map();
+function ambient(src, img, post) {
+  if (!post) return;
+  let c = AMB.get(src);
+  if (!c) {
+    try {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 6;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 6, 6);
+      const d = g.getImageData(0, 0, 6, 6).data; let r = 0, gr = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; }
+      const n = d.length / 4; c = `rgb(${r / n | 0} ${gr / n | 0} ${b / n | 0})`; AMB.set(src, c);
+    } catch { return; }
+  }
+  post.style.setProperty('--amb', c);
+}
+function imgReady(im) { im.classList.add('ld'); LOADED.add(im.getAttribute('src')); ambient(im.getAttribute('src'), im, im.closest('.post')); }
+function hydrateImages(root) {
+  for (const im of $$('.pimg img, .grid img', root)) {
+    if (im.classList.contains('ld') || (im.complete && im.naturalWidth)) imgReady(im);
+    else { im.addEventListener('load', () => imgReady(im), { once: true }); im.addEventListener('error', () => im.classList.add('ld'), { once: true }); }
+  }
+  for (const v of $$('.pimg video[poster]', root)) {
+    const src = v.getAttribute('poster'), post = v.closest('.post');
+    if (AMB.has(src)) { ambient(src, null, post); continue; }
+    const i = new Image(); i.onload = () => ambient(src, i, post); i.src = src;
+  }
+}
+// En descendant dans le fil, la barre du haut s'efface ; elle revient dès qu'on remonte.
+let lastY = 0;
+addEventListener('scroll', () => {
+  const y = scrollY, b = document.body.classList;
+  if (y > lastY + 4 && y > 140) b.add('hidehead'); else if (y < lastY - 4 || y < 140) b.remove('hidehead');
+  lastY = y;
+}, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
   return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', u: 'explore', create: 'home' })[a] || 'home';
 }
 // Dock : les onglets dans une barre flottante (seul l'onglet ouvert montre son nom), et la Rencontre
 // (vidéo au hasard, traduite) à part, en gros bouton à droite. Les messages sont en haut du fil.
+let lastTab = '';
 function navBar() {
-  const cur = tabOf(location.hash.slice(1));
+  const cur = tabOf(location.hash.slice(1)), moved = cur !== lastTab;
+  lastTab = cur;
   const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}">${ic}<span>${esc(label)}</span></a>`;
-  return `<nav class="nav"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${it('live', icon('waves'), t('nav.live'))}${it('me', avatar(meP(), 26), t('nav.me'))}</div>`
+  return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${it('live', icon('waves'), t('nav.live'))}${it('me', avatar(meP(), 26), t('nav.me'))}</div>`
     + `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''} title="${esc(t('nav.meet'))}"><span class="livebtn">${icon('shuffle')}</span><span class="lvl">${esc(t('nav.meet'))}</span></a></nav>`;
 }
 const topBar = (title, { back = false, right = '' } = {}) =>
@@ -343,29 +408,27 @@ const postMedia = p => p.video || p.vid
   ? `<video src="${esc(p.video ? postVid(p) : p.vid)}" poster="${esc(p.img)}" muted loop playsinline autoplay preload="metadata"></video>${p.speech?.length
     ? `<div class="talkbar">${talkBarHTML(p)}</div><div class="tsub" hidden></div>`
     : `<button class="ib sm vsound" data-act="vsound" aria-label="${esc(t('feed.sound'))}">${icon('mute')}</button>`}`
-  : `<img src="${esc(p.img)}" alt="" loading="lazy" class="${esc(p.filter || '')}">`;
-function postHTML(p) {
+  : `<img src="${esc(p.img)}" alt="" loading="lazy" class="${esc(p.filter || '')}${LOADED.has(p.img) ? ' ld' : ''}">`;
+let justLiked = null; // la publication qu'on vient d'aimer : son cœur éclate une fois
+function postHTML(p, solo = false) {
   const a = person(p.by), liked = !!S.likes[p.id], saved = !!S.saved[p.id];
   const likes = (p.likes || 0) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext');
   const lang = p.lang || a.lang, other = !sameLang(lang, S.me.lang), id = esc(p.id);
   // « Écouter » : la légende lue comme un message vocal (une vidéo qui parle a déjà son bouton sur l'image)
-  const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span>${esc(t('feed.listen'))}</span></button>` : '';
-  return `<article class="post" id="post-${id}">
+  const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${esc(t('feed.listen'))}</span></button>` : '';
+  return `<article class="post${solo ? ' solo' : ''}${justLiked === p.id ? ' justliked' : ''}" id="post-${id}">
     <div class="pfr">
       <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
-      <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 30)}<span><b>${esc(p.by)}</b>${p.place ? `<small dir="auto">${esc(p.place)}</small>` : ''}</span></a></header>
+      <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 30)}<span><b>${esc(p.by)}</b><small dir="auto">${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a></header>
       <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div>
-    </div>
-    ${p.text ? `<div class="say"><p class="cap">${c.body}</p>${hear || c.note ? `<div class="sayf">${hear}${c.note}</div>` : ''}</div>` : ''}
-    <div class="pa">
-      <div class="acts">
+      <div class="pa"><div class="acts">
         <button class="pbtn ${liked ? 'liked' : ''}" data-act="like" data-id="${id}" aria-pressed="${liked}" aria-label="${esc(t('feed.likes', { n: fmtN(likes) }))}">${icon('heart')}<b class="likes">${fmtN(likes)}</b></button>
         <button class="pbtn" data-act="comments" data-id="${id}" aria-label="${esc(t('cm.title'))}">${icon('chat')}${n ? `<b>${fmtN(n)}</b>` : ''}</button>
         <button class="pbtn" data-act="sharepost" data-id="${id}" aria-label="${esc(t('feed.share'))}">${icon('share')}</button>
         <button class="pbtn ${saved ? 'saved' : ''}" data-act="save" data-id="${id}" aria-pressed="${saved}" aria-label="${esc(t('feed.save'))}">${icon('bookmark')}</button>
-      </div>
-      <span class="sp"></span><time>${esc(ago(p.ts))}</time>
+      </div></div>
     </div>
+    ${p.text ? `<div class="say"><p class="cap">${c.body}</p>${hear || c.note ? `<div class="sayf">${hear}${c.note}</div>` : ''}</div>` : ''}
   </article>`;
 }
 function feed() {
@@ -381,11 +444,21 @@ function feed() {
 function postPage(id) {
   const p = findPost(id);
   if (!p) return feed();
-  shell({ head: topBar(esc(p.by), { back: true }), body: postHTML(p), cls: 'feedv' });
+  const a = person(p.by), by = esc(p.by), n = allComments(p).length, mine = p.by === S.me.user;
+  shell({
+    head: `<header class="top float"><button class="ib glass" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button><span class="sp"></span></header>`,
+    nav: false, cls: 'feedv postv',
+    body: `<div class="psbg" style="background-image:url('${esc(p.img)}')" aria-hidden="true"></div>
+      ${postHTML(p, true)}
+      <section class="pauth"><a href="#u/${by}" class="who">${avatar(a, 46)}<span><b>${by}</b><small dir="auto">${esc(a.name)} · ${esc(langSelf(a.lang))} · ${esc(ago(p.ts))}</small></span></a>
+        ${mine ? '' : `<button class="btn ${S.follows[p.by] ? 'soft' : ''}" data-act="follow" data-u="${by}">${esc(t(S.follows[p.by] ? 'pf.followed' : 'pf.follow'))}</button><a class="ib" href="#chat/${by}" aria-label="${esc(t('pf.message'))}" title="${esc(t('pf.message'))}">${icon('chat')}</a>`}</section>
+      <section class="pconv"><h2 class="convt">${icon('chat')}<span>${esc(t('cm.title'))}</span><b id="pcn">${n || ''}</b></h2><div class="cms" id="pcms">${commentRows(p)}</div></section>
+      <form class="cmf pcf" data-form="comment" data-id="${esc(id)}">${avatar(meP(), 32)}<input class="field" name="c" maxlength="500" placeholder="${esc(t('feed.addComment'))}" aria-label="${esc(t('feed.addComment'))}" autocomplete="off" dir="auto" required><button class="tbtn">${esc(t('feed.post'))}</button></form>`,
+  });
 }
 function refreshPost(id) {
   const el = $('#post-' + CSS.escape(id)), p = findPost(id);
-  if (el && p) { el.outerHTML = postHTML(p); hydrate($('#post-' + CSS.escape(id))); }
+  if (el && p) { el.outerHTML = postHTML(p, el.classList.contains('solo')); hydrate($('#post-' + CSS.escape(id))); }
 }
 
 /* ---------- Vidéos qui parlent ---------- */
@@ -525,13 +598,15 @@ function closeStory() {
 }
 
 /* ---------- Commentaires ---------- */
+function commentRows(p) {
+  return allComments(p).map(c => {
+    const a = person(c.by), x = tr(c.text, c.lang || a.lang);
+    return `<div class="cm${c.by === S.me.user ? ' me' : ''}">${avatar(a, 32)}<div><p><a href="#u/${esc(c.by)}"><b>${esc(c.by)}</b></a> ${x.body}</p>${x.note}</div></div>`;
+  }).join('') || `<p class="empty">${esc(t('cm.empty'))}</p>`;
+}
 function commentsSheet(id) {
   const p = findPost(id); if (!p) return;
-  const rows = allComments(p).map(c => {
-    const a = person(c.by), x = tr(c.text, c.lang || a.lang);
-    return `<div class="cm">${avatar(a, 32)}<div><p><a href="#u/${esc(c.by)}"><b>${esc(c.by)}</b></a> ${x.body}</p>${x.note}</div></div>`;
-  }).join('') || `<p class="empty">${esc(t('cm.empty'))}</p>`;
-  const el = sheet(`<h3>${esc(t('cm.title'))}</h3><div class="cms">${rows}</div>
+  const el = sheet(`<h3>${esc(t('cm.title'))}</h3><div class="cms">${commentRows(p)}</div>
     <form class="cmf" data-form="comment" data-id="${esc(id)}">${avatar(meP(), 32)}<input class="field" name="c" maxlength="500" placeholder="${esc(t('feed.addComment'))}" aria-label="${esc(t('feed.addComment'))}" autocomplete="off" dir="auto" required><button class="tbtn">${esc(t('feed.post'))}</button></form>`, { cls: 'tall', onClose: () => refreshPost(id) });
   hydrate(el);
 }
@@ -739,8 +814,9 @@ function messages() {
     body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>` + (list.map(([u, msgs]) => {
       const p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
       const prev = pv ? { body: esc(pv) } : last.me ? { body: `<span dir="auto">${esc(last.text)}</span>` } : tr(last.text, p.lang);
-      return `<a class="row thread" href="#chat/${esc(u)}">${avatar(p, 52, storyRing(u))}<span><b>${esc(p.name)}</b><small class="one">${prev.body} · ${esc(ago(last.ts))}</small></span><span class="lc">${lc(p.lang)}</span></a>`;
+      return `<a class="row thread" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
     }).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`),
+    cls: 'feedv',
   });
 }
 const vbars = seed => { let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Array.from({ length: 22 }, (_, i) => `<i style="--h:${25 + ((h >> (i % 24)) + i * 37) % 70}%"></i>`).join(''); };
@@ -2087,7 +2163,8 @@ function sendCallState(c) {
 let lastTap = { id: null, at: 0 };
 function toggleLike(id, on) {
   S.likes[id] = on === undefined ? !S.likes[id] : on; if (!S.likes[id]) delete S.likes[id];
-  save(); refreshPost(id);
+  justLiked = S.likes[id] ? id : null;
+  save(); refreshPost(id); justLiked = null;
 }
 const ACT = {
   'close-sheet': () => closeSheet(),
@@ -2239,7 +2316,11 @@ const ACT = {
   exlang: el => {
     const l = el.dataset.l;
     for (const b of $$('.lfil .chip')) { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }
-    for (const a of $$('#eg .grid a')) a.hidden = !!l && a.dataset.l !== l;
+    let k = 0;
+    for (const a of $$('#eg .grid a')) {
+      a.hidden = !!l && a.dataset.l !== l;
+      if (!a.hidden && !CALM && a.animate) a.animate([{ opacity: 0, transform: 'translateY(14px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(k++, 10) * 35, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    }
   },
   readcap: el => readCap(el),
   talkmode: el => talkMode(el.dataset.id),
@@ -2307,7 +2388,11 @@ const FORMS = {
   comment: f => {
     const text = f.c.value.trim(), id = f.dataset.id; if (!text) return;
     (S.comments[id] ||= []).push({ by: S.me.user, text, lang: S.me.lang, ts: Date.now() }); save();
-    commentsSheet(id);
+    if (f.closest('.sheet')) return commentsSheet(id);
+    const p = findPost(id), box = $('#pcms'); if (!p || !box) return;
+    box.innerHTML = commentRows(p); hydrate(box); f.reset();
+    $('#pcn').textContent = allComments(p).length; refreshPost(id);
+    box.lastElementChild?.classList.add('new'); box.lastElementChild?.scrollIntoView({ block: 'center', behavior: CALM ? 'auto' : 'smooth' });
   },
   dm: f => {
     const text = f.m.value.trim(), user = f.dataset.u; if (!text) return;

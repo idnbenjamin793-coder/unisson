@@ -139,6 +139,12 @@ async function onboard(page, name, langCode, query) {
     await sleep(400);
     ok((await A.$$eval('.cm', l => l.map(e => e.textContent))).some(x => x.includes('Superbe photo')), 'commentaire ajouté');
     await A.keyboard.press('Escape'); await sleep(400);
+    // l'espace d'une publication : la conversation sous l'image, on y répond directement
+    await A.goto(URL0 + '#post/p43'); await A.waitForSelector('.post.solo'); await sleep(900); await shot(A, '05b-espace');
+    ok((await A.$$('#pcms .cm')).length >= 4 && !!await A.$('.pauth [data-act=follow]'), 'espace de la publication : auteur à suivre + conversation');
+    await A.type('.pcf input', 'Je veux y aller aussi'); await A.keyboard.press('Enter'); await sleep(500);
+    ok(await A.$eval('#pcms .cm.me:last-child', e => /y aller aussi/.test(e.textContent)).catch(() => false) && await A.$eval('#pcn', e => e.textContent) === '5', 'réponse ajoutée à la conversation (5 commentaires)');
+    await A.goto(URL0 + '#home'); await A.waitForSelector('.post');
     // story
     await click(A, '[data-act=story][data-i="1"]'); await sleep(1500); await shot(A, '06-story');
     await A.keyboard.press('Escape');

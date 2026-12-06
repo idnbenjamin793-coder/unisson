@@ -12,7 +12,10 @@ Plus de 80 langues et variantes.
 - **Une mise en page à nous, pas celle d'Instagram** (mêmes fonctions, autre allure) :
   - **Dock** flottant : les onglets dans une barre (seul l'onglet ouvert montre son nom), la Rencontre en gros bouton à part, à droite.
   - **Stories en capsules** : nom + langue de la personne écrite dans sa langue (« 日本語 », « Español »), point rouge si elle est en direct. Puis une barre « Partage un moment… » (photo, caméra).
-  - **Publications** : la personne et le lieu posés sur l'image, la langue en haut à droite (« JA → FR » quand c'est traduit pour toi), la légende dans une **bulle de parole** avec « Écouter » dedans, comme un message vocal ; j'aime, commentaires, partager et enregistrer groupés dans une pastille, avec les compteurs.
+  - **Publications** : la personne, le lieu et l'heure posés sur l'image, la langue en haut à droite (« JA → FR » quand c'est traduit pour toi), j'aime / commentaires / partager / enregistrer dans une pastille **à cheval sur le bord de l'image**, la légende dans une **bulle de parole** avec « Écouter » dedans, comme un message vocal. Chaque carte prend doucement **la couleur de sa photo**.
+  - **L'espace d'une publication** (en touchant une vignette) : l'image en grand sur son propre reflet flou qui bouge lentement, la personne avec « Suivre » et « Message », puis la **conversation** en bulles (les miennes à droite) et un champ pour répondre, collé en bas.
+  - **Messages** : des cartes, avec la langue et l'heure à côté du nom et le dernier message dans une petite bulle.
+  - **Mouvement** : chaque page entre en douceur, les cartes glissent en arrivant à l'écran (en cascade), les images apparaissent en fondu après un reflet de chargement, le cœur éclate quand on aime, l'onglet ouvert s'étire dans le dock, le bouton Rencontre change lentement de couleur, la barre du haut s'efface quand on descend et revient quand on remonte. Tout est coupé si le téléphone demande moins d'animations.
   - **Explorer** en 2 colonnes, avec un **filtre par langue** (Toutes, English, 日本語, Deutsch…).
   - **Profil** : bannière à la couleur de la personne, photo au centre, chiffres en pastilles, publications en 2 colonnes.
   - **Publier** : deux grandes tuiles (photo ou vidéo / caméra à effets), aperçu arrondi, bouton « Partager » en bas.
