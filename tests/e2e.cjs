@@ -20,9 +20,9 @@ function inject(langs) {
   return `(() => {
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
     window.__spoken = [];
-    speechSynthesis.speak = u => { if (u.text.trim()) window.__spoken.push({ text: u.text, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 60); };
+    speechSynthesis.speak = u => { if (u.text.trim()) window.__spoken.push({ text: u.text, lang: u.lang, at: Date.now() }); setTimeout(() => u.onend && u.onend(), 60); };
     HTMLMediaElement.prototype.play = function () {
-      if (String(this.src).includes('translate_tts')) { const u = new URL(this.src); window.__spoken.push({ text: u.searchParams.get('q'), lang: u.searchParams.get('tl'), cloud: true }); setTimeout(() => this.onended && this.onended(), 60); }
+      if (String(this.src).includes('translate_tts')) { const u = new URL(this.src); window.__spoken.push({ text: u.searchParams.get('q'), lang: u.searchParams.get('tl'), cloud: true, at: Date.now() }); setTimeout(() => this.onended && this.onended(), 60); }
       return Promise.resolve();
     };
     class FakeSR { start() { window.__srStarts = (window.__srStarts || 0) + 1; window.__sr = this; setTimeout(() => this.onstart && this.onstart(), 5); }
@@ -34,6 +34,12 @@ function inject(langs) {
       for (let i = 1; i < w.length; i++) { window.__sr.onresult({ resultIndex: 0, results: [mk(w.slice(0, i).join(' '), false)] }); await new Promise(r => setTimeout(r, 120)); }
       window.__sr.onresult({ resultIndex: 0, results: [mk(text, true)] });
     };
+    // Comme un vrai navigateur lent : les mots arrivent, puis rien (pas de « fin de phrase »).
+    window.__speakStall = async text => {
+      const mk = t => { const r = [{ transcript: t }]; r.isFinal = false; return r; };
+      const w = text.split(' ');
+      for (let i = 1; i <= w.length; i++) { window.__lastInterimAt = Date.now(); window.__sr.onresult({ resultIndex: 0, results: [mk(w.slice(0, i).join(' '))] }); await new Promise(r => setTimeout(r, 110)); }
+    };
   })();`;
 }
 
@@ -44,7 +50,7 @@ async function newPage(browser, langs, name) {
   await page.evaluateOnNewDocument(inject(langs));
   page.errors = [];
   page.on('pageerror', e => page.errors.push(name + ': ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load resource/.test(m.text())) page.errors.push(name + ' console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load resource|translate\.googleapis\.com.*CORS/.test(m.text())) page.errors.push(name + ' console: ' + m.text()); });
   return page;
 }
 const shot = (page, n) => page.screenshot({ path: path.join(OUT, n + '.png') });
@@ -174,6 +180,20 @@ async function onboard(page, name, langCode, query) {
     await A.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
     const heardA = await A.evaluate(() => window.__spoken);
     ok(heardA.length > 0 && /^fr/i.test(heardA[0].lang) && /entend|incroyable|parfaitement/i.test(heardA[0].text), 'Jake parle anglais, Benjamin l’entend en français : « ' + (heardA[0]?.text || '') + ' »');
+    // vitesse : le navigateur ne dit jamais « fin de phrase », Unisson envoie quand même après une courte pause
+    await sleep(800);
+    await A.evaluate(() => { window.__spoken = []; });
+    await B.evaluate(() => { window.__spoken = []; });
+    await A.evaluate(() => window.__speakStall("ce soir j'ai la flemme de cuisiner"));
+    await B.waitForFunction(() => window.__spoken.length > 0, { timeout: 10000 }).catch(() => {});
+    const fast = await B.evaluate(() => window.__spoken[0]);
+    const t0 = await A.evaluate(() => window.__lastInterimAt);
+    const delay = fast ? fast.at - t0 : 99999;
+    ok(fast && delay < 2500, `phrase envoyée sans attendre le navigateur : Jake l'entend ${(delay / 1000).toFixed(2)} s après le dernier mot`);
+    ok(fast && /(don't|do not) (really )?(want|feel like)|not in the mood|lazy/i.test(fast.text), 'l’expression « j’ai la flemme » est bien traduite : « ' + (fast?.text || '') + ' »');
+    await sleep(1500);
+    ok(await A.evaluate(() => [...document.querySelectorAll('.bub.mine p')].filter(p => /flemme/.test(p.textContent)).length) === 1, 'la phrase n’est envoyée qu’une fois');
+    ok(await A.evaluate(() => [...document.querySelectorAll('.bub.mine p')].some(p => /^Ce soir j'ai la flemme de cuisiner\.$/.test(p.textContent))), 'majuscule et point ajoutés à la phrase dite');
     // écrit au clavier
     await click(B, '[data-act=kbd]'); await B.type('.kbdf input', 'Where are you from?'); await B.keyboard.press('Enter');
     await A.waitForFunction(() => [...document.querySelectorAll('.bub:not(.mine) p')].some(p => /où|d'où|d’où/i.test(p.textContent)), { timeout: 15000 }).catch(() => {});

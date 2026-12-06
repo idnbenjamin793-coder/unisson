@@ -1,6 +1,6 @@
 // Unisson — l'application.
 import { Bus, Room, normRoom, rid } from './net.js';
-import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf } from './voice.js';
+import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm } from './voice.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS } from './data.js';
 
@@ -668,7 +668,7 @@ class DemoRoom {
     const lines = SCRIPTS[this.user], text = lines[this.i % lines.length];
     this.i = this.i + 1 >= lines.length ? 1 : this.i + 1;
     const steps = 7;
-    for (let k = 1; k <= steps; k++) this.later(() => this.onEvent('part', this.p, text.slice(0, Math.round(text.length * k / steps))), k * 230);
+    for (let k = 1; k <= steps; k++) this.later(() => this.onEvent('part', this.p, text.slice(0, Math.round(text.length * k / steps)), { st: k === steps }), k * 230);
     this.later(() => {
       this.busy = false;
       this.onEvent('part', this.p, '');
@@ -723,13 +723,16 @@ function enterRoom(kind, id) {
   speaker.unlock(); speaker.rate = S.set.rate;
   const key = kind === 'demo' ? 'demo:' + id : 'room:' + normRoom(id);
   R = { key, kind, id: kind === 'demo' ? id : normRoom(id), msgs: [], partials: new Map(), talking: new Set(), chain: Promise.resolve(), queue: 0, micOn: false, holding: false, myPart: '', myPartAt: 0, err: '', kbd: !canListen };
-  const onEvent = (k, p, m) => roomEvent(k, p, m);
+  const onEvent = (k, p, m, x) => roomEvent(k, p, m, x);
   R.room = kind === 'demo' ? new DemoRoom(id, { onEvent }) : new Room(bus, id, roomMe(), { onEvent, validLang });
   R.room.join();
+  warm(S.me.lang);
   if (canListen) {
     R.listener = new Listener({
       lang: S.me.lang,
       onPartial: txt => { if (!R) return; R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
+      // phrase posée : les autres commencent déjà à la traduire
+      onSteady: txt => { if (R) sendPart(txt, true); },
       onFinal: txt => { if (!R) return; R.myPart = ''; R.myPartAt = 0; capsUI(); sendPart(''); if (!isEcho(txt)) sayMine(txt, false); },
       onState: () => micUI(),
       onError: code => {
@@ -763,8 +766,12 @@ function leaveRoom() {
 }
 addEventListener('pagehide', () => { if (R) R.room.leave(); });
 
-function roomEvent(k, p, m) {
+function roomEvent(k, p, m, x) {
   if (!R) return;
+  if (k === 'join' || k === 'part') warm(S.me.lang);
+  // Quelqu'un a marqué une pause : sa phrase est sans doute finie. On la traduit dès maintenant,
+  // pour que la traduction soit prête (en cache) quand la phrase arrive pour de bon.
+  if (k === 'part' && m && x?.st && !sameLang(p.lang, S.me.lang) && !R.room.muted.has(p.id)) translate(polish(m, p.lang), p.lang, S.me.lang).catch(() => {});
   if (k === 'join') {
     sys(t('rm.joined', { name: p.name, lang: ll(p.lang, true) }));
     if (R.kind === 'room') { const r = S.recent.find(x => x.code === R.id); if (r && !r.names.includes(p.name)) { r.names = [...r.names, p.name].slice(-4); save(); } }
@@ -796,7 +803,8 @@ async function speakMsg(m, text) {
   const pause = r.micOn && !S.set.headset;
   if (pause) r.listener?.pause();
   m.speaking = true; r.talking.add(m.p.id); updateMsg(m); peopleUI();
-  speaker.rate = S.set.rate;
+  // du retard à rattraper ? la voix accélère un peu
+  speaker.rate = Math.min(2, S.set.rate * (r.queue > 2 ? 1.25 : r.queue > 1 ? 1.12 : 1));
   await speaker.say(text, S.me.lang, m.p.id);
   r.lastSpoken = { text, at: Date.now() };
   m.speaking = false; r.talking.delete(m.p.id);
@@ -812,16 +820,17 @@ function isEcho(txt) {
   if (!a.length) return false;
   return a.filter(w => b.has(w)).length / a.length >= 0.6;
 }
-function sendPart(txt) {
+function sendPart(txt, steady) {
   if (!R || R.kind === 'demo') return;
   const now = Date.now();
-  if (txt === R.partLast) return;
-  if (txt && now - (R.partAt || 0) < 450) { clearTimeout(R.partTimer); R.partTimer = setTimeout(() => sendPart(R?.myPart || ''), 470); return; }
+  if (txt === R.partLast && !steady) return;
+  if (txt && !steady && now - (R.partAt || 0) < 450) { clearTimeout(R.partTimer); R.partTimer = setTimeout(() => sendPart(R?.myPart || ''), 470); return; }
+  clearTimeout(R.partTimer);
   R.partAt = now; R.partLast = txt;
-  R.room.send({ t: 'part', lang: S.me.lang, text: txt.slice(-300) });
+  R.room.send({ t: 'part', lang: S.me.lang, text: txt.slice(-300), st: steady ? 1 : undefined });
 }
 function sayMine(text, typed) {
-  text = text.trim(); if (!text || !R) return;
+  text = typed ? text.trim() : polish(text, S.me.lang); if (!text || !R) return;
   const m = { kind: 'say', id: rid(), mine: true, text, lang: S.me.lang, others: [] };
   R.msgs.push(m); appendMsg(m);
   R.room.send({ t: 'say', id: m.id, lang: S.me.lang, text, typed: typed || undefined });

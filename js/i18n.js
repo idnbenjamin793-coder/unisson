@@ -1,5 +1,5 @@
 // Unisson — textes de l'interface. Français et anglais écrits à la main ;
-// toutes les autres langues sont traduites automatiquement depuis l'anglais, puis gardées sur l'appareil.
+// les autres langues sont traduites depuis l'anglais et vérifiées à l'avance (i18n/*.json, tools/gen-i18n.mjs).
 import { translateMany, tlOf } from './voice.js';
 
 const FR = {
@@ -137,7 +137,6 @@ const FR = {
   'rm.ready': 'Ton micro va s’allumer. Parle normalement, en {lang}.',
   'rm.people': '{n} dans le salon',
   'rm.typing': 'parle…',
-  'rm.hears': 'Entend :',
   'rm.offline': 'Connexion perdue, reconnexion…',
   'rm.private': 'Salon privé',
   'rm.handsShort': 'Mains libres', 'rm.pttShort': 'Appuyer pour parler',
@@ -280,7 +279,6 @@ const EN = {
   'rm.ready': 'Your microphone will turn on. Speak normally, in {lang}.',
   'rm.people': '{n} in the room',
   'rm.typing': 'speaking…',
-  'rm.hears': 'Hears:',
   'rm.offline': 'Connection lost, reconnecting…',
   'rm.private': 'Private room',
   'rm.handsShort': 'Hands-free', 'rm.pttShort': 'Push to talk',
@@ -289,6 +287,84 @@ const EN = {
 };
 
 export const KEYS = Object.keys(FR);
+
+/* ---------- Traduction automatique de l'interface ----------
+   Les libellés courts sont ambigus pour une machine (« Live » → « Vivir », « Save » → « Ahorrar »,
+   « Close » → « Cerca »). On envoie le sens entre parenthèses, puis on retire la parenthèse traduite.
+   Les {variables} deviennent {0}, {1}… (sinon « {lang} » devient « {idioma} ») et « Unisson » est protégé. */
+export const HINTS = {
+  'nav.home': 'Home (main page of the app)', 'nav.explore': 'Explore (discover new content)', 'nav.live': 'Live (live broadcast)',
+  'nav.msgs': 'Messages (private messages)', 'nav.me': 'Profile (my profile page)',
+  'feed.live': 'LIVE (live broadcast)', 'feed.post': 'Post (publish the comment)', 'feed.join': 'Enter the live chat',
+  'feed.try': 'Try it (test the feature)', 'feed.share': 'Share (the post)', 'feed.save': 'Save (bookmark)', 'feed.saved': 'Saved (bookmarked)',
+  'feed.delete': 'Delete (the post)', 'feed.original': 'See original (the untranslated text)', 'feed.yourStory': 'Your story (photo story)',
+  'cm.title': 'Comments (on the post)', 'ex.people': 'People (user accounts)', 'ex.rooms': 'Rooms (chat rooms)',
+  'cr.title': 'New post (new photo publication)', 'cr.share': 'Share (publish the photo)',
+  'cr.f0': 'Normal (photo filter)', 'cr.f1': 'Bright (photo filter)', 'cr.f2': 'Warm (photo filter with warm colors)', 'cr.f3': 'Cold (photo filter with cold colors)',
+  'cr.f4': 'Black and white (photo filter)', 'cr.f5': 'Retro (photo filter)',
+  'pf.posts': 'posts (number of photos published)', 'pf.followers': 'followers (number of people who follow me)',
+  'pf.following': 'Following (social network: accounts I follow)', 'pf.follow': 'Follow (subscribe to this account)',
+  'pf.followed': 'Following (I already follow this account)', 'pf.message': 'Message (send a private message)',
+  'ed.bio': 'Bio (profile description)', 'ed.save': 'Save (the changes)',
+  'st.hands': 'Hands-free (microphone mode)', 'st.ptt': 'Press and hold to talk', 'st.mode': 'Microphone (how the microphone works)',
+  'ms.title': 'Messages (private messages)', 'lv.title': 'Live (live broadcast)', 'lv.code': 'Chat room code', 'lv.go': 'Enter (the room)',
+  'lv.r.cafe': 'World café (name of a chat room)', 'lv.r.voyage': 'Travelers (name of a chat room)', 'lv.r.foot': 'Football (name of a chat room)',
+  'lv.r.cuisine': 'Cooking (name of a chat room)', 'lv.r.tech': 'Tech and AI (name of a chat room)', 'lv.r.musique': 'Music (name of a chat room)',
+  'lv.r.langues': 'Language exchange (name of a chat room)',
+  'rm.invite': 'Invite (people to the room)', 'rm.code': 'Code (room code)', 'rm.you': 'You (myself, in the list of participants)',
+  'rm.listen': 'Listen (play the audio)', 'rm.voiceOn': 'Sound on', 'rm.handsShort': 'Hands-free (microphone mode)',
+  'rm.pttShort': 'Press and hold to talk',
+  'g.cancel': 'Cancel (the action)', 'g.back': 'Back (previous screen)', 'g.close': 'Close (the window)', 'g.copy': 'Copy (the link)', 'g.send': 'Send (the message)',
+  'ob.next': 'Continue (next step)',
+  // phrases réécrites pour la machine (même sens, moins de pièges : « room » → « chambre d'hôtel », « left » → « gauche »…)
+  'feed.end': 'You have seen all the new posts', 'ex.search': 'Search for people or chat rooms', 'cr.done': 'Your photo is published!',
+  'st.testText': 'Hello! This is how you will hear the others in the chat rooms.', 'lv.create': 'Create a chat room',
+  'lv.recent': 'Your recent chat rooms', 'lv.offline': 'Connecting to the live conversation…', 'lv.r.cuisine': 'Cooking and recipes (name of a chat room)',
+  'rm.hold': 'Press and hold to talk', 'rm.leave': 'Leave the chat room', 'rm.left': '{name} has left the chat room',
+  'rm.start': 'Enter the chat room', 'rm.people': '{n} in the chat room', 'rm.typing': 'is speaking…', 'rm.private': 'Private chat room',
+  'rm.langErr': 'Your browser cannot recognize this spoken language yet. You can type: the others will hear your messages read out loud.',
+  'lv.hero': 'Speak, and they hear you in their language.', 'feed.translating': 'Translation in progress…',
+  'feed.liveNow': '{name} is broadcasting live. Join the conversation, it will be translated for you.',
+  'rm.mute': 'Mute this person', 'lv.join': 'Enter a chat room with a code',
+};
+// Pour certaines langues, une autre formulation (vérifiée par retraduction) : « Following » → « œil » en géorgien...
+export const HINTS_LANG = {
+  ka: { 'pf.following': 'Subscriptions (accounts I follow)', 'pf.followed': 'Subscribed (I follow this account)', 'st.hands': 'Microphone always on', 'rm.handsShort': 'Microphone always on' },
+  kk: { 'pf.following': 'Subscriptions (accounts I follow)', 'pf.followed': 'Subscribed (I follow this account)' },
+  nl: { 'feed.join': 'Join the live chat' },
+};
+const SAME = new Set(['g.ok']); // gardés tels quels dans toutes les langues
+const KEEP = [['Unisson', '{9}']];
+// Texte anglais → texte à envoyer au traducteur ; renvoie aussi les noms des variables.
+export function toMT(k, tl) {
+  let s = HINTS_LANG[tl]?.[k] || HINTS[k] || EN[k];
+  if (SAME.has(k)) s = '{8}';
+  const names = [...new Set((EN[k].match(/\{\w+\}/g) || []))];
+  names.forEach((n, i) => { s = s.split(n).join('{' + i + '}'); });
+  for (const [w, tok] of KEEP) s = s.split(w).join(tok);
+  return { s, names };
+}
+// Résultat du traducteur → texte affichable, ou null s'il est abîmé.
+export function fromMT(k, out, names, lang = 'en') {
+  if (SAME.has(k)) return EN[k];
+  let s = String(out || '').replace(/[｛]/g, '{').replace(/[｝]/g, '}').replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))
+    .replace(/\{\s*(\d)\s*\}/g, '{$1}');
+  if (HINTS[k] || HINTS_LANG[lang]?.[k]) {
+    const whole = s.trim().match(/^[(（]([^()（）]+)[)）][.。]?$/); // tout entre parenthèses : on garde le texte
+    s = whole ? whole[1] : s.replace(/\s*[(（][^()（）]*[)）]\s*/g, ' ').replace(/[()（）]/g, '');
+  }
+  s = s.replace(/\s+/g, ' ').trim();
+  for (const [w, tok] of KEEP) s = s.split(tok).join(w);
+  for (let i = 0; i < names.length; i++) {
+    if (s.split('{' + i + '}').length !== 2) return null; // variable perdue ou en double
+    s = s.replace('{' + i + '}', names[i]);
+  }
+  if (!s || /\{\d\}/.test(s)) return null;
+  // majuscule au début si l'anglais en a une
+  if (lang !== 'ka' && /^\p{Lu}/u.test(EN[k]) && /^\p{Ll}/u.test(s)) { try { s = s.charAt(0).toLocaleUpperCase(lang) + s.slice(1); } catch { s = s.charAt(0).toUpperCase() + s.slice(1); } }
+  return s;
+}
+
 let dict = FR, ui = 'fr', auto = false;
 export const uiLang = () => ui;
 export const isAutoUi = () => auto;
@@ -298,30 +374,36 @@ export function t(k, vars) {
   return s;
 }
 
-// Choisit la langue de l'interface. onReady est rappelé quand une traduction automatique arrive.
+// Choisit la langue de l'interface. onReady est rappelé quand la traduction arrive.
+// 1) la copie gardée sur l'appareil, tout de suite ; 2) le fichier vérifié i18n/<langue>.json
+// (préparé avec tools/gen-i18n.mjs) ; 3) en dernier recours, traduction automatique sur place.
 export function setUiLang(code, onReady) {
   const base = code.split('-')[0];
   ui = code; auto = false;
   if (base === 'fr') { dict = FR; return; }
   dict = EN;
   if (base === 'en') return;
-  const tl = tlOf(code), key = 'un.ui.' + tl + '.' + KEYS.length;
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || 'null');
-    if (saved) { dict = { ...EN, ...saved }; auto = true; return; }
-  } catch { /* on retraduit */ }
-  const want = code;
-  translateMany(KEYS.map(k => EN[k]), 'en-US', code).then(list => {
-    const out = {};
-    KEYS.forEach((k, i) => {
-      const v = list[i];
-      const ph = EN[k].match(/\{\w+\}/g) || [];
-      if (v && ph.every(p => v.includes(p))) out[k] = v;
-    });
-    try { localStorage.setItem(key, JSON.stringify(out)); } catch { /* quota */ }
+  const tl = tlOf(code), key = 'un.ui2.' + tl, want = code;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch { saved = null; }
+  if (saved?.d) { dict = { ...EN, ...saved.d }; auto = true; }
+  const apply = (d, v) => {
+    try { localStorage.setItem(key, JSON.stringify({ v, d })); } catch { /* quota */ }
     if (ui !== want) return;
-    dict = { ...EN, ...out }; auto = true;
+    dict = { ...EN, ...d }; auto = true;
     onReady?.();
-  }).catch(() => { /* l'anglais reste */ });
+  };
+  fetch(new URL('../i18n/' + tl + '.json', import.meta.url))
+    .then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then(j => { const { _v, ...d } = j; if (!saved || saved.v !== _v) apply(d, _v); })
+    .catch(() => {
+      if (saved?.d) return;
+      const jobs = KEYS.map(k => toMT(k, tl));
+      translateMany(jobs.map(j => j.s), 'en-US', code).then(list => {
+        const out = {};
+        KEYS.forEach((k, i) => { const v = fromMT(k, list[i], jobs[i].names, code); if (v) out[k] = v; });
+        apply(out, 'auto');
+      }).catch(() => { /* l'anglais reste */ });
+    });
 }
 export const _dicts = { FR, EN };

@@ -1,4 +1,5 @@
 // Unisson — la voix : langues, reconnaissance vocale, traduction, lecture à voix haute.
+import { plain } from './idioms.js';
 
 /* ---------- Langues ----------
    [code de reconnaissance/lecture (BCP-47), code Google Traduction, nom dans la langue] */
@@ -69,12 +70,92 @@ export function langLabel(code, ui, inline = false) {
   return out;
 }
 
+/* ---------- Mise au propre de la phrase dite ----------
+   La reconnaissance vocale rend souvent un texte sans majuscule ni ponctuation. Une question sans « ? »
+   est traduite comme une affirmation : on remet la ponctuation, et le point d'interrogation quand la
+   phrase commence clairement comme une question. */
+const QUESTION = {
+  en: [
+    /^(who|why|whose|which)\b/i,
+    /^(what|how)\b(?!\s+(a|an|nice|beautiful|great|cool|amazing|lovely|wonderful|awful|terrible|sad|funny|strange|weird|kind|cute|sweet|crazy)\b)/i,
+    /^(when|where)('s|\s+(do|does|did|is|are|was|were|can|could|would|will|should|have|has|shall)\b)/i,
+    /^(do|don't|have|haven't)\s+(i|you|we|they)\b/i,
+    /^(does|did|doesn't|didn't|has|hasn't|had)\s+(i|you|we|they|he|she|it|there|anyone|anybody|someone|somebody|everyone|your|his|her|their|my|our|the)\b/i,
+    /^(is|are|was|were|am|can|could|would|will|should|shall|may|might|isn't|aren't|wasn't|weren't|won't|wouldn't|can't|couldn't|shouldn't)\s+(i|you|we|they|he|she|it|there|this|that|these|those|your|my|his|her|our|their|the|a|an|anyone|anybody|someone|somebody|everyone)\b/i,
+    /,?\s+(right|isn't it|aren't you|don't you|didn't you|won't you|okay)$/i,
+  ],
+  fr: [
+    /^(est-ce|qu'est-ce|pourquoi|combien|lequel|laquelle|lesquels|lesquelles)(?![\p{L}])/iu,
+    /^(quel|quelle|quels|quelles)(?![\p{L}])(?!\s+(beau|belle|beaux|belles|chance|bonheur|horreur|dommage|plaisir|joie|bonne|bon|surprise|idiot|idiote|honte|galère|journée|soirée|merveille))/iu,
+    /^(comment|où|qui)\s+(est|es|sont|va|vas|vont|tu|vous|on|il|elle|ils|elles|ça|c'est|t'|s'|j'|je|peux|peut|faire|dire|aller|savoir|veux|veut|avez|as|a)(?![\p{L}])/iu,
+    /^quand\s+(est-ce|tu|vous|on|est|es|seras|sera|viens|vient|venez|pars|part|partez|arrive|arrives|arrivez|commence|finit)(?![\p{L}])/iu,
+    /^\p{L}+-(t-)?(tu|vous|il|elle|on|ils|elles|je|nous)(?![\p{L}])/iu,
+    /(,|\s)\s*(non|hein|n'est-ce pas|ou quoi|ou pas|tu crois|t'es sûr)$/iu,
+    /^((salut|coucou|bonjour|hey|yo|wesh)[ ,]+)?(ça va|ça roule|quoi de neuf)$/iu,
+  ],
+  es: [
+    /^(por qué|cómo|dónde|adónde|cuándo|cuál|cuáles|cuánto|cuánta|cuántos|cuántas|quién|quiénes)(?![\p{L}])/iu,
+    /^qué\s+(es|son|tal|hora|haces|hiciste|pasa|pasó|quieres|piensas|opinas|te|me|le|vas|va|vamos|significa|tienes|dices)(?![\p{L}])/iu,
+    /,\s*(verdad|no|vale)$/iu,
+  ],
+  de: [
+    /^(wer|wo|wohin|woher|wann|warum|wieso|weshalb|welche|welcher|welches|wem|wen|wessen)(?![\p{L}])/iu,
+    /^was(?!\s+für\s+ein)(?![\p{L}])/iu,
+    /^wie(?!\s+(schön|toll|cool|geil|süß|nett|lustig|traurig|blöd|schade))(?![\p{L}])/iu,
+    /^(hast|hat|habt|haben|bist|ist|sind|seid|kannst|kann|können|könnt|willst|will|wollen|möchtest|möchten|magst|mag|gehst|geht|kommst|kommt|machst|macht|weißt|weiß|wisst|darf|darfst|soll|sollen|sollte|würdest|würde|wäre|hättest|gibt|gibst)\s+(du|ihr|sie|er|es|man|wir|ich|das|der|die|den|dem|jemand|ihnen)(?![\p{L}])/iu,
+    /,?\s+(oder|ne|nicht wahr|gell|oder nicht)$/iu,
+  ],
+  it: [
+    /^(cosa|che cosa|chi|dove|quando|quale|quali|quanto|quanta|quanti|quante|perché non)(?![\p{L}])/iu,
+    /^come\s+(stai|state|sta|va|ti chiami|si chiama|mai|è|sei|hai|vuoi|si dice|si fa)(?![\p{L}])/iu,
+    /,\s*(vero|no|giusto)$/iu,
+  ],
+  pt: [
+    /^(o que|quem|onde|aonde|qual|quais|quantos|quantas|quanto|quanta|por que|por quê)(?![\p{L}])/iu,
+    /^como\s+(vai|vais|está|estás|foi|é|você|se chama|assim|que)(?![\p{L}])/iu,
+    /^quando\s+(você|vai|vem|é|foi|a gente)(?![\p{L}])/iu,
+    /,\s*(né|não é|certo|tá)$/iu,
+    /^((oi|olá|e aí|eaí)[ ,]+)?tudo (bem|bom|certo|joia)$/iu,
+  ],
+  ru: [
+    /^(кто|где|куда|откуда|почему|зачем|какой|какая|какое|какие|сколько|чей|чья|чьё|что)(?![\p{L}])/iu,
+    /^как(?!\s+(здорово|круто|хорошо|прекрасно|жаль|красиво|классно))(?![\p{L}])/iu,
+    /^\p{L}+\s+ли(?![\p{L}])/iu,
+    /,\s*(да|правда|нет|ведь)$/iu,
+  ],
+  ar: [/^(كيف|ماذا|لماذا|متى|أين|وين|هل|شو|ليش|كم|ايش|إيش|فين|ازاي|إزاي|امتى|ليه|مين)/u],
+  he: [/^(מה|מי|איפה|למה|מתי|איך|האם|לאן|מאיפה)(?![\p{L}])/u],
+  hi: [/(^|\s)(क्या|कहाँ|कहां|कब|क्यों|कैसे|कैसा|कैसी|कौन|कितना|कितने|कितनी)(?=\s|$)/u],
+  ja: [/(か|かな|かい|だっけ)$/u],
+  zh: [/(吗|呢|么)$/u, /(为什么|怎么|什么(?![都也])|哪里|哪儿|多少)/u],
+  ko: [/(까|니|냐|나요)$/u, /^(뭐|어디|언제|왜|누구|어떻게|얼마)/u],
+  tr: [/\s(mi|mı|mu|mü)(\p{L}*)$/iu, /^(nasıl\p{L}*|nerede\p{L}*|neden|niye|kaç\p{L}*|hangi\p{L}*|ne|kim)(?![\p{L}])/iu],
+};
+QUESTION.yue = QUESTION.zh;
+const BASE_OF = c => String(c || '').split('-')[0].toLowerCase();
+export function polish(text, lang) {
+  let s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s) return s;
+  const base = BASE_OF(lang);
+  try { s = s.charAt(0).toLocaleUpperCase(lang) + s.slice(1); } catch { s = s.charAt(0).toUpperCase() + s.slice(1); }
+  if (/[.!?…。！？؟।¿¡]$/.test(s)) return s;
+  const q = (QUESTION[base] || []).some(re => re.test(s));
+  if (['ja', 'zh', 'yue'].includes(base)) return s + (q ? '？' : '。');
+  if (['ar', 'fa', 'ur'].includes(base)) return s + (q ? '؟' : '.');
+  if (['hi', 'mr', 'ne'].includes(base)) return s + (q ? '?' : '।');
+  if (['th', 'lo', 'km', 'my'].includes(base)) return s;
+  if (base === 'es' && q) return '¿' + s + '?';
+  return s + (q ? '?' : '.');
+}
+
 /* ---------- Traduction ---------- */
 const GTX = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t';
 const MM = { iw: 'he', jw: 'jv', no: 'nb', tl: 'fil' };
 const mem = new Map();
+// v2 : les traductions faites avant le dictionnaire d'expressions ne sont pas reprises.
+const TX_KEY = 'un.tx2';
 let disk = {};
-try { disk = JSON.parse(localStorage.getItem('un.tx') || '{}'); } catch { disk = {}; }
+try { localStorage.removeItem('un.tx'); disk = JSON.parse(localStorage.getItem(TX_KEY) || '{}'); } catch { disk = {}; }
 let saveT;
 function remember(k, v) {
   disk[k] = v;
@@ -82,7 +163,7 @@ function remember(k, v) {
   saveT = setTimeout(() => {
     const keys = Object.keys(disk);
     if (keys.length > 800) for (const x of keys.slice(0, keys.length - 600)) delete disk[x];
-    try { localStorage.setItem('un.tx', JSON.stringify(disk)); } catch { /* quota */ }
+    try { localStorage.setItem(TX_KEY, JSON.stringify(disk)); } catch { /* quota */ }
   }, 800);
 }
 const timeout = ms => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(ms) : undefined;
@@ -95,6 +176,47 @@ async function viaGoogle(q, s, t) {
   if (!r.ok) throw new Error('gtx ' + r.status);
   const d = await r.json();
   return (d[0] || []).map(x => x[0] || '').join('');
+}
+// Deuxième adresse de Google Traduction (celle de l'extension Chrome). Accepte plusieurs phrases d'un coup.
+const G5 = 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex';
+async function viaGoogle5Many(list, s, t) {
+  const body = new URLSearchParams(); for (const q of list) body.append('q', q);
+  const r = await fetch(`${G5}&sl=${s}&tl=${t}`, { method: 'POST', body, signal: timeout(8000) });
+  if (!r.ok) throw new Error('g5 ' + r.status);
+  const d = await r.json();
+  const out = (Array.isArray(d) ? d : []).map(x => (Array.isArray(x) ? x[0] : x));
+  if (out.length !== list.length || out.some(x => typeof x !== 'string')) throw new Error('g5 format');
+  return out;
+}
+const viaGoogle5 = async (q, s, t) => (await viaGoogle5Many([q], s, t))[0];
+
+// Les deux adresses Google en relais : si la première tarde (> 0,9 s) ou refuse, la seconde part aussi,
+// et la plus rapide gagne. Une adresse qui répond « trop de demandes » est mise de côté 2 minutes.
+const GOOGLE = [viaGoogle, viaGoogle5];
+const cool = new Map();
+function viaGoogleRelay(q, s, t) {
+  const ok = GOOGLE.filter(f => !((cool.get(f) || 0) > Date.now()));
+  const list = ok.length ? ok : GOOGLE;
+  return new Promise((resolve, reject) => {
+    let i = 0, pending = 0, done = false, timer;
+    const next = () => {
+      if (done || i >= list.length) return;
+      const f = list[i++]; pending++;
+      clearTimeout(timer); timer = setTimeout(next, 900);
+      f(q, s, t).then(r => {
+        if (!r || !r.trim()) throw new Error('vide');
+        if (!done) { done = true; clearTimeout(timer); resolve(r); }
+      }).catch(e => {
+        // 429/403 = trop de demandes. Dans un navigateur, ce refus arrive souvent comme « Failed to fetch »
+        // (pas d'en-tête CORS sur la réponse d'erreur) : on met aussi cette adresse de côté un moment.
+        if (/\b(429|403)\b/.test(e?.message || '')) cool.set(f, Date.now() + 120000);
+        else if (e?.name === 'TypeError') cool.set(f, Date.now() + 60000);
+        if (done) return;
+        if (--pending === 0 && i >= list.length) { clearTimeout(timer); reject(e); } else if (pending === 0) next();
+      });
+    };
+    next();
+  });
 }
 async function viaMyMemory(q, s, t) {
   if (q.length > 480) return null;
@@ -113,18 +235,21 @@ async function viaChrome(q, s, t) {
   }
   return chromeTr.get(k).translate(q);
 }
-export const translators = [viaGoogle, viaMyMemory, viaChrome];
+export const translators = [viaGoogleRelay, viaMyMemory, viaChrome];
 
 export function translate(text, from, to) {
   text = String(text || '').trim();
   const s = tlOf(from), t = tlOf(to);
-  if (!text || s === t || (s.startsWith('zh') && t.startsWith('zh') && s === t)) return Promise.resolve(text);
+  if (!text || s === t) return Promise.resolve(text);
   const k = s + '>' + t + ':' + text;
   if (mem.has(k)) return mem.get(k);
   if (disk[k]) return Promise.resolve(disk[k]);
+  lastCall = Date.now();
+  // les expressions toutes faites sont d'abord remplacées par leur sens (voir idioms.js)
+  const q = plain(text, from);
   const p = (async () => {
     for (const f of translators) {
-      try { const r = await f(text, s, t); if (r && r.trim()) return r.trim(); } catch { /* service suivant */ }
+      try { const r = await f(q, s, t); if (r && r.trim()) return r.trim(); } catch { /* service suivant */ }
     }
     throw new Error('translate');
   })();
@@ -133,23 +258,30 @@ export function translate(text, from, to) {
   return p;
 }
 
-// Traduit une liste de phrases en un seul appel (pour l'interface). Renvoie null si le découpage ne tombe pas juste.
+// Ouvre la connexion au service de traduction avant la première phrase (gagne ~0,1 à 0,3 s).
+let lastCall = 0;
+export function warm(to) {
+  if (Date.now() - lastCall < 45000 || typeof fetch !== 'function' || (cool.get(viaGoogle) || 0) > Date.now()) return;
+  lastCall = Date.now();
+  const t = tlOf(to || 'fr-FR');
+  fetch(`${GTX}&sl=${t === 'en' ? 'fr' : 'en'}&tl=${t}&q=ok`, { signal: timeout(5000) })
+    .then(r => { if (r.status === 429 || r.status === 403) cool.set(viaGoogle, Date.now() + 120000); })
+    .catch(e => { if (e?.name === 'TypeError') cool.set(viaGoogle, Date.now() + 60000); });
+}
+
+// Traduit une liste de phrases (pour l'interface) : chaque phrase séparément, en quelques appels.
 export async function translateMany(list, from, to) {
   const s = tlOf(from), t = tlOf(to), out = [];
-  let chunk = [];
-  const flush = async () => {
-    if (!chunk.length) return;
-    const res = await viaGoogle(chunk.join('\n'), s, t);
-    const lines = res.split('\n');
-    if (lines.length !== chunk.length) throw new Error('mismatch');
-    out.push(...lines.map(x => x.trim()));
-    chunk = [];
-  };
-  for (const item of list) {
-    if (chunk.join('\n').length + item.length > 3500) await flush();
-    chunk.push(String(item).replace(/\n/g, ' '));
+  const texts = list.map(x => String(x).replace(/\n/g, ' '));
+  for (let i = 0; i < texts.length; i += 60) {
+    const part = texts.slice(i, i + 60);
+    let res;
+    try { res = await viaGoogle5Many(part, s, t); } catch {
+      res = (await viaGoogle(part.join('\n'), s, t)).split('\n');
+      if (res.length !== part.length) throw new Error('mismatch');
+    }
+    out.push(...res.map(x => x.trim()));
   }
-  await flush();
   return out;
 }
 
@@ -261,10 +393,27 @@ const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 export const canListen = !!SR;
 const MOBILE = /Android|iPhone|iPad|iPod/i.test(globalThis.navigator?.userAgent || '');
 
+/* Découpage en « unités » pour savoir ce qui a déjà été envoyé : des mots, ou des caractères
+   pour les langues écrites sans espace (japonais, chinois, thaï…). La ponctuation ne compte pas. */
+const CHAR_LANGS = new Set(['ja', 'zh', 'yue', 'th', 'lo', 'km', 'my']);
+const unitRe = lang => (CHAR_LANGS.has(BASE_OF(lang)) ? /[\p{L}\p{N}]/gu : /[^\s]*[\p{L}\p{N}][^\s]*/gu);
+export function countUnits(txt, lang) { return (String(txt).match(unitRe(lang)) || []).length; }
+export function dropUnits(txt, n, lang) {
+  txt = String(txt);
+  if (n <= 0) return txt.trim();
+  const re = unitRe(lang); let k = 0, m;
+  while ((m = re.exec(txt))) { if (++k === n) return txt.slice(m.index + m[0].length).replace(/^[\s\p{P}]+/u, '').trim(); }
+  return '';
+}
+
 export class Listener {
-  constructor({ lang, onPartial, onFinal, onState, onError } = {}) {
-    Object.assign(this, { lang, onPartial: onPartial || (() => {}), onFinal: onFinal || (() => {}), onState: onState || (() => {}), onError: onError || (() => {}) });
-    this.want = false; this.paused = false; this.rec = null; this.fails = 0; this.last = { text: '', at: 0 };
+  // commitMs : si le texte provisoire ne bouge plus pendant ce temps, on l'envoie sans attendre que le
+  // navigateur décide que la phrase est finie (il attend souvent 1 à 2 s de silence).
+  // steadyMs : plus tôt encore, on prévient (onSteady) pour que les autres préparent la traduction.
+  constructor({ lang, onPartial, onFinal, onSteady, onState, onError, commitMs = 750, steadyMs = 350 } = {}) {
+    const nop = () => {};
+    Object.assign(this, { lang, commitMs, steadyMs, onPartial: onPartial || nop, onFinal: onFinal || nop, onSteady: onSteady || nop, onState: onState || nop, onError: onError || nop });
+    this.want = false; this.paused = false; this.rec = null; this.fails = 0; this.last = { text: '', at: 0 }; this.shown = '';
   }
   get state() { return !this.want ? 'off' : this.paused ? 'paused' : 'listening'; }
   start() { if (!SR) return this.onError('unsupported'); this.want = true; this.paused = false; this.fails = 0; this._go(); this.onState(this.state); }
@@ -275,14 +424,21 @@ export class Listener {
     if (this.rec || !this.want || this.paused) return;
     const r = new SR();
     r.lang = this.lang; r.continuous = !MOBILE; r.interimResults = true; r.maxAlternatives = 1;
+    r._sent = new Map(); // n° de résultat → unités déjà envoyées
+    r._cur = new Map();  // n° de résultat → texte provisoire
     r.onresult = e => {
       if (this.rec !== r && !this.flushing?.has(r)) return;
-      let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i], txt = (res[0]?.transcript || '').trim();
-        if (res.isFinal) this._final(txt); else interim += ' ' + txt;
+        if (res.isFinal) {
+          r._cur.delete(i);
+          const rest = dropUnits(txt, r._sent.get(i) || 0, this.lang);
+          r._sent.set(i, Infinity);
+          if (rest) this._final(rest);
+        } else r._cur.set(i, txt);
       }
-      this.onPartial(interim.trim());
+      for (const i of r._cur.keys()) if (i >= e.results.length) r._cur.delete(i);
+      this._show(r);
     };
     r.onerror = e => {
       if (e.error === 'no-speech' || e.error === 'aborted') return;
@@ -292,7 +448,7 @@ export class Listener {
     r.onend = () => {
       this.flushing?.delete(r);
       if (this.rec !== r) return;
-      this.rec = null;
+      this.rec = null; this._clear();
       if (this.want && !this.paused) {
         this.fails = Date.now() - this.started < 1200 ? this.fails + 1 : 0;
         if (this.fails > 6) { this.want = false; this.onError('restart'); this.onState(this.state); return; }
@@ -302,6 +458,28 @@ export class Listener {
     this.rec = r; this.started = Date.now();
     try { r.start(); } catch { this.rec = null; setTimeout(() => this._go(), 400); }
   }
+  // Texte provisoire, sans ce qui est déjà parti.
+  _pending(r) {
+    return [...r._cur].sort((a, b) => a[0] - b[0])
+      .map(([i, txt]) => dropUnits(txt, r._sent.get(i) || 0, this.lang)).filter(Boolean).join(' ').trim();
+  }
+  _show(r) {
+    const txt = this._pending(r);
+    this.onPartial(txt);
+    if (txt === this.shown) return; // rien de neuf : les minuteurs continuent
+    this.shown = txt; this._clear();
+    if (!txt || !this.commitMs || this.rec !== r) return;
+    this.tSteady = setTimeout(() => { if (this.rec === r && this.shown === txt) this.onSteady(txt); }, this.steadyMs);
+    this.tCommit = setTimeout(() => this._commit(r), this.commitMs);
+  }
+  _commit(r) {
+    if (this.rec !== r) return;
+    const txt = this._pending(r);
+    for (const [i, t] of r._cur) r._sent.set(i, Math.max(r._sent.get(i) || 0, countUnits(t, this.lang)));
+    this.shown = '';
+    if (txt) { this._final(txt); this.onPartial(''); }
+  }
+  _clear() { clearTimeout(this.tSteady); clearTimeout(this.tCommit); }
   _final(txt) {
     if (!txt) return;
     const now = Date.now();
@@ -311,7 +489,7 @@ export class Listener {
   }
   // stop() et non abort() : la fin de phrase déjà dite est quand même transcrite.
   _halt() {
-    const r = this.rec; this.rec = null;
+    const r = this.rec; this.rec = null; this._clear(); this.shown = '';
     if (!r) return;
     (this.flushing ||= new Set()).add(r);
     setTimeout(() => this.flushing?.delete(r), 3000);

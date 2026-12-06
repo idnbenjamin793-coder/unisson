@@ -85,7 +85,7 @@ export const SCRIPTS = {
     'Hey! Can you hear me? This is so cool, I am speaking English and you are hearing me in your own language.',
     'I am in New York right now. It is freezing outside, but the city looks amazing.',
     'So where are you talking from?',
-    'No way! I have always wanted to go there. What should I eat first?',
+    'Wow, really? I have always wanted to go there. What should I eat first?',
     'Honestly, I never thought I could chat with someone without speaking the same language.',
     'What do you do for fun on weekends?',
     'Nice! I mostly play basketball and hunt for the best pizza in Brooklyn.',
@@ -128,7 +128,7 @@ export const SCRIPTS = {
   ],
   'ana.rio': [
     'Oi! Tá me ouvindo? Eu tô falando português, direto do Rio.', 'Aqui tá um calor danado, acabei de voltar da praia.', 'E você, é de onde?',
-    'Que legal! Sempre quis conhecer. O que tem de bom pra fazer lá?', 'Se vier pro Brasil, te levo pra ver o pôr do sol no Arpoador.',
+    'Que legal! Sempre quis conhecer esse lugar. O que tem de bom pra fazer lá?', 'Se vier pro Brasil, te levo pra ver o pôr do sol no Arpoador.',
     'Você curte música? Eu amo samba e bossa nova.', 'Que doideira, a gente se entende sem falar a mesma língua!', 'Preciso ir agora. Beijo, a gente se fala!',
   ],
   'giulia.roma': [

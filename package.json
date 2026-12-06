@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "e2e": "node tests/e2e.cjs"
+    "e2e": "node tests/e2e.cjs",
+    "i18n": "node tools/gen-i18n.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^24.43.1"

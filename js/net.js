@@ -184,6 +184,7 @@ export function cleanMsg(m, validLang) {
   if (typeof m.av === 'string' && m.av.length < 24000 && AV.test(m.av)) o.av = m.av;
   if (m.text !== undefined) o.text = short(m.text, 1200);
   if (m.typed) o.typed = true;
+  if (m.st) o.st = 1;
   if ((o.t === 'say' || o.t === 'part') && (!o.lang || typeof o.text !== 'string')) return null;
   if (o.t === 'say' && !o.text.trim()) return null;
   return o;
@@ -247,7 +248,7 @@ export class Room {
       if (!this.silent) { clearTimeout(this.helloT); this.helloT = setTimeout(() => this.hello(true), 300 + Math.random() * 700); }
     } else if (changed) this.onEvent('update', p);
     if (this.muted.has(m.from)) return;
-    if (m.t === 'part') this.onEvent('part', p, m.text);
+    if (m.t === 'part') this.onEvent('part', p, m.text, m);
     if (m.t === 'say') this.onEvent('say', p, m);
   }
   leave() {
