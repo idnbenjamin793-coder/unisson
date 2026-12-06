@@ -616,14 +616,15 @@ function preview(m) {
 }
 function threads() {
   for (const th of THREADS) if (!S.threads[th.with]) S.threads[th.with] = th.msgs.map((text, i) => ({ me: false, text, ts: T0 - (THREADS.indexOf(th) + 1) * 47 * 60e3 + i * 60e3 }));
-  return Object.entries(S.threads).filter(([u, l]) => l.length && !isBlocked(u)).sort((a, b) => b[1].at(-1).ts - a[1].at(-1).ts);
+  const lastTs = l => l[l.length - 1].ts;
+  return Object.entries(S.threads).filter(([u, l]) => l.length && !isBlocked(u)).sort((a, b) => lastTs(b[1]) - lastTs(a[1]));
 }
 function messages() {
   const list = threads();
   shell({
     head: topBar(esc(t('ms.title')), { back: true }),
     body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>` + (list.map(([u, msgs]) => {
-      const p = person(u), last = msgs.at(-1), pv = preview(last);
+      const p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
       const prev = pv ? { body: esc(pv) } : last.me ? { body: `<span dir="auto">${esc(last.text)}</span>` } : tr(last.text, p.lang);
       return `<a class="row thread" href="#chat/${esc(u)}">${avatar(p, 52, storyRing(u))}<span><b>${esc(p.name)}</b><small class="one">${prev.body} · ${esc(ago(last.ts))}</small></span><span class="lc">${lc(p.lang)}</span></a>`;
     }).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`),
@@ -2051,8 +2052,18 @@ document.addEventListener('keydown', e => {
 addEventListener('beforeunload', () => cleanup.forEach(f => f()));
 
 /* ---------- Démarrage ---------- */
+// Mes publications (base de l'appareil) : l'appli s'affiche sans les attendre, elles arrivent ensuite.
+async function loadMine(wait) {
+  const got = idb.all().then(list => (list || []).map(p => ({ ...p, mine: true })).sort((a, b) => b.ts - a.ts), () => null);
+  const list = await Promise.race([got, sleep(wait).then(() => undefined)]);
+  if (Array.isArray(list)) { MY = list; return; }
+  got.then(l => {
+    if (l) { MY = l; if (S.me && /^#?(home)?$|^#(me|post\/)/.test(location.hash) && !curSheet && !story) render(); }
+    else setTimeout(() => loadMine(15000), 4000); // base bloquée : on réessaie
+  });
+}
 (async function boot() {
-  try { MY = ((await idb.all()) || []).map(p => ({ ...p, mine: true })).sort((a, b) => b.ts - a.ts); } catch { MY = []; }
+  await loadMine(700);
   if (S.me && !validLang(S.me.lang)) S.me.lang = guessLang();
   applyLang(S.me ? S.me.lang : OB.lang);
   addEventListener('hashchange', () => {

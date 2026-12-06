@@ -3,15 +3,26 @@
 /* ---------- Base de données de l'appareil ---------- */
 // « posts » : mes publications ; « media » : photos, vidéos et sons des messages ({ id, blob, type }).
 export const idb = (() => {
-  let dbp;
+  let dbp = null;
+  // Une ancienne version de l'appli encore ouverte (onglet, appli installée en arrière-plan) peut
+  // bloquer la mise à niveau de la base : on n'attend pas indéfiniment, on réessaiera plus tard.
   const db = () => dbp ||= new Promise((res, rej) => {
+    let gaveUp = false;
     const r = indexedDB.open('unisson', 2);
     r.onupgradeneeded = () => {
       const d = r.result;
       if (!d.objectStoreNames.contains('posts')) d.createObjectStore('posts', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
     };
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    r.onblocked = () => setTimeout(() => { if (r.readyState !== 'done') { gaveUp = true; dbp = null; rej(new Error('base bloquée par une autre fenêtre')); } }, 2500);
+    r.onsuccess = () => {
+      const d = r.result;
+      if (gaveUp) { d.close(); return; }
+      // une version plus récente de l'appli demande la base : on la lui laisse
+      d.onversionchange = () => { d.close(); dbp = null; };
+      res(d);
+    };
+    r.onerror = () => { dbp = null; rej(r.error); };
   });
   const run = async (store, mode, fn) => {
     const d = await db();

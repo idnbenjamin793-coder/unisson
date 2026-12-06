@@ -444,6 +444,19 @@ async function onboard(page, name, langCode, query) {
     await A.setViewport({ width: 1280, height: 860, deviceScaleFactor: 1, isMobile: false });
     await A.goto(URL0 + '#home'); await sleep(1200); await shot(A, '20-ordinateur');
 
+    /* ---------- Une ancienne version restée ouverte ne bloque pas le démarrage ---------- */
+    console.log('Mise à jour avec une ancienne version ouverte');
+    const ctxO = await browser.createBrowserContext();
+    const O1 = await ctxO.newPage();
+    await O1.goto(URL0 + 'icon.svg');
+    // comme l'ancienne version : base « unisson » v1 ouverte, sans jamais la libérer
+    await O1.evaluate(() => new Promise(res => { const r = indexedDB.open('unisson', 1); r.onupgradeneeded = () => r.result.createObjectStore('posts', { keyPath: 'id' }); r.onsuccess = () => { window.__keep = r.result; res(); }; }));
+    const O2 = await ctxO.newPage();
+    await O2.goto(URL0);
+    const started = await O2.waitForSelector('.ob0', { timeout: 6000 }).then(() => true, () => false);
+    ok(started, 'l’appli démarre même si une ancienne version est encore ouverte (appli installée, autre onglet)');
+    await ctxO.close();
+
     /* ---------- Interface dans une autre langue (japonais) ---------- */
     console.log('Interface traduite automatiquement');
     const C = await newPage(browser, ['ja-JP', 'ja'], 'C');
