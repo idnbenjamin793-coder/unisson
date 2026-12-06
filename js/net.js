@@ -1,6 +1,7 @@
 // Multichat — transport temps réel.
 // Un petit client MQTT 3.1.1 (QoS 0) sur WebSocket, branché sur deux serveurs publics à la fois,
 // et des salons chiffrés de bout en bout (AES-GCM, clé tirée du code du salon, jamais envoyée).
+import { cleanVf } from './timbre.js';
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 // Trois relais publics à la fois : si un réseau (école, bureau) bloque un port, un autre passe.
@@ -222,6 +223,7 @@ export function cleanMsg(m, validLang) {
   if (m.text !== undefined) o.text = short(m.text, 1200);
   if (m.typed) o.typed = true;
   if (m.st) o.st = 1;
+  if (m.vf !== undefined) { const v = cleanVf(m.vf); if (v) o.vf = v; } // sa voix (hauteur, débit), pour la voix ressemblante
   if ((o.t === 'say' || o.t === 'part') && (!o.lang || typeof o.text !== 'string')) return null;
   if (o.t === 'say' && !o.text.trim()) return null;
   if (o.t === 'rtc' && !cleanRtc(m, o)) return null;
@@ -273,7 +275,7 @@ export class Room {
   }
   hello(full) {
     const m = this.me;
-    return this.send({ t: 'hello', name: m.name, user: m.user, lang: m.lang, color: m.color, av: full ? m.avSmall || undefined : undefined });
+    return this.send({ t: 'hello', name: m.name, user: m.user, lang: m.lang, color: m.color, vf: m.vf || undefined, av: full ? m.avSmall || undefined : undefined });
   }
   async send(o) {
     if (!this.key) return o;
@@ -301,6 +303,7 @@ export class Room {
     p.last = Date.now();
     let changed = false;
     for (const k of ['name', 'user', 'lang', 'color', 'av']) if (m[k] && p[k] !== m[k]) { p[k] = m[k]; changed = true; }
+    if (m.vf && (p.vf?.f0 !== m.vf.f0 || p.vf?.sr !== m.vf.sr)) { p.vf = m.vf; changed = true; }
     if (isNew) {
       this.onEvent('join', p);
       if (!this.silent) { clearTimeout(this.helloT); this.helloT = setTimeout(() => this.hello(true), 300 + Math.random() * 700); }

@@ -4,6 +4,7 @@
 // nom de l'espace partagé). Une photo ou une vidéo est coupée en morceaux de 48 Ko.
 // Un relais public peut tout oublier (redémarrage, ménage) : chaque appareil republie ce qui est à lui quand il ne
 // le retrouve plus. Il faudra un vrai serveur avant un lancement à grande échelle.
+import { cleanVf } from './timbre.js';
 import { seal, unseal, sealRaw, unsealRaw } from './net.js';
 
 const enc = new TextEncoder();
@@ -59,6 +60,8 @@ export function cleanPost(m, { validLang = () => true, reserved = () => false, n
       .map(([s, t]) => [Math.round(s * 100) / 100, t.slice(0, 300)]);
     if (sp.length) o.speech = sp;
   }
+  const vf = cleanVf(m.vf);  // sa voix (hauteur, débit) : ses légendes traduites sont lues avec une voix qui lui ressemble
+  if (vf) o.vf = vf;
   return o;
 }
 export function cleanComment(m, { validLang = () => true, reserved = () => false, now = Date.now() } = {}) {
@@ -120,6 +123,7 @@ export class Board {
       filter: post.filter || '', thumb: post.thumb || '', mt: (post.mt || post.blob.type || 'image/jpeg').slice(0, 80), n, size: bytes.length,
     };
     if (post.speech?.length) meta.speech = post.speech;
+    if (me.vf) meta.vf = me.vf;
     return this.bus.retain(`${P}/m/${post.id}`, await seal(this.key, meta), only) && sent;
   }
   drop(id, n) {

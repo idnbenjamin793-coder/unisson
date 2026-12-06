@@ -1,5 +1,6 @@
 // Multichat — la voix : langues, reconnaissance vocale, traduction, lecture à voix haute.
 import { plain } from './idioms.js';
+import { genderOf, wantGender, oddVoice, shapeFor, cloudShift, cleanVf } from './timbre.js';
 
 /* ---------- Langues ----------
    [code de reconnaissance/lecture (BCP-47), code Google Traduction, nom dans la langue] */
@@ -306,6 +307,8 @@ export class Speaker {
     this.q = []; this.busy = false; this.rate = 1; this.onbusy = () => {}; this.voices = [];
     // preferCloud : voix en ligne d'abord (appel sur iPhone) ; synthDead : la voix du système ne démarre pas ici
     this.preferCloud = false; this.synthDead = false; this.gen = 0;
+    // voix ressemblante : la voix de chaque personne (hauteur, débit), par clé (son id ou son @nom)
+    this.profiles = new Map(); this.likeness = true;
     this.synth = globalThis.speechSynthesis || null;
     if (this.synth) {
       const load = () => { this.voices = this.synth.getVoices() || []; };
@@ -321,14 +324,24 @@ export class Speaker {
       this.audio.play().catch(() => {});
     } catch { /* rien */ }
   }
-  voiceFor(lang, key = '') {
+  setProfile(key, vf) {
+    const v = cleanVf(vf);
+    if (key && v) this.profiles.set(String(key), v); else if (key) this.profiles.delete(String(key));
+  }
+  // une clé qui commence par « ! » (un essai) garde sa voix même si la voix ressemblante est coupée
+  profileOf(key) { key = String(key); return this.likeness || key[0] === '!' ? this.profiles.get(key) || null : null; }
+  // la voix du téléphone pour cette langue : la meilleure, et si on connaît la voix de la personne,
+  // une voix d'homme pour une voix grave, de femme pour une voix aiguë
+  voiceFor(lang, key = '', vf = null) {
     if (!this.voices.length) return null;
     const lc = lang.toLowerCase(), base = lc.split('-')[0], names = ALIAS[base] || [base];
     const norm = v => v.lang.replace('_', '-').toLowerCase();
     let vs = this.voices.filter(v => norm(v) === lc || (base === 'yue' && norm(v) === 'zh-hk'));
     if (!vs.length) vs = this.voices.filter(v => names.some(n => norm(v) === n || norm(v).startsWith(n + '-')));
     if (!vs.length) return null;
-    const score = v => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0);
+    const want = wantGender(vf);
+    const sex = v => { if (!want) return 0; const g = genderOf(v); return g === want ? 3 : g ? -3 : 0; };
+    const score = v => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0) - oddVoice(v) + sex(v);
     const best = Math.max(...vs.map(score));
     const top = vs.filter(v => score(v) === best);
     return top[hash(key) % top.length];
@@ -354,24 +367,29 @@ export class Speaker {
     it.res(); this.busy = false;
     this._next();
   }
+  // comment lire les phrases de cette personne : quelle voix, quelle hauteur, quelle vitesse
+  tune(lang, key) {
+    const vf = this.profileOf(key), v = this.synthDead ? null : this.voiceFor(lang, key, vf);
+    const sh = shapeFor(vf, v ? genderOf(v) : '');
+    // sans profil : même voix pour deux personnes ? une hauteur différente pour les distinguer
+    return { v, vf, pitch: sh ? sh.pitch : 0.92 + (hash(key) % 4) * 0.05, rk: sh ? sh.rate : 1, shift: cloudShift(vf) };
+  }
   async _speak({ text, lang, key }) {
-    const v = this.synthDead ? null : this.voiceFor(lang, key);
-    // même voix pour deux personnes ? une hauteur différente pour les distinguer
-    const pitch = 0.92 + (hash(key) % 4) * 0.05, g = this.gen;
+    const k = this.tune(lang, key), v = k.v, g = this.gen;
     for (const c of chunks(text, 180)) {
       if (g !== this.gen) return;
-      if (v && !this.preferCloud) { if (await this._utter(c, v, lang, pitch) === 'mute') await this._cloud(c, lang); }
-      else if (await this._cloud(c, lang) === 'fail' && v) await this._utter(c, v, lang, pitch);
+      if (v && !this.preferCloud) { if (await this._utter(c, v, lang, k) === 'mute') await this._cloud(c, lang, k); }
+      else if (await this._cloud(c, lang, k) === 'fail' && v) await this._utter(c, v, lang, k);
     }
   }
   // rend 'mute' si la voix du système n'a jamais démarré (certains téléphones) : on passe alors à la voix en ligne
-  _utter(text, voice, lang, pitch) {
+  _utter(text, voice, lang, { pitch = 1, rk = 1 } = {}) {
     return new Promise(res => {
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = voice; u.lang = voice.lang || lang; u.rate = this.rate; u.pitch = pitch;
+      u.voice = voice; u.lang = voice.lang || lang; u.rate = Math.min(2, this.rate * rk); u.pitch = pitch;
       let done = false, started = false;
       const end = r => { if (!done) { done = true; clearTimeout(t); clearTimeout(w); this._abort = null; res(r); } };
-      const t = setTimeout(end, 4000 + text.length * 110 / this.rate);
+      const t = setTimeout(end, 4000 + text.length * 110 / u.rate);
       const w = setTimeout(() => {
         if (started || this.synth.speaking) return;
         this.synthDead = true; try { this.synth.cancel(); } catch { /* rien */ }
@@ -384,7 +402,8 @@ export class Speaker {
     });
   }
   // rend 'fail' si le son en ligne n'a pas pu être joué (hors ligne, refusé)
-  _cloud(text, lang) {
+  // une seule voix par langue : pour une voix grave, on la ralentit sans garder la hauteur (elle devient plus grave)
+  _cloud(text, lang, { rk = 1, shift = 1 } = {}) {
     return new Promise(res => {
       const a = this.audio || (this.audio = new Audio());
       let done = false;
@@ -393,7 +412,9 @@ export class Speaker {
       this._abort = end;
       a.onended = () => end(); a.onerror = () => end('fail');
       a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tlOf(lang))}&q=${encodeURIComponent(text)}`;
-      a.playbackRate = this.rate;
+      const keep = shift === 1;
+      try { a.preservesPitch = keep; a.mozPreservesPitch = keep; a.webkitPreservesPitch = keep; } catch { /* rien */ }
+      a.playbackRate = Math.min(2, Math.max(0.5, this.rate * rk * shift));
       a.play().catch(() => end('fail'));
     });
   }

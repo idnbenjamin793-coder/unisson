@@ -8,6 +8,7 @@ import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
 import { Board, chunksOf, MAX_MEDIA } from './board.js';
 import { Peer, canCall } from './rtc.js';
+import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 
 /* ---------- Outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -93,7 +94,7 @@ const COLORS = ['#B9502C', '#3B4796', '#2F7A66', '#9A3B5A', '#6A5A9C', '#A7792B'
 
 /* ---------- État (sur l'appareil) ---------- */
 const KEY = 'un.v1';
-const DEF = { voice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false };
+const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false };
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
@@ -131,10 +132,27 @@ function person(user) {
 const speaker = new Speaker();
 const bus = new Bus();
 
+/* ---------- Voix ressemblante (js/timbre.js) ---------- */
+// Chaque personne a un profil de voix { f0 : hauteur en Hz, sr : syllabes par seconde }. Ses phrases traduites
+// sont lues par la voix du téléphone la plus proche (homme ou femme), réglée à sa hauteur et à son débit.
+speaker.likeness = S.set.likeVoice !== false;
+for (const [u, p] of Object.entries(PEOPLE)) if (p.vf) { speaker.setProfile(u, p.vf); speaker.setProfile('demo-' + u, p.vf); }
+const myVf = () => cleanVf(S.me?.vf) || undefined;
+// ma voix : pour mes propres publications (lues à quelqu'un d'autre sur cet appareil) et l'essai
+function myVoice() { if (S.me) { speaker.setProfile(S.me.user, S.me.vf); speaker.setProfile(S.me.id, S.me.vf); } }
+// une nouvelle mesure de ma voix : gardée, et envoyée aux personnes avec qui je parle
+function setMyVf(v, { merge = false } = {}) {
+  if (!S.me || !v) return;
+  S.me.vf = merge ? mergeVf(S.me.vf, v) : v;
+  save(); myVoice();
+  R?.room?.hello?.(false); CALL?.room?.hello?.(false);
+}
+const vxLabel = v => { const d = describeVf(v); return d ? `${t('vx.p.' + d.pitch)} · ${t('vx.s.' + d.pace)}` : t('vx.none'); };
+
 /* ---------- Espace partagé : mes publications vues par les autres comptes ---------- */
 // Ce que je publie, aime ou commente part (chiffré) sur les relais ; ce que les autres publient arrive dans NET.
 const board = new Board(bus, {
-  me: () => S.me && { id: S.me.id, user: S.me.user, name: S.me.name, color: S.me.color, avSmall: S.me.avSmall || '' },
+  me: () => S.me && { id: S.me.id, user: S.me.user, name: S.me.name, color: S.me.color, avSmall: S.me.avSmall || '', vf: myVf() },
   validLang, reserved: u => !!PEOPLE[u],
   mine: {
     posts: async () => (await Promise.all(MY.filter(p => !p.local).map(p => shareable(p).catch(() => null)))).filter(Boolean),
@@ -439,7 +457,10 @@ const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().repla
 /* ---------- Espace partagé : ce qui arrive des autres comptes ---------- */
 function seePerson(m) {
   const o = NETP.get(m.by);
-  if (!o || o.ts <= m.ts) NETP.set(m.by, { name: m.name, lang: m.lang, color: m.color, av: m.av || o?.av || '', ts: m.ts });
+  if (!o || o.ts <= m.ts) {
+    NETP.set(m.by, { name: m.name, lang: m.lang, color: m.color, av: m.av || o?.av || '', vf: m.vf || o?.vf, ts: m.ts });
+    if (m.vf && !PEOPLE[m.by] && m.by !== S.me?.user) speaker.setProfile(m.by, m.vf);
+  }
 }
 function netPost(m) {
   const vid = /^video\//.test(m.mt);
@@ -869,6 +890,8 @@ function settings() {
       <label class="rng"><span>${esc(t('st.rate'))} <output id="rv">${s.rate.toFixed(1)}×</output></span><input type="range" min="0.7" max="1.5" step="0.1" value="${s.rate}" data-set="rate"></label>
       <button class="btn soft" data-act="testvoice">${icon('volume')} ${esc(t('st.test'))}</button>
       ${hasVoice ? '' : `<p class="hint">${esc(t('st.noVoice'))}</p>`}
+      ${tog('likeVoice', t('vx.like'), t('vx.likeHint'))}
+      <button class="field myvx" data-act="myvoice">${icon('mic')}<span><b>${esc(t('vx.mine'))}</b><small id="vxl">${esc(vxLabel(S.me.vf))}</small></span>${icon('back', 'rot')}</button>
       <h4 class="sec">${esc(t('st.mode'))}</h4>
       <div class="radio">
         <label><input type="radio" name="mode" value="hands" data-set="mode" ${s.mode === 'hands' ? 'checked' : ''}><span><b>${esc(t('st.hands'))}</b><small>${esc(t('st.handsHint'))}</small></span></label>
@@ -892,6 +915,85 @@ function settings() {
       <p class="hint small">${esc(t('st.about'))} · ${esc(t('st.credits'))} <a href="img/credits.json" target="_blank" rel="noopener">credits</a></p>
     </div>`,
   });
+}
+
+/* ---------- Ma voix : la mesurer (6 secondes de lecture à voix haute) ---------- */
+const VX_SEC = 6;
+let VX = null;
+function voiceSheet() {
+  vxStop();
+  VX = { state: S.me.vf ? 'done' : 'intro', res: S.me.vf || null, old: true };
+  sheet(`<div class="vx" id="vx" aria-live="polite"></div>`, { cls: 'vxs', onClose: () => vxStop() });
+  vxDraw();
+}
+function vxStop() {
+  const v = VX; VX = null;
+  if (!v) return;
+  clearInterval(v.iv); v.m?.stop(); if (v.stream) stopStream(v.stream);
+}
+const vxOther = () => (LANG[S.me.lang]?.base === 'en' ? 'fr-FR' : 'en-US');
+function vxDraw() {
+  const v = VX, el = $('#vx'); if (!v || !el) return;
+  const read = `<blockquote class="vxread" dir="auto">${esc(t('vx.read'))}</blockquote>`;
+  if (v.state === 'intro' || v.state === 'fail') {
+    el.innerHTML = `<h3>${esc(t('vx.mine'))}</h3>
+      <p class="vxp">${esc(t(v.state === 'fail' ? 'vx.fail' : 'vx.intro'))}</p>${read}
+      <button class="btn big" data-act="vxgo">${icon('mic')} ${esc(t(v.state === 'fail' ? 'vx.again' : 'vx.go'))}</button>
+      <p class="hint small">${esc(t('vx.honest'))}</p>`;
+  } else if (v.state === 'rec') {
+    el.innerHTML = `<h3>${esc(t('vx.listening'))}</h3>${read}
+      <div class="vxlvl" id="vxlvl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="vxbar" id="vxbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <button class="btn soft" data-act="vxstop">${esc(t('vx.stop'))}</button>`;
+  } else {
+    const d = describeVf(v.res), g = v.res.f0 < 165 ? 'm' : 'f';
+    el.innerHTML = `<h3>${esc(t('vx.mine'))}</h3>
+      <p class="vxres"><b>${esc(t('vx.p.' + d.pitch))}</b><span>${esc(t('vx.s.' + d.pace))}</span></p>
+      <p class="vxnum">${v.res.f0} Hz · ${String(v.res.sr).replace('.', ',')} ${esc(t('vx.sps'))}</p>
+      <p class="vxp">${esc(t(g === 'm' ? 'vx.doneM' : 'vx.doneF'))}</p>
+      <div class="vxb"><button class="btn soft" data-act="vxhear">${icon('volume')} ${esc(t('vx.hear', { lang: ll(vxOther(), true) }))}</button>
+      <button class="btn soft" data-act="vxgo">${esc(t('vx.redo'))}</button>
+      ${v.old ? '' : `<button class="btn" data-act="vxok">${esc(t('vx.ok'))}</button>`}</div>
+      <p class="hint small">${esc(t('vx.honest'))}</p>`;
+  }
+}
+async function vxStart() {
+  if (!navigator.mediaDevices?.getUserMedia) return toast(t('vm.noRec'));
+  const prev = VX; if (!prev) return;
+  clearInterval(prev.iv); prev.m?.stop(); if (prev.stream) stopStream(prev.stream);
+  speaker.stop(); stopPlay();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch { return toast(t('rm.micDenied')); }
+  if (VX !== prev) { stopStream(stream); return; } // la feuille a été fermée entre-temps
+  const v = VX = { state: 'rec', stream, t0: Date.now(), lvl: 0 };
+  v.m = voiceMeter(stream, { onLevel: l => { v.lvl = l; } });
+  if (!v.m) { stopStream(stream); VX = { state: 'fail' }; vxDraw(); return toast(t('vm.noRec')); }
+  vxDraw();
+  v.iv = setInterval(() => {
+    if (VX !== v) return clearInterval(v.iv);
+    const p = Math.min(1, v.m.voiced / VX_SEC), bar = $('#vxbar');
+    if (bar) { bar.style.setProperty('--p', p); bar.setAttribute('aria-valuenow', Math.round(p * 100)); }
+    $('#vxlvl')?.style.setProperty('--l', Math.min(1, v.lvl * 9).toFixed(2));
+    if (p >= 1 || Date.now() - v.t0 > 25000) vxFinish(v);
+  }, 100);
+}
+function vxFinish(v) {
+  clearInterval(v.iv);
+  const r = v.m.stop(); stopStream(v.stream);
+  if (VX !== v) return;
+  VX = r ? { state: 'done', res: r } : { state: 'fail' };
+  vxDraw();
+}
+async function vxHear() {
+  const v = VX; if (!v?.res) return;
+  speaker.unlock(); speaker.stop(); speaker.rate = S.set.rate;
+  // « ! » : l'essai fait entendre la voix ressemblante, même si elle est coupée dans les réglages
+  speaker.setProfile('!try', v.res);
+  const to = vxOther(), text = t('vx.sample');
+  const out = await translate(text, uiLang(), to).catch(() => null);
+  if (VX !== v) return;
+  speaker.say(out || text, out ? to : uiLang(), '!try');
 }
 
 /* ---------- Créer une publication ---------- */
@@ -1092,6 +1194,7 @@ async function startVoice(user) {
   catch { return toast(t('rm.micDenied')); }
   stopPlay(); speaker.stop();
   const v = VR = { user, stream, text: '', part: '' };
+  if (!IOS) v.vx = voiceMeter(stream, { gate: () => !speaker.pending });
   v.rec = recorder(stream, 'audio', { maxMs: 120000, onTick: ms => { const el = $('#vrt'); if (el) el.textContent = fmtDur(ms); }, onAuto: () => stopVoice(false) });
   // en même temps, la reconnaissance vocale écrit ce qui est dit (pour le traduire)
   if (canListen) {
@@ -1112,7 +1215,9 @@ async function stopVoice(cancel) {
   VR = null;
   const done = v.rec.stop();
   v.listener?.stop();
+  const vr = v.vx?.stop();
   if (cancel) { await done; stopStream(v.stream); return; }
+  if (vr && vr.sec >= 3) setMyVf(vr, { merge: true });
   // on laisse un instant à la reconnaissance vocale pour rendre la fin de la phrase
   const [{ blob, ms }] = await Promise.all([done, sleep(700)]);
   stopStream(v.stream);
@@ -1322,6 +1427,7 @@ function liveHub() {
         <form class="codef" data-form="code"><input class="field" name="code" placeholder="${esc(t('lv.code'))}" aria-label="${esc(t('lv.join'))}" autocapitalize="none" autocomplete="off" maxlength="20"><button class="btn soft">${esc(t('lv.go'))}</button></form></div>
         ${canListen ? '' : `<p class="warn">${esc(t('lv.noSR'))}</p>`}
       </section>
+      ${S.me.vf ? '' : `<button class="vxcard card" data-act="myvoice"><span class="mic2">${icon('mic')}</span><span><b>${esc(t('vx.cardT'))}</b><small>${esc(t('vx.cardX'))}</small></span>${icon('back', 'rot')}</button>`}
       <a class="meetcard card" href="#meet"><span class="mic2">${icon('shuffle')}</span><span><b>${esc(t('mt.title'))}</b><small>${esc(t('mt.cardSub'))}</small></span>${icon('back', 'rot')}</a>
       <a class="demo card" href="#demo/${esc(demoBuddy())}">${avatar(buddy, 52, 'ring live')}<span><b>${esc(t('lv.demo', { name: buddy.name.split(' ')[0] }))}</b><small>${esc(t('lv.demoSub', { name: buddy.name.split(' ')[0], lang: ll(buddy.lang, true) }))}</small></span>${icon('back', 'rot')}</a>
       ${S.recent.length ? `<h4 class="sec pad">${esc(t('lv.recent'))}</h4>` + S.recent.map(r => `<a class="row" href="#room/${esc(r.code)}"><span class="rdot" style="--c:#2B3DF5">${icon('users')}</span><span><b>${esc(fmt(r.code))}</b><small>${esc((r.names || []).join(', ') || t('rm.private'))} · ${esc(ago(r.ts))}</small></span></a>`).join('') : ''}
@@ -1348,12 +1454,12 @@ const roomTitle = (kind, id) => {
   const pub = PUBLIC_ROOMS.find(r => normRoom(r.id) === normRoom(id));
   return pub ? t(pub.key) : t('rm.private') + ' · ' + normRoom(id).match(/.{1,3}/g).join('-');
 };
-const roomMe = () => ({ id: S.me.id, name: S.me.name, user: S.me.user, lang: S.me.lang, color: S.me.color, avSmall: S.me.avSmall || '' });
+const roomMe = () => ({ id: S.me.id, name: S.me.name, user: S.me.user, lang: S.me.lang, color: S.me.color, avSmall: S.me.avSmall || '', vf: myVf() });
 
 class DemoRoom {
   constructor(user, { onEvent }) {
     const p = PEOPLE[user];
-    this.p = { id: 'demo-' + user, name: p.name, user, lang: p.lang, color: p.color, av: '' };
+    this.p = { id: 'demo-' + user, name: p.name, user, lang: p.lang, color: p.color, av: '', vf: p.vf };
     this.user = user; this.onEvent = onEvent; this.people = new Map(); this.muted = new Set(); this.i = 0; this.timers = [];
   }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
@@ -1474,6 +1580,7 @@ addEventListener('pagehide', () => { if (R) R.room.leave(); });
 
 function roomEvent(k, p, m, x) {
   if (!R) return;
+  if (k === 'join' || k === 'update') speaker.setProfile(p.id, p.vf);
   if (k === 'join' || k === 'part') warm(S.me.lang);
   // Quelqu'un a marqué une pause : sa phrase est sans doute finie. On la traduit dès maintenant,
   // pour que la traduction soit prête (en cache) quand la phrase arrive pour de bon.
@@ -1672,7 +1779,7 @@ const callKey = (a, b) => a === 'meet' ? 'meet' : a === 'vc' ? 'vc:' + normRoom(
 // Windows n'affiche pas les drapeaux en emoji (il écrit « US ») : on n'en met pas.
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const flag = code => { if (/Windows/.test(navigator.userAgent)) return ''; const r = String(code || '').split('-')[1]; return r && /^[A-Z]{2}$/.test(r) ? String.fromCodePoint(...[...r].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : ''; };
-const meetMe = () => ({ id: S.me.id, name: S.me.name.split(' ')[0], user: '', lang: S.me.lang, color: S.me.color, avSmall: '' });
+const meetMe = () => ({ id: S.me.id, name: S.me.name.split(' ')[0], user: '', lang: S.me.lang, color: S.me.color, avSmall: '', vf: myVf() });
 // Les autres personnes de l'appel : une seule dans la Rencontre et la démo, jusqu'à 5 dans un appel privé.
 // Chacun envoie son image et sa voix directement à chacun des autres : au-delà de 6, un téléphone ne suit plus.
 const MAXV = 6;
@@ -1744,7 +1851,24 @@ async function callMedia(c) {
   if (CALL !== c) { stopStream(c.local); return false; }
   c.sendVideo = c.local?.getVideoTracks()[0] || null;
   if (!c.local) c.err = t('call.noCam');
+  vxAuto(c);
   return !!c.local;
+}
+function vxAuto(c) {
+  if (IOS || c.vx || !c.local?.getAudioTracks().length) return;
+  c.vxBase = S.me.vf || null;
+  c.vx = voiceMeter(c.local, { ac: c.ac || undefined, gate: () => CALL === c && c.mic && c.phase === 'live' && !speaker.pending && !mates(c).some(m => m.talkOn) });
+  if (!c.vx) return;
+  // première mesure de ma voix : dès qu'il y a assez de parole, les autres l'entendent déjà
+  c.vxT = setInterval(() => {
+    if (CALL !== c || S.me.vf) return clearInterval(c.vxT);
+    const r = c.vx.read(); if (r && r.sec >= 8) setMyVf(r);
+  }, 15000);
+}
+function vxAutoEnd(c) {
+  clearInterval(c.vxT);
+  const r = c.vx?.stop(); c.vx = null;
+  if (r && r.sec >= 5) { S.me.vf = c.vxBase; setMyVf(r, { merge: true }); }
 }
 async function startMeet({ demo = false } = {}) {
   endCall(true);
@@ -1802,6 +1926,7 @@ function startDemo(c, user) {
 }
 function callEvent(c, k, p, m, x) {
   if (CALL !== c) return;
+  if (k === 'join' || k === 'update') speaker.setProfile(p.id, p.vf);
   if (k === 'join') {
     if (c.ms.has(p.id) || c.gone.has(p.id) || isBlocked(p.id)) return;
     if (c.mode !== 'vc' && (c.ms.size || (c.partnerId && p.id !== c.partnerId))) return; // Rencontre et démo : à deux
@@ -2080,7 +2205,7 @@ function endCall(keepHall = false) {
   CALL = null;
   clearTimeout(c.noShow); clearTimeout(c.veilT); clearInterval(c.searchT); clearTimeout(c.partTimer);
   closePeers(c); c.room?.leave(); c.listener?.stop(); speaker.stop(); speaker.preferCloud = false;
-  stopMeter(c); c.ac?.close().catch(() => {});
+  stopMeter(c); vxAutoEnd(c); c.ac?.close().catch(() => {});
   c.fx?.stop(); stopStream(c.local);
   if (c.mode === 'meet') { if (keepHall) HALL?.pause(); else closeHall(); }
 }
@@ -2392,6 +2517,11 @@ const ACT = {
     await openBoard();
     if (!await board.put(sh).catch(() => false)) toast(t('cr.later')); // partira dès que le réseau revient
   },
+  myvoice: () => voiceSheet(),
+  vxgo: () => vxStart(),
+  vxstop: () => { if (VX?.m) vxFinish(VX); },
+  vxhear: () => vxHear(),
+  vxok: () => { const v = VX; if (!v?.res) return; setMyVf(v.res); VX = null; closeSheet(); toast(t('vx.saved')); if (/^#(settings|live)$/.test(location.hash)) render(); },
   testvoice: () => { speaker.unlock(); speaker.rate = S.set.rate; speaker.stop(); speaker.say(t('st.testText'), S.me.lang, 'test'); },
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; render(); },
   reset: async () => {
@@ -2423,7 +2553,7 @@ const ACT = {
   },
   hear: el => {
     const m = R?.msgs.find(x => x.id === el.dataset.mid), o = m?.others[+el.dataset.i]; if (!o) return;
-    speaker.unlock(); speaker.say(o.text, o.lang, 'preview');
+    speaker.unlock(); speaker.say(o.text, o.lang, m.p.id);
   },
   person: el => {
     if (!R) return;
@@ -2445,7 +2575,7 @@ const ACT = {
   vhear: el => {
     const u = el.dataset.u, m = S.threads[u]?.[+el.dataset.i]; if (!m?.text) return;
     stopPlay(); speaker.unlock(); speaker.stop();
-    translate(m.text, person(u).lang, S.me.lang).then(out => speaker.say(out, S.me.lang, 'vm'), () => toast(t('rm.trFail')));
+    translate(m.text, person(u).lang, S.me.lang).then(out => speaker.say(out, S.me.lang, u), () => toast(t('rm.trFail')));
   },
   viewimg: el => viewImage(el.dataset.mid),
   vsound: el => { const v = el.parentElement.querySelector('video'); if (!v) return; v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); el.innerHTML = icon(v.muted ? 'mute' : 'volume'); },
@@ -2604,6 +2734,7 @@ document.addEventListener('change', async e => {
     if (k === 'feedTr' || k === 'orig') TRC.clear();
     if (k === 'mode' || k === 'headset') return;
     if (k === 'meetOther') { if (HALL) HALL.otherLang = el.checked; return; }
+    if (k === 'likeVoice') speaker.likeness = el.checked;
     if (k !== 'rate') render();
     return;
   }
@@ -2663,6 +2794,7 @@ async function loadMine(wait) {
   });
   render();
   if (S.me) setTimeout(() => { bus.start(); openBoard(); }, 1200);
+  myVoice();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   addEventListener('online', () => { if (R) netUI(); });
 })();

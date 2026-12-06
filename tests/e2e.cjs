@@ -16,6 +16,20 @@ const URL0 = process.env.BASE || 'http://localhost:8765/';  // BASE=https://… 
 // espace partagé à part pour ce test : les publications de test n'arrivent pas chez les vrais utilisateurs
 const NS = 'e2e-' + Math.random().toString(36).slice(2, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Une voix d'homme de synthèse (hauteur f0, syl syllabes par seconde, une pause toutes les 2 s), en WAV pour le faux micro
+function voiceWav(f0, syl, sec, rate = 48000) {
+  const n = Math.round(rate * sec), b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / rate; ph += 2 * Math.PI * f0 * (1 + 0.01 * Math.sin(2 * Math.PI * 5 * t)) / rate;
+    let v = 0; for (let h = 1; h <= 12; h++) v += Math.sin(h * ph) / h;
+    const env = t % 2.5 > 2 ? 0 : Math.pow(Math.abs(Math.sin(Math.PI * syl * t)), 1.5);
+    b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, 0.18 * v * env)) * 32767), 44 + i * 2);
+  }
+  return b;
+}
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ✔ ' : '  ✖ ') + msg); if (!cond) fails++; };
 
@@ -24,10 +38,10 @@ function inject(langs) {
     try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); } catch (e) { /* page sans stockage */ }
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
     window.__spoken = [];
-    speechSynthesis.speak = u => { if (u.text.trim()) window.__spoken.push({ text: u.text, lang: u.lang, at: Date.now() }); setTimeout(() => u.onend && u.onend(), 60); };
+    speechSynthesis.speak = u => { if (u.text.trim()) window.__spoken.push({ text: u.text, lang: u.lang, at: Date.now(), voice: u.voice && u.voice.name, pitch: u.pitch, rate: u.rate }); setTimeout(() => u.onend && u.onend(), 60); };
     const realPlay = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      if (String(this.src).includes('translate_tts')) { const u = new URL(this.src); window.__spoken.push({ text: u.searchParams.get('q'), lang: u.searchParams.get('tl'), cloud: true, at: Date.now() }); setTimeout(() => this.onended && this.onended(), 60); return Promise.resolve(); }
+      if (String(this.src).includes('translate_tts')) { const u = new URL(this.src); window.__spoken.push({ text: u.searchParams.get('q'), lang: u.searchParams.get('tl'), cloud: true, at: Date.now(), rate: this.playbackRate, keep: this.preservesPitch }); setTimeout(() => this.onended && this.onended(), 60); return Promise.resolve(); }
       return realPlay.call(this); // vidéos, messages vocaux, appels : lecture réelle
     };
     const RPC = window.RTCPeerConnection; window.__pcs = [];
@@ -587,6 +601,69 @@ async function onboard(page, name, langCode, query) {
 
     /* ---------- Une ancienne version restée ouverte ne bloque pas le démarrage ---------- */
     console.log('Mise à jour avec une ancienne version ouverte');
+    /* ---------- Voix ressemblante : un micro qui a une voix grave ---------- */
+    console.log('Voix ressemblante (micro : une voix d’homme, grave)');
+    const wav = path.join(require('os').tmpdir(), 'multichat-voix-grave.wav');
+    fs.writeFileSync(wav, voiceWav(118, 4.5, 15));
+    const browser2 = await puppeteer.launch({
+      executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: 'new',
+      args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + wav, '--no-first-run'],
+    });
+    try {
+      const V = await newPage(browser2, ['fr-FR', 'fr'], 'V');
+      await V.goto(URL0, { waitUntil: 'networkidle0' });
+      await V.waitForSelector('.ob0');
+      await onboard(V, 'Victor', 'fr-FR', 'fran');
+      await V.waitForSelector('.post');
+      await V.evaluate(() => { location.hash = '#live'; });
+      await click(V, '.vxcard');
+      ok(true, 'Direct : « Ta voix, dans toutes les langues » (pas encore mesurée)');
+      await V.waitForSelector('.sheet-wrap.in #vx [data-act=vxgo]'); await sleep(450); // la feuille finit de monter
+      await click(V, '#vx [data-act=vxgo]');
+      await V.waitForSelector('#vxbar'); await sleep(2500); await shot(V, '24-voix-mesure');
+      await V.waitForSelector('.vxres', { timeout: 35000 });
+      const res = await V.evaluate(() => ({ b: document.querySelector('.vxres b').textContent, s: document.querySelector('.vxres span').textContent, n: document.querySelector('.vxnum').textContent }));
+      const hz = parseInt(res.n, 10);
+      ok(/grave/i.test(res.b) && hz >= 105 && hz <= 132, `voix mesurée : « ${res.b} · ${res.s} » (${res.n})`);
+      await shot(V, '25-voix-resultat');
+      await V.evaluate(() => { window.__spoken = []; });
+      await V.click('[data-act=vxhear]');
+      await V.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+      const try1 = await V.evaluate(() => window.__spoken[0]);
+      ok(!!try1 && /^en/i.test(try1.lang) && (try1.cloud ? try1.rate < 0.95 && try1.keep === false : try1.pitch <= 0.8), 'essai en anglais avec une voix plus grave : ' + JSON.stringify(try1));
+      await V.click('[data-act=vxok]');
+      await sleep(400);
+      const vf = await V.evaluate(() => JSON.parse(localStorage.getItem('un.v1')).me.vf);
+      ok(!!vf && vf.f0 >= 105 && vf.f0 <= 132 && vf.sr > 2.5 && vf.sr < 7, 'ma voix est gardée : ' + JSON.stringify(vf));
+      ok(!await V.$('.vxcard'), 'la carte du Direct disparaît une fois la voix mesurée');
+      await V.evaluate(() => { location.hash = '#settings'; });
+      await V.waitForSelector('#vxl');
+      ok(/grave/i.test(await V.$eval('#vxl', e => e.textContent)), 'Réglages : « Ma voix » ' + await V.$eval('#vxl', e => e.textContent));
+      ok(await V.$eval('[data-set=likeVoice]', e => e.checked), 'Réglages : « Voix ressemblante » activée');
+      // Wendy (anglais) entend Victor avec une voix plus grave que d'habitude
+      const code2 = 'e2evx' + Math.random().toString(36).slice(2, 8);
+      await V.goto(URL0 + '#room/' + code2); await click(V, '[data-act=enter]'); await V.waitForSelector('#wait');
+      const W = await newPage(browser2, ['en-US', 'en'], 'W');
+      await W.goto(URL0 + '#room/' + code2, { waitUntil: 'networkidle0' });
+      await W.waitForSelector('.ob0 .invite');
+      await onboard(W, 'Wendy', 'en-US', 'english');
+      await W.waitForSelector('[data-act=enter]'); await W.click('[data-act=enter]');
+      await V.waitForFunction(() => document.querySelectorAll('#people .pp').length === 2, { timeout: 15000 });
+      await W.waitForFunction(() => document.querySelectorAll('#people .pp').length === 2, { timeout: 15000 });
+      await W.evaluate(() => { window.__spoken = []; });
+      await V.evaluate(() => window.__speak('Bonjour Wendy, tu entends ma voix grave en anglais'));
+      await W.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+      const hw = await W.evaluate(() => window.__spoken[0]);
+      ok(!!hw && /^en/i.test(hw.lang) && (hw.cloud ? hw.rate < 0.95 : hw.pitch <= 0.8), 'Wendy entend Victor en anglais, avec une voix grave comme la sienne : ' + JSON.stringify(hw));
+      // et une voix aiguë (Wendy n'a pas mesuré la sienne) reste comme avant
+      await V.evaluate(() => { window.__spoken = []; });
+      await W.evaluate(() => window.__speak('Yes I can hear you, this is a nice deep voice'));
+      await V.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+      const hv = await V.evaluate(() => window.__spoken[0]);
+      ok(!!hv && (hv.cloud ? !(hv.rate < 0.95) : hv.pitch >= 0.9), 'sans voix mesurée, la voix habituelle : ' + JSON.stringify(hv));
+      for (const p of [V, W]) for (const e of p.errors) { console.log('  ✖ erreur : ' + e); fails++; }
+    } finally { await browser2.close(); }
+
     const ctxO = await browser.createBrowserContext();
     const O1 = await ctxO.newPage();
     await O1.goto(URL0 + 'icon.svg');
