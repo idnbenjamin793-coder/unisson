@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Tin nhắn mới từ {name}",
 "ms.notYet":"{name} chưa có phiên bản mới nhất của Multichat: tin nhắn của bạn chưa thể gửi tới họ.",
 "ms.pending":"Đang đợi mạng…",
-"ms.private":"Tin nhắn được mã hóa: chỉ có hai bạn mới có thể đọc chúng. Mỗi người trong số các bạn viết bằng ngôn ngữ của mình và đọc bằng ngôn ngữ của mình."}
+"ms.private":"Tin nhắn được mã hóa: chỉ có hai bạn mới có thể đọc chúng. Mỗi người trong số các bạn viết bằng ngôn ngữ của mình và đọc bằng ngôn ngữ của mình.",
+"cr.autoPriv":"Mọi thứ diễn ra trên thiết bị của bạn: giọng nói của bạn không được gửi đi bất cứ đâu.",
+"cr.autoFail":"Tôi không thể tự mình viết nó ra được. Nói lại hoặc viết nó.",
+"cr.autoWait":"Video của bạn sẽ được đăng ngay sau khi tôi viết xong những gì bạn nói.",
+"cr.autoX":"Multichat có thể tự viết ra những gì bạn nói để bạn bè của bạn có thể nghe nó được dịch sang ngôn ngữ của họ. Lần đầu tiên, nó tải xuống công cụ phiên âm (khoảng 80 MB, tốt hơn khi dùng Wi-Fi); sau đó, nó là tự động.",
+"cr.autoRead":"Tôi đang nghe video của bạn…",
+"cr.autoLoad":"Công cụ phiên âm đang tải… {pct}%",
+"cr.autoWork":"Tôi đang ghi lại những gì bạn đang nói…",
+"cr.autoGo":"Tự động chép lại video của tôi"}

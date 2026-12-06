@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Pesen anyar saka {name}",
 "ms.notYet":"{name} durung duwe versi Multichat paling anyar: pesen sampeyan durung bisa tekan.",
 "ms.pending":"Ngenteni jaringan…",
-"ms.private":"Pesen sing dienkripsi: mung sampeyan loro sing bisa maca. Saben sampeyan nulis nganggo basa dhewe lan maca nganggo basa sampeyan dhewe."}
+"ms.private":"Pesen sing dienkripsi: mung sampeyan loro sing bisa maca. Saben sampeyan nulis nganggo basa dhewe lan maca nganggo basa sampeyan dhewe.",
+"cr.autoPriv":"Kabeh kedadeyan ing piranti sampeyan: swara sampeyan ora dikirim menyang endi wae.",
+"cr.autoFail":"Aku ora bisa nulis dhewe. Ngomong maneh utawa nulis.",
+"cr.autoWait":"Video sampeyan bakal dikirim sanalika aku rampung nulis apa sing sampeyan ucapake.",
+"cr.autoX":"Multichat bisa nulis apa sing diomongake dhewe, supaya kanca-kanca krungu diterjemahake menyang basane. Kaping pisanan, ndownload alat transkripsi (udakara 80 MB, luwih apik ing Wi-Fi); sawise iku, iku otomatis.",
+"cr.autoRead":"Aku ngrungokake video sampeyan…",
+"cr.autoLoad":"Alat transkripsi lagi dimuat… {pct}%",
+"cr.autoWork":"Aku nulis apa sing sampeyan ucapake ...",
+"cr.autoGo":"Transkripsikake videoku kanthi otomatis"}

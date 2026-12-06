@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Bagong mensahe mula kay {name}",
 "ms.notYet":"Wala pang pinakabagong bersyon ng Multichat ang {name}: hindi pa sila maaabot ng iyong mga mensahe.",
 "ms.pending":"Naghihintay para sa network...",
-"ms.private":"Mga naka-encrypt na mensahe: kayong dalawa lang ang makakabasa nito. Bawat isa sa inyo ay nagsusulat sa inyong sariling wika at nagbabasa sa inyong sariling wika."}
+"ms.private":"Mga naka-encrypt na mensahe: kayong dalawa lang ang makakabasa nito. Bawat isa sa inyo ay nagsusulat sa inyong sariling wika at nagbabasa sa inyong sariling wika.",
+"cr.autoPriv":"Nangyayari ang lahat sa iyong device: hindi ipinapadala ang iyong boses kahit saan.",
+"cr.autoFail":"Hindi ko ito maisulat mag-isa. Sabihin itong muli o isulat ito.",
+"cr.autoWait":"Ipo-post ang iyong video sa sandaling matapos kong isulat ang iyong sinasabi.",
+"cr.autoX":"Maaaring isulat ng Multichat kung ano ang iyong sinasabi nang mag-isa, para marinig ito ng iyong mga kaibigan na isinalin sa kanilang wika. Sa unang pagkakataon, dina-download nito ang transcription tool nito (mga 80 MB, mas mahusay sa Wi-Fi); pagkatapos nito, ito ay awtomatiko.",
+"cr.autoRead":"Nakikinig ako sa iyong video...",
+"cr.autoLoad":"Ang transcription tool ay naglo-load... {pct}%",
+"cr.autoWork":"Sinusulat ko ang sinasabi mo...",
+"cr.autoGo":"Awtomatikong i-transcribe ang aking video"}

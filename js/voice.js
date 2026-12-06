@@ -306,7 +306,8 @@ export class Speaker {
   constructor() {
     this.q = []; this.busy = false; this.rate = 1; this.onbusy = () => {}; this.voices = [];
     // preferCloud : voix en ligne d'abord (appel sur iPhone) ; synthDead : la voix du système ne démarre pas ici
-    this.preferCloud = false; this.synthDead = false; this.gen = 0;
+    // mutes : combien de fois de suite elle n'a pas démarré (une fois peut être un démarrage lent, deux non)
+    this.preferCloud = false; this.synthDead = false; this.gen = 0; this.mutes = 0; this.warm = false;
     // voix ressemblante : la voix de chaque personne (hauteur, débit), par clé (son id ou son @nom)
     this.profiles = new Map(); this.likeness = true;
     this.synth = globalThis.speechSynthesis || null;
@@ -346,8 +347,10 @@ export class Speaker {
     const top = vs.filter(v => score(v) === best);
     return top[hash(key) % top.length];
   }
-  say(text, lang, key) {
-    return new Promise(res => { this.q.push({ text, lang, key, res }); this._next(); });
+  // cloud : la voix en ligne d'abord (sur téléphone, la voix du système peut se taire : bouton silence de
+  // l'iPhone, vidéo qui joue, moteur Android trop lent) ; celle du système reste en secours
+  say(text, lang, key, { cloud = false } = {}) {
+    return new Promise(res => { this.q.push({ text, lang, key, cloud, res }); this._next(); });
   }
   get pending() { return this.busy || this.q.length > 0; }
   stop() {
@@ -368,18 +371,23 @@ export class Speaker {
     this._next();
   }
   // comment lire les phrases de cette personne : quelle voix, quelle hauteur, quelle vitesse
-  tune(lang, key) {
-    const vf = this.profileOf(key), v = this.synthDead ? null : this.voiceFor(lang, key, vf);
+  tune(lang, key, force = null) {
+    const vf = this.profileOf(key), v = force || (this.synthDead ? null : this.voiceFor(lang, key, vf));
     const sh = shapeFor(vf, v ? genderOf(v) : '');
     // sans profil : même voix pour deux personnes ? une hauteur différente pour les distinguer
     return { v, vf, pitch: sh ? sh.pitch : 0.92 + (hash(key) % 4) * 0.05, rk: sh ? sh.rate : 1, shift: cloudShift(vf) };
   }
-  async _speak({ text, lang, key }) {
+  async _speak({ text, lang, key, cloud }) {
     const k = this.tune(lang, key), v = k.v, g = this.gen;
     for (const c of chunks(text, 180)) {
       if (g !== this.gen) return;
-      if (v && !this.preferCloud) { if (await this._utter(c, v, lang, k) === 'mute') await this._cloud(c, lang, k); }
-      else if (await this._cloud(c, lang, k) === 'fail' && v) await this._utter(c, v, lang, k);
+      if (v && !this.preferCloud && !cloud) {
+        if (await this._utter(c, v, lang, k) === 'mute' && g === this.gen) await this._cloud(c, lang, k);
+      } else if (await this._cloud(c, lang, k) === 'fail' && g === this.gen) {
+        // pas de voix en ligne : celle du système, même si elle a paru muette une fois
+        const w = v || this.voiceFor(lang, key, k.vf);
+        if (w) await this._utter(c, w, lang, w === v ? k : this.tune(lang, key, w));
+      }
     }
   }
   // rend 'mute' si la voix du système n'a jamais démarré (certains téléphones) : on passe alors à la voix en ligne
@@ -388,16 +396,24 @@ export class Speaker {
       const u = new SpeechSynthesisUtterance(text);
       u.voice = voice; u.lang = voice.lang || lang; u.rate = Math.min(2, this.rate * rk); u.pitch = pitch;
       let done = false, started = false;
-      const end = r => { if (!done) { done = true; clearTimeout(t); clearTimeout(w); this._abort = null; res(r); } };
+      const end = r => {
+        if (done) return;
+        done = true; clearTimeout(t); clearTimeout(w); this._abort = null;
+        if (r === 'mute' && ++this.mutes >= 2) this.synthDead = true;
+        res(r);
+      };
       const t = setTimeout(end, 4000 + text.length * 110 / u.rate);
+      // la toute première phrase peut mettre du temps (le moteur du téléphone se réveille)
       const w = setTimeout(() => {
         if (started || this.synth.speaking) return;
-        this.synthDead = true; try { this.synth.cancel(); } catch { /* rien */ }
+        try { this.synth.cancel(); } catch { /* rien */ }
         end('mute');
-      }, 2500);
+      }, this.warm ? 2500 : 4000);
       this._abort = end;
-      u.onstart = () => { started = true; };
-      u.onend = () => end(); u.onerror = () => end();
+      u.onstart = () => { started = true; this.warm = true; this.mutes = 0; };
+      u.onend = () => end();
+      // une erreur avant d'avoir parlé (voix indisponible…) : on passe à la voix en ligne ; arrêtée par nous : rien
+      u.onerror = e => end(!started && !/cancel|interrupt/i.test(e?.error || '') ? 'mute' : undefined);
       this.synth.speak(u);
     });
   }
@@ -406,10 +422,12 @@ export class Speaker {
   _cloud(text, lang, { rk = 1, shift = 1 } = {}) {
     return new Promise(res => {
       const a = this.audio || (this.audio = new Audio());
-      let done = false;
-      const end = r => { if (!done) { done = true; clearTimeout(t); a.onended = a.onerror = null; this._abort = null; res(r); } };
-      const t = setTimeout(end, 5000 + text.length * 120);
+      let done = false, played = false;
+      const end = r => { if (!done) { done = true; clearTimeout(t); a.onended = a.onerror = a.onplaying = null; this._abort = null; res(r); } };
+      // jamais commencé (réseau trop lent, son refusé) : comme un échec, la voix du système prend le relais
+      const t = setTimeout(() => { if (!played) try { a.pause(); } catch { /* rien */ } end(played ? undefined : 'fail'); }, 5000 + text.length * 120);
       this._abort = end;
+      a.onplaying = () => { played = true; };
       a.onended = () => end(); a.onerror = () => end('fail');
       a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tlOf(lang))}&q=${encodeURIComponent(text)}`;
       const keep = shift === 1;

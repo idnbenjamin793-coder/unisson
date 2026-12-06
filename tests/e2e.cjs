@@ -304,6 +304,37 @@ async function onboard(page, name, langCode, query) {
     ok(await A.$eval('.post', e => !!e.querySelector('.talkb')), 'et elle a son bouton de voix / sous-titres');
     await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.post'); await sleep(800);
     ok(await A.$eval('.post', e => { const v = e.querySelector('video'); return !!v && v.readyState >= 1; }), 'elle se lit encore après rechargement');
+
+    /* ---------- Vidéo de la galerie : l'appli écrit seule ce que je dis (Whisper, sur l'appareil) ---------- */
+    // tests/parle.webm et parle.mp4 : une voix française (« Bonjour à tous ! Je suis à Paris… restaurant… »)
+    console.log('Vidéo qui parle, écrite toute seule');
+    await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
+    await (await A.$('.drop input')).uploadFile(path.join(__dirname, 'parle.webm'));
+    await A.waitForSelector('#said2 [data-act=autogo]', { timeout: 10000 }).catch(() => {});
+    ok(!!await A.$('#said2 [data-act=autogo]'), 'la première fois, l’appli propose d’écrire toute seule ce que je dis');
+    await click(A, '#said2 [data-act=autogo]');
+    await A.waitForSelector('#said2 .saidlive.auto', { timeout: 5000 }).catch(() => {});
+    ok(!!await A.$('#said2 .saidlive.auto'), 'elle écrit, en montrant où elle en est');
+    let ta = Date.now();
+    await A.waitForSelector('#said2 .saidl li', { timeout: 300000 }).catch(() => {});
+    const auto1 = await A.$$eval('#said2 .saidl li span', l => l.map(e => e.textContent)).catch(() => []);
+    ok(auto1.length >= 2 && /Paris/.test(auto1.join(' ')) && /restaurant/.test(auto1.join(' ')), `ce que dit la vidéo est écrit tout seul (${Math.round((Date.now() - ta) / 1000)} s, outil téléchargé) : « ${auto1.join(' / ')} »`);
+    await shot(A, '25b-video-ecrite');
+    await A.type('#cap', 'Vidéo de ma galerie');
+    await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(600);
+    ok(await A.evaluate(() => localStorage.getItem('mc.stt')) === '1', 'l’outil est gardé : la prochaine fois, c’est automatique');
+    // la fois suivante : tout seul ; et si je publie avant la fin, la vidéo attend ce que je dis
+    await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
+    await (await A.$('.drop input')).uploadFile(path.join(__dirname, 'parle.mp4'));
+    await A.waitForSelector('#said2 .saidlive.auto', { timeout: 8000 }).catch(() => {});
+    ok(!!await A.$('#said2 .saidlive.auto'), 'deuxième vidéo (mp4, comme sur iPhone) : écrite toute seule, sans rien demander');
+    await A.type('#cap', 'Encore une vidéo');
+    ta = Date.now();
+    await A.click('[data-act=publish]');
+    await A.waitForFunction(() => location.hash === '#home' && document.querySelector('.post'), { timeout: 120000 }).catch(() => {});
+    await sleep(600);
+    const last = await A.evaluate(async () => { const e = document.querySelector('.post'); return { cap: e?.querySelector('.cap')?.textContent || '', talk: !!e?.querySelector('.talkb') }; });
+    ok(/Encore/.test(last.cap) && last.talk, `publiée avant la fin : elle attend (${Math.round((Date.now() - ta) / 1000)} s) puis part avec ce que je dis`);
     await A.goto(URL0 + '#cam/jake.nyc'); await A.waitForSelector('#shutter');
     await A.waitForFunction(() => { const c = document.querySelector('#camstage canvas'); return c && c.width !== 720; }, { timeout: 10000 }).catch(() => {});
     const nImg = await A.evaluate(() => JSON.parse(localStorage.getItem('un.v1')).threads['jake.nyc'].filter(m => m.kind === 'img').length);
@@ -403,6 +434,7 @@ async function onboard(page, name, langCode, query) {
     const shared = await B.$$eval('.post', l => l.filter(e => e.querySelector('.who[href="#u/benjamin"]')).map(e => ({ id: e.id, vid: !!e.querySelector('video, .vwait') })));
     ok(shared.length >= 3, `Jake voit les 3 publications de Benjamin dans son fil (${shared.length})`);
     const pid = shared.filter(x => !x.vid).pop()?.id || 'post-none', vpid = shared.find(x => x.vid)?.id || 'post-none';
+    await B.$eval('#' + pid, e => e.scrollIntoView({ block: 'center' })).catch(() => {}); // une photo se charge en arrivant à l'écran
     const sharp = await B.waitForFunction(id => { const i = document.querySelector('#' + id + ' .pimg img'); return i && i.src.startsWith('blob:') && !i.classList.contains('netph') && i.naturalWidth > 100; }, { timeout: 25000 }, pid).then(() => true, () => false);
     ok(sharp, 'la photo arrive en entier chez Jake (rassemblée morceau par morceau)');
     await B.$eval('#' + vpid, e => e.scrollIntoView({ block: 'center' })).catch(() => {});
@@ -428,7 +460,9 @@ async function onboard(page, name, langCode, query) {
     ok(/Bruges/.test(await A.$eval('#pcms .cm:last-child', e => e.textContent).catch(() => '')), 'commentaire traduit en français : « ' + await A.$eval('#pcms .cm:last-child p', e => e.textContent).catch(() => '') + ' »');
     await shot(A, '17b-partage');
     await B.goto(URL0 + '#home'); await B.waitForSelector('#' + pid);
-    await A.$eval('#' + pid + ' [data-act=postmenu]', e => e.click()); await click(A, '[data-a=yes]');
+    await A.$eval('#' + pid + ' [data-act=postmenu]', e => e.click());
+    await A.waitForSelector('.sheet-wrap.in [data-a=yes]', { timeout: 8000 }); await sleep(450);
+    await A.$eval('.sheet-wrap.in [data-a=yes]', e => e.click());
     ok(await B.waitForFunction(id => !document.querySelector('#' + id), { timeout: 15000 }, pid).then(() => true, () => false), 'Benjamin l’efface : elle disparaît aussi chez Jake');
 
     /* ---------- Messages privés entre les deux vrais comptes ---------- */
@@ -730,7 +764,28 @@ async function onboard(page, name, langCode, query) {
     await D.goto(URL0, { waitUntil: 'networkidle0' });
     ok(await D.evaluate(() => document.documentElement.dir) === 'rtl', 'hébreu : la page passe de droite à gauche');
 
-    for (const p of [A, B, C, D]) for (const e of p.errors) { console.log('  ✖ erreur : ' + e); fails++; }
+    /* ---------- Sur un téléphone Android : la vidéo se dit par la voix en ligne (la voix du téléphone en secours) ---------- */
+    console.log('Sur téléphone Android');
+    const P = await newPage(browser, ['es-ES', 'es'], 'P');
+    await P.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36');
+    await P.goto(URL0, { waitUntil: 'networkidle0' });
+    await onboard(P, 'Paco', 'es-ES', 'españ');
+    await P.goto(URL0 + '#home');
+    const pv = await P.waitForFunction(() => [...document.querySelectorAll('.post')].find(e => e.querySelector('.who[href="#u/benjamin"]') && e.querySelector('.talkb'))?.id, { timeout: 30000 }).then(h => h.jsonValue(), () => '');
+    ok(!!pv, 'Paco (Android, espagnol) voit une vidéo de Benjamin avec « Écouter en espagnol »');
+    if (pv) {
+      await P.$eval('#' + pv, e => e.scrollIntoView({ block: 'center' }));
+      await P.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.readyState >= 1; }, { timeout: 25000 }, pv).catch(() => {});
+      await P.evaluate(() => { window.__spoken = []; });
+      await P.$eval('#' + pv + ' .talkb', e => e.click());
+      await P.waitForFunction(() => window.__spoken.length >= 2, { timeout: 20000 }).catch(() => {});
+      const ps = await P.evaluate(() => window.__spoken);
+      ok(ps.length >= 2 && ps.every(x => x.cloud && /^es/i.test(x.lang)), 'sur Android, la vidéo se dit en espagnol par la voix en ligne : « ' + ps.map(x => x.text).join(' / ') + ' »');
+      const sub = await P.$eval('#' + pv + ' .tsub', e => e.textContent).catch(() => '');
+      ok(/[a-záéíóúñ]/i.test(sub), 'avec les sous-titres en espagnol : « ' + sub + ' »');
+    }
+
+    for (const p of [A, B, C, D, P]) for (const e of p.errors) { console.log('  ✖ erreur : ' + e); fails++; }
   } catch (e) { console.log('  ✖ ÉCHEC : ' + e.message); fails++; }
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} problème(s)` : '\nTout est vert');

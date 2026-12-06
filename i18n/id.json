@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Pesan baru dari {name}",
 "ms.notYet":"{name} belum memiliki versi terbaru Multichat: pesan Anda belum dapat menjangkau mereka.",
 "ms.pending":"Menunggu jaringan…",
-"ms.private":"Pesan terenkripsi: hanya Anda berdua yang dapat membacanya. Masing-masing dari Anda menulis dalam bahasa Anda sendiri dan membaca dalam bahasa Anda sendiri."}
+"ms.private":"Pesan terenkripsi: hanya Anda berdua yang dapat membacanya. Masing-masing dari Anda menulis dalam bahasa Anda sendiri dan membaca dalam bahasa Anda sendiri.",
+"cr.autoPriv":"Semuanya terjadi di perangkat Anda: suara Anda tidak dikirim ke mana pun.",
+"cr.autoFail":"Saya tidak bisa menuliskannya sendiri. Ucapkan lagi atau tulis.",
+"cr.autoWait":"Video Anda akan diposting segera setelah saya selesai menuliskan apa yang Anda katakan.",
+"cr.autoX":"Multichat dapat menuliskan sendiri apa yang Anda ucapkan, sehingga teman Anda mendengarnya diterjemahkan ke dalam bahasa mereka. Pertama kali, ia mengunduh alat transkripsinya (sekitar 80 MB, lebih baik melalui Wi-Fi); setelah itu otomatis.",
+"cr.autoRead":"Saya mendengarkan video Anda…",
+"cr.autoLoad":"Alat transkripsi sedang memuat… {pct}%",
+"cr.autoWork":"Saya menuliskan apa yang Anda katakan…",
+"cr.autoGo":"Transkripsikan video saya secara otomatis"}

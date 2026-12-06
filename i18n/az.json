@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -371,4 +371,12 @@
 "ms.newFrom":"{name} tərəfindən yeni mesaj",
 "ms.notYet":"{name} hələ Multichat proqramının ən son versiyasına malik deyil: mesajlarınız hələ onlara çata bilməz.",
 "ms.pending":"Şəbəkə gözlənilir...",
-"ms.private":"Şifrələnmiş mesajlar: onları yalnız ikiniz oxuya bilərsiniz. Hər biriniz öz dilinizdə yazır, öz dilində oxuyursunuz."}
+"ms.private":"Şifrələnmiş mesajlar: onları yalnız ikiniz oxuya bilərsiniz. Hər biriniz öz dilinizdə yazır, öz dilində oxuyursunuz.",
+"cr.autoPriv":"Hər şey cihazınızda baş verir: səsiniz heç yerə göndərilmir.",
+"cr.autoFail":"Özüm yaza bilmədim. Yenidən deyin və ya yazın.",
+"cr.autoWait":"Dediklərinizi yazıb bitirən kimi videonuz yerləşdiriləcək.",
+"cr.autoX":"Multichat dediklərinizi öz-özünə yaza bilər ki, dostlarınız onun dilinə tərcümə olunduğunu eşidirlər. İlk dəfə transkripsiya alətini endirir (təxminən 80 MB, Wi-Fi-da daha yaxşı); bundan sonra avtomatikdir.",
+"cr.autoRead":"Videonuzu dinləyirəm...",
+"cr.autoLoad":"Transkripsiya aləti yüklənir... {pct}%",
+"cr.autoWork":"Mən sizin dediyinizi yazıram...",
+"cr.autoGo":"Videomu avtomatik transkripsiya edin"}

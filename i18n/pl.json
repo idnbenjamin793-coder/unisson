@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Nowa wiadomość od {name}",
 "ms.notYet":"{name} nie ma jeszcze najnowszej wersji Multichat: Twoje wiadomości jeszcze do nich nie docierają.",
 "ms.pending":"Oczekiwanie na sieć…",
-"ms.private":"Zaszyfrowane wiadomości: tylko wy dwoje możecie je przeczytać. Każdy z Was pisze w swoim języku i czyta w swoim."}
+"ms.private":"Zaszyfrowane wiadomości: tylko wy dwoje możecie je przeczytać. Każdy z Was pisze w swoim języku i czyta w swoim.",
+"cr.autoPriv":"Wszystko dzieje się na Twoim urządzeniu: Twój głos nie jest nigdzie wysyłany.",
+"cr.autoFail":"Sama nie byłabym w stanie tego napisać. Powiedz to jeszcze raz lub napisz.",
+"cr.autoWait":"Twój film zostanie opublikowany, gdy tylko skończę spisywać to, co mówisz.",
+"cr.autoX":"Multichat może zapisać to, co mówisz, aby Twoi znajomi usłyszeli to przetłumaczone na ich język. Za pierwszym razem pobiera narzędzie do transkrypcji (około 80 MB, lepiej w przypadku Wi-Fi); potem jest to automatyczne.",
+"cr.autoRead":"Słucham Twojego wideo…",
+"cr.autoLoad":"Trwa ładowanie narzędzia do transkrypcji… {pct}%",
+"cr.autoWork":"Zapisuję, co mówisz…",
+"cr.autoGo":"Automatycznie transkrybuj mój film"}

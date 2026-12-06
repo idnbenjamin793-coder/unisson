@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Uus sõnum kasutajalt {name}",
 "ms.notYet":"Kasutajal {name} pole veel rakenduse Multichat uusimat versiooni: teie sõnumid ei jõua veel neile kätte.",
 "ms.pending":"Võrgu ootel…",
-"ms.private":"Krüpteeritud sõnumid: neid saate lugeda ainult teie kahekesi. Igaüks teist kirjutab oma keeles ja loeb oma keeles."}
+"ms.private":"Krüpteeritud sõnumid: neid saate lugeda ainult teie kahekesi. Igaüks teist kirjutab oma keeles ja loeb oma keeles.",
+"cr.autoPriv":"Kõik toimub teie seadmes: teie häält ei saadeta kuhugi.",
+"cr.autoFail":"Ma ei suutnud seda ise üles kirjutada. Öelge uuesti või kirjutage.",
+"cr.autoWait":"Teie video postitatakse niipea, kui olen teie öeldu üles kirjutanud.",
+"cr.autoX":"Multichat saab teie öeldu ise üles kirjutada, et teie sõbrad kuuleksid seda nende keelde tõlgituna. Esimest korda laadib see alla oma transkriptsioonitööriista (umbes 80 MB, parem Wi-Fi puhul); pärast seda on see automaatne.",
+"cr.autoRead":"Ma kuulan teie videot…",
+"cr.autoLoad":"Transkriptsioonitööriista laaditakse… {pct}%",
+"cr.autoWork":"Kirjutan üles, mida sa räägid...",
+"cr.autoGo":"Automaatne minu video transkribeerimine"}

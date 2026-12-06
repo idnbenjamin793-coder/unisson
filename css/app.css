@@ -621,7 +621,10 @@ label.btn input { display: none; }
 .saidl span { font: italic 400 18px/1.35 var(--d); }
 .saidlive { margin: 0; min-height: 52px; padding: 12px 16px; border-inline-start: 2px solid var(--o); background: var(--bg2); font: italic 400 20px/1.35 var(--d); }
 .said2 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.saidlive.auto { display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.saidlive .spin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--o); animation: spin .9s linear infinite; }
 .said2 .btns .btn { flex: 1 1 140px; }
+.said2 .btns .btn:not(.soft) { flex-basis: 100%; }
 /* Messages privés entre vrais comptes */
 a.ib[href="#msgs"] { position: relative; }
 .ib .badge { position: absolute; top: 4px; inset-inline-end: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: var(--o); color: #fff; font: 700 10.5px/17px var(--f); font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--bg); }

@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Ujumbe mpya kutoka kwa {name}",
 "ms.notYet":"{name} hana toleo jipya zaidi la Multichat bado: jumbe zako haziwezi kuwafikia bado.",
 "ms.pending":"Inasubiri mtandao…",
-"ms.private":"Ujumbe uliosimbwa kwa njia fiche: ni nyinyi wawili pekee mnaoweza kuusoma. Kila mmoja wenu anaandika kwa lugha yake na anasoma kwa lugha yake."}
+"ms.private":"Ujumbe uliosimbwa kwa njia fiche: ni nyinyi wawili pekee mnaoweza kuusoma. Kila mmoja wenu anaandika kwa lugha yake na anasoma kwa lugha yake.",
+"cr.autoPriv":"Kila kitu hufanyika kwenye kifaa chako: sauti yako haitumiwi popote.",
+"cr.autoFail":"Sikuweza kuiandika peke yangu. Sema tena au uandike.",
+"cr.autoWait":"Video yako itawekwa mara tu nitakapomaliza kuandika unachosema.",
+"cr.autoX":"Multichat inaweza kuandika unachosema peke yake, ili marafiki zako wasikie kikitafsiriwa katika lugha yao. Mara ya kwanza, inapakua zana yake ya unukuzi (karibu 80 MB, bora kwenye Wi-Fi); baada ya hapo, ni moja kwa moja.",
+"cr.autoRead":"Ninasikiliza video yako…",
+"cr.autoLoad":"Zana ya unukuzi inapakia… {pct}%",
+"cr.autoWork":"Ninaandika unachosema…",
+"cr.autoGo":"Nakili video yangu kiotomatiki"}

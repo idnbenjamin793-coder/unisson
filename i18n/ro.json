@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Mesaj nou de la {name}",
 "ms.notYet":"{name} nu are încă cea mai recentă versiune a Multichat: mesajele dvs. nu le ajung încă.",
 "ms.pending":"Se așteaptă rețeaua...",
-"ms.private":"Mesaje criptate: doar voi doi le puteți citi. Fiecare dintre voi scrie în limba ta și citește în propria ta."}
+"ms.private":"Mesaje criptate: doar voi doi le puteți citi. Fiecare dintre voi scrie în limba ta și citește în propria ta.",
+"cr.autoPriv":"Totul se întâmplă pe dispozitivul tău: vocea ta nu este trimisă nicăieri.",
+"cr.autoFail":"Nu am putut să-l notez singur. Spune-o din nou sau scrie-o.",
+"cr.autoWait":"Videoclipul tău va fi postat de îndată ce termin de scris ceea ce spui.",
+"cr.autoX":"Multichat poate scrie singur ceea ce spui, astfel încât prietenii tăi să-l audă tradus în limba lor. Prima dată, își descarcă instrumentul de transcriere (aproximativ 80 MB, mai bine pe Wi-Fi); dupa aceea, este automat.",
+"cr.autoRead":"Îți ascult videoclipul...",
+"cr.autoLoad":"Instrumentul de transcriere se încarcă... {pct}%",
+"cr.autoWork":"Scriu ceea ce spui...",
+"cr.autoGo":"Transcrie automat videoclipul meu"}

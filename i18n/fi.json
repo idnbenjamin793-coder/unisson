@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Uusi viesti käyttäjältä {name}",
 "ms.notYet":"{name} ei vielä ole uusinta versiota sovelluksesta Multichat: viestisi eivät vielä tavoita heitä.",
 "ms.pending":"Odotetaan verkkoa…",
-"ms.private":"Salatut viestit: vain voitte lukea ne. Jokainen teistä kirjoittaa omalla kielellään ja lukee omalla kielellään."}
+"ms.private":"Salatut viestit: vain voitte lukea ne. Jokainen teistä kirjoittaa omalla kielellään ja lukee omalla kielellään.",
+"cr.autoPriv":"Kaikki tapahtuu laitteellasi: ääntäsi ei lähetetä minnekään.",
+"cr.autoFail":"En voinut kirjoittaa sitä itse. Sano se uudelleen tai kirjoita se.",
+"cr.autoWait":"Videosi julkaistaan ​​heti, kun olen kirjoittanut sanomasi ylös.",
+"cr.autoX":"Multichat voi kirjoittaa sanomasi itse muistiin, jotta ystäväsi kuulevat sen käännettynä heidän kielelleen. Ensimmäisellä kerralla se lataa transkriptiotyökalunsa (noin 80 Mt, parempi Wi-Fi-verkossa); sen jälkeen se on automaattinen.",
+"cr.autoRead":"Kuuntelen videotasi…",
+"cr.autoLoad":"Transkriptiotyökalu latautuu… {pct}%",
+"cr.autoWork":"Kirjoitan ylös, mitä sanot…",
+"cr.autoGo":"Literoi videoni automaattisesti"}

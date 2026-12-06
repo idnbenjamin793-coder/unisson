@@ -9,6 +9,7 @@ import { Matcher } from './match.js';
 import { Board, chunksOf, MAX_MEDIA, DM_DAYS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
+import { canAuto, autoReady, transcribe } from './stt.js';
 
 /* ---------- Outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -693,12 +694,12 @@ async function talkStart(id) {
     l.trp = translate(l.text, lang, S.me.lang).then(x => polish(x, S.me.lang) || l.text, () => l.text).then(x => { l.tr = x; if (TALK === k && k.cur === l) talkSub(k); return x; });
   }
   box.classList.add('talking'); talkUI(k);
-  if (!same) await k.lines[0].trp; // la première phrase est prête avant de lancer la vidéo
-  if (TALK !== k) return;
+  // la vidéo part tout de suite, pendant le geste : sur iPhone, c'est la seule façon d'avoir son vrai son.
+  // Si une traduction n'est pas encore là, la vidéo l'attend (talkTick).
   v.loop = false; v.currentTime = 0; v.volume = 1;
   v.muted = !realSound(p);
   v.onended = () => { if (TALK !== k) return; if (k.busy) k.endAfter = true; else talkStop(); };
-  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  v.play().catch(e => { if (TALK !== k || e?.name !== 'NotAllowedError') return; v.muted = true; if (!k.held) v.play().catch(() => {}); });
   k.iv = setInterval(() => talkTick(k), 100);
 }
 // démo : la voix est toujours lue ; ma vidéo : seule la traduction est lue (sa vraie voix est dans le son)
@@ -715,14 +716,21 @@ async function talkLine(k, l) {
   k.cur = l; talkSub(k);
   if (!talkReads(k)) return;
   k.busy = true;
+  if (realSound(k.p)) duck(k, true);
   const text = k.mode === 'tr' ? (l.tr ?? await l.trp) : l.text;
   if (TALK !== k) return;
-  if (realSound(k.p)) k.v.volume = 0.15;
-  await speaker.say(text, k.mode === 'tr' ? S.me.lang : k.lang, k.p.by);
+  await speaker.say(text, k.mode === 'tr' ? S.me.lang : k.lang, k.p.by, { cloud: PHONE });
   if (TALK !== k) return;
-  k.busy = false; k.v.volume = 1;
+  k.busy = false; duck(k, false);
   if (k.endAfter) return talkStop();
-  if (k.held) { k.held = false; k.v.play().catch(() => {}); }
+  // la vidéo attendait la voix (ou le téléphone l'a arrêtée pour la lire) : elle repart
+  if (k.held || (k.v.paused && !k.v.ended)) { k.held = false; k.v.play().catch(() => {}); }
+}
+// le vrai son de la vidéo baisse pendant la traduction ; sur iPhone, le volume ne se règle pas : on le coupe
+function duck(k, on) {
+  const v = k.v;
+  if (on) { v.volume = 0.15; if (v.volume > 0.5 && !v.muted) { v.muted = true; k.ducked = true; } }
+  else { v.volume = 1; if (k.ducked) { k.ducked = false; v.muted = false; } }
 }
 function talkSub(k) {
   const el = $('.tsub', k.box), l = k.cur; if (!el || !l) return;
@@ -759,7 +767,7 @@ async function readCap(el) {
   capOn = el; el.classList.add('on');
   const lang = postLang(p), same = sameLang(lang, S.me.lang);
   const text = same ? p.text : polish(await translate(p.text, lang, S.me.lang).catch(() => p.text), S.me.lang) || p.text;
-  if (capOn === el) await speaker.say(text, same ? lang : S.me.lang, p.by);
+  if (capOn === el) await speaker.say(text, same ? lang : S.me.lang, p.by, { cloud: PHONE });
   if (capOn === el) { capOn = null; el.classList.toggle('on', false); }
 }
 
@@ -1023,7 +1031,7 @@ async function vxHear() {
   const to = vxOther(), text = t('vx.sample');
   const out = await translate(text, uiLang(), to).catch(() => null);
   if (VX !== v) return;
-  speaker.say(out || text, out ? to : uiLang(), '!try');
+  speaker.say(out || text, out ? to : uiLang(), '!try', { cloud: PHONE });
 }
 
 /* ---------- Créer une publication ---------- */
@@ -1047,6 +1055,8 @@ function create() {
       : `<div class="picks"><label class="drop">${icon('image')}<b>${esc(t('cr.pick'))}</b><small>${esc(t('cr.pickHint'))}</small>${pick}</label>`
         + `<a class="drop cam" href="#cam">${icon('camera')}<b>${esc(t('cam.open'))}</b><small>${icon('sparkle')} ${esc(t('cam.hint'))}</small></a></div>`,
   });
+  // l'outil d'écriture a déjà servi ici : il écrit tout seul ce que je dis dans la vidéo
+  if (CR.video && !CR.said?.length && !CR.auto && !CR.redub && canAuto && autoReady()) autoSaid();
   cleanup.push(() => {
     if (!CR) return;
     if (CR.redub) { CR.redub.L.stop(); CR.redub = null; }
@@ -1056,13 +1066,39 @@ function create() {
 }
 /* ---------- Ce que je dis dans ma vidéo : chacun l'écoutera traduit dans sa langue ---------- */
 function saidBox() {
-  const n = CR.said?.length || 0, r = CR.redub;
+  const n = CR.said?.length || 0, r = CR.redub, a = CR.auto;
   const head = `<h4 class="kick">${esc(t('cr.saidT'))}</h4>`;
   if (r) return `${head}<p class="saidlive" id="saidlive" dir="auto">${esc(r.part || t('rm.listening'))}</p>
     <button class="btn soft" data-act="saidstop">${esc(t('vx.stop'))}</button>`;
+  if (a?.busy) return `${head}<p class="saidlive auto" aria-live="polite"><span class="spin"></span><span id="autotx">${esc(autoLabel(a))}</span></p>
+    <p class="hint">${esc(t('cr.autoPriv'))}</p>
+    <button class="btn soft" data-act="autostop">${esc(t('g.cancel'))}</button>`;
+  const go = canAuto && !n ? `<button class="btn" data-act="autogo">${icon('sparkle')} ${esc(t('cr.autoGo'))}</button>` : '';
   return `${head}${n ? `<ol class="saidl">${CR.said.map(([at, x]) => `<li><time>${fmtDur(at * 1000)}</time><span dir="auto">${esc(x)}</span></li>`).join('')}</ol>
-      <p class="hint">${icon('translate')} ${esc(t('cr.said', { n }))}</p>` : `<p class="hint">${esc(t('cr.saidX'))}</p>`}
-    <div class="btns">${canListen ? `<button class="btn soft" data-act="saidrec">${icon('mic')} ${esc(t(n ? 'cr.saidRedo' : 'cr.saidRec'))}</button>` : ''}<button class="btn soft" data-act="saidwrite">${icon('keyboard')} ${esc(t('cr.saidWrite'))}</button></div>`;
+      <p class="hint">${icon('translate')} ${esc(t('cr.said', { n }))}</p>` : `<p class="hint">${esc(t(canAuto && !autoReady() ? 'cr.autoX' : 'cr.saidX'))}</p>`}
+    <div class="btns">${go}${canListen ? `<button class="btn soft" data-act="saidrec">${icon('mic')} ${esc(t(n ? 'cr.saidRedo' : 'cr.saidRec'))}</button>` : ''}<button class="btn soft" data-act="saidwrite">${icon('keyboard')} ${esc(t('cr.saidWrite'))}</button></div>`;
+}
+const autoLabel = a => a.step === 'load' ? t('cr.autoLoad', { pct: a.pct || 0 }) : t(a.step === 'work' ? 'cr.autoWork' : 'cr.autoRead');
+// l'appli écrit seule ce que je dis dans ma vidéo (Whisper, sur l'appareil : rien n'est envoyé)
+function autoSaid() {
+  const cr = CR; if (!cr?.video || cr.auto?.busy || cr.redub || !canAuto) return;
+  const a = cr.auto = { busy: true, step: 'read', pct: 0 };
+  const stopped = new Promise(r => { a.stop = r; });
+  drawSaid();
+  const work = transcribe(cr.video, S.me.lang, (step, pct) => {
+    if (cr.auto !== a) return;
+    a.step = step; if (pct) a.pct = Math.max(a.pct, pct);
+    const el = $('#autotx'); if (el && CR === cr) el.textContent = autoLabel(a);
+  }).then(lines => {
+    if (cr.auto !== a) return;
+    if (!lines.length) toast(t('cr.saidNone'));
+    else if (!cr.said?.length) cr.said = lines; // déjà écrit à la main entre-temps : on le garde
+  }, () => { if (cr.auto === a) toast(t('cr.autoFail')); }).finally(() => { a.busy = false; if (CR === cr) drawSaid(); });
+  a.p = Promise.race([work, stopped]);
+}
+function autoStop() {
+  const a = CR?.auto; if (!a?.busy) return;
+  CR.auto = { busy: false }; a.stop(); drawSaid(); // le travail continue à part ; son résultat est ignoré
 }
 const drawSaid = () => { const el = $('#said2'); if (el && CR) el.innerHTML = saidBox(); };
 const crVideo = () => $('.crimg video');
@@ -1403,7 +1439,7 @@ function vplay(btn) {
     mediaURL(m.mid).then(u => { if (VP !== vp || !u) return; vp.a.src = u; vp.a.play().catch(() => stopPlay()); });
   } else { // message vocal d'un compte de démo : sa voix (synthèse) dans sa langue
     vp.tts = true; speaker.stop();
-    speaker.say(m.text, m.lang || (m.me ? S.me.lang : person(user).lang), m.me ? S.me.user : user).then(() => { if (VP === vp) stopPlay(); });
+    speaker.say(m.text, m.lang || (m.me ? S.me.lang : person(user).lang), m.me ? S.me.user : user, { cloud: PHONE }).then(() => { if (VP === vp) stopPlay(); });
   }
 }
 function stopPlay() { const v = VP; VP = null; if (!v) return; try { v.a?.pause(); } catch { /* rien */ } if (v.tts) speaker.stop(); v.setIcon(false); }
@@ -1553,7 +1589,7 @@ async function camUse() {
   // pour une publication : on passe à la légende
   if (s.kind === 'vid') {
     const v = await videoInfo(s.blob);
-    CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: s.blob, vurl: '', w: v.w || s.w, h: v.h || s.h, ms: s.ms || v.ms, filter: '', said: s.said, redub: null };
+    CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: s.blob, vurl: '', w: v.w || s.w, h: v.h || s.h, ms: s.ms || v.ms, filter: '', said: s.said, redub: null, auto: null };
   } else {
     const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(s.blob); });
     CR = { ...(CR || {}), img: data, video: null, vurl: '', w: s.w, h: s.h, filter: '' };
@@ -1944,6 +1980,7 @@ const callKey = (a, b) => a === 'meet' ? 'meet' : a === 'vc' ? 'vc:' + normRoom(
 // Windows n'affiche pas les drapeaux en emoji (il écrit « US ») : on n'en met pas.
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/i.test(navigator.userAgent);
+const PHONE = IOS || ANDROID; // hors appels, la voix lue passe d'abord par la voix en ligne (voir Speaker.say)
 const flag = code => { if (/Windows/.test(navigator.userAgent)) return ''; const r = String(code || '').split('-')[1]; return r && /^[A-Z]{2}$/.test(r) ? String.fromCodePoint(...[...r].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : ''; };
 const meetMe = () => ({ id: S.me.id, name: S.me.name.split(' ')[0], user: '', lang: S.me.lang, color: S.me.color, avSmall: '', vf: myVf() });
 // Les autres personnes de l'appel : une seule dans la Rencontre et la démo, jusqu'à 5 dans un appel privé.
@@ -2669,6 +2706,14 @@ const ACT = {
   filter: el => { CR.filter = el.dataset.f; CR.text = $('#cap')?.value; CR.place = $('#place')?.value; create(); },
   publish: async () => {
     if (!CR?.img) return;
+    const cr = CR;
+    if (cr.auto?.busy) { // ce que je dis n'est pas encore écrit : la vidéo part juste après
+      if (cr.waiting) return;
+      cr.waiting = true; toast(t('cr.autoWait'));
+      await cr.auto.p;
+      cr.waiting = false;
+      if (CR !== cr || !$('#cap')) return;
+    }
     const text = $('#cap').value.trim(), place = $('#place').value.trim();
     const p = { id: 'm' + rid(), mine: true, by: S.me.user, img: CR.img, w: CR.w, h: CR.h, filter: CR.video ? '' : CR.filter, text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
     if (CR.video) p.video = CR.video;
@@ -2688,7 +2733,7 @@ const ACT = {
   vxstop: () => { if (VX?.m) vxFinish(VX); },
   vxhear: () => vxHear(),
   vxok: () => { const v = VX; if (!v?.res) return; setMyVf(v.res); VX = null; closeSheet(); toast(t('vx.saved')); if (/^#(settings|live)$/.test(location.hash)) render(); },
-  testvoice: () => { speaker.unlock(); speaker.rate = S.set.rate; speaker.stop(); speaker.say(t('st.testText'), S.me.lang, 'test'); },
+  testvoice: () => { speaker.unlock(); speaker.rate = S.set.rate; speaker.stop(); speaker.say(t('st.testText'), S.me.lang, 'test', { cloud: PHONE }); },
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; render(); },
   reset: async () => {
     if (!await ask(t('st.resetQ'), t('g.yes'))) return;
@@ -2742,7 +2787,7 @@ const ACT = {
   vhear: el => {
     const u = el.dataset.u, m = S.threads[u]?.[+el.dataset.i]; if (!m?.text) return;
     stopPlay(); speaker.unlock(); speaker.stop();
-    translate(m.text, m.lang || person(u).lang, S.me.lang).then(out => speaker.say(out, S.me.lang, u), () => toast(t('rm.trFail')));
+    translate(m.text, m.lang || person(u).lang, S.me.lang).then(out => speaker.say(out, S.me.lang, u, { cloud: PHONE }), () => toast(t('rm.trFail')));
   },
   viewimg: el => viewImage(el.dataset.mid),
   vsound: el => { const v = el.parentElement.querySelector('video'); if (!v) return; v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); el.innerHTML = icon(v.muted ? 'mute' : 'volume'); },
@@ -2773,6 +2818,8 @@ const ACT = {
   saidrec: () => saidRec(),
   saidstop: () => saidStop(),
   saidwrite: () => saidWrite(),
+  autogo: () => autoSaid(),
+  autostop: () => autoStop(),
   // appels vidéo
   newvc: () => { location.hash = '#vc/' + newCode(); },
   meetgo: () => {
@@ -2915,7 +2962,7 @@ document.addEventListener('change', async e => {
       if (kind === 'post' && /^video\//.test(el.files[0].type)) {
         if (el.files[0].size > 80e6) return toast(t('dm.tooBig'));
         const v = await videoInfo(el.files[0]);
-        CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: el.files[0], vurl: '', w: v.w, h: v.h, ms: v.ms, filter: '', said: undefined, redub: null, text: $('#cap')?.value || CR?.text || '', place: $('#place')?.value || CR?.place || '' };
+        CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: el.files[0], vurl: '', w: v.w, h: v.h, ms: v.ms, filter: '', said: undefined, redub: null, auto: null, text: $('#cap')?.value || CR?.text || '', place: $('#place')?.value || CR?.place || '' };
         return create();
       }
       const r = await readImage(el.files[0], kind === 'post' ? 1080 : 512);

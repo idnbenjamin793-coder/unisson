@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Nová zpráva od {name}",
 "ms.notYet":"{name} zatím nemá nejnovější verzi Multichat: vaše zprávy mu zatím nemohou doručit.",
 "ms.pending":"Čekání na síť…",
-"ms.private":"Šifrované zprávy: číst je můžete pouze vy dva. Každý z vás píše ve svém vlastním jazyce a čte ve svém."}
+"ms.private":"Šifrované zprávy: číst je můžete pouze vy dva. Každý z vás píše ve svém vlastním jazyce a čte ve svém.",
+"cr.autoPriv":"Vše se děje na vašem zařízení: váš hlas se nikam neposílá.",
+"cr.autoFail":"Sám jsem to nemohl napsat. Řekněte to znovu nebo to napište.",
+"cr.autoWait":"Vaše video bude zveřejněno, jakmile dokončím psaní toho, co říkáte.",
+"cr.autoX":"Multichat si může sám zapsat, co říkáte, aby to vaši přátelé slyšeli přeložené do jejich jazyka. Poprvé si stáhne svůj přepisovací nástroj (asi 80 MB, lepší na Wi-Fi); poté je to automatické.",
+"cr.autoRead":"Poslouchám vaše video...",
+"cr.autoLoad":"Nástroj pro přepis se načítá… {pct} %",
+"cr.autoWork":"Zapisuji si, co říkáte...",
+"cr.autoGo":"Automaticky přepsat moje video"}

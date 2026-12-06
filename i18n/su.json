@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Pesen anyar ti {name}",
 "ms.notYet":"{name} can boga versi panganyarna tina Multichat: talatah anjeun can bisa ngahontal eta.",
 "ms.pending":"Ngadagoan jaringan…",
-"ms.private":"Pesen énkripsi: ngan anjeun dua anu tiasa macana. Masing-masing anjeun nyerat dina basa anjeun sorangan sareng maca ku anjeun sorangan."}
+"ms.private":"Pesen énkripsi: ngan anjeun dua anu tiasa macana. Masing-masing anjeun nyerat dina basa anjeun sorangan sareng maca ku anjeun sorangan.",
+"cr.autoPriv":"Sadayana kajadian dina alat anjeun: sora anjeun henteu dikirim ka mana waé.",
+"cr.autoFail":"Abdi henteu tiasa nyerat nyalira. Sebutkeun deui atanapi tuliskeun.",
+"cr.autoWait":"Video anjeun bakal dipasang pas kuring réngsé nyerat naon anu anjeun carioskeun.",
+"cr.autoX":"Multichat tiasa nyerat naon anu anjeun carioskeun ku anjeun nyalira, supados réréncangan anjeun ngadangu éta ditarjamahkeun kana basana. Pertama kali, éta ngaunduh alat transkripsina (sakitar 80 MB, langkung saé dina Wi-Fi); sanggeus éta, éta otomatis.",
+"cr.autoRead":"Kuring ngadangukeun pidéo anjeun…",
+"cr.autoLoad":"Alat transkripsi nuju dimuat… {pct}%",
+"cr.autoWork":"Abdi nyerat naon anu anjeun carioskeun…",
+"cr.autoGo":"Transkripsikeun pidéo kuring sacara otomatis"}

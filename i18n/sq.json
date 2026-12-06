@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Mesazh i ri nga {name}",
 "ms.notYet":"{name} nuk ka ende versionin më të fundit të Multichat: mesazhet tuaja nuk mund t'i arrijnë ende ato.",
 "ms.pending":"Në pritje të rrjetit…",
-"ms.private":"Mesazhe të koduara: vetëm ju të dy mund t'i lexoni. Secili nga ju shkruan në gjuhën tuaj dhe lexon në gjuhën tuaj."}
+"ms.private":"Mesazhe të koduara: vetëm ju të dy mund t'i lexoni. Secili nga ju shkruan në gjuhën tuaj dhe lexon në gjuhën tuaj.",
+"cr.autoPriv":"Gjithçka ndodh në pajisjen tuaj: zëri juaj nuk dërgohet askund.",
+"cr.autoFail":"Nuk mund ta shkruaja vetë. Thuaj përsëri ose shkruaje.",
+"cr.autoWait":"Videoja juaj do të postohet sapo të mbaroj së shkruari atë që thoni.",
+"cr.autoX":"Multichat mund të shkruajë vetë atë që thoni, në mënyrë që miqtë tuaj ta dëgjojnë atë të përkthyer në gjuhën e tyre. Herën e parë, ai shkarkon mjetin e tij të transkriptimit (rreth 80 MB, më mirë në Wi-Fi); pas kësaj, është automatik.",
+"cr.autoRead":"Unë po dëgjoj videon tuaj…",
+"cr.autoLoad":"Vegla e transkriptimit po ngarkohet… {pct}%",
+"cr.autoWork":"Po shkruaj atë që po thua…",
+"cr.autoGo":"Transkriptoni automatikisht videon time"}

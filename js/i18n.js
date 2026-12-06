@@ -61,6 +61,14 @@ const FR = {
   'cr.saidWrite': 'L’écrire',
   'cr.saidWX': 'Une phrase par ligne, dans l’ordre où tu les dis.',
   'cr.saidNone': 'Je n’ai rien entendu. Parle près du micro, ou écris-le.',
+  'cr.autoGo': 'Écrire tout seul ce que je dis',
+  'cr.autoX': 'Multichat peut écrire tout seul ce que tu dis, pour que tes amis l’entendent traduit dans leur langue. La première fois, il télécharge son outil d’écriture (environ 80 Mo, mieux en Wi-Fi) ; ensuite, c’est automatique.',
+  'cr.autoRead': 'J’écoute ta vidéo…',
+  'cr.autoLoad': 'Je prépare l’outil d’écriture… {pct} %',
+  'cr.autoWork': 'J’écris ce que tu dis…',
+  'cr.autoPriv': 'Tout se fait sur ton appareil : ta voix n’est envoyée nulle part.',
+  'cr.autoFail': 'Je n’ai pas réussi à l’écrire tout seul. Redis-le ou écris-le.',
+  'cr.autoWait': 'Ta vidéo part dès que j’ai fini d’écrire ce que tu dis.',
   'ms.newFrom': 'Nouveau message de {name}',
   'ms.notYet': '{name} n’a pas encore la dernière version de Multichat : tes messages ne peuvent pas encore lui arriver.',
   'ms.pending': 'En attente du réseau…',
@@ -360,6 +368,14 @@ const EN = {
   'cr.saidWrite': 'Write it',
   'cr.saidWX': 'One sentence per line, in the order you say them.',
   'cr.saidNone': 'I did not hear anything. Speak close to the microphone, or write it.',
+  'cr.autoGo': 'Automatically transcribe my video',
+  'cr.autoX': 'Multichat can write down what you say by itself, so your friends hear it translated into their language. The first time, it downloads its transcription tool (about 80 MB, better on Wi-Fi); after that, it is automatic.',
+  'cr.autoRead': 'I am listening to your video…',
+  'cr.autoLoad': 'The transcription tool is loading… {pct}%',
+  'cr.autoWork': 'I am writing down what you are saying…',
+  'cr.autoPriv': 'Everything happens on your device: your voice is not sent anywhere.',
+  'cr.autoFail': 'I could not write it down by myself. Say it again or write it.',
+  'cr.autoWait': 'Your video will be posted as soon as I finish writing down what you say.',
   'ms.newFrom': 'New message from {name}',
   'ms.notYet': '{name} does not have the latest version of Multichat yet: your messages cannot reach them yet.',
   'ms.pending': 'Waiting for the network…',
@@ -607,6 +623,7 @@ export const KEYS = Object.keys(FR);
    « Close » → « Cerca »). On envoie le sens entre parenthèses, puis on retire la parenthèse traduite.
    Les {variables} deviennent {0}, {1}… (sinon « {lang} » devient « {idioma} ») et « Multichat » est protégé. */
 export const HINTS = {
+  'cr.autoGo': 'Automatically transcribe my video (button: the app writes down the speech of the video)', 'cr.autoWork': 'I am writing down what you are saying… (status: the app is transcribing the speech of the video)', 'cr.autoRead': 'I am listening to your video… (status: the app is reading the sound of the video)',
   'cr.saidRec': 'Say it during the video (speak while the video is playing)', 'cr.saidRedo': 'Say it again (speak again while the video is playing)', 'cr.saidWrite': 'Write it (type the text)', 'ms.pending': 'Waiting for the network… (the message is not sent yet)',
   'vx.like': 'Similar voice (translations are read aloud with a voice that sounds like the person speaking)', 'vx.mine': 'My voice (how my voice sounds)', 'vx.p.vlow': 'Very low-pitched voice', 'vx.p.low': 'Low-pitched voice', 'vx.p.mid': 'Voice of medium pitch', 'vx.p.high': 'High-pitched voice', 'vx.p.vhigh': 'Very high-pitched voice', 'vx.s.slow': 'Calm pace (speaks slowly)', 'vx.s.normal': 'Normal pace (speaking speed)', 'vx.s.fast': 'Fast pace (speaks quickly)', 'vx.go': 'Start (the voice measurement)', 'vx.stop': 'Finish (the voice measurement)', 'vx.redo': 'Start over (measure my voice again)', 'vx.again': 'Try again (measure my voice again)', 'vx.listening': 'Listening… (the app is listening to my voice)', 'vx.hear': 'Listen in {lang} (hear my voice in this language)',
   'feed.now': 'Right now (title above what people are sharing at this moment)', 'feed.new': 'New posts (button: new photos were just published)',
@@ -676,7 +693,7 @@ export const HINTS_LANG = {
 // Traductions corrigées à la main (la traduction automatique se trompait) : gen-i18n les remet à chaque fois.
 export const FIXED = {
   ar: { 'vp.listen': 'استمع باللغة {lang}' },
-  iw: { 'vx.p.mid': 'קול בגובה בינוני', 'vx.ok': 'לשמור את הקול הזה' },
+  iw: { 'vx.p.mid': 'קול בגובה בינוני', 'vx.ok': 'לשמור את הקול הזה', 'cr.autoGo': 'לתמלל את הסרטון שלי אוטומטית', 'cr.autoX': 'Multichat יכול לכתוב לבד את מה שאתה אומר, כדי שהחברים שלך ישמעו את זה מתורגם לשפה שלהם. בפעם הראשונה הוא מוריד את כלי התמלול שלו (בערך 80 מגה, עדיף ב-Wi-Fi); אחר כך זה אוטומטי.', 'cr.autoFail': 'לא הצלחתי לכתוב את זה לבד. תגיד את זה שוב או תכתוב את זה.' },
   de: { 'vp.listen': 'Auf {lang} anhören', 'feed.listen': 'Anhören' },
   ja: { 'feed.listen': '聞く', 'feed.compose': '今の瞬間をシェアしよう…', 'vx.go': '始める' },
   tr: { 'feed.compose': 'Bir anı paylaş…' },

@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Nuwe boodskap van {name}",
 "ms.notYet":"{name} het nog nie die nuutste weergawe van Multichat nie: jou boodskappe kan hulle nog nie bereik nie.",
 "ms.pending":"Wag tans vir die netwerk …",
-"ms.private":"Geënkripteerde boodskappe: net julle twee kan dit lees. Elkeen van julle skryf in jou eie taal en lees in jou eie."}
+"ms.private":"Geënkripteerde boodskappe: net julle twee kan dit lees. Elkeen van julle skryf in jou eie taal en lees in jou eie.",
+"cr.autoPriv":"Alles gebeur op jou toestel: jou stem word nêrens heen gestuur nie.",
+"cr.autoFail":"Ek kon dit nie self neerskryf nie. Sê dit weer of skryf dit.",
+"cr.autoWait":"Jou video sal geplaas word sodra ek klaar geskryf het wat jy sê.",
+"cr.autoX":"Multichat kan op sigself neerskryf wat jy sê, sodat jou vriende dit in hul taal vertaal hoor. Die eerste keer laai dit sy transkripsie-instrument af (ongeveer 80 MB, beter op Wi-Fi); daarna is dit outomaties.",
+"cr.autoRead":"Ek luister na jou video ...",
+"cr.autoLoad":"Die transkripsienutsding laai tans … {pct}%",
+"cr.autoWork":"Ek skryf neer wat jy sê ...",
+"cr.autoGo":"Transkribeer outomaties my video"}

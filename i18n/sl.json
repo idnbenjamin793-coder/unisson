@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Novo sporočilo od {name}",
 "ms.notYet":"{name} še nima najnovejše različice Multichat: vaša sporočila še ne morejo doseči.",
 "ms.pending":"Čakanje na omrežje ...",
-"ms.private":"Šifrirana sporočila: bereta jih lahko samo vidva. Vsak od vas piše v svojem jeziku in bere v svojem."}
+"ms.private":"Šifrirana sporočila: bereta jih lahko samo vidva. Vsak od vas piše v svojem jeziku in bere v svojem.",
+"cr.autoPriv":"Vse se zgodi v vaši napravi: vaš glas ni poslan nikamor.",
+"cr.autoFail":"Sam tega ne bi mogel zapisati. Povej še enkrat ali napiši.",
+"cr.autoWait":"Vaš videoposnetek bo objavljen takoj, ko končam z zapisom vaših besed.",
+"cr.autoX":"Multichat lahko sam zapiše, kar izgovorite, tako da vaši prijatelji slišijo prevedeno v njihov jezik. Prvič prenese svoje orodje za prepis (približno 80 MB, bolje na Wi-Fi); po tem je samodejno.",
+"cr.autoRead":"Poslušam vaš video ...",
+"cr.autoLoad":"Orodje za prepis se nalaga ... {pct}%",
+"cr.autoWork":"Zapisujem, kar govorite ...",
+"cr.autoGo":"Samodejno prepiši moj video"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Új üzenet tőle: {name}",
 "ms.notYet":"A(z) {name} még nem rendelkezik a(z) Multichat legújabb verziójával: üzenetei még nem érik el őket.",
 "ms.pending":"Várakozás a hálózatra…",
-"ms.private":"Titkosított üzenetek: csak ketten olvashatják őket. Mindannyian a saját nyelvükön írnak és a saját nyelvükön olvasnak."}
+"ms.private":"Titkosított üzenetek: csak ketten olvashatják őket. Mindannyian a saját nyelvükön írnak és a saját nyelvükön olvasnak.",
+"cr.autoPriv":"Minden az Ön készülékén történik: a hangját nem küldi el sehova.",
+"cr.autoFail":"Egyedül nem tudtam leírni. Mondd el újra, vagy írd meg.",
+"cr.autoWait":"A videódat közzétesszük, amint befejezem, hogy leírjam, amit mondasz.",
+"cr.autoX":"A(z) Multichat önmagában le tudja írni, amit mond, így az ismerősei meghallják az ő nyelvükre fordítva. Az első alkalommal letölti az átíró eszközt (körülbelül 80 MB, jobb Wi-Fi-n); utána már automatikus.",
+"cr.autoRead":"A videódat hallgatom…",
+"cr.autoLoad":"Az átíró eszköz betöltődik… {pct}%",
+"cr.autoWork":"Leírom, amit mondasz…",
+"cr.autoGo":"Videóm automatikus átírása"}

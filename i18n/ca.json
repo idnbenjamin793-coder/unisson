@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Missatge nou de {name}",
 "ms.notYet":"{name} encara no té la darrera versió de Multichat: els vostres missatges encara no hi poden arribar.",
 "ms.pending":"Esperant la xarxa...",
-"ms.private":"Missatges xifrats: només podeu llegir-los vosaltres dos. Cadascú de vosaltres escriu en la seva llengua i llegeix en la seva."}
+"ms.private":"Missatges xifrats: només podeu llegir-los vosaltres dos. Cadascú de vosaltres escriu en la seva llengua i llegeix en la seva.",
+"cr.autoPriv":"Tot passa al teu dispositiu: la teva veu no s'envia enlloc.",
+"cr.autoFail":"No ho vaig poder escriure sol. Torna-ho a dir o escriu-ho.",
+"cr.autoWait":"El teu vídeo es publicarà tan bon punt acabi d'escriure el que dius.",
+"cr.autoX":"Multichat pot escriure el que dius per si mateix, perquè els teus amics ho sentin traduït al seu idioma. La primera vegada, baixa la seva eina de transcripció (uns 80 MB, millor amb Wi-Fi); després d'això, és automàtic.",
+"cr.autoRead":"Estic escoltant el teu vídeo...",
+"cr.autoLoad":"L'eina de transcripció s'està carregant... {pct}%",
+"cr.autoWork":"Estic anotant el que dius...",
+"cr.autoGo":"Transcriure automàticament el meu vídeo"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Ný skilaboð frá {name}",
 "ms.notYet":"{name} er ekki með nýjustu útgáfuna af Multichat ennþá: skilaboðin þín geta ekki náð þeim ennþá.",
 "ms.pending":"Bíður eftir netkerfinu...",
-"ms.private":"Dulkóðuð skilaboð: aðeins þið tvö getið lesið þau. Hver og einn skrifar á þínu tungumáli og les á þínu eigin."}
+"ms.private":"Dulkóðuð skilaboð: aðeins þið tvö getið lesið þau. Hver og einn skrifar á þínu tungumáli og les á þínu eigin.",
+"cr.autoPriv":"Allt gerist í tækinu þínu: röddin þín er hvergi send.",
+"cr.autoFail":"Ég gat ekki skrifað það niður sjálfur. Segðu það aftur eða skrifaðu það.",
+"cr.autoWait":"Myndbandið þitt verður birt um leið og ég hef skrifað niður það sem þú segir.",
+"cr.autoX":"Multichat getur skrifað niður það sem þú segir sjálfur, svo vinir þínir heyri það þýtt á þeirra tungumál. Í fyrsta skipti halar það niður umritunartólinu sínu (um 80 MB, betra á Wi-Fi); eftir það er það sjálfvirkt.",
+"cr.autoRead":"Ég er að hlusta á myndbandið þitt...",
+"cr.autoLoad":"Umritunartólið er að hlaða... {pct}%",
+"cr.autoWork":"Ég er að skrifa niður það sem þú ert að segja...",
+"cr.autoGo":"Skrifaðu myndbandið mitt sjálfkrafa"}

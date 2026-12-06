@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -371,4 +371,12 @@
 "ms.newFrom":"{name}'dan yeni mesaj",
 "ms.notYet":"{name} henüz Multichat'ın en son sürümüne sahip değil: mesajlarınız henüz onlara ulaşamıyor.",
 "ms.pending":"Şebeke bekleniyor…",
-"ms.private":"Şifreli mesajlar: bunları yalnızca ikiniz okuyabilirsiniz. Her biriniz kendi dilinizde yazıyor ve kendi dilinizde okuyorsunuz."}
+"ms.private":"Şifreli mesajlar: bunları yalnızca ikiniz okuyabilirsiniz. Her biriniz kendi dilinizde yazıyor ve kendi dilinizde okuyorsunuz.",
+"cr.autoPriv":"Her şey cihazınızda olur: sesiniz hiçbir yere gönderilmez.",
+"cr.autoFail":"Bunu tek başıma yazamazdım. Tekrar söyle veya yaz.",
+"cr.autoWait":"Söylediklerinizi yazmayı bitirdiğimde videonuz yayınlanacak.",
+"cr.autoX":"Multichat söylediklerinizi kendi başına yazabilir, böylece arkadaşlarınız kendi dillerine çevrilmiş olarak duyabilirler. İlk seferde transkripsiyon aracını indirir (yaklaşık 80 MB, Wi-Fi'de daha iyi); bundan sonra otomatiktir.",
+"cr.autoRead":"Videonuzu dinliyorum…",
+"cr.autoLoad":"Transkripsiyon aracı yükleniyor… %{pct}",
+"cr.autoWork":"Söylediklerini yazıyorum…",
+"cr.autoGo":"Videomu otomatik olarak yazıya dök"}

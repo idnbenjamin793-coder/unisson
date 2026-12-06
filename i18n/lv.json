@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Jauns ziņojums no {name}",
 "ms.notYet":"Lietotājam {name} vēl nav jaunākās Multichat versijas: jūsu ziņojumi viņus vēl nevar sasniegt.",
 "ms.pending":"Gaida tīklu…",
-"ms.private":"Šifrēti ziņojumi: tos varat lasīt tikai jūs abi. Katrs no jums raksta savā valodā un lasa savā valodā."}
+"ms.private":"Šifrēti ziņojumi: tos varat lasīt tikai jūs abi. Katrs no jums raksta savā valodā un lasa savā valodā.",
+"cr.autoPriv":"Viss notiek jūsu ierīcē: jūsu balss nekur netiek nosūtīta.",
+"cr.autoFail":"Es pats nevarēju to pierakstīt. Saki to vēlreiz vai uzraksti.",
+"cr.autoWait":"Jūsu video tiks publicēts, tiklīdz pabeigšu pierakstīt jūsu teikto.",
+"cr.autoX":"Multichat var pats pierakstīt jūsu teikto, lai jūsu draugi dzirdētu to tulkotu viņu valodā. Pirmo reizi tas lejupielādē savu transkripcijas rīku (apmēram 80 MB, labāk Wi-Fi tīklā); pēc tam tas ir automātiski.",
+"cr.autoRead":"Es klausos jūsu video…",
+"cr.autoLoad":"Notiek transkripcijas rīka ielāde… {pct}%",
+"cr.autoWork":"Es pierakstu, ko jūs sakāt…",
+"cr.autoGo":"Automātiski atšifrēt manu videoklipu"}

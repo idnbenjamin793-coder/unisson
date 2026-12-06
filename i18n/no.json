@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Ny melding fra {name}",
 "ms.notYet":"{name} har ikke den nyeste versjonen av Multichat ennå: meldingene dine kan ikke nå dem ennå.",
 "ms.pending":"Venter på nettverket...",
-"ms.private":"Krypterte meldinger: bare dere to kan lese dem. Hver av dere skriver på deres eget språk og leser på deres eget."}
+"ms.private":"Krypterte meldinger: bare dere to kan lese dem. Hver av dere skriver på deres eget språk og leser på deres eget.",
+"cr.autoPriv":"Alt skjer på enheten din: stemmen din sendes ikke noe sted.",
+"cr.autoFail":"Jeg klarte ikke å skrive det ned selv. Si det igjen eller skriv det.",
+"cr.autoWait":"Videoen din vil bli lagt ut så snart jeg er ferdig med å skrive ned det du sier.",
+"cr.autoX":"Multichat kan skrive ned det du sier selv, slik at vennene dine hører det oversatt til deres språk. Første gang laster den ned transkripsjonsverktøyet (ca. 80 MB, bedre på Wi-Fi); etter det er det automatisk.",
+"cr.autoRead":"Jeg lytter til videoen din...",
+"cr.autoLoad":"Transkripsjonsverktøyet laster inn... {pct}%",
+"cr.autoWork":"Jeg skriver ned det du sier...",
+"cr.autoGo":"Transkriber videoen min automatisk"}

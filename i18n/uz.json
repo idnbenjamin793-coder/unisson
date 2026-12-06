@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -371,4 +371,12 @@
 "ms.newFrom":"{name}dan yangi xabar",
 "ms.notYet":"{name} hali Multichat ning soʻnggi versiyasiga ega emas: sizning xabarlaringiz hali ularga yetib boʻlmaydi.",
 "ms.pending":"Tarmoq kutilmoqda…",
-"ms.private":"Shifrlangan xabarlar: ularni faqat ikkingiz o'qiy olasiz. Har biringiz o'z tilingizda yozasiz va o'z tilingizda o'qiysiz."}
+"ms.private":"Shifrlangan xabarlar: ularni faqat ikkingiz o'qiy olasiz. Har biringiz o'z tilingizda yozasiz va o'z tilingizda o'qiysiz.",
+"cr.autoPriv":"Hamma narsa qurilmangizda sodir bo'ladi: ovozingiz hech qaerga yuborilmaydi.",
+"cr.autoFail":"O'zim yoza olmadim. Yana ayting yoki yozing.",
+"cr.autoWait":"Aytganlaringizni yozib tugatganimdan so'ng videongiz joylashtiriladi.",
+"cr.autoX":"Multichat siz aytgan soʻzlarni oʻz-oʻzidan yozib olishi mumkin, shuning uchun doʻstlaringiz buni oʻz tillariga tarjima qilishlarini eshitadilar. Birinchi marta u transkripsiya vositasini yuklab oladi (taxminan 80 MB, Wi-Fi orqali yaxshiroq); shundan so'ng u avtomatik.",
+"cr.autoRead":"Men sizning videongizni tinglayapman...",
+"cr.autoLoad":"Transkripsiya vositasi yuklanmoqda… {pct}%",
+"cr.autoWork":"Men siz aytayotgan gaplarni yozyapman...",
+"cr.autoGo":"Videomni avtomatik transkripsiya qilish"}

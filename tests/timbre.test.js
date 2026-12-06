@@ -153,3 +153,60 @@ test('voix ressemblante coupée : comme avant (hauteur selon la personne), sauf 
   for (const k of ['a', 'b', 'c', 'd', 'e', 'f']) await sp.say('x', 'fr-FR', k);
   assert.ok(spoken.splice(0).every(u => u.voice.name !== 'Bells'));
 });
+
+/* ---------- Sur téléphone : la voix en ligne d'abord, celle du système en secours ---------- */
+let cloudOk = true;
+const played = [];
+globalThis.Audio = class {
+  play() {
+    played.push(this.src);
+    setTimeout(() => { if (cloudOk) { this.onplaying?.(); this.onended?.(); } else this.onerror?.(); }, 2);
+    return Promise.resolve();
+  }
+  pause() {}
+};
+
+test('voix en ligne d’abord quand on le demande (téléphone), et la voix du système si elle échoue', async () => {
+  const sp = new Speaker();
+  sp.setProfile('jake', { f0: 115, sr: 5.2 });
+  spoken.length = 0; played.length = 0; cloudOk = true;
+  await sp.say('Bonjour à tous.', 'fr-FR', 'jake', { cloud: true });
+  assert.equal(played.length, 1); assert.match(played[0], /translate_tts.*tl=fr.*Bonjour/);
+  assert.equal(spoken.length, 0, 'la voix du système n’a pas parlé en plus');
+  cloudOk = false;
+  await sp.say('Il fait beau.', 'fr-FR', 'jake', { cloud: true });
+  assert.equal(played.length, 2);
+  assert.equal(spoken.length, 1, 'la voix du système prend le relais'); assert.match(spoken[0].voice.name, /Henri/);
+  // sans la demande : la voix du système, comme avant
+  await sp.say('Salut.', 'fr-FR', 'jake');
+  assert.equal(played.length, 2); assert.equal(spoken.length, 2);
+  cloudOk = true;
+});
+
+test('une voix du système qui rate une fois n’est pas abandonnée ; deux fois, si', async () => {
+  const real = globalThis.speechSynthesis;
+  let fail = true;
+  globalThis.speechSynthesis = { ...real, speak(u) { if (fail) setTimeout(() => u.onerror?.({ error: 'synthesis-failed' }), 2); else real.speak(u); } };
+  try {
+    const sp = new Speaker();
+    spoken.length = 0; played.length = 0;
+    await sp.say('Un.', 'fr-FR', 'a');
+    assert.equal(played.length, 1, 'ratée : la phrase passe par la voix en ligne'); assert.equal(sp.synthDead, false);
+    fail = false;
+    await sp.say('Deux.', 'fr-FR', 'a');
+    assert.equal(spoken.length, 1, 'elle revient'); assert.equal(sp.mutes, 0);
+    fail = true;
+    await sp.say('Trois.', 'fr-FR', 'a'); await sp.say('Quatre.', 'fr-FR', 'a');
+    assert.equal(sp.synthDead, true, 'deux ratés de suite : voix en ligne seulement');
+    // même abandonnée, elle sert encore si la voix en ligne échoue
+    fail = false; cloudOk = false; spoken.length = 0;
+    await sp.say('Cinq.', 'fr-FR', 'a');
+    assert.equal(spoken.length, 1);
+    // arrêtée par nous : ce n'est pas un raté
+    const sp2 = new Speaker();
+    globalThis.speechSynthesis.speak = u => setTimeout(() => u.onerror?.({ error: 'interrupted' }), 2);
+    sp2.synth = globalThis.speechSynthesis; played.length = 0;
+    await sp2.say('Six.', 'fr-FR', 'a');
+    assert.equal(played.length, 0); assert.equal(sp2.mutes, 0);
+  } finally { globalThis.speechSynthesis = real; cloudOk = true; }
+});

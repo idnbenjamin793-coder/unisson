@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Umlayezo omusha ovela ku-{name}",
 "ms.notYet":"U-{name} akanalo inguqulo yakamuva ye-Multichat okwamanje: imilayezo yakho ayikwazi ukubafinyelela okwamanje.",
 "ms.pending":"Ilinde inethiwekhi...",
-"ms.private":"Imilayezo ebethelwe: nobabili kuphela eningayifunda. Ngamunye wenu ubhala ngolimi lwakhe futhi azifundele ngolwakhe."}
+"ms.private":"Imilayezo ebethelwe: nobabili kuphela eningayifunda. Ngamunye wenu ubhala ngolimi lwakhe futhi azifundele ngolwakhe.",
+"cr.autoPriv":"Konke kwenzeka kudivayisi yakho: izwi lakho alithunyelwa ndawo.",
+"cr.autoFail":"Angikwazanga ukubhala phansi ngedwa. Isho futhi noma uyibhale.",
+"cr.autoWait":"Ividiyo yakho izothunyelwa uma nje ngiqeda ukubhala lokho okushoyo.",
+"cr.autoX":"Multichat ingabhala phansi lokho okushoyo ngokwayo, ukuze abangani bakho bayizwe ihunyushelwa olimini lwabo. Isikhathi sokuqala, ilanda ithuluzi layo lokuloba (cishe 80 MB, kangcono ku-Wi-Fi); ngemva kwalokho, kuyazenzakalela.",
+"cr.autoRead":"Ngilalele ividiyo yakho…",
+"cr.autoLoad":"Ithuluzi lokuloba liyalayisha… {pct}%",
+"cr.autoWork":"Ngibhala phansi okushoyo…",
+"cr.autoGo":"Loba ngokuzenzakalelayo ividiyo yami"}

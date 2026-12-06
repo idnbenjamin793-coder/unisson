@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Naujas pranešimas nuo {name}",
 "ms.notYet":"{name} dar neturi naujausios Multichat versijos: jūsų pranešimai dar negali jų pasiekti.",
 "ms.pending":"Laukiama tinklo…",
-"ms.private":"Šifruoti pranešimai: juos galite skaityti tik jūs abu. Kiekvienas iš jūsų rašo savo kalba ir skaito savo."}
+"ms.private":"Šifruoti pranešimai: juos galite skaityti tik jūs abu. Kiekvienas iš jūsų rašo savo kalba ir skaito savo.",
+"cr.autoPriv":"Viskas vyksta jūsų įrenginyje: jūsų balsas niekur nesiunčiamas.",
+"cr.autoFail":"Aš pats negalėjau to užrašyti. Pasakykite dar kartą arba parašykite.",
+"cr.autoWait":"Jūsų vaizdo įrašas bus paskelbtas, kai tik baigsiu užrašyti, ką sakote.",
+"cr.autoX":"Multichat gali pats užsirašyti tai, ką sakote, kad jūsų draugai išgirstų tai išverstą į jų kalbą. Pirmą kartą jis atsisiunčia savo transkripcijos įrankį (apie 80 MB, geriau Wi-Fi); po to jis yra automatinis.",
+"cr.autoRead":"Klausau jūsų vaizdo įrašo...",
+"cr.autoLoad":"Transkripcijos įrankis įkeliamas... {pct}%",
+"cr.autoWork":"Užrašau, ką jūs sakote...",
+"cr.autoGo":"Automatiškai transkribuoti mano vaizdo įrašą"}

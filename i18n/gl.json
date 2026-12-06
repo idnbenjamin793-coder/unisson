@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Nova mensaxe de {name}",
 "ms.notYet":"{name} aínda non ten a versión máis recente de Multichat: as túas mensaxes aínda non poden chegar a elas.",
 "ms.pending":"Agardando pola rede...",
-"ms.private":"Mensaxes cifradas: só podedes lelas vós dous. Cada un de vós escribe na súa lingua e le na súa."}
+"ms.private":"Mensaxes cifradas: só podedes lelas vós dous. Cada un de vós escribe na súa lingua e le na súa.",
+"cr.autoPriv":"Todo sucede no teu dispositivo: a túa voz non se envía a ningún lado.",
+"cr.autoFail":"Non puiden anotalo só. Volve dicilo ou escríbeo.",
+"cr.autoWait":"O teu vídeo publicarase en canto remate de escribir o que dis.",
+"cr.autoX":"Multichat pode escribir o que dis por si só, para que os teus amigos o escoiten traducido ao seu idioma. A primeira vez, descarga a súa ferramenta de transcrición (uns 80 MB, mellor en Wi-Fi); despois diso, é automático.",
+"cr.autoRead":"Estou escoitando o teu vídeo...",
+"cr.autoLoad":"A ferramenta de transcrición estase cargando... {pct}%",
+"cr.autoWork":"Estou anotando o que estás dicindo...",
+"cr.autoGo":"Transcribe automaticamente o meu vídeo"}

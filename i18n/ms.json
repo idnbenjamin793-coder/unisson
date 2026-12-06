@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -371,4 +371,12 @@
 "ms.newFrom":"Mesej baharu daripada {name}",
 "ms.notYet":"{name} belum mempunyai versi terbaharu Multichat lagi: mesej anda tidak boleh sampai kepada mereka lagi.",
 "ms.pending":"Menunggu rangkaian…",
-"ms.private":"Mesej yang disulitkan: hanya anda berdua boleh membacanya. Setiap daripada anda menulis dalam bahasa anda sendiri dan membaca dalam bahasa anda sendiri."}
+"ms.private":"Mesej yang disulitkan: hanya anda berdua boleh membacanya. Setiap daripada anda menulis dalam bahasa anda sendiri dan membaca dalam bahasa anda sendiri.",
+"cr.autoPriv":"Semuanya berlaku pada peranti anda: suara anda tidak dihantar ke mana-mana.",
+"cr.autoFail":"Saya tidak dapat menulisnya sendiri. Sebut semula atau tulis.",
+"cr.autoWait":"Video anda akan disiarkan sebaik sahaja saya selesai menulis apa yang anda katakan.",
+"cr.autoX":"Multichat boleh menulis apa yang anda perkatakan dengan sendirinya, supaya rakan anda mendengarnya diterjemahkan ke dalam bahasa mereka. Kali pertama, ia memuat turun alat transkripsinya (kira-kira 80 MB, lebih baik pada Wi-Fi); selepas itu, ia adalah automatik.",
+"cr.autoRead":"Saya sedang mendengar video anda...",
+"cr.autoLoad":"Alat transkripsi sedang dimuatkan… {pct}%",
+"cr.autoWork":"Saya sedang menulis apa yang anda katakan...",
+"cr.autoGo":"Transkripsikan video saya secara automatik"}

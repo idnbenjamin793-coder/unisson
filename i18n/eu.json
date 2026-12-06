@@ -1,4 +1,4 @@
-{"_v":"20261206T1336-373",
+{"_v":"20261206T1727-381",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -371,4 +371,12 @@
 "ms.newFrom":"{name}ren mezu berria",
 "ms.notYet":"{name}-k ez du oraindik Multichat-ren azken bertsioa: zure mezuak ezin dira oraindik iritsi.",
 "ms.pending":"Sarearen zain...",
-"ms.private":"Enkriptatutako mezuak: zuek biek bakarrik irakur ditzakezue. Bakoitzak zure hizkuntzan idazten du eta zurean irakurtzen duzu."}
+"ms.private":"Enkriptatutako mezuak: zuek biek bakarrik irakur ditzakezue. Bakoitzak zure hizkuntzan idazten du eta zurean irakurtzen duzu.",
+"cr.autoPriv":"Dena gertatzen da zure gailuan: zure ahotsa ez da inora bidaltzen.",
+"cr.autoFail":"Nik ezin nuen idatzi. Esan berriro edo idatzi.",
+"cr.autoWait":"Zure bideoa argitaratuko da esaten duzuna idazten amaitu bezain laster.",
+"cr.autoX":"Multichat-k berez idatz dezake zuk esaten duzuna, zure lagunek beren hizkuntzara itzulita entzun dezaten. Lehenengo aldiz, bere transkripzio tresna deskargatzen du (80 MB inguru, hobe Wi-Fi-n); ondoren, automatikoa da.",
+"cr.autoRead":"Zure bideoa entzuten ari naiz...",
+"cr.autoLoad":"Transkripzio tresna kargatzen ari da... % {pct}",
+"cr.autoWork":"Esaten ari zarena idazten ari naiz...",
+"cr.autoGo":"Automatikoki transkribatu nire bideoa"}
