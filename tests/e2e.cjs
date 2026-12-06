@@ -21,9 +21,10 @@ function inject(langs) {
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
     window.__spoken = [];
     speechSynthesis.speak = u => { if (u.text.trim()) window.__spoken.push({ text: u.text, lang: u.lang, at: Date.now() }); setTimeout(() => u.onend && u.onend(), 60); };
+    const realPlay = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      if (String(this.src).includes('translate_tts')) { const u = new URL(this.src); window.__spoken.push({ text: u.searchParams.get('q'), lang: u.searchParams.get('tl'), cloud: true, at: Date.now() }); setTimeout(() => this.onended && this.onended(), 60); }
-      return Promise.resolve();
+      if (String(this.src).includes('translate_tts')) { const u = new URL(this.src); window.__spoken.push({ text: u.searchParams.get('q'), lang: u.searchParams.get('tl'), cloud: true, at: Date.now() }); setTimeout(() => this.onended && this.onended(), 60); return Promise.resolve(); }
+      return realPlay.call(this); // vidéos, messages vocaux, appels : lecture réelle
     };
     class FakeSR { start() { window.__srStarts = (window.__srStarts || 0) + 1; window.__sr = this; setTimeout(() => this.onstart && this.onstart(), 5); }
       stop() { setTimeout(() => this.onend && this.onend(), 15); } abort() { this.stop(); } }
@@ -50,7 +51,7 @@ async function newPage(browser, langs, name) {
   await page.evaluateOnNewDocument(inject(langs));
   page.errors = [];
   page.on('pageerror', e => page.errors.push(name + ': ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load resource|translate\.googleapis\.com.*CORS/.test(m.text())) page.errors.push(name + ' console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load resource|translate\.googleapis\.com.*CORS|TensorFlow Lite|XNNPACK/.test(m.text())) page.errors.push(name + ' console: ' + m.text()); });
   return page;
 }
 const shot = (page, n) => page.screenshot({ path: path.join(OUT, n + '.png') });
@@ -69,7 +70,7 @@ async function onboard(page, name, langCode, query) {
 (async () => {
   const browser = await puppeteer.launch({
     executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: 'new',
-    args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--no-first-run'],
+    args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--no-first-run'],
   });
   try {
     /* ---------- Benjamin, en français ---------- */
@@ -118,11 +119,74 @@ async function onboard(page, name, langCode, query) {
     await A.goto(URL0 + '#settings'); await A.waitForSelector('.set'); await shot(A, '09-reglages');
     // messages + réponse du compte de démo
     await A.goto(URL0 + '#chat/jake.nyc'); await A.waitForSelector('.dmf');
-    await A.type('.dmf input', 'Salut Jake, je suis à Paris !'); await A.keyboard.press('Enter');
+    await A.type('.dmf input[name=m]', 'Salut Jake, je suis à Paris !'); await A.keyboard.press('Enter');
     await A.waitForFunction(() => document.querySelectorAll('.dm.them').length >= 3, { timeout: 9000 }).catch(() => {});
     await sleep(2000); await shot(A, '10-message');
     ok((await A.$$('.dm.them')).length >= 3, 'Jake répond dans la messagerie');
     ok(/Hi|Jake|Paris|I/i.test(await A.$eval('.dm.me small', e => e.textContent).catch(() => '')), 'ma phrase apparaît traduite en anglais pour Jake');
+
+    /* ---------- Messages : sticker, photo, message vocal ---------- */
+    console.log('Messages : stickers, photos, vocaux traduits');
+    const nThem = () => A.$$eval('.dm.them', l => l.length);
+    let before = await nThem();
+    await click(A, '[data-act=sktray]'); await sleep(200);
+    await click(A, '[data-act=sticker][data-s=thanks]');
+    await A.waitForSelector('.dm.me.k-sticker');
+    ok(/Merci/.test(await A.$eval('.dm.me.k-sticker', e => e.textContent)), 'sticker envoyé, son texte dans ma langue (« Merci ! »)');
+    await A.waitForFunction(n => document.querySelectorAll('.dm.them').length > n, { timeout: 9000 }, before).catch(() => {});
+    ok(await A.$('.dm.them.k-sticker') !== null, 'Jake répond par un sticker');
+    before = await nThem();
+    const pick = await A.$('input[data-pick=dm]'); await pick.uploadFile(path.join(ROOT, 'img/e74.jpg'));
+    await A.waitForFunction(() => { const i = document.querySelector('.dm.me.k-img img'); return i && i.naturalWidth > 0; }, { timeout: 8000 }).catch(() => {});
+    ok(await A.evaluate(() => { const i = document.querySelector('.dm.me.k-img img'); return !!i && i.src.startsWith('blob:') && i.naturalWidth > 0; }), 'photo envoyée dans la conversation');
+    await A.waitForFunction(n => document.querySelectorAll('.dm.them').length > n, { timeout: 9000 }, before).catch(() => {});
+    await A.waitForFunction(() => !document.querySelector('.dm.them .pending'), { timeout: 8000 }).catch(() => {});
+    const react = await A.evaluate(() => [...document.querySelectorAll('.dm.them p')].pop()?.textContent || '');
+    ok(/photo|où|cliché/i.test(react) && !/shot/i.test(react), 'Jake réagit à la photo, traduit en français : « ' + react + ' »');
+    // message vocal : enregistré, transcrit, traduit
+    before = await nThem();
+    await click(A, '[data-act=vrec]');
+    await A.waitForSelector('#vrbar');
+    await sleep(300);
+    await A.evaluate(() => window.__speak('Coucou Jake je t’envoie un message vocal depuis Paris'));
+    await sleep(900); await shot(A, '21-vocal-enregistrement');
+    await click(A, '[data-act=vsend]');
+    await A.waitForSelector('.dm.me.k-voice', { timeout: 8000 }).catch(() => {});
+    ok(/message vocal/i.test(await A.$eval('.dm.me.k-voice .vtx', e => e.textContent).catch(() => '')), 'mon vocal est transcrit : « ' + await A.$eval('.dm.me.k-voice .vtx', e => e.textContent).catch(() => '') + ' »');
+    await A.waitForFunction(() => /voice|message/i.test(document.querySelector('.dm.me.k-voice [data-dmto]')?.textContent || ''), { timeout: 10000 }).catch(() => {});
+    ok(/voice|message/i.test(await A.$eval('.dm.me.k-voice [data-dmto]', e => e.textContent).catch(() => '')), 'et traduit pour Jake : « ' + await A.$eval('.dm.me.k-voice [data-dmto]', e => e.textContent).catch(() => '') + ' »');
+    await A.click('.dm.me.k-voice [data-act=vplay]'); await sleep(250);
+    ok(await A.evaluate(() => { const a = [...document.querySelectorAll('.vm.on')]; return a.length === 1; }), 'je peux réécouter mon vocal (vraie lecture du son)');
+    await A.waitForFunction(n => document.querySelector('.dm.them.k-voice'), { timeout: 9000 }).catch(() => {});
+    await A.waitForFunction(() => !document.querySelector('.dm.them.k-voice .pending'), { timeout: 8000 }).catch(() => {});
+    const vtx = await A.$eval('.dm.them.k-voice .vtx', e => e.textContent).catch(() => '');
+    ok(/vocal|message|reçu|entendu/i.test(vtx) && !/Got your/i.test(vtx), 'Jake répond par un vocal, transcrit en français : « ' + vtx + ' »');
+    await A.evaluate(() => { window.__spoken = []; });
+    await A.click('.dm.them.k-voice [data-act=vplay]'); await sleep(400);
+    ok(await A.evaluate(() => window.__spoken.some(s => /^en/i.test(s.lang))), 'son vocal se lit avec sa voix, en anglais');
+    await A.evaluate(() => { window.__spoken = []; });
+    await A.click('.dm.them.k-voice [data-act=vhear]');
+    await A.waitForFunction(() => window.__spoken.length > 0, { timeout: 8000 }).catch(() => {});
+    const vh = await A.evaluate(() => window.__spoken[0] || {});
+    ok(/^fr/i.test(vh.lang || '') && /vocal|message/i.test(vh.text || ''), '« L’entendre en français » : « ' + (vh.text || '') + ' »');
+    await sleep(500); await shot(A, '22-messages-medias');
+    await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.dms');
+    await A.waitForFunction(() => { const i = document.querySelector('.dm.me.k-img img'); return i && i.naturalWidth > 0; }, { timeout: 8000 }).catch(() => {});
+    ok(await A.evaluate(() => (document.querySelector('.dm.me.k-img img')?.naturalWidth || 0) > 0), 'photos et vocaux restent après rechargement (rangés sur l’appareil)');
+
+    /* ---------- Bloquer, débloquer ---------- */
+    console.log('Bloquer un compte');
+    await A.goto(URL0 + '#u/priya.mumbai'); await A.waitForSelector('.prof');
+    await click(A, '[data-act=usermenu]'); await sleep(450); await click(A, '.menu [data-a=block]');
+    await sleep(450); await click(A, '.sheet [data-a=yes]');
+    await A.waitForSelector('.blockedp', { timeout: 5000 }).catch(() => {});
+    ok(!!await A.$('.blockedp'), 'profil bloqué : plus rien n’est montré');
+    await A.goto(URL0 + '#home'); await A.waitForSelector('.post');
+    ok(await A.$$eval('.post .who[href="#u/priya.mumbai"]', l => l.length) === 0, 'ses publications disparaissent du fil');
+    await A.goto(URL0 + '#settings'); await A.waitForSelector('.set');
+    ok((await A.$$('.row.blk')).length === 1, 'elle apparaît dans Réglages → Comptes bloqués');
+    await A.$eval('.row.blk [data-act=unblock]', e => e.click()); await sleep(300); // (un clic souris tomberait sur la barre d'onglets)
+    ok((await A.$$('.row.blk')).length === 0, 'et peut être débloquée');
     // créer une publication
     await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
     const input = await A.$('.drop input'); await input.uploadFile(path.join(ROOT, 'img/e164.jpg'));
@@ -133,6 +197,51 @@ async function onboard(page, name, langCode, query) {
     ok(await A.$eval('.post', e => e.id.startsWith('post-m')), 'ma publication arrive en tête du fil');
     await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.post');
     ok(await A.$eval('.post', e => e.id.startsWith('post-m')), 'elle est toujours là après rechargement');
+
+    /* ---------- Caméra à effets : photo et vidéo ---------- */
+    console.log('Caméra à effets');
+    await A.goto(URL0 + '#cam');
+    await A.waitForSelector('#camstage canvas', { timeout: 10000 });
+    await A.waitForFunction(() => { const c = document.querySelector('#camstage canvas'); return c && c.width !== 720; }, { timeout: 10000 }).catch(() => {});
+    ok(await A.$eval('#camstage canvas', c => c.width !== 720), 'la caméra s’ouvre et l’image passe par les effets');
+    await click(A, '[data-act=fxcolor][data-c=retro]');
+    await click(A, '[data-act=camsticker]'); await click(A, '[data-act=camemoji]');
+    await click(A, '[data-act=fxface][data-f=dog]');
+    await A.waitForFunction(() => { const s = document.querySelector('#camstate'); return s && (s.hidden || /centre|center/i.test(s.textContent)); }, { timeout: 90000 }).catch(() => {});
+    const faceSt = await A.$eval('#camstate', s => s.hidden ? 'ready' : s.textContent);
+    ok(faceSt === 'ready', 'le suivi du visage (filtres chien, chat…) se charge : ' + faceSt);
+    await sleep(800); await shot(A, '23-camera');
+    await A.click('#shutter');
+    await A.waitForSelector('.camprev img', { timeout: 6000 }).catch(() => {});
+    ok(!!await A.$('.camprev img'), 'touche = photo, avec aperçu');
+    await shot(A, '24-camera-photo');
+    await click(A, '[data-act=camuse]');
+    await A.waitForSelector('#cap', { timeout: 6000 });
+    await A.type('#cap', 'Photo prise avec un filtre');
+    await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(300);
+    ok(await A.$eval('.post .cap', e => /filtre/.test(e.textContent)).catch(() => false), 'la photo à filtre est publiée');
+    await A.goto(URL0 + '#cam'); await A.waitForSelector('#shutter');
+    await A.waitForFunction(() => { const c = document.querySelector('#camstage canvas'); return c && c.width !== 720; }, { timeout: 10000 }).catch(() => {});
+    const sb = await (await A.$('#shutter')).boundingBox();
+    await A.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2); await A.mouse.down();
+    await sleep(2200);
+    ok(await A.$eval('#shutter', e => e.classList.contains('rec')), 'maintenir = on filme');
+    await A.mouse.up();
+    await A.waitForSelector('.camprev video', { timeout: 8000 }).catch(() => {});
+    ok(!!await A.$('.camprev video'), 'aperçu de la vidéo filmée');
+    await click(A, '[data-act=camuse]');
+    await A.waitForSelector('#cap', { timeout: 8000 });
+    await A.type('#cap', 'Ma première vidéo');
+    await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(600);
+    ok(await A.$eval('.post', e => !!e.querySelector('video')), 'la vidéo est publiée dans le fil');
+    await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.post'); await sleep(800);
+    ok(await A.$eval('.post', e => { const v = e.querySelector('video'); return !!v && v.readyState >= 1; }), 'elle se lit encore après rechargement');
+    await A.goto(URL0 + '#cam/jake.nyc'); await A.waitForSelector('#shutter');
+    await A.waitForFunction(() => { const c = document.querySelector('#camstage canvas'); return c && c.width !== 720; }, { timeout: 10000 }).catch(() => {});
+    const nImg = await A.evaluate(() => JSON.parse(localStorage.getItem('un.v1')).threads['jake.nyc'].filter(m => m.kind === 'img').length);
+    await A.click('#shutter'); await click(A, '[data-act=camuse]');
+    await A.waitForSelector('.dms', { timeout: 6000 }); await sleep(600);
+    ok(await A.evaluate(() => JSON.parse(localStorage.getItem('un.v1')).threads['jake.nyc'].filter(m => m.kind === 'img').length) === nImg + 1, 'photo à filtre envoyée directement à Jake');
 
     /* ---------- Direct : démo avec Jake ---------- */
     console.log('Direct : démo seul avec Jake');
@@ -219,6 +328,99 @@ async function onboard(page, name, langCode, query) {
     ok(await A.evaluate(() => [...document.querySelectorAll('.bub.mine p')].some(p => /appuyé/.test(p.textContent))), 'la phrase dite en appuyant est envoyée');
     await click(A, '[data-act=mode][data-v=hands]');
 
+    /* ---------- Rencontre : deux inconnus, vidéo et traduction instantanée ---------- */
+    console.log('Rencontre au hasard (vidéo traduite)');
+    const callLive = pg => pg.waitForFunction(() => document.querySelector('.call.ph-live'), { timeout: 40000 });
+    const videoOk = pg => pg.waitForFunction(() => (document.querySelector('#rvid')?.videoWidth || 0) > 0, { timeout: 25000 }).then(() => true, () => false);
+    for (const P of [A, B]) {
+      await P.goto(URL0 + '#meet'); await P.waitForSelector('.mhero');
+    }
+    await shot(A, '25-rencontre');
+    ok(await A.$eval('#meetgo', b => b.disabled), 'il faut d’abord accepter les règles (18 ans et plus)');
+    for (const P of [A, B]) { await P.$eval('#m18', e => e.click()); await P.$eval('#meetgo', e => e.click()); }
+    await A.waitForSelector('.call.ph-search', { timeout: 8000 }).catch(() => {}); await shot(A, '26-recherche');
+    await callLive(A); await callLive(B);
+    ok(true, 'les deux inconnus sont mis en relation');
+    await A.waitForFunction(() => /Jake/.test(document.querySelector('#cwho')?.textContent || ''), { timeout: 8000 }).catch(() => {});
+    ok(/Jake/.test(await A.$eval('#cwho', e => e.textContent)) && /EN|anglais|🇺🇸/i.test(await A.$eval('#cwho', e => e.textContent)), 'on voit son prénom et sa langue : ' + await A.$eval('#cwho', e => e.textContent.trim()));
+    ok(await videoOk(A) && await videoOk(B), 'la vidéo passe dans les deux sens (WebRTC)');
+    await sleep(2600);
+    ok(await A.$eval('#rvid', v => !v.classList.contains('blur')), 'le flou de sécurité du début s’enlève tout seul');
+    await A.evaluate(() => { window.__spoken = []; }); await B.evaluate(() => { window.__spoken = []; });
+    await A.evaluate(() => window.__speak('Salut, je viens de France et toi tu viens d’où ?'));
+    await B.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+    const mB = await B.evaluate(() => window.__spoken[0] || {});
+    ok(/^en/i.test(mB.lang || '') && /France|where/i.test(mB.text || ''), 'Benjamin parle français, l’inconnu l’entend en anglais : « ' + (mB.text || '') + ' »');
+    ok(/France|where/i.test(await B.$eval('.sub.them b', e => e.textContent).catch(() => '')), 'et le lit en sous-titres');
+    await sleep(800);
+    await B.evaluate(() => window.__speak('I am from New York nice to meet you'));
+    await A.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+    const mA = await A.evaluate(() => window.__spoken[0] || {});
+    ok(/^fr/i.test(mA.lang || '') && /New York|ravi|enchanté/i.test(mA.text || ''), 'et Benjamin l’entend en français : « ' + (mA.text || '') + ' »');
+    await click(A, '[data-act=cfx]'); await click(A, '#cpanel [data-act=fxcolor][data-c=bw]');
+    await A.waitForSelector('#local canvas', { timeout: 5000 }).catch(() => {});
+    ok(!!await A.$('#local canvas'), 'effets pendant l’appel (filtre noir et blanc)');
+    await sleep(1500);
+    ok(await B.evaluate(() => (document.querySelector('#rvid')?.videoWidth || 0) > 0), 'l’autre reçoit toujours l’image, avec l’effet');
+    await sleep(500); await shot(A, '27-rencontre-A'); await shot(B, '28-rencontre-B');
+    // signaler : l'appel s'arrête, la personne est bloquée, on passe à quelqu'un d'autre
+    await click(B, '[data-act=callreport]');
+    await B.waitForSelector('.report'); await sleep(500); await shot(B, '29-signaler');
+    await B.click('.reasons input[value=spam]'); await B.click('.report .btn.danger');
+    await B.waitForSelector('.call.ph-search', { timeout: 8000 }).catch(() => {});
+    ok(!!await B.$('.call.ph-search'), 'après le signalement, on passe à quelqu’un d’autre');
+    ok(await B.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('un.v1')).blocked).length === 1), 'la personne signalée est bloquée');
+    await A.waitForSelector('.call.ph-search', { timeout: 15000 }).catch(() => {});
+    ok(!!await A.$('.call.ph-search'), 'de l’autre côté, l’appel se termine et la recherche reprend');
+    await sleep(7000);
+    ok(!!await A.$('.call.ph-search') && !!await B.$('.call.ph-search'), 'une personne bloquée n’est plus proposée');
+    // en attendant : une personne de démo
+    await A.evaluate(() => { window.__spoken = []; document.querySelector('[data-act=meetdemo]').click(); });
+    await A.waitForSelector('.call.demo.ph-live', { timeout: 8000 });
+    await A.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+    const dm = await A.evaluate(() => window.__spoken[0] || {});
+    ok(/^fr/i.test(dm.lang || ''), 'Rencontre de démo : la personne parle sa langue, on l’entend en français : « ' + (dm.text || '') + ' »');
+    await click(A, '[data-act=meetnext]');
+    await A.waitForSelector('.call.ph-search', { timeout: 5000 }).catch(() => {});
+    ok(!!await A.$('.call.ph-search'), '« Suivant » relance la recherche');
+    await click(A, '[data-act=meetstop]'); await click(B, '[data-act=meetstop]');
+    await A.waitForSelector('.mhero');
+
+    /* ---------- Appel vidéo privé, par lien ---------- */
+    console.log('Appel vidéo privé');
+    // la personne signalée pendant la Rencontre ne peut plus appeler : on la débloque d'abord (Réglages)
+    await B.goto(URL0 + '#settings'); await B.waitForSelector('.row.blk');
+    await B.$eval('.row.blk [data-act=unblock]', e => e.click()); await sleep(300);
+    ok((await B.$$('.row.blk')).length === 0, 'débloquer depuis les Réglages');
+    const vc = 'vc' + Math.random().toString(36).slice(2, 8);
+    await A.goto(URL0 + '#vc/' + vc); await click(A, '[data-act=callgo]');
+    await A.waitForSelector('.call.ph-wait');
+    await B.goto(URL0 + '#vc/' + vc); await click(B, '[data-act=callgo]');
+    await callLive(A); await callLive(B);
+    ok(await videoOk(A) && await videoOk(B), 'appel privé : les deux se voient');
+    await click(A, '[data-act=ccam]');
+    await B.waitForFunction(() => !document.querySelector('#nocam')?.hidden, { timeout: 8000 }).catch(() => {});
+    ok(/Camera off/i.test(await B.$eval('#nocam', e => e.hidden ? '' : e.textContent).catch(() => '')), 'caméra coupée : l’autre le voit');
+    await click(A, '[data-act=ccam]');
+    await click(A, '[data-act=ctext]'); await A.type('form[data-form=csay] input', 'On se voit demain ?'); await A.keyboard.press('Enter');
+    await B.waitForFunction(() => /tomorrow/i.test(document.querySelector('.sub.them b')?.textContent || ''), { timeout: 12000 }).catch(() => {});
+    ok(/tomorrow/i.test(await B.$eval('.sub.them b', e => e.textContent).catch(() => '')), 'un message écrit pendant l’appel est traduit : « ' + await B.$eval('.sub.them b', e => e.textContent).catch(() => '') + ' »');
+    await shot(B, '30-appel-prive');
+    await click(A, '[data-act=callend]');
+    await B.waitForSelector('.call.ph-wait', { timeout: 10000 }).catch(() => {});
+    ok(!!await B.$('.call.ph-wait'), 'quand l’un raccroche, l’autre le voit');
+    await click(B, '[data-act=callend]');
+
+    /* ---------- Appel vidéo de démo ---------- */
+    await A.evaluate(() => { window.__spoken = []; });
+    await A.goto(URL0 + '#vcall/yuki_tokyo'); await click(A, '[data-act=callgo]');
+    await A.waitForSelector('.call.demo.ph-live', { timeout: 8000 });
+    await A.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+    const yk = await A.evaluate(() => window.__spoken[0] || {});
+    ok(/^fr/i.test(yk.lang || '') && !/[\u3040-\u30ff]/.test(yk.text || ''), 'appel vidéo avec Yuki : elle parle japonais, on l’entend en français : « ' + (yk.text || '') + ' »');
+    await sleep(600); await shot(A, '31-appel-demo');
+    await click(A, '[data-act=callend]');
+
     /* ---------- Salons publics : on voit qui est là ---------- */
     console.log('Salons ouverts à tous');
     const J = await newPage(browser, ['ja-JP', 'ja'], 'J');
@@ -234,7 +436,7 @@ async function onboard(page, name, langCode, query) {
 
     /* ---------- Petit écran et ordinateur ---------- */
     await A.setViewport({ width: 360, height: 740, deviceScaleFactor: 1, isMobile: true });
-    for (const h of ['#home', '#live', '#demo/yuki_tokyo', '#settings', '#u/priya.mumbai']) {
+    for (const h of ['#home', '#live', '#meet', '#msgs', '#chat/jake.nyc', '#cam', '#vcall/jake.nyc', '#demo/yuki_tokyo', '#settings', '#u/priya.mumbai']) {
       await A.goto(URL0 + h); await sleep(700);
       const over = await A.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok(over <= 0, 'rien ne dépasse en largeur sur un petit téléphone (' + h + ')');

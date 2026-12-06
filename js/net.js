@@ -170,7 +170,7 @@ export function newRoomCode() {
 export const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 /* ---------- Validation de ce qui arrive (les messages viennent d'inconnus) ---------- */
-const TYPES = new Set(['hello', 'ping', 'part', 'say', 'bye']);
+const TYPES = new Set(['hello', 'ping', 'part', 'say', 'bye', 'rtc']);
 const AV = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const short = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
 export function cleanMsg(m, validLang) {
@@ -187,11 +187,30 @@ export function cleanMsg(m, validLang) {
   if (m.st) o.st = 1;
   if ((o.t === 'say' || o.t === 'part') && (!o.lang || typeof o.text !== 'string')) return null;
   if (o.t === 'say' && !o.text.trim()) return null;
+  if (o.t === 'rtc' && !cleanRtc(m, o)) return null;
   return o;
+}
+// Appel vidéo : offre/réponse (SDP), chemins réseau (ICE) et état caméra/micro, pour une seule personne.
+function cleanRtc(m, o) {
+  if (typeof m.to !== 'string' || !m.to || m.to.length > 40) return false;
+  o.to = m.to;
+  if (m.sdp !== undefined) {
+    const d = m.sdp;
+    if (!d || typeof d !== 'object' || !['offer', 'answer'].includes(d.type) || typeof d.sdp !== 'string' || d.sdp.length > 24000) return false;
+    o.sdp = { type: d.type, sdp: d.sdp };
+  }
+  if (m.cand !== undefined) {
+    const c = m.cand;
+    if (!c || typeof c !== 'object' || typeof c.candidate !== 'string' || c.candidate.length > 800) return false;
+    o.cand = { candidate: c.candidate, sdpMid: typeof c.sdpMid === 'string' ? c.sdpMid.slice(0, 32) : null, sdpMLineIndex: Number.isInteger(c.sdpMLineIndex) ? c.sdpMLineIndex : null };
+  }
+  if (m.cam !== undefined) o.cam = !!m.cam;
+  if (m.mic !== undefined) o.mic = !!m.mic;
+  return o.sdp || o.cand || o.cam !== undefined || o.mic !== undefined;
 }
 
 /* ---------- Salon ---------- */
-// Évènements : join(p), update(p), leave(p), part(p, text), say(p, msg), online(bool)
+// Évènements : join(p), update(p), leave(p), part(p, text), say(p, msg), rtc(p, msg), online(bool)
 export class Room {
   constructor(bus, roomId, me, { onEvent, validLang, silent = false } = {}) {
     Object.assign(this, { bus, id: normRoom(roomId), me, onEvent: onEvent || (() => {}), validLang: validLang || (() => true), silent });
@@ -250,6 +269,7 @@ export class Room {
     if (this.muted.has(m.from)) return;
     if (m.t === 'part') this.onEvent('part', p, m.text, m);
     if (m.t === 'say') this.onEvent('say', p, m);
+    if (m.t === 'rtc' && m.to === this.me.id) this.onEvent('rtc', p, m);
   }
   leave() {
     if (!this.silent && this.byeBox) this.bus.publish(this.topic, this.byeBox);

@@ -156,3 +156,19 @@ export const THREADS = [
   { with: 'noa.tlv', msgs: ['היי! מתי אתה בא לתל אביב?'] },
   { with: 'priya.mumbai', msgs: ['नमस्ते! आपकी फ़ोटो बहुत अच्छी हैं।'] },
 ];
+
+// Réponses des comptes de démo à une photo, une vidéo et un message vocal (chacun dans sa langue)
+export const REACT = {
+  'jake.nyc': { img: 'Wow, great shot! Where is that?', vid: 'Haha, I love this video!', voice: 'Got your voice message. I heard it in English, so cool!' },
+  'yuki_tokyo': { img: 'すてきな写真ですね！どこで撮ったの？', vid: 'この動画、最高！', voice: 'ボイスメッセージ、日本語で聞こえたよ。すごいね！' },
+  'carlos.mx': { img: '¡Qué foto tan bonita! ¿Dónde es?', vid: '¡Jaja, me encanta este video!', voice: 'Recibí tu mensaje de voz y lo escuché en español. ¡Increíble!' },
+  'amira.cairo': { img: 'صورة رائعة! أين التقطتها؟', vid: 'هههه، أحببت هذا الفيديو!', voice: 'وصلتني رسالتك الصوتية وسمعتها بالعربية. رائع!' },
+  'noa.tlv': { img: 'איזו תמונה יפה! איפה זה?', vid: 'חחח, אני מתה על הסרטון הזה!', voice: 'קיבלתי את ההודעה הקולית ושמעתי אותה בעברית. מדהים!' },
+  'lena.berlin': { img: 'Tolles Foto! Wo ist das?', vid: 'Haha, das Video ist super!', voice: 'Deine Sprachnachricht ist da, ich habe sie auf Deutsch gehört. Genial!' },
+  'priya.mumbai': { img: 'कितनी सुंदर तस्वीर है! यह कहाँ की है?', vid: 'हाहा, यह वीडियो बहुत मज़ेदार है!', voice: 'तुम्हारा वॉइस मैसेज मिला, मैंने उसे हिंदी में सुना। कमाल है!' },
+  'wei.shanghai': { img: '照片拍得真好！这是在哪里？', vid: '哈哈，这个视频太好玩了！', voice: '收到你的语音消息了，我听到的是中文。太神奇了！' },
+  'ana.rio': { img: 'Que foto linda! Onde é isso?', vid: 'Haha, adorei esse vídeo!', voice: 'Recebi sua mensagem de voz e ouvi em português. Incrível!' },
+  'giulia.roma': { img: 'Che bella foto! Dov’è?', vid: 'Ahah, adoro questo video!', voice: 'Ho ricevuto il tuo vocale e l’ho sentito in italiano. Fantastico!' },
+  'minjun.seoul': { img: '사진 정말 멋지다! 어디야?', vid: 'ㅋㅋ 이 영상 너무 좋아!', voice: '음성 메시지 받았어. 한국어로 들렸어, 신기하다!' },
+  'camille.lyon': { img: 'Trop belle ta photo ! C’est où ?', vid: 'Haha, j’adore cette vidéo !', voice: 'J’ai bien reçu ton vocal, je l’ai entendu en français. Trop fort !' },
+};
