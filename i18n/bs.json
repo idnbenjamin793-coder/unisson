@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -324,4 +324,6 @@
 "vp.orig":"Originalni glas",
 "cr.said":"Govorite u svom videu ({n} rečenica): svako ga može slušati preveden na svoj jezik.",
 "feed.listen":"Poslušajte",
-"vp.listen":"Slušajte: {lang}"}
+"vp.listen":"Slušajte: {lang}",
+"feed.compose":"Podijelite trenutak...",
+"ex.all":"Svi"}

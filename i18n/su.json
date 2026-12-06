@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -324,4 +324,6 @@
 "vp.orig":"Sora asli",
 "cr.said":"Anjeun nyarios dina pidéo anjeun ({n} kalimat): sadayana tiasa ngadangukeun éta ditarjamahkeun kana basa sorangan.",
 "feed.listen":"Dengekeun",
-"vp.listen":"Dangukeun: {lang}"}
+"vp.listen":"Dangukeun: {lang}",
+"feed.compose":"Bagikeun sakedap…",
+"ex.all":"Sadayana"}

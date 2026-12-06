@@ -144,6 +144,10 @@ async function onboard(page, name, langCode, query) {
     await A.keyboard.press('Escape');
     // explorer, profil, réglages
     await A.goto(URL0 + '#explore'); await A.waitForSelector('.grid.ex'); await sleep(800); await shot(A, '07-explorer');
+    await A.$eval('.lfil [data-l=ja]', e => e.click());
+    ok(await A.evaluate(() => { const v = [...document.querySelectorAll('#eg .grid a')].filter(a => !a.hidden); return v.length > 0 && v.every(a => a.dataset.l === 'ja'); }), 'Explorer : filtre par langue (japonais seulement)');
+    await A.$eval('.lfil [data-l=""]', e => e.click());
+    ok(await A.evaluate(() => [...document.querySelectorAll('#eg .grid a')].every(a => !a.hidden)), 'et « Toutes » remet tout');
     await A.type('#q', 'yuki'); await sleep(200);
     ok((await A.$$('#res .row')).length === 1, 'recherche de personnes');
     await A.goto(URL0 + '#u/yuki_tokyo'); await A.waitForSelector('.prof'); await sleep(1500); await shot(A, '08-profil-yuki');

@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -324,4 +324,6 @@
 "vp.orig":"Original stemme",
 "cr.said":"Du snakker i videoen din ({n} setninger): alle kan lytte til den oversatt til sitt eget språk.",
 "feed.listen":"Lytt",
-"vp.listen":"Lytt: {lang}"}
+"vp.listen":"Lytt: {lang}",
+"feed.compose":"Del et øyeblikk...",
+"ex.all":"Alle"}

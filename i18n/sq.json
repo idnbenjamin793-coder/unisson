@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -324,4 +324,6 @@
 "vp.orig":"Zëri origjinal",
 "cr.said":"Ju flisni në videon tuaj ({n} fjali): të gjithë mund ta dëgjojnë atë të përkthyer në gjuhën e tyre.",
 "feed.listen":"Dëgjoni",
-"vp.listen":"Dëgjo: {lang}"}
+"vp.listen":"Dëgjo: {lang}",
+"feed.compose":"Ndani një moment…",
+"ex.all":"Të gjitha"}

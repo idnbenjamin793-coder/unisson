@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -324,4 +324,6 @@
 "vp.orig":"Upprunaleg rödd",
 "cr.said":"Þú talar í myndbandinu þínu ({n} setningar): allir geta hlustað á það þýtt á sitt eigið tungumál.",
 "feed.listen":"Hlustaðu",
-"vp.listen":"Hlustaðu: {lang}"}
+"vp.listen":"Hlustaðu: {lang}",
+"feed.compose":"Deildu augnabliki...",
+"ex.all":"Öll"}

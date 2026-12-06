@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -324,4 +324,6 @@
 "vp.orig":"Giọng gốc",
 "cr.said":"Bạn nói trong video của mình ({n} câu): mọi người có thể nghe video được dịch sang ngôn ngữ của họ.",
 "feed.listen":"Nghe",
-"vp.listen":"Nghe: {lang}"}
+"vp.listen":"Nghe: {lang}",
+"feed.compose":"Chia sẻ một khoảnh khắc…",
+"ex.all":"Tất cả"}

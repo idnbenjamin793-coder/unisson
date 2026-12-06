@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -324,4 +324,6 @@
 "vp.orig":"Voz orixinal",
 "cr.said":"Falas no teu vídeo ({n} frases): todo o mundo pode escoitalo traducido ao seu idioma.",
 "feed.listen":"Escoita",
-"vp.listen":"Escoitar: {lang}"}
+"vp.listen":"Escoitar: {lang}",
+"feed.compose":"Comparte un momento...",
+"ex.all":"Todos"}

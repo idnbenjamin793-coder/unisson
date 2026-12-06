@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -324,4 +324,6 @@
 "vp.orig":"Izwi loqobo",
 "cr.said":"Ukhuluma kuvidiyo yakho ({n} imisho): wonke umuntu angayilalela ihunyushelwa olimini lwakhe.",
 "feed.listen":"Lalela",
-"vp.listen":"Lalela: {lang}"}
+"vp.listen":"Lalela: {lang}",
+"feed.compose":"Yabelana isikhashana...",
+"ex.all":"Zonke"}

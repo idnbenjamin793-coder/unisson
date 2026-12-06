@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -324,4 +324,6 @@
 "vp.orig":"Pôvodný hlas",
 "cr.said":"Vo svojom videu hovoríte ({n} viet): každý si ho môže vypočuť preložené do svojho jazyka.",
 "feed.listen":"Vypočujte si",
-"vp.listen":"Počúvajte: {lang}"}
+"vp.listen":"Počúvajte: {lang}",
+"feed.compose":"Zdieľajte chvíľu...",
+"ex.all":"Všetky"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -324,4 +324,6 @@
 "vp.orig":"Oryginalny głos",
 "cr.said":"Mówisz w swoim filmie ({n} zdań): każdy może go posłuchać w tłumaczeniu na swój własny język.",
 "feed.listen":"Posłuchaj",
-"vp.listen":"Posłuchaj: {lang}"}
+"vp.listen":"Posłuchaj: {lang}",
+"feed.compose":"Podziel się chwilą…",
+"ex.all":"Wszystkie"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -324,4 +324,6 @@
 "vp.orig":"Voz original",
 "cr.said":"Você fala em seu vídeo ({n} frases): todos podem ouvi-lo traduzido para seu próprio idioma.",
 "feed.listen":"Ouça",
-"vp.listen":"Ouça: {lang}"}
+"vp.listen":"Ouça: {lang}",
+"feed.compose":"Compartilhe um momento…",
+"ex.all":"Todas"}

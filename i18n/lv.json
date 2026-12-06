@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -324,4 +324,6 @@
 "vp.orig":"Oriģinālā balss",
 "cr.said":"Jūs runājat savā videoklipā ({n} teikumi): ikviens var klausīties to tulkotu savā valodā.",
 "feed.listen":"Klausieties",
-"vp.listen":"Klausīties: {lang}"}
+"vp.listen":"Klausīties: {lang}",
+"feed.compose":"Dalieties mirklī…",
+"ex.all":"Visas"}

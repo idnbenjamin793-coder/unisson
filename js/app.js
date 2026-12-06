@@ -208,13 +208,13 @@ function tabOf(h) {
   const a = h.split('/')[0];
   return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', u: 'explore', create: 'home' })[a] || 'home';
 }
-// Onglets : la Rencontre (vidéo au hasard, traduite) est au centre ; les messages sont en haut du fil.
+// Dock : les onglets dans une barre flottante (seul l'onglet ouvert montre son nom), et la Rencontre
+// (vidéo au hasard, traduite) à part, en gros bouton à droite. Les messages sont en haut du fil.
 function navBar() {
   const cur = tabOf(location.hash.slice(1));
-  const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''}>${icon(ic)}<span>${esc(label)}</span></a>`;
-  return `<nav class="nav">${it('home', 'home', t('nav.home'))}${it('explore', 'search', t('nav.explore'))}`
-    + `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''}><span class="livebtn">${icon('shuffle')}</span><span>${esc(t('nav.meet'))}</span></a>`
-    + `${it('live', 'waves', t('nav.live'))}<a href="#me" class="${cur === 'me' ? 'on' : ''}">${avatar(meP(), 26)}<span>${esc(t('nav.me'))}</span></a></nav>`;
+  const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}">${ic}<span>${esc(label)}</span></a>`;
+  return `<nav class="nav"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${it('live', icon('waves'), t('nav.live'))}${it('me', avatar(meP(), 26), t('nav.me'))}</div>`
+    + `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''} title="${esc(t('nav.meet'))}"><span class="livebtn">${icon('shuffle')}</span><span class="lvl">${esc(t('nav.meet'))}</span></a></nav>`;
 }
 const topBar = (title, { back = false, right = '' } = {}) =>
   `<header class="top">${back ? `<button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>` : ''}<h1 class="tt" dir="auto">${title}</h1><span class="sp"></span>${right}</header>`;
@@ -317,12 +317,17 @@ const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().repla
 
 /* ---------- Fil ---------- */
 function storyRing(user) { return STORIES.some(s => s.by === user) ? (S.seen[user] ? 'ring seen' : 'ring') : ''; }
+// nom de la langue dans la langue elle-même, sans la variante : « 日本語 », « Español »
+const langSelf = code => String(LANG[code]?.name || lc(code)).replace(/\s*\(.*\)$/, '');
 function storiesBar() {
   return `<div class="stories" role="list">
-    <a class="st" href="#create" role="listitem">${avatar(meP(), 62)}<b class="add">+</b><span>${esc(t('feed.yourStory'))}</span></a>
-    ${STORIES.map((s, i) => { if (isBlocked(s.by)) return ''; const a = person(s.by); return `<button class="st" data-act="story" data-i="${i}" role="listitem">${avatar(a, 62, storyRing(s.by) + (s.live ? ' live' : ''))}${s.live ? `<b class="lv">${esc(t('feed.live'))}</b>` : `<b class="stl" title="${esc(ll(a.lang))}">${lc(a.lang)}</b>`}<span>${esc(s.by)}</span></button>`; }).join('')}
+    <a class="st mine" href="#create" role="listitem"><span class="stplus">${icon('plus')}</span><span><b>${esc(t('feed.yourStory'))}</b><small>${esc(langSelf(S.me.lang))}</small></span></a>
+    ${STORIES.map((s, i) => { if (isBlocked(s.by)) return ''; const a = person(s.by); return `<button class="st${S.seen[s.by] ? ' seen' : ''}${s.live ? ' lv' : ''}" data-act="story" data-i="${i}" role="listitem">${avatar(a, 40)}<span><b>${esc(s.by)}</b><small>${s.live ? `<i class="dot"></i>${esc(t('feed.live'))}` : `<span dir="auto">${esc(langSelf(a.lang))}</span>`}</small></span></button>`; }).join('')}
   </div>`;
 }
+// En haut du fil : publier, dans sa langue
+const composer = () => `<div class="composer">${avatar(meP(), 38)}<a href="#create" class="cmpt">${esc(t('feed.compose'))}</a>`
+  + `<a class="ib" href="#cam" aria-label="${esc(t('cam.open'))}" title="${esc(t('cam.open'))}">${icon('camera')}</a><a class="ib" href="#create" aria-label="${esc(t('cr.pick'))}" title="${esc(t('cr.pick'))}">${icon('image')}</a></div>`;
 function duoCard() {
   const me = S.me.lang, other = me.startsWith('en') ? 'fr-FR' : 'en-US';
   return `<section class="duo card">
@@ -343,21 +348,24 @@ function postHTML(p) {
   const a = person(p.by), liked = !!S.likes[p.id], saved = !!S.saved[p.id];
   const likes = (p.likes || 0) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext');
   const lang = p.lang || a.lang, other = !sameLang(lang, S.me.lang), id = esc(p.id);
+  // « Écouter » : la légende lue comme un message vocal (une vidéo qui parle a déjà son bouton sur l'image)
+  const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span>${esc(t('feed.listen'))}</span></button>` : '';
   return `<article class="post" id="post-${id}">
-    <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36, storyRing(p.by))}<span><b>${esc(p.by)}</b>${p.place ? `<small dir="auto">${esc(p.place)}</small>` : ''}</span></a>
-      <span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</header>
-    <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
-    <div class="pa">
-      <button class="pbtn ${liked ? 'liked' : ''}" data-act="like" data-id="${id}" aria-pressed="${liked}" aria-label="${esc(t('feed.likes', { n: fmtN(likes) }))}">${icon('heart')}<b class="likes">${fmtN(likes)}</b></button>
-      <button class="pbtn" data-act="comments" data-id="${id}" aria-label="${esc(t('cm.title'))}">${icon('chat')}${n ? `<b>${fmtN(n)}</b>` : ''}</button>
-      <button class="pbtn" data-act="sharepost" data-id="${id}" aria-label="${esc(t('feed.share'))}">${icon('send')}</button>
-      <span class="sp"></span>
-      ${p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span>${esc(t('feed.listen'))}</span></button>` : ''}
-      <button class="pbtn ${saved ? 'saved' : ''}" data-act="save" data-id="${id}" aria-pressed="${saved}" aria-label="${esc(t('feed.save'))}">${icon('bookmark')}</button>
+    <div class="pfr">
+      <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
+      <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 30)}<span><b>${esc(p.by)}</b>${p.place ? `<small dir="auto">${esc(p.place)}</small>` : ''}</span></a></header>
+      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div>
     </div>
-    <div class="pb">
-      ${p.text ? `<p class="cap"><a href="#u/${esc(p.by)}"><b>${esc(p.by)}</b></a> ${c.body}</p>${c.note}` : ''}
-      <time>${esc(ago(p.ts))}</time></div>
+    ${p.text ? `<div class="say"><p class="cap">${c.body}</p>${hear || c.note ? `<div class="sayf">${hear}${c.note}</div>` : ''}</div>` : ''}
+    <div class="pa">
+      <div class="acts">
+        <button class="pbtn ${liked ? 'liked' : ''}" data-act="like" data-id="${id}" aria-pressed="${liked}" aria-label="${esc(t('feed.likes', { n: fmtN(likes) }))}">${icon('heart')}<b class="likes">${fmtN(likes)}</b></button>
+        <button class="pbtn" data-act="comments" data-id="${id}" aria-label="${esc(t('cm.title'))}">${icon('chat')}${n ? `<b>${fmtN(n)}</b>` : ''}</button>
+        <button class="pbtn" data-act="sharepost" data-id="${id}" aria-label="${esc(t('feed.share'))}">${icon('share')}</button>
+        <button class="pbtn ${saved ? 'saved' : ''}" data-act="save" data-id="${id}" aria-pressed="${saved}" aria-label="${esc(t('feed.save'))}">${icon('bookmark')}</button>
+      </div>
+      <span class="sp"></span><time>${esc(ago(p.ts))}</time>
+    </div>
   </article>`;
 }
 function feed() {
@@ -365,9 +373,8 @@ function feed() {
   shell({
     head: `<header class="top home"><span class="brand">${LOGO}<b>unisson</b></span><span class="sp"></span>
       <button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
-      <a class="ib" href="#create" aria-label="${esc(t('cr.title'))}">${icon('plus')}</a>
-      <a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('send')}</a></header>`,
-    body: storiesBar() + duoCard() + posts.map(postHTML).join('') + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
+      <a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('chat')}</a></header>`,
+    body: storiesBar() + composer() + duoCard() + posts.map(postHTML).join('') + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
     cls: 'feedv',
   });
 }
@@ -534,9 +541,13 @@ function explore() {
   const tiles = [];
   POSTS.forEach((p, i) => { tiles.push(p); if (EXTRA[i]) tiles.push(EXTRA[i]); if (EXTRA[i + 12]) tiles.push(EXTRA[i + 12]); });
   tiles.splice(0, tiles.length, ...tiles.filter(p => !isBlocked(p.by)));
+  const seen = new Map(); // langues présentes, dans l'ordre d'apparition : [code court, nom dans la langue]
+  for (const p of tiles) { const L = p.lang || person(p.by).lang; if (!seen.has(tlOf(L))) seen.set(tlOf(L), langSelf(L)); }
+  const langs = [...seen];
   shell({
     head: `<header class="top"><label class="searchbar">${icon('search')}<input id="q" type="search" placeholder="${esc(t('ex.search'))}" aria-label="${esc(t('ex.search'))}" autocomplete="off"></label></header>`,
-    body: `<div id="res"></div><div class="grid ex" id="eg">${tiles.map((p, i) => `<a href="#post/${esc(p.id)}" class="${i % 10 === 2 ? 'tall' : ''}"><img src="${esc(p.img)}" alt="" loading="lazy"></a>`).join('')}</div>`,
+    body: `<div id="res"></div><div id="eg"><div class="lfil" role="group" aria-label="${esc(t('ed.lang'))}">${[['', t('ex.all')], ...langs].map(([l, name], i) => `<button class="chip${i ? '' : ' on'}" data-act="exlang" data-l="${esc(l)}" aria-pressed="${!i}" dir="auto">${esc(name)}</button>`).join('')}</div>`
+      + `<div class="grid ex">${tiles.map((p, i) => { const L = p.lang || person(p.by).lang; return `<a href="#post/${esc(p.id)}" class="${i % 6 === 1 || i % 6 === 3 ? 'tall' : ''}" data-l="${esc(tlOf(L))}"><img src="${esc(p.img)}" alt="" loading="lazy"><span class="lc">${lc(L)}</span></a>`; }).join('')}</div></div>`,
   });
   const q = $('#q'), res = $('#res'), grid = $('#eg');
   q.addEventListener('input', () => {
@@ -572,17 +583,18 @@ function profile(user) {
   shell({
     head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
     body: `<section class="prof">
-      <div class="ptop">${st >= 0 ? `<button class="plain" data-act="story" data-i="${st}">${avatar(p, 86, storyRing(user))}</button>` : avatar(p, 86)}
-        <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div></div>
+      <div class="cover" style="--c:${esc(p.color || '#888')}" aria-hidden="true"></div>
+      <div class="ptop">${st >= 0 ? `<button class="plain" data-act="story" data-i="${st}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
       <b class="pname" dir="auto">${esc(p.name)}</b>
-      ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
+      ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
+      <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
       <div class="pbtns">${mine
         ? `<a class="btn soft" href="#edit">${esc(t('pf.edit'))}</a><a class="btn soft" href="#settings">${esc(t('pf.settings'))}</a>`
         : `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button><a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a><a class="btn soft" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a><a class="btn soft" href="#demo/${esc(user)}" aria-label="${esc(t('pf.call'))}" title="${esc(t('pf.call'))}">${icon('phone')}</a>`}</div>
     </section>
-    <div class="gtab">${icon('grid')}</div>
-    ${posts.length ? `<div class="grid">${posts.map(x => `<a href="#post/${esc(x.id)}"><img src="${esc(x.img)}" alt="" loading="lazy" class="${esc(x.filter || '')}">${x.video ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
+    <h2 class="gtab">${icon('grid')}<span>${esc(t('pf.posts'))}</span></h2>
+    ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}"><img src="${esc(x.img)}" alt="" loading="lazy" class="${esc(x.filter || '')}">${x.video ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
       : `<a class="emptyp" href="#create">${icon('image')}<b>${esc(t('pf.empty'))}</b></a>`}`,
   });
 }
@@ -652,7 +664,6 @@ const FILTERS = ['', 'f1', 'f2', 'f3', 'f4', 'f5'];
 function create() {
   CR = CR || { img: '', w: 0, h: 0, filter: '' };
   const pick = `<input type="file" accept="image/*,video/*" data-pick="post" hidden>`;
-  const camBtn = `<a class="btn" href="#cam">${icon('camera')} ${esc(t('cam.open'))}</a>`;
   if (CR.video && !CR.vurl) CR.vurl = URL.createObjectURL(CR.video);
   shell({
     head: topBar(esc(t('cr.title')), { back: true, right: CR.img ? `<button class="tbtn" data-act="publish">${esc(t('cr.share'))}</button>` : '' }),
@@ -663,8 +674,10 @@ function create() {
          ${CR.video ? '' : `<div class="filters">${FILTERS.map((f, i) => `<button class="${f === CR.filter ? 'on' : ''}" data-act="filter" data-f="${f}"><img src="${CR.img}" alt="" class="${f}"><span>${esc(t('cr.f' + i))}</span></button>`).join('')}</div>`}
          <div class="pad stack"><textarea class="field" id="cap" rows="3" maxlength="1000" placeholder="${esc(t('cr.caption'))}" dir="auto">${esc(CR.text || '')}</textarea>
          <input class="field" id="place" maxlength="60" placeholder="${esc(t('cr.place'))}" value="${esc(CR.place || '')}" dir="auto">
-         <div class="btns"><label class="btn soft">${icon('image')} ${esc(t('cr.pick'))}${pick}</label><a class="btn soft" href="#cam">${icon('camera')} ${esc(t('cam.open'))}</a></div></div>`
-      : `<label class="drop">${icon('image')}<b>${esc(t('cr.pick'))}</b><small>${esc(t('cr.pickHint'))}</small>${pick}</label><div class="pad">${camBtn}<p class="hint">${icon('sparkle')} ${esc(t('cam.hint'))}</p></div>`,
+         <div class="btns"><label class="btn soft">${icon('image')} ${esc(t('cr.pick'))}${pick}</label><a class="btn soft" href="#cam">${icon('camera')} ${esc(t('cam.open'))}</a></div>
+         <button class="btn big" data-act="publish">${icon('send', 'flip')} ${esc(t('cr.share'))}</button></div>`
+      : `<div class="picks"><label class="drop">${icon('image')}<b>${esc(t('cr.pick'))}</b><small>${esc(t('cr.pickHint'))}</small>${pick}</label>`
+        + `<a class="drop cam" href="#cam">${icon('camera')}<b>${esc(t('cam.open'))}</b><small>${icon('sparkle')} ${esc(t('cam.hint'))}</small></a></div>`,
   });
   cleanup.push(() => {
     if (!CR) return;
@@ -2223,6 +2236,11 @@ const ACT = {
   vcinvite: el => invite('#vc/' + el.dataset.id),
   sound: () => unmuteRemote(),
   talk: el => talkStart(el.dataset.id),
+  exlang: el => {
+    const l = el.dataset.l;
+    for (const b of $$('.lfil .chip')) { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }
+    for (const a of $$('#eg .grid a')) a.hidden = !!l && a.dataset.l !== l;
+  },
   readcap: el => readCap(el),
   talkmode: el => talkMode(el.dataset.id),
   unveil: () => { const c = CALL; if (!c) return; c.veil = false; clearTimeout(c.veilT); remoteUI(); },

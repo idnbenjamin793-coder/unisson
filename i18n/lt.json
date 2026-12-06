@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -324,4 +324,6 @@
 "vp.orig":"Originalus balsas",
 "cr.said":"Jūs kalbate savo vaizdo įraše ({n} sakiniai): kiekvienas gali klausytis jo išversto į savo kalbą.",
 "feed.listen":"Klausytis",
-"vp.listen":"Klausytis: {lang}"}
+"vp.listen":"Klausytis: {lang}",
+"feed.compose":"Pasidalinkite akimirka...",
+"ex.all":"Visos"}

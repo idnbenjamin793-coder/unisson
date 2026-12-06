@@ -20,6 +20,7 @@ const FR = {
   'ob.n2': '{name} l’entend en {lang}',
   'nav.home': 'Accueil', 'nav.explore': 'Explorer', 'nav.live': 'Direct', 'nav.msgs': 'Messages', 'nav.me': 'Profil',
   'feed.yourStory': 'Ta story',
+  'feed.compose': 'Partage un moment…', 'ex.all': 'Toutes',
   'feed.translated': 'Traduit de : {lang}',
   'feed.original': 'Voir l’original',
   'feed.seeTr': 'Voir la traduction',
@@ -274,6 +275,7 @@ const EN = {
   'ob.n2': '{name} hears it in {lang}',
   'nav.home': 'Home', 'nav.explore': 'Explore', 'nav.live': 'Live', 'nav.msgs': 'Messages', 'nav.me': 'Profile',
   'feed.yourStory': 'Your story',
+  'feed.compose': 'Share a moment…', 'ex.all': 'All',
   'feed.translated': 'Translated from: {lang}',
   'feed.original': 'See original',
   'feed.seeTr': 'See translation',
@@ -554,7 +556,7 @@ export const HINTS = {
   'mt.show': 'Show (reveal the blurred image)', 'mt.next': 'Next (go to the next person)', 'mt.stop': 'Stop (stop searching)',
   'mt.other': 'Only people who speak another language', 'mt.rulesT': 'The rules (of conduct)',
   'call.effects': 'Effects (video filters)', 'call.connecting': 'Connecting… (the call)', 'call.theirCamOff': 'Their camera is turned off',
-  'call.tapSound': 'Tap (the screen) to turn on the sound', 'vp.listen': 'Listen: {lang} (play the video with its voice translated into this language)', 'vp.subs': 'Subtitles (of the video)', 'feed.listen': 'Listen (to the post read aloud)', 'vp.stop': 'Stop (the video)', 'vp.tr': 'Translated voice (of the video)', 'vp.orig': 'Original voice (of the person in the video)', 'call.people': '{n} people (in the call)', 'call.whoReport': 'Who do you want to report? (which person)',
+  'call.tapSound': 'Tap (the screen) to turn on the sound', 'vp.listen': 'Listen: {lang} (play the video with its voice translated into this language)', 'vp.subs': 'Subtitles (of the video)', 'feed.listen': 'Listen (to the post read aloud)', 'ex.all': 'All (languages)', 'feed.compose': 'Share a moment… (invitation to publish a post)', 'vp.stop': 'Stop (the video)', 'vp.tr': 'Translated voice (of the video)', 'vp.orig': 'Original voice (of the person in the video)', 'call.people': '{n} people (in the call)', 'call.whoReport': 'Who do you want to report? (which person)',
   'feed.sound': 'Turn on the sound (of the video)',
   'cam.open': 'Camera (take a photo)', 'cam.stickers': 'Stickers (emoji to put on the photo)', 'cam.retake': 'Retake (take the photo again)',
   'cam.next': 'Next (next step)', 'cam.flip': 'Switch camera (front or back)',
@@ -582,7 +584,13 @@ export const HINTS_LANG = {
 export const FIXED = {
   ar: { 'vp.listen': 'استمع باللغة {lang}' },
   de: { 'vp.listen': 'Auf {lang} anhören', 'feed.listen': 'Anhören' },
-  ja: { 'feed.listen': '聞く' },
+  ja: { 'feed.listen': '聞く', 'feed.compose': '今の瞬間をシェアしよう…' },
+  tr: { 'feed.compose': 'Bir anı paylaş…' },
+  'zh-CN': { 'feed.compose': '分享此刻…' },
+  'zh-TW': { 'feed.compose': '分享此刻…' },
+  es: { 'ex.all': 'Todas' },
+  it: { 'ex.all': 'Tutte' },
+  pt: { 'ex.all': 'Todas' },
 };
 const SAME = new Set(['g.ok']); // gardés tels quels dans toutes les langues
 const KEEP = [['Unisson', '{9}']];

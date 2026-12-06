@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -324,4 +324,6 @@
 "vp.orig":"Alkuperäinen ääni",
 "cr.said":"Puhut videossasi ({n} lausetta): jokainen voi kuunnella sen käännettynä omalle kielelleen.",
 "feed.listen":"Kuuntele",
-"vp.listen":"Kuuntele: {lang}"}
+"vp.listen":"Kuuntele: {lang}",
+"feed.compose":"Jaa hetki…",
+"ex.all":"Kaikki"}

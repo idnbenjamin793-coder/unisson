@@ -9,7 +9,13 @@ Plus de 80 langues et variantes.
 
 ## Le fil
 
-- **Cartes arrondies** posées sur un fond teinté (pas bord à bord comme Instagram), compteurs à côté des icônes, et la langue de chaque publication : « JA → FR » quand elle est traduite pour toi. Barre d'onglets flottante, la Rencontre en relief au centre. Stories en carrés arrondis, avec la langue de chacun.
+- **Une mise en page à nous, pas celle d'Instagram** (mêmes fonctions, autre allure) :
+  - **Dock** flottant : les onglets dans une barre (seul l'onglet ouvert montre son nom), la Rencontre en gros bouton à part, à droite.
+  - **Stories en capsules** : nom + langue de la personne écrite dans sa langue (« 日本語 », « Español »), point rouge si elle est en direct. Puis une barre « Partage un moment… » (photo, caméra).
+  - **Publications** : la personne et le lieu posés sur l'image, la langue en haut à droite (« JA → FR » quand c'est traduit pour toi), la légende dans une **bulle de parole** avec « Écouter » dedans, comme un message vocal ; j'aime, commentaires, partager et enregistrer groupés dans une pastille, avec les compteurs.
+  - **Explorer** en 2 colonnes, avec un **filtre par langue** (Toutes, English, 日本語, Deutsch…).
+  - **Profil** : bannière à la couleur de la personne, photo au centre, chiffres en pastilles, publications en 2 colonnes.
+  - **Publier** : deux grandes tuiles (photo ou vidéo / caméra à effets), aperçu arrondi, bouton « Partager » en bas.
 - **« Écouter »** sur une publication : sa légende est lue à voix haute dans ta langue, avec la voix de la personne.
 - **Vidéos qui parlent** : quand quelqu'un filme en parlant, ce qu'il dit est écrit pendant qu'il filme, avec le moment de chaque phrase. Les autres touchent « Écouter en français » (ou leur langue) : chaque phrase est traduite et dite au bon moment, avec des sous-titres sur la vidéo ; si la traduction est plus longue que la phrase d'origine, la vidéo attend la voix. « Voix traduite / Voix d'origine » pour basculer. Sur sa propre vidéo, le vrai son baisse pendant la traduction. Les quatre vidéos de démo (`vid/`, sans son) parlent japonais, espagnol, arabe et portugais.
 

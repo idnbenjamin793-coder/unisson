@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -324,4 +324,6 @@
 "vp.orig":"Algne hääl",
 "cr.said":"Räägite oma videos ({n} lauset): igaüks saab kuulata seda oma keelde tõlgituna.",
 "feed.listen":"Kuulake",
-"vp.listen":"Kuulake: {lang}"}
+"vp.listen":"Kuulake: {lang}",
+"feed.compose":"Jagage hetke…",
+"ex.all":"Kõik"}

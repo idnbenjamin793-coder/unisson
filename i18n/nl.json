@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -324,4 +324,6 @@
 "vp.orig":"Originele stem",
 "cr.said":"Jij spreekt in je video ({n} zinnen): iedereen kan ernaar luisteren, vertaald in zijn eigen taal.",
 "feed.listen":"Luister",
-"vp.listen":"Luister: {lang}"}
+"vp.listen":"Luister: {lang}",
+"feed.compose":"Deel een moment…",
+"ex.all":"Alle"}

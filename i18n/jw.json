@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -324,4 +324,6 @@
 "vp.orig":"Swara asli",
 "cr.said":"Sampeyan ngomong ing video sampeyan ({n} kalimat): kabeh wong bisa ngrungokake diterjemahake menyang basane dhewe.",
 "feed.listen":"Rungokake",
-"vp.listen":"Rungokake: {lang}"}
+"vp.listen":"Rungokake: {lang}",
+"feed.compose":"Nuduhake wayahe…",
+"ex.all":"Kabeh"}

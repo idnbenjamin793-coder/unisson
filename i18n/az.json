@@ -1,4 +1,4 @@
-{"_v":"20261206T1111-326",
+{"_v":"20261206T1137-328",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -324,4 +324,6 @@
 "vp.orig":"Orijinal səs",
 "cr.said":"Videonuzda danışırsınız ({n} cümlə): hər kəs onu öz dilinə tərcümə edilmiş şəkildə dinləyə bilər.",
 "feed.listen":"Dinləyin",
-"vp.listen":"Qulaq asın: {lang}"}
+"vp.listen":"Qulaq asın: {lang}",
+"feed.compose":"Bir an paylaşın...",
+"ex.all":"Hamısı"}
