@@ -304,6 +304,8 @@ export { chunks as _chunks };
 export class Speaker {
   constructor() {
     this.q = []; this.busy = false; this.rate = 1; this.onbusy = () => {}; this.voices = [];
+    // preferCloud : voix en ligne d'abord (appel sur iPhone) ; synthDead : la voix du système ne démarre pas ici
+    this.preferCloud = false; this.synthDead = false; this.gen = 0;
     this.synth = globalThis.speechSynthesis || null;
     if (this.synth) {
       const load = () => { this.voices = this.synth.getVoices() || []; };
@@ -336,6 +338,7 @@ export class Speaker {
   }
   get pending() { return this.busy || this.q.length > 0; }
   stop() {
+    this.gen++; // une phrase longue en cours ne lit pas ses morceaux suivants
     const q = this.q; this.q = [];
     q.forEach(i => i.res());
     try { this.synth?.cancel(); } catch { /* rien */ }
@@ -352,38 +355,46 @@ export class Speaker {
     this._next();
   }
   async _speak({ text, lang, key }) {
-    const v = this.voiceFor(lang, key);
-    if (v) {
-      // même voix pour deux personnes ? une hauteur différente pour les distinguer
-      const pitch = 0.92 + (hash(key) % 4) * 0.05;
-      for (const c of chunks(text, 180)) await this._utter(c, v, lang, pitch);
-    } else {
-      for (const c of chunks(text, 180)) await this._cloud(c, lang);
+    const v = this.synthDead ? null : this.voiceFor(lang, key);
+    // même voix pour deux personnes ? une hauteur différente pour les distinguer
+    const pitch = 0.92 + (hash(key) % 4) * 0.05, g = this.gen;
+    for (const c of chunks(text, 180)) {
+      if (g !== this.gen) return;
+      if (v && !this.preferCloud) { if (await this._utter(c, v, lang, pitch) === 'mute') await this._cloud(c, lang); }
+      else if (await this._cloud(c, lang) === 'fail' && v) await this._utter(c, v, lang, pitch);
     }
   }
+  // rend 'mute' si la voix du système n'a jamais démarré (certains téléphones) : on passe alors à la voix en ligne
   _utter(text, voice, lang, pitch) {
     return new Promise(res => {
       const u = new SpeechSynthesisUtterance(text);
       u.voice = voice; u.lang = voice.lang || lang; u.rate = this.rate; u.pitch = pitch;
-      let done = false;
-      const end = () => { if (!done) { done = true; clearTimeout(t); this._abort = null; res(); } };
+      let done = false, started = false;
+      const end = r => { if (!done) { done = true; clearTimeout(t); clearTimeout(w); this._abort = null; res(r); } };
       const t = setTimeout(end, 4000 + text.length * 110 / this.rate);
+      const w = setTimeout(() => {
+        if (started || this.synth.speaking) return;
+        this.synthDead = true; try { this.synth.cancel(); } catch { /* rien */ }
+        end('mute');
+      }, 2500);
       this._abort = end;
-      u.onend = end; u.onerror = end;
+      u.onstart = () => { started = true; };
+      u.onend = () => end(); u.onerror = () => end();
       this.synth.speak(u);
     });
   }
+  // rend 'fail' si le son en ligne n'a pas pu être joué (hors ligne, refusé)
   _cloud(text, lang) {
     return new Promise(res => {
       const a = this.audio || (this.audio = new Audio());
       let done = false;
-      const end = () => { if (!done) { done = true; clearTimeout(t); a.onended = a.onerror = null; this._abort = null; res(); } };
+      const end = r => { if (!done) { done = true; clearTimeout(t); a.onended = a.onerror = null; this._abort = null; res(r); } };
       const t = setTimeout(end, 5000 + text.length * 120);
       this._abort = end;
-      a.onended = end; a.onerror = end;
+      a.onended = () => end(); a.onerror = () => end('fail');
       a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tlOf(lang))}&q=${encodeURIComponent(text)}`;
       a.playbackRate = this.rate;
-      a.play().catch(end);
+      a.play().catch(() => end('fail'));
     });
   }
 }

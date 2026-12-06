@@ -1295,8 +1295,16 @@ async function invite(hash = R ? '#room/' + R.id : '') {
 let CALL = null, HALL = null;
 const callKey = (a, b) => a === 'meet' ? 'meet' : a === 'vc' ? 'vc:' + normRoom(b) : a === 'vcall' ? 'demo:' + b : '';
 // Windows n'affiche pas les drapeaux en emoji (il écrit « US ») : on n'en met pas.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const flag = code => { if (/Windows/.test(navigator.userAgent)) return ''; const r = String(code || '').split('-')[1]; return r && /^[A-Z]{2}$/.test(r) ? String.fromCodePoint(...[...r].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : ''; };
 const meetMe = () => ({ id: S.me.id, name: S.me.name.split(' ')[0], user: '', lang: S.me.lang, color: S.me.color, avSmall: '' });
+// Les autres personnes de l'appel : une seule dans la Rencontre et la démo, jusqu'à 5 dans un appel privé.
+// Chacun envoie son image et sa voix directement à chacun des autres : au-delà de 6, un téléphone ne suit plus.
+const MAXV = 6;
+const mates = c => [...c.ms.values()];
+const mate = c => c.ms.values().next().value || null;
+// le prénom arrive avec le « bonjour », parfois juste après les premiers messages vidéo
+const firstName = p => !p?.name || p.name === '?' ? '…' : p.name.split(' ')[0];
 function ensureHall() {
   if (!HALL) {
     bus.start();
@@ -1343,14 +1351,21 @@ function meetScreen() {
 
 function newCall(mode, id) {
   speaker.unlock(); speaker.rate = S.set.rate; warm(S.me.lang);
-  CALL = { mode, id, key: mode === 'meet' ? 'meet' : mode + ':' + id, phase: 'start', lines: [], partial: '', myPart: '', mic: true, cam: true, facing: 'user',
-    chain: Promise.resolve(), queue: 0, peerMic: true, peerCam: true, text: !canListen, panel: '' };
+  // iPhone : pendant un appel, la voix de synthèse du système se tait (mode silencieux, micro de l'appel ouvert) ;
+  // la voix en ligne passe, elle, comme le son de l'appel.
+  speaker.preferCloud = IOS;
+  let ac = null; // mesure du micro (créée pendant le clic, sinon le navigateur la laisse en pause)
+  if (mode !== 'demo' && !IOS && canListen) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
+  CALL = { ac, mode, id, key: mode === 'meet' ? 'meet' : mode + ':' + id, phase: 'start', lines: [], myPart: '', mic: true, cam: true, facing: 'user',
+    chain: Promise.resolve(), queue: 0, ms: new Map(), gone: new Set(), text: !canListen, panel: '' };
   return CALL;
 }
 async function callMedia(c) {
   if (!canCall) return false;
   try { c.local = await openCam({ facing: 'user', audio: true, hd: false }); }
   catch { try { c.local = await openCam({ facing: 'user', audio: false, hd: false }); c.noMic = true; } catch { c.local = null; } }
+  // pas de micro pour l'appel : la reconnaissance vocale garde le sien, et les autres entendent ma phrase traduite
+  if (!c.local?.getAudioTracks().length) c.trVoice = true;
   if (CALL !== c) { stopStream(c.local); return false; }
   c.sendVideo = c.local?.getVideoTracks()[0] || null;
   if (!c.local) c.err = t('call.noCam');
@@ -1365,6 +1380,7 @@ async function startMeet({ demo = false } = {}) {
   await callMedia(c);
   if (CALL !== c) return;
   localUI(); barUI(); if (c.err) drawCall();
+  startMeter(c);
   c.searchT = setInterval(() => searchUI(), 1000);
   if (demo) return meetDemo();
   ensureHall().seek();
@@ -1373,7 +1389,6 @@ function onMatch(m) {
   const c = CALL;
   if (!c || c.mode !== 'meet' || c.phase !== 'search') { HALL?.pause(); return; }
   c.partnerId = m.id; c.phase = 'connecting';
-  c.partner = { id: m.id, name: '', lang: m.lang, color: '#888888' };
   joinCallRoom(c, m.room);
   // l'autre ne vient pas (il a fermé entre-temps) : on cherche quelqu'un d'autre
   c.noShow = setTimeout(() => { if (CALL === c && c.phase === 'connecting') meetNext(false); }, 9000);
@@ -1391,10 +1406,10 @@ function meetDemo() {
 function meetNext(manual = true) {
   const c = CALL; if (!c || c.mode !== 'meet') return;
   if (c.partnerId) HALL?.avoid(c.partnerId, manual ? 120000 : 30000);
-  closePeer(c); c.room?.leave(); c.listener?.stop(); speaker.stop();
-  clearTimeout(c.noShow); clearTimeout(c.rtcT); clearTimeout(c.veilT); clearTimeout(c.partTimer);
-  Object.assign(c, { room: null, listener: null, partner: null, partnerId: null, remote: null, lines: [], partial: '', myPart: '', phase: 'search', searchAt: Date.now(),
-    connected: false, rtcFail: false, demo: null, peerCam: true, peerMic: true, veil: false, veilT: 0, chain: Promise.resolve(), queue: 0, srErr: '' });
+  closePeers(c); c.room?.leave(); c.listener?.stop(); speaker.stop();
+  clearTimeout(c.noShow); clearTimeout(c.veilT); clearTimeout(c.partTimer);
+  Object.assign(c, { room: null, listener: null, partnerId: null, lines: [], myPart: '', uttFrom: 0, phase: 'search', searchAt: Date.now(),
+    demo: null, veil: false, veilT: 0, chain: Promise.resolve(), queue: 0, srErr: '' });
   drawCall();
   ensureHall().seek();
 }
@@ -1413,68 +1428,172 @@ function startDemo(c, user) {
 function callEvent(c, k, p, m, x) {
   if (CALL !== c) return;
   if (k === 'join') {
-    if (c.partner?.name && c.partner.id !== p.id) return; // une seule personne par appel
-    if (c.partnerId && p.id !== c.partnerId) return;
-    if (isBlocked(p.id)) return;
-    c.partner = p; c.partnerId = p.id; clearTimeout(c.noShow);
+    if (c.ms.has(p.id) || c.gone.has(p.id) || isBlocked(p.id)) return;
+    if (c.mode !== 'vc' && (c.ms.size || (c.partnerId && p.id !== c.partnerId))) return; // Rencontre et démo : à deux
+    if (c.ms.size >= MAXV - 1) { if (!c.fullSaid) { c.fullSaid = true; toast(t('call.full', { n: MAXV })); } return; }
+    const mm = { p, cam: true, mic: true, partial: '', wins: [] };
+    c.ms.set(p.id, mm); clearTimeout(c.noShow);
     if (c.phase !== 'live') { c.phase = 'live'; c.veil = c.mode === 'meet' && !c.demo; c.autoUnveil = c.veil && !S.set.meetBlur; }
-    startPeer(c, p);
+    else if (firstName(p) === '…') mm.hi = true; else toast(t('call.joined', { name: firstName(p) }));
+    startPeer(c, mm);
     drawCall();
     return;
   }
-  if (!c.partner || p.id !== c.partner.id) return;
-  if (k === 'update') { c.partner = p; whoUI(); }
-  if (k === 'leave') return partnerLeft(c);
+  const mm = c.ms.get(p.id); if (!mm) return;
+  if (k === 'update') {
+    mm.p = p; whoUI(); remoteUI();
+    if (mm.hi && firstName(p) !== '…') { mm.hi = false; toast(t('call.joined', { name: firstName(p) })); }
+  }
+  if (k === 'leave') return memberLeft(c, mm);
   if (k === 'part') {
-    c.partial = m || '';
+    if (m) { if (!mm.talkOn) { mm.talkOn = true; mm.talkFrom = Date.now(); } } else endTalk(mm);
+    mm.partial = m || '';
     if (m && x?.st && !sameLang(p.lang, S.me.lang)) translate(polish(m, p.lang), p.lang, S.me.lang).catch(() => {});
     subsUI();
   }
-  if (k === 'say') callHear(c, p, m);
+  if (k === 'say') { endTalk(mm); callHear(c, mm, m); }
   if (k === 'rtc') {
-    if (m.cam !== undefined) { c.peerCam = m.cam; remoteUI(); }
-    if (m.mic !== undefined) { c.peerMic = m.mic; whoUI(); }
-    if (m.sdp || m.cand) c.peer?.signal(m);
+    if (m.end) { c.gone.add(p.id); return memberLeft(c, mm); } // elle raccroche avec moi (elle m'a bloqué) : les autres restent
+    if (m.tts !== undefined) mm.tts = m.tts;
+    if (m.cam !== undefined) { mm.cam = m.cam; remoteUI(); }
+    if (m.mic !== undefined) { mm.mic = m.mic; whoUI(); remoteUI(); }
+    if (m.sdp || m.cand) mm.peer?.signal(m);
   }
 }
-function startPeer(c, p) {
-  if (c.peer || c.demo || !canCall) return;
-  const tracks = [c.sendVideo, ...(c.local?.getAudioTracks() || [])].filter(Boolean);
-  c.peer = new Peer({
-    polite: S.me.id > p.id,
-    stream: tracks.length ? new MediaStream(tracks) : null,
-    send: o => c.room?.send({ t: 'rtc', to: p.id, ...o }),
-    onStream: s => { if (CALL !== c) return; c.remote = s; remoteUI(); },
-    onState: st => { if (CALL !== c) return; c.net = st; if (st === 'connected') { c.connected = true; c.rtcFail = false; clearTimeout(c.rtcT); } remoteUI(); netCallUI(); },
-  });
-  if (!c.cam || !c.mic) c.room.send({ t: 'rtc', to: p.id, cam: c.cam, mic: c.mic });
-  // pas d'image au bout de 16 s : réseau trop fermé ; la conversation traduite continue quand même
-  c.rtcT = setTimeout(() => { if (CALL === c && !c.connected) { c.rtcFail = true; netCallUI(); } }, 16000);
+// Quand chacun a parlé (les dernières phrases) : sert à reconnaître l'écho de sa voix dans mon micro.
+function endTalk(mm) {
+  if (!mm.talkOn) return;
+  mm.talkOn = false; mm.wins.push([mm.talkFrom, Date.now()]);
+  if (mm.wins.length > 4) mm.wins.shift();
 }
-function closePeer(c) { c.peer?.close(); c.peer = null; c.remote = null; c.connected = false; }
-function partnerLeft(c) {
-  const name = c.partner?.name || '';
+function startPeer(c, mm) {
+  if (mm.peer || c.demo || !canCall) return;
+  const id = mm.p.id, here = () => CALL === c && c.ms.get(id) === mm;
+  const tracks = [c.sendVideo, ...(c.local?.getAudioTracks() || [])].filter(Boolean);
+  mm.peer = new Peer({
+    polite: S.me.id > id,
+    stream: tracks.length ? new MediaStream(tracks) : null,
+    send: o => c.room?.send({ t: 'rtc', to: id, ...o }),
+    onStream: s => { if (!here()) return; mm.remote = s; remoteUI(); },
+    onState: st => {
+      if (!here()) return;
+      if (st === 'connected') {
+        if (!mm.connected) { mm.connected = true; capVideo(c); }
+        mm.rtcFail = false; clearTimeout(mm.rtcT); clearTimeout(mm.dropT); mm.dropT = 0;
+      } else if ((st === 'disconnected' || st === 'failed') && mm.connected) {
+        mm.connected = false; // l'image est figée : on le montre
+        // coupure réseau chez l'autre : sans retour au bout de 12 s, la Rencontre passe à quelqu'un d'autre
+        if (c.mode === 'meet' && !mm.dropT) mm.dropT = setTimeout(() => { mm.dropT = 0; if (here() && !mm.connected) memberLeft(c, mm); }, 12000);
+      }
+      remoteUI(); netCallUI();
+    },
+  });
+  if (!c.cam || !c.mic || c.trVoice) c.room.send({ t: 'rtc', to: id, cam: c.cam, mic: c.mic, tts: c.trVoice || undefined });
+  // pas d'image au bout de 16 s : réseau trop fermé ; la conversation traduite continue quand même
+  mm.rtcT = setTimeout(() => { if (here() && !mm.connected) { mm.rtcFail = true; netCallUI(); remoteUI(); } }, 16000);
+}
+// À plusieurs, mon image part autant de fois qu'il y a d'autres personnes : on la rend plus légère.
+function capVideo(c) {
+  const n = c.ms.size, kb = n >= 4 ? 250 : n === 3 ? 350 : n === 2 ? 550 : 0;
+  for (const mm of c.ms.values()) if (mm.connected) mm.peer?.cap(kb);
+}
+function closePeer(mm) { mm.peer?.close(); mm.peer = null; mm.remote = null; mm.connected = false; clearTimeout(mm.rtcT); clearTimeout(mm.dropT); }
+function closePeers(c) { for (const mm of c.ms.values()) closePeer(mm); c.ms.clear(); }
+function memberLeft(c, mm, quiet = false) {
+  const name = firstName(mm.p);
   if (c.mode === 'meet') { toast(t('mt.left', { name })); return meetNext(false); }
-  closePeer(c);
-  Object.assign(c, { partner: null, partnerId: null, phase: 'wait', partial: '' });
-  toast(t('rm.left', { name }));
+  closePeer(mm); c.ms.delete(mm.p.id);
+  if (!c.ms.size) c.phase = 'wait';
+  if (!quiet) toast(t('rm.left', { name }));
+  capVideo(c);
   drawCall();
 }
 function callListen(c) {
-  if (!canListen || c.listener || c.noMic) return;
-  c.listener = new Listener({
+  if (!canListen || c.listener) return;
+  const L = c.listener = new Listener({
     lang: S.me.lang,
-    onPartial: txt => { if (CALL !== c) return; c.myPart = txt; c.myPartAt = txt ? Date.now() : 0; subsUI(); callPart(c, txt); },
-    onSteady: txt => { if (CALL === c) callPart(c, txt, true); },
-    onFinal: txt => { if (CALL !== c) return; c.myPart = ''; c.myPartAt = 0; callPart(c, ''); if (!isEcho(txt, c.lastSpoken)) callSay(c, txt, false); subsUI(); },
+    onPartial: txt => {
+      if (CALL !== c || c.listener !== L) return;
+      const now = Date.now();
+      if (txt) { c.srAt = now; if (!c.uttFrom) { c.uttFrom = now; c.uttTicks = c.uttLoud = 0; } } else c.uttFrom = 0;
+      c.myPart = txt; c.myPartAt = txt ? now : 0; subsUI();
+      if (!overTalk(c)) callPart(c, txt);
+    },
+    onSteady: txt => { if (CALL === c && c.listener === L && !overTalk(c)) callPart(c, txt, true); },
+    onFinal: txt => {
+      if (CALL !== c || c.listener !== L) return;
+      const now = Date.now(), echo = heardOver(c, c.uttFrom || now, now) || isEcho(txt, c.lastSpoken);
+      c.srAt = now; c.uttFrom = 0; c.myPart = ''; c.myPartAt = 0; callPart(c, '');
+      if (!echo) callSay(c, txt, false);
+      subsUI();
+    },
+    onState: st => { if (st === 'listening') c.srSince = Date.now(); },
     onError: code => {
-      if (CALL !== c) return;
-      const k = { 'not-allowed': 'rm.micDenied', 'service-not-allowed': 'rm.micDenied', 'audio-capture': 'call.srBusy', 'language-not-supported': 'rm.langErr' }[code];
+      if (CALL !== c || c.listener !== L) return;
+      // le micro est pris par l'appel (ou s'arrête sans cesse) : on le rend à la reconnaissance vocale
+      if ((code === 'audio-capture' || code === 'restart') && !c.trVoice && c.local?.getAudioTracks().length) return voiceByText(c);
+      const k = { 'not-allowed': 'rm.micDenied', 'service-not-allowed': 'rm.micDenied', 'audio-capture': 'call.srFail', restart: 'call.srFail', network: 'rm.netErr', 'language-not-supported': 'rm.langErr' }[code];
       if (k) { c.srErr = t(k); c.text = true; drawCall(); }
     },
   });
-  if (c.mic) c.listener.start();
+  if (c.mic) L.start();
 }
+// Sans écouteurs, mon micro entend aussi la voix des autres qui sort du haut-parleur, et la reconnaissance
+// vocale l'écrirait comme si je l'avais dite. Une phrase qui commence en même temps que celle d'un autre et
+// dure à peu près comme elle est son écho… ou deux personnes qui parlent en même temps. La preuve qui tranche :
+// le micro de l'appel, lui, retire l'écho ; s'il n'a presque rien entendu pendant « ma » phrase, ce n'était pas
+// moi. Sans cette preuve (iPhone, micro rendu à la reconnaissance), on envoie toujours : mieux vaut un écho
+// qu'une vraie phrase perdue. (Avec « J'ai des écouteurs », rien n'est filtré.)
+const echoGuard = c => !S.set.headset && !c.demo && c.ms.size > 0;
+function overTalk(c) {
+  if (!echoGuard(c) || !c.uttFrom) return false;
+  return mates(c).some(m => m.talkOn && Math.abs(m.talkFrom - c.uttFrom) <= 2000);
+}
+function heardOver(c, from, to) {
+  if (!echoGuard(c) || !c.meterT || (c.uttTicks || 0) < 4 || c.uttLoud / c.uttTicks >= 0.4) return false;
+  return mates(c).some(m => {
+    const ws = [...m.wins, ...(m.talkOn ? [[m.talkFrom, to]] : [])];
+    if (!ws.some(([a]) => Math.abs(a - from) <= 2000)) return false; // j'ai commencé après lui : je lui réponds ou je le coupe
+    const over = ws.reduce((s, [a, b]) => s + Math.max(0, Math.min(b + 400, to) - Math.max(a, from)), 0);
+    return over >= (to - from) * 0.6;
+  });
+}
+// Certains téléphones ne laissent pas l'appel vidéo et la reconnaissance vocale utiliser le micro en même temps :
+// on le rend à la reconnaissance. Les autres n'entendent plus ma vraie voix, mais ma phrase traduite, lue à voix haute.
+function voiceByText(c) {
+  if (CALL !== c || c.trVoice) return;
+  c.trVoice = true;
+  stopMeter(c);
+  for (const tr of c.local?.getAudioTracks() || []) { tr.stop(); c.local.removeTrack(tr); }
+  for (const mm of c.ms.values()) mm.peer?.replace('audio', null);
+  sendCallState(c);
+  c.listener?.stop(); c.listener = null; c.srErr = '';
+  toast(t('call.trVoice'));
+  setTimeout(() => { if (CALL === c) { callListen(c); drawCall(); } }, 500);
+}
+// Mesure du micro de l'appel, 8 fois par seconde. Sert à deux choses : savoir si c'est bien moi qui parle (écho),
+// et voir quand il entend quelqu'un parler (moi) alors que la reconnaissance vocale ne rend rien depuis 8 s :
+// elle n'a pas accès au micro sur ce téléphone. (Pas sur iPhone : là, c'est l'appel qui perd le micro.)
+function startMeter(c) {
+  const tr = c.local?.getAudioTracks()[0];
+  if (!tr || !c.ac || c.meterT || IOS || !canListen) return;
+  try {
+    const an = c.ac.createAnalyser(); an.fftSize = 1024;
+    c.ac.createMediaStreamSource(new MediaStream([tr])).connect(an);
+    const buf = new Float32Array(an.fftSize), loud = [];
+    c.meterT = setInterval(() => {
+      if (CALL !== c) return;
+      an.getFloatTimeDomainData(buf);
+      let s = 0; for (const x of buf) s += x * x;
+      const now = Date.now(), L = c.listener, isLoud = Math.sqrt(s / buf.length) > 0.02;
+      if (c.uttFrom) { c.uttTicks++; if (isLoud) c.uttLoud++; } // pendant une de mes phrases : est-ce bien moi qui parle ?
+      const fair = c.phase === 'live' && c.mic && L?.state === 'listening' && !speaker.pending && !mates(c).some(m => m.talkOn);
+      loud.push(fair && isLoud); if (loud.length > 64) loud.shift();
+      if (fair && now - (c.srSince || now) > 8000 && now - (c.srAt || 0) > 8000 && loud.filter(Boolean).length >= 28) voiceByText(c);
+    }, 125);
+  } catch { /* pas de mesure : tant pis */ }
+}
+function stopMeter(c) { clearInterval(c.meterT); c.meterT = 0; }
 function callPart(c, txt, steady) {
   if (!c.room) return;
   const now = Date.now();
@@ -1486,21 +1605,23 @@ function callPart(c, txt, steady) {
 function pushLine(c, l) { c.lines.push(l); if (c.lines.length > 40) c.lines.splice(0, 10); subsUI(); }
 function callSay(c, text, typed) {
   text = typed ? text.trim() : polish(text, S.me.lang); if (!text || !c.room) return;
-  const line = { id: rid(), me: true, text, lang: S.me.lang };
+  // sous ma phrase : sa traduction dans la langue d'une des autres personnes
+  const tl = mates(c).map(m => m.p.lang).find(l => !sameLang(l, S.me.lang));
+  const line = { id: rid(), me: true, text, lang: S.me.lang, tl };
   pushLine(c, line);
   c.room.send({ t: 'say', id: line.id, lang: S.me.lang, text, typed: typed || undefined });
-  const pl = c.partner?.lang;
-  if (pl && !sameLang(pl, S.me.lang)) translate(text, S.me.lang, pl).then(out => { line.tr = out; subsUI(); }, () => {});
+  if (tl) translate(text, S.me.lang, tl).then(out => { line.tr = out; subsUI(); }, () => {});
 }
-function callHear(c, p, msg) {
-  c.partial = '';
+function callHear(c, mm, msg) {
+  mm.partial = '';
   const same = sameLang(msg.lang, S.me.lang);
-  const line = { id: msg.id, me: false, text: msg.text, lang: msg.lang, tr: same ? msg.text : undefined };
+  const line = { id: msg.id, me: false, from: mm.p.id, text: msg.text, lang: msg.lang, tr: same ? msg.text : undefined };
   pushLine(c, line);
   const trp = same ? Promise.resolve(msg.text) : translate(msg.text, msg.lang, S.me.lang);
   trp.then(out => { line.tr = out; subsUI(); }, () => { line.fail = true; subsUI(); });
-  // même langue : on entend déjà la vraie voix ; sinon (ou démo, ou message écrit) on lit la traduction
-  if (S.set.voice && (c.demo || msg.typed || !same)) {
+  // même langue : on entend déjà la vraie voix ; sinon (ou démo, message écrit, ou téléphone dont la vraie
+  // voix ne passe pas) on lit la traduction
+  if (S.set.voice && (c.demo || msg.typed || !same || mm.tts)) {
     c.queue++;
     c.chain = c.chain.then(() => trp).then(out => dub(c, line, out), () => {}).finally(() => { c.queue--; });
   }
@@ -1512,16 +1633,16 @@ async function dub(c, line, text) {
   if (CALL !== c) return;
   const pause = c.mic && c.listener && !S.set.headset;
   if (pause) c.listener.pause();
-  const rv = $('#rvid'); if (rv) rv.volume = 0.2;
+  $$('#remote video').forEach(v => { v.volume = 0.2; });
   line.speaking = true; subsUI();
   speaker.rate = Math.min(2, S.set.rate * (c.queue > 2 ? 1.25 : c.queue > 1 ? 1.12 : 1));
-  await speaker.say(text, S.me.lang, c.partner?.id || 'p');
+  await speaker.say(text, S.me.lang, line.from || 'p');
   c.lastSpoken = { text, at: Date.now() };
   line.speaking = false;
   if (CALL !== c) return;
   subsUI();
   if (c.queue <= 1) {
-    const v = $('#rvid'); if (v) v.volume = 1;
+    $$('#remote video').forEach(v => { v.volume = 1; });
     if (pause) { await sleep(300); if (CALL === c && c.mic && c.queue <= 1 && !speaker.pending) c.listener?.resume(); }
   }
 }
@@ -1555,13 +1676,15 @@ async function startCall(kind, id) {
   await callMedia(c);
   if (CALL !== c) return;
   localUI(); barUI(); if (c.err) drawCall();
+  startMeter(c);
   if (kind === 'demo') startDemo(c, id); else joinCallRoom(c, id);
 }
 function endCall(keepHall = false) {
   const c = CALL; if (!c) return;
   CALL = null;
-  clearTimeout(c.noShow); clearTimeout(c.rtcT); clearTimeout(c.veilT); clearInterval(c.searchT); clearTimeout(c.partTimer);
-  closePeer(c); c.room?.leave(); c.listener?.stop(); speaker.stop();
+  clearTimeout(c.noShow); clearTimeout(c.veilT); clearInterval(c.searchT); clearTimeout(c.partTimer);
+  closePeers(c); c.room?.leave(); c.listener?.stop(); speaker.stop(); speaker.preferCloud = false;
+  stopMeter(c); c.ac?.close().catch(() => {});
   c.fx?.stop(); stopStream(c.local);
   if (c.mode === 'meet') { if (keepHall) HALL?.pause(); else closeHall(); }
 }
@@ -1569,7 +1692,7 @@ addEventListener('pagehide', () => { if (CALL) CALL.room?.leave(); HALL?.close()
 
 // Dessin de l'appel
 function remoteHTML(c) {
-  const p = c.partner;
+  const p = mate(c)?.p;
   if (c.phase === 'search') {
     return `<div class="searching"><div class="radar"><i></i><i></i>${icon('globe')}</div><b>${esc(t('mt.searching'))}</b><small id="mcount"></small>
       <div class="nobody" id="mnobody" hidden><p>${esc(t('mt.nobody'))}</p><button class="btn" data-act="meetdemo">${esc(t('mt.tryDemo'))}</button></div></div>`;
@@ -1579,22 +1702,25 @@ function remoteHTML(c) {
   }
   if (c.phase === 'connecting' || !p) return `<div class="searching"><div class="radar"><i></i><i></i>${icon('video')}</div><b>${esc(t(c.mode === 'meet' && !c.demo ? 'mt.found' : 'call.connecting'))}</b></div>`;
   if (c.demo) return `<div class="fake" style="--c:${esc(p.color)}"><div class="fakeav">${avatar(p, 150)}<span class="ring"></span></div><small>${esc(t('call.simulated'))}</small></div>`;
-  return `<video id="rvid" autoplay playsinline></video>
-    <div class="nocam" id="nocam">${avatar(p, 120)}<small id="nocamt">${esc(t('call.connecting'))}</small></div>
+  // une case par personne, chacune avec sa vidéo et son son
+  const ms = mates(c);
+  return `<div class="tiles n${ms.length}">${ms.map(m => `<div class="tile" data-id="${esc(m.p.id)}"><video autoplay playsinline></video>
+      <div class="nocam">${avatar(m.p, ms.length > 1 ? 64 : 120)}<small class="nct">${esc(t('call.connecting'))}</small></div><span class="tname"></span></div>`).join('')}</div>
+    <button class="chip dark tapsound" id="tapsound" data-act="sound" hidden>${icon('volume')} ${esc(t('call.tapSound'))}</button>
     <div class="veil" id="veil" ${c.veil ? '' : 'hidden'}><p>${esc(t('mt.veil'))}</p><button class="btn soft" data-act="unveil">${esc(t('mt.show'))}</button></div>`;
 }
 function whoHTML(c) {
-  const p = c.partner;
-  if (!p?.name) return `<b>${esc(t(c.mode === 'meet' ? 'mt.title' : 'call.private'))}</b>`;
-  // le prénom arrive avec le « bonjour », parfois juste après les premiers messages vidéo
-  const nm = !p.name || p.name === '?' ? '…' : p.name.split(' ')[0];
-  return `${avatar(p, 30)}<span><b dir="auto">${esc(nm)}</b><small>${flag(p.lang)} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</small></span>${c.peerMic ? '' : icon('micoff', 'mut')}`;
+  const ms = mates(c);
+  if (ms.length > 1) return `<span><b>${esc(t('call.private'))}</b><small>${esc(t('call.people', { n: ms.length + 1 }))} · ${ms.map(m => lc(m.p.lang)).join(' ')}</small></span>`;
+  const mm = ms[0], p = mm?.p;
+  if (!p) return `<b>${esc(t(c.mode === 'meet' ? 'mt.title' : 'call.private'))}</b>`;
+  return `${avatar(p, 30)}<span><b dir="auto">${esc(firstName(p))}</b><small>${flag(p.lang)} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</small></span>${mm.mic ? '' : icon('micoff', 'mut')}`;
 }
 const whoUI = () => { const el = $('#cwho'); if (el && CALL) el.innerHTML = whoHTML(CALL); };
 function barHTML(c) {
   const meet = c.mode === 'meet';
   const b = (act, ic, label, cls = '', extra = '') => `<button class="cb ${cls}" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}" ${extra}>${icon(ic)}</button>`;
-  return b('cmic', c.mic ? 'mic' : 'micoff', t(c.mic ? 'call.micOff' : 'call.micOn'), c.mic ? '' : 'off', c.noMic ? 'disabled' : '')
+  return b('cmic', c.mic ? 'mic' : 'micoff', t(c.mic ? 'call.micOff' : 'call.micOn'), c.mic ? '' : 'off', c.noMic && !canListen ? 'disabled' : '')
     + b('ccam', c.cam ? 'video' : 'camoff', t(c.cam ? 'call.camOff' : 'call.camOn'), c.cam ? '' : 'off', c.local ? '' : 'disabled')
     + b('cflip', 'flip', t('cam.flip'), '', c.local ? '' : 'disabled')
     + b('cfx', 'sparkle', t('call.effects'), c.panel === 'fx' ? 'on' : '', c.local ? '' : 'disabled')
@@ -1643,41 +1769,48 @@ function localUI() {
 }
 function remoteUI() {
   const c = CALL; if (!c) return;
-  const v = $('#rvid');
-  if (v && c.remote && v.srcObject !== c.remote) {
-    v.srcObject = c.remote;
-    // son bloqué par le navigateur (iPhone) : l'image démarre sans le son, le son revient au premier toucher
-    v.play().catch(() => {
-      v.muted = true; v.play().catch(() => {});
-      addEventListener('pointerdown', () => { const x = $('#rvid'); if (x) { x.muted = false; x.play().catch(() => {}); } }, { once: true, capture: true });
-    });
+  for (const mm of c.ms.values()) {
+    const tile = $(`.tile[data-id="${CSS.escape(mm.p.id)}"]`); if (!tile) continue;
+    const v = $('video', tile);
+    if (mm.remote && v.srcObject !== mm.remote) { v.srcObject = mm.remote; playRemote(v); }
+    $('.nocam', tile).hidden = !!mm.remote && mm.connected && mm.cam;
+    $('.nct', tile).textContent = !mm.cam ? t('call.theirCamOff') : mm.rtcFail ? '' : t('call.connecting');
+    $('.tname', tile).innerHTML = `<b dir="auto">${esc(firstName(mm.p))}</b>${mm.mic ? '' : icon('micoff', 'mut')}`;
+    v.classList.toggle('blur', !!c.veil);
   }
-  const nc = $('#nocam');
-  if (nc) {
-    const show = !c.remote || !c.connected || !c.peerCam;
-    nc.hidden = !show;
-    const tx = $('#nocamt'); if (tx) tx.textContent = !c.peerCam ? t('call.theirCamOff') : c.rtcFail ? '' : t('call.connecting');
-  }
-  if (c.veil && c.connected && c.autoUnveil) {
+  if (c.veil && mate(c)?.connected && c.autoUnveil) {
     c.autoUnveil = false;
     c.veilT = setTimeout(() => { if (CALL === c && c.veil) { c.veil = false; remoteUI(); } }, 2200);
   }
-  v?.classList.toggle('blur', !!c.veil);
   const veil = $('#veil'); if (veil) veil.hidden = !c.veil;
+}
+// Son bloqué par le navigateur (iPhone, certains Android) : l'image démarre sans le son, et un bouton
+// « Toucher pour le son » le rallume (n'importe quel toucher suffit).
+function playRemote(v) {
+  v.muted = false;
+  v.play().catch(() => {
+    v.muted = true; v.play().catch(() => {});
+    const b = $('#tapsound'); if (b) b.hidden = false;
+    addEventListener('pointerdown', unmuteRemote, { once: true, capture: true });
+  });
+}
+function unmuteRemote() {
+  $$('#remote video').forEach(x => { x.muted = false; x.play().catch(() => {}); });
+  const b = $('#tapsound'); if (b) b.hidden = true;
 }
 function subsUI() {
   const c = CALL, el = $('#subs'); if (!c || !el) return;
-  const pl = c.partner?.lang || '';
+  const many = c.ms.size > 1, who = id => many && c.ms.get(id) ? `<i class="sn" dir="auto">${esc(firstName(c.ms.get(id).p))}</i> ` : '';
   const rows = c.lines.slice(-3).map(l => l.me
-    ? `<div class="sub me"><span dir="auto">${esc(l.text)}</span>${l.tr ? `<small dir="auto"><span class="lc">${lc(pl)}</span> ${esc(l.tr)}</small>` : ''}</div>`
-    : `<div class="sub them${l.speaking ? ' speaking' : ''}"><b dir="auto" class="${l.tr === undefined ? 'pending' : ''}">${esc(l.tr ?? l.text)}</b>${S.set.orig && l.tr && l.tr !== l.text ? `<small dir="auto">${esc(l.text)}</small>` : ''}${l.fail ? `<small>${esc(t('rm.trFail'))}</small>` : ''}</div>`);
-  if (c.partial) rows.push(`<div class="sub them part"><small dir="auto">${esc(c.partial)}</small> <em>${esc(t('rm.typing'))}</em></div>`);
+    ? `<div class="sub me"><span dir="auto">${esc(l.text)}</span>${l.tr ? `<small dir="auto"><span class="lc">${lc(l.tl)}</span> ${esc(l.tr)}</small>` : ''}</div>`
+    : `<div class="sub them${l.speaking ? ' speaking' : ''}"><b dir="auto" class="${l.tr === undefined ? 'pending' : ''}">${who(l.from)}${esc(l.tr ?? l.text)}</b>${S.set.orig && l.tr && l.tr !== l.text ? `<small dir="auto">${esc(l.text)}</small>` : ''}${l.fail ? `<small>${esc(t('rm.trFail'))}</small>` : ''}</div>`);
+  for (const mm of mates(c).filter(m => m.partial).slice(0, 2)) rows.push(`<div class="sub them part"><small dir="auto">${who(mm.p.id)}${esc(mm.partial)}</small> <em>${esc(t('rm.typing'))}</em></div>`);
   if (c.myPart) rows.push(`<div class="sub me part"><span dir="auto">${esc(c.myPart)}</span></div>`);
   el.innerHTML = rows.join('');
 }
 function netCallUI() {
   const c = CALL, el = $('#cnet'); if (!c || !el) return;
-  const msg = !bus.online && !c.demo ? t('rm.offline') : c.rtcFail && !c.connected ? t('call.rtcFail') : '';
+  const msg = !bus.online && !c.demo ? t('rm.offline') : mates(c).some(m => m.rtcFail && !m.connected) ? t('call.rtcFail') : '';
   el.hidden = !msg; el.textContent = msg;
 }
 function searchUI() {
@@ -1690,7 +1823,7 @@ async function ensureFx(c) {
   c.fx = new FxCam(c.local, { mirror: false, onFaceState: st => { if (st === 'loading') toast(t('cam.loadingFace')); if (st === 'failed') toast(t('cam.faceFail')); } });
   c.sendVideo = c.fx.captureStream(24).getVideoTracks()[0];
   c.sendVideo.enabled = c.cam;
-  await c.peer?.replace('video', c.sendVideo);
+  for (const mm of c.ms.values()) await mm.peer?.replace('video', c.sendVideo);
   localUI();
   return c.fx;
 }
@@ -1704,7 +1837,7 @@ async function callFlip() {
   c.local.removeTrack(old); old.stop(); c.local.addTrack(nv); nv.enabled = c.cam;
   c.facing = facing;
   if (c.fx) c.fx.setStream(c.local, false);
-  else { c.sendVideo = nv; await c.peer?.replace('video', nv); }
+  else { c.sendVideo = nv; for (const mm of c.ms.values()) await mm.peer?.replace('video', nv); }
   localUI();
 }
 
@@ -1755,8 +1888,22 @@ function reportSheet({ id, name, where, onDone = () => {}, onCancel = () => {} }
   });
 }
 function callReport() {
-  const c = CALL, p = c?.partner; if (!p || c.demo) return;
-  const veil = c.veil;
+  const c = CALL; if (!c || c.demo || !c.ms.size) return;
+  const ms = mates(c);
+  if (ms.length === 1) return reportMate(c, ms[0]);
+  // à plusieurs : d'abord, qui ?
+  const s = sheet(`<div class="menu"><div class="mhead"><b>${esc(t('call.whoReport'))}</b></div>
+    ${ms.map(m => `<button data-id="${esc(m.p.id)}">${avatar(m.p, 32)}<span dir="auto">${esc(m.p.name)}</span></button>`).join('')}
+    <button data-a="close">${icon('close')}<span>${esc(t('g.cancel'))}</span></button></div>`);
+  s.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'close') return closeSheet();
+    const mm = c.ms.get(b.dataset.id);
+    if (mm && CALL === c) reportMate(c, mm); else closeSheet();
+  });
+}
+function reportMate(c, mm) {
+  const p = mm.p, veil = c.veil;
   clearTimeout(c.veilT); c.autoUnveil = false;
   c.veil = true; remoteUI(); // on ne voit plus l'image pendant le signalement
   reportSheet({
@@ -1765,11 +1912,18 @@ function callReport() {
     onDone: blocked => {
       if (CALL !== c) return;
       if (c.mode === 'meet') return meetNext(true);
-      if (blocked) { endCall(); location.hash = '#live'; } else { c.veil = veil; remoteUI(); }
+      c.veil = veil;
+      if (!blocked || !c.ms.has(p.id)) return remoteUI();
+      if (c.ms.size === 1) { endCall(); location.hash = '#live'; return; }
+      c.room?.send({ t: 'rtc', to: p.id, end: true }); // je raccroche avec elle seulement : les autres restent
+      memberLeft(c, mm, true);
     },
   });
 }
-function sendCallState(c) { if (c.partner && !c.demo) c.room?.send({ t: 'rtc', to: c.partner.id, cam: c.cam, mic: c.mic }); }
+function sendCallState(c) {
+  if (c.demo) return;
+  for (const mm of c.ms.values()) c.room?.send({ t: 'rtc', to: mm.p.id, cam: c.cam, mic: c.mic, tts: c.trVoice || undefined });
+}
 
 let lastTap = { id: null, at: 0 };
 function toggleLike(id, on) {
@@ -1920,10 +2074,11 @@ const ACT = {
   callgo: el => startCall(el.dataset.kind, el.dataset.id),
   callend: () => { endCall(); if (trail.length > 1) history.back(); else location.hash = '#live'; },
   vcinvite: el => invite('#vc/' + el.dataset.id),
+  sound: () => unmuteRemote(),
   unveil: () => { const c = CALL; if (!c) return; c.veil = false; clearTimeout(c.veilT); remoteUI(); },
   callreport: () => callReport(),
   cmic: () => {
-    const c = CALL; if (!c || c.noMic) return;
+    const c = CALL; if (!c || (c.noMic && !canListen)) return;
     c.mic = !c.mic;
     c.local?.getAudioTracks().forEach(tr => { tr.enabled = c.mic; });
     if (c.mic) c.listener?.start(); else { c.listener?.stop(); c.myPart = ''; callPart(c, ''); }

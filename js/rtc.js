@@ -71,6 +71,16 @@ export class Peer {
     const s = this.senders[kind];
     if (s) await s.replaceTrack(track).catch(() => {});
   }
+  // débit maximum de mon image vers cette personne (kbit/s ; 0 = libre) : à plusieurs, on l'allège
+  async cap(kbps) {
+    const s = this.senders.video; if (!s?.getParameters) return;
+    try {
+      const p = s.getParameters();
+      if (!p.encodings?.length) return; // pas encore négocié
+      if (kbps) p.encodings[0].maxBitrate = kbps * 1000; else delete p.encodings[0].maxBitrate;
+      await s.setParameters(p);
+    } catch { /* navigateur qui ne sait pas : tant pis */ }
+  }
   close() {
     this.closed = true;
     try { this.pc.close(); } catch { /* déjà fermé */ }

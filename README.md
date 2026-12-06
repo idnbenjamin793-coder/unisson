@@ -14,7 +14,9 @@ Plus de 80 langues et variantes.
 - **Traduction** : la reconnaissance vocale écrit ce que tu dis, l'autre appareil le traduit, l'affiche en grand (sous-titres) et le lit à voix haute pendant que la vraie voix baisse. On peut aussi écrire.
 - **Sécurité** : 18 ans et plus (case à cocher), règles affichées, seul le prénom est montré (jamais la photo de profil), image floutée 2 s au début (ou jusqu'à « Afficher », dans les Réglages), bouton drapeau = signaler + bloquer + passer à la suite. Une personne bloquée n'est plus jamais proposée.
 - Personne de libre ? Une **personne de démo** (simulée) en attendant.
-- Aussi : **appel vidéo privé** par lien (Direct → « Appel vidéo privé ») et appel vidéo de démo depuis un profil.
+- Aussi : **appel vidéo privé** par lien (Direct → « Appel vidéo privé »), **jusqu'à 6 personnes** : chacun est relié à chacun (une case vidéo par personne, son de tout le monde, sous-titres avec le prénom de qui parle), et la qualité d'image baisse un peu à plusieurs pour que les téléphones suivent. Appel vidéo de démo depuis un profil.
+- **Téléphones difficiles** : si un téléphone ne peut pas filmer et reconnaître la voix en même temps (micro pris par l'appel), l'appli rend le micro à la reconnaissance vocale ; les autres entendent alors la phrase traduite, lue à voix haute (même s'ils parlent la même langue). Sur iPhone, la voix de traduction utilise la voix en ligne pendant les appels (la voix du système se tait en mode silencieux) ; si une voix ne démarre pas, l'autre prend le relais. Son bloqué par le navigateur : bouton « Toucher pour le son ».
+- **Écho sans écouteurs** : ce que le micro capte en même temps que la voix d'un autre (sa voix qui sort du haut-parleur) n'est pas renvoyé. Une coupure réseau dans la Rencontre fait passer à quelqu'un d'autre après 12 s.
 
 ## Messages, caméra à effets
 
@@ -65,8 +67,9 @@ Le rapport `i18n/_rapport.txt` liste, pour chaque langue, les textes écartés (
 ```
 npm test           # transport, chiffrement, mise en relation, messages d'appel, expressions, micro, langues
 npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : messages photo/vocal/sticker,
-                   # caméra à effets, Rencontre entre deux navigateurs (vidéo + traduction), signalement,
-                   # appel privé, Direct FR <-> EN avec vitesse mesurée
+                   # caméra à effets, Rencontre entre deux navigateurs (vidéo + traduction, écho), signalement,
+                   # appel privé à trois (vidéo et son reçus de chacun, micro rendu à la reconnaissance),
+                   # Direct FR <-> EN avec vitesse mesurée
 ```
 
 ## Limites de cette version
@@ -77,7 +80,8 @@ npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : m
 - Firefox ne reconnaît pas la voix : on peut y écrire seulement.
 - **Signalements gardés sur l'appareil** : sans serveur, personne ne les reçoit. Le blocage, lui, marche tout de suite. Pour une vraie modération de la Rencontre (indispensable avant un lancement public), il faut un serveur : réception des signalements, bannissement, et idéalement détection automatique de nudité.
 - Pas de relais TURN : sur certains réseaux très fermés (entreprise, certains réseaux mobiles), l'image ne passe pas ; la conversation traduite continue (sous-titres et voix). Un relais TURN payant (ou à nous) règle ça : `localStorage["un.turn"]`.
-- Sur Android, l'appel vidéo et la reconnaissance vocale se disputent parfois le micro : l'appli le détecte et propose d'écrire. Avec des écouteurs, tout est plus fluide (pas d'écho).
+- Sur certains téléphones, l'appel vidéo et la reconnaissance vocale se disputent le micro : l'appli le détecte et passe en « voix traduite » (les autres n'entendent plus la vraie voix, mais la phrase lue) ; si même ça échoue, elle propose d'écrire. Sans écouteurs, une phrase dite en même temps qu'un autre est ignorée (on ne peut pas la distinguer de l'écho) : avec des écouteurs (Réglages → « J'ai des écouteurs »), rien n'est filtré.
+- Appel à plusieurs sans serveur vidéo : au-delà de 6, chaque téléphone devrait envoyer trop d'images à la fois. Pour de grands groupes, il faudrait un serveur vidéo (SFU).
 - L'âge n'est pas vérifié (simple déclaration).
 
 Photos : Unsplash, via Lorem Picsum (auteurs dans `img/credits.json`).

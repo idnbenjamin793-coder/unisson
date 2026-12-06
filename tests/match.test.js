@@ -120,4 +120,8 @@ test('messages d’appel vidéo (WebRTC) : validés avant d’être utilisés', 
   assert.equal(cleanMsg({ ...base, cand: { candidate: 'x'.repeat(801) } }, ok), null);
   const st = cleanMsg({ ...base, cam: 0, mic: 'yes' }, ok);
   assert.equal(st.cam, false); assert.equal(st.mic, true);
+  // appel à plusieurs : « lis mes phrases à voix haute » et « je raccroche avec toi seulement »
+  assert.equal(cleanMsg({ ...base, tts: 1 }, ok).tts, true);
+  assert.equal(cleanMsg({ ...base, end: 'oui' }, ok).end, true);
+  assert.equal(cleanMsg({ ...base, end: 0 }, ok), null); // rien d'autre : message vide
 });

@@ -190,7 +190,7 @@ export function cleanMsg(m, validLang) {
   if (o.t === 'rtc' && !cleanRtc(m, o)) return null;
   return o;
 }
-// Appel vidéo : offre/réponse (SDP), chemins réseau (ICE) et état caméra/micro, pour une seule personne.
+// Appel vidéo : offre/réponse (SDP), chemins réseau (ICE) et état caméra/micro, adressés à une seule personne.
 function cleanRtc(m, o) {
   if (typeof m.to !== 'string' || !m.to || m.to.length > 40) return false;
   o.to = m.to;
@@ -206,7 +206,9 @@ function cleanRtc(m, o) {
   }
   if (m.cam !== undefined) o.cam = !!m.cam;
   if (m.mic !== undefined) o.mic = !!m.mic;
-  return o.sdp || o.cand || o.cam !== undefined || o.mic !== undefined;
+  if (m.tts !== undefined) o.tts = !!m.tts; // ma vraie voix ne passe pas : lis mes phrases à voix haute
+  if (m.end) o.end = true;                  // je raccroche avec toi (les autres restent dans l'appel)
+  return o.sdp || o.cand || o.cam !== undefined || o.mic !== undefined || o.tts !== undefined || !!o.end;
 }
 
 /* ---------- Salon ---------- */
