@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -303,7 +303,6 @@
 "rp.send":"Kirimi laporan",
 "rp.thanks":"Matur nuwun, wis dicathet.",
 "st.safety":"Keamanan",
-"st.meetBlur":"Kabur wong liyo nalika wiwitan telpon Meet",
 "st.meetBlurHint":"Gambar tetep burem nganti sampeyan nutul \"Tampilake\". Yen ora, iku bakal burem kanggo rong detik.",
 "st.blocked":"Akun sing diblokir",
 "st.noBlocked":"Ora ana akun sing diblokir",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Aku ngrungokake video sampeyan…",
 "cr.autoLoad":"Alat transkripsi lagi dimuat… {pct}%",
 "cr.autoWork":"Aku nulis apa sing sampeyan ucapake ...",
-"cr.autoGo":"Transkripsikake videoku kanthi otomatis"}
+"cr.autoGo":"Transkripsikake videoku kanthi otomatis",
+"ob.userTaken":"Jeneng pangguna iki wis dijupuk. Mangga milih siji liyane.",
+"ob.userBad":"Jeneng pangguna sampeyan kudu duwe 3 nganti 24 karakter, nggunakake huruf a nganti z, angka, titik lan tandha _.",
+"st.meetBlur":"Kabur wong liyo ing wiwitan saben panggilan video acak",
+"sv.cut":"Video kasebut dawa: mung 2 menit pisanan sing disimpen.",
+"sv.title":"File video gedhe",
+"sv.go":"Mulai",
+"sv.text":"Aku nyuda ukuran file video supaya kanca-kanca bisa nampa. Tansah mbukak app: butuh wektu suwene video.",
+"sv.fail":"Aku ora bisa nyuda ukuran file video iki"}

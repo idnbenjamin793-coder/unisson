@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -303,7 +303,6 @@
 "rp.send":"Kirimkeun laporan",
 "rp.thanks":"Hatur nuhun, parantos dicatet.",
 "st.safety":"Kasalametan",
-"st.meetBlur":"Kaburkeun jalma asing nalika mimiti nelepon Meet",
 "st.meetBlurHint":"Gambar tetep kabur dugi ka anjeun ngetok \"Témbongkeun\". Upami teu kitu, éta kabur pikeun dua detik.",
 "st.blocked":"Akun anu diblokir",
 "st.noBlocked":"Henteu aya akun anu diblokir",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Kuring ngadangukeun pidéo anjeun…",
 "cr.autoLoad":"Alat transkripsi nuju dimuat… {pct}%",
 "cr.autoWork":"Abdi nyerat naon anu anjeun carioskeun…",
-"cr.autoGo":"Transkripsikeun pidéo kuring sacara otomatis"}
+"cr.autoGo":"Transkripsikeun pidéo kuring sacara otomatis",
+"ob.userTaken":"Ngaran pamaké ieu geus dicokot. Mangga pilih hiji deui.",
+"ob.userBad":"Ngaran pamaké anjeun kedah gaduh 3 dugi ka 24 karakter, nganggo hurup a dugi ka z, angka, titik sareng tanda _.",
+"st.meetBlur":"Kaburkeun jalma asing dina mimiti unggal telepon pidéo acak",
+"sv.cut":"Videona panjang: ngan ukur 2 menit kahiji anu disimpen.",
+"sv.title":"Payil pidéo ageung",
+"sv.go":"Mimitian",
+"sv.text":"Abdi ngirangan ukuran file video supados réréncangan anjeun tiasa nampi éta. Tetep aplikasi tetep muka: butuh salami video lasts.",
+"sv.fail":"Abdi henteu tiasa ngirangan ukuran file video ieu"}

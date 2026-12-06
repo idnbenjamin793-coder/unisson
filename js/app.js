@@ -3,7 +3,7 @@ import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm } from './voice.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
-import { idb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream } from './media.js';
+import { idb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
 import { Board, chunksOf, MAX_MEDIA, DM_DAYS } from './board.js';
@@ -20,21 +20,15 @@ const sameLang = (a, b) => tlOf(a) === tlOf(b);
 const ll = (code, inline) => langLabel(code, uiLang(), inline);
 const lc = code => String(code).split('-')[0].toUpperCase();
 const fmtN = n => new Intl.NumberFormat(uiLang(), n >= 10000 ? { notation: 'compact' } : {}).format(n);
-function agoShort(ts) {
-  const s = (Date.now() - ts) / 1000, f = new Intl.RelativeTimeFormat(uiLang(), { numeric: 'auto', style: 'short' });
-  if (s < 60) return f.format(0, 'second');
-  if (s < 3600) return f.format(-Math.round(s / 60), 'minute');
-  if (s < 86400) return f.format(-Math.round(s / 3600), 'hour');
-  return f.format(-Math.round(s / 86400), 'day');
+// « il y a 2 h », « hier », « il y a 3 semaines » ; une horloge en avance ne donne pas « dans 2 min »
+function ago(ts, style = 'long') {
+  const s = Math.max(0, (Date.now() - ts) / 1000), f = new Intl.RelativeTimeFormat(uiLang(), { numeric: 'auto', style });
+  const [n, u] = s < 60 ? [0, 'second'] : s < 3600 ? [s / 60, 'minute'] : s < 86400 ? [s / 3600, 'hour']
+    : s < 604800 ? [s / 86400, 'day'] : s < 2629800 ? [s / 604800, 'week'] : [s / 2629800, 'month'];
+  return f.format(-Math.round(n), u).replace(/\s*\(\d+\)/, ''); // hébreu : « לפני שעתיים (2) »
 }
+const agoShort = ts => ago(ts, 'short');
 const today = () => { try { return new Intl.DateTimeFormat(uiLang(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); } catch { return ''; } };
-function ago(ts) {
-  const s = (Date.now() - ts) / 1000, f = new Intl.RelativeTimeFormat(uiLang(), { numeric: 'auto' });
-  if (s < 60) return f.format(0, 'second');
-  if (s < 3600) return f.format(-Math.round(s / 60), 'minute');
-  if (s < 86400) return f.format(-Math.round(s / 3600), 'hour');
-  return f.format(-Math.round(s / 86400), 'day');
-}
 const app = $('#app'), layer = $('#layer');
 
 const I = {
@@ -84,7 +78,12 @@ const I = {
 };
 const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
 // la marque : « multichat » en caractères d'imprimerie, « chat » en italique, un point vermillon
-const WM = '<span class="wm" translate="no">multi<em>chat</em></span>';
+const WM = '<span class="wm" dir="ltr" translate="no">multi<em>chat</em></span>';
+// nom d'utilisateur refusé : on dit pourquoi, dans la langue de la personne
+function userBad(f, key) {
+  f.user.setCustomValidity(t(key)); f.user.reportValidity();
+  f.user.addEventListener('input', () => f.user.setCustomValidity(''), { once: true });
+}
 const GREET = {
   fr: 'Salut, ça va ?', en: 'Hi, how are you?', es: 'Hola, ¿qué tal?', pt: 'Oi, tudo bem?', de: 'Hallo, wie geht’s?', it: 'Ciao, come va?',
   ja: 'こんにちは、元気？', zh: '你好，最近好吗？', ko: '안녕, 잘 지내?', ar: 'مرحبا، كيف حالك؟', he: 'היי, מה שלומך?', hi: 'नमस्ते, कैसे हो?',
@@ -232,6 +231,40 @@ function closeSheet() {
   const { el, onClose } = curSheet; curSheet = null;
   el.classList.remove('in'); setTimeout(() => el.remove(), 260);
   onClose?.();
+}
+// Vidéo trop lourde pour l'espace partagé : on l'allège sur l'appareil avant de l'envoyer.
+// Rend le fichier allégé, ou null (annulé, ou impossible : un message le dit).
+const BIG_IN = 600e6; // au-delà, même allégée elle prendrait trop longtemps
+function lighten(file) {
+  return new Promise(res => {
+    let job = null, out = null;
+    const el = sheet(`<h3>${esc(t('sv.title'))}</h3><p class="ask">${esc(t('sv.text'))}</p>
+      <div class="svbar" role="progressbar" aria-label="${esc(t('sv.title'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <p class="svcut" hidden>${esc(t('sv.cut'))}</p>
+      <div class="btns"><button class="btn ghost" data-a="no">${esc(t('g.cancel'))}</button><button class="btn" data-a="go" hidden>${esc(t('sv.go'))}</button></div>`,
+    { onClose: () => { job?.cancel(); res(out); } });
+    const bar = el.querySelector('.svbar'), go = el.querySelector('[data-a=go]');
+    const start = () => {
+      go.hidden = true;
+      const j = job = shrinkVideo(file, MAX_MEDIA, { onStep: p => { bar.style.setProperty('--p', p / 100); bar.setAttribute('aria-valuenow', p); } });
+      j.done.then(r => {
+        if (job !== j) return;
+        out = r;
+        if (r.cut) { el.querySelector('.svcut').hidden = false; setTimeout(() => { if (curSheet?.el === el) closeSheet(); }, 1600); }
+        else if (curSheet?.el === el) closeSheet();
+      }, e => {
+        if (job !== j || e.code === 'cancel') return;
+        if (e.code === 'blocked') { go.hidden = false; go.focus(); return; } // il faut un toucher pour lancer la vidéo
+        toast(t('sv.fail'));
+        if (curSheet?.el === el) closeSheet();
+      });
+    };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'go') start(); else closeSheet();
+    });
+    start();
+  });
 }
 function ask(text, yes) {
   return new Promise(res => {
@@ -386,7 +419,7 @@ function render() {
   TRQ.clear();
   const h = decodeURIComponent(location.hash.slice(1));
   if (!S.me) {
-    const m = h.match(/^(room|demo|vc)\/([\w.-]+)/);
+    const m = h.match(/^(room|demo|vc|post)\/([\w.-]+)/); // ouvert après l'inscription
     if (m) pendingRoom = '#' + m[1] + '/' + m[2];
     return onboarding();
   }
@@ -423,7 +456,7 @@ function onboarding() {
   if (OB.step === 0) {
     app.innerHTML = `<section class="ob0">
       <div class="brand">${WM}</div>
-      ${pendingRoom ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
+      ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       <div class="duo big" aria-hidden="true">
         <div class="v o"><span class="bl" dir="auto">${say2(OB.lang)}</span><small>${esc(t('ob.n1', { lang: ll(OB.lang, true) }))}</small></div>
         <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
@@ -470,7 +503,24 @@ function onboarding() {
     f.user.addEventListener('input', () => { f.user.dataset.touched = 1; f.user.value = f.user.value.toLowerCase().replace(/[^a-z0-9._]/g, ''); });
   }
 }
-const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 18) || '';
+// un nom d'utilisateur à partir du prénom, quel que soit l'alphabet : hébreu, arabe, russe, grec… sont transcrits ;
+// sinon (japonais, coréen…) ou trop court, on complète avec des chiffres (toujours le même pour un même prénom)
+const TRANSLIT = (() => {
+  const m = {}, add = (src, dst) => { const b = dst.split(' '); [...src].forEach((c, i) => { m[c] = b[i] === '-' ? '' : b[i]; }); };
+  add('абвгдеёжзийклмнопрстуфхцчшщъыьэюяіїєґў', 'a b v g d e e zh z i y k l m n o p r s t u f kh ts ch sh shch - y - e yu ya i yi ye g u');
+  add('αβγδεζηθικλμνξοπρσςτυφχψω', 'a v g d e z i th i k l m n x o p r s s t y f ch ps o');
+  add('אבגדהוזחטיכךלמםנןסעפףצץקרשת', 'a b g d a o z h t i k k l m m n n s a p f ts ts k r sh t');
+  add('ابتثجحخدذرزسشصضطظعغفقكلمنهويىةأإآؤئ', 'a b t th j h kh d dh r z s sh s d t z a gh f q k l m n h w y a a a i a w y');
+  return m;
+})();
+function slug(s) {
+  const base = x => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 18);
+  if (!s.trim()) return '';
+  let u = base(s);
+  if (u.replace(/\./g, '').length < 3) u = base([...s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()].map(c => TRANSLIT[c] ?? c).join('')) || u;
+  if (u.replace(/\./g, '').length < 3) u = (u || 'user') + ([...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % 900 + 100);
+  return u.slice(0, 24);
+}
 
 /* ---------- Espace partagé : ce qui arrive des autres comptes ---------- */
 function seePerson(m) {
@@ -879,7 +929,7 @@ function profile(user) {
     head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
     body: `<section class="prof">
       <div class="ptop">${st >= 0 ? `<button class="plain" data-act="story" data-i="${st}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
-      <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle">@${esc(user)}</span>
+      <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>
       <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
@@ -1048,8 +1098,8 @@ function create() {
       ? `<div class="crimg" style="aspect-ratio:${ratio(CR)}">${CR.video ? `<video src="${CR.vurl}" autoplay loop muted playsinline></video>` : `<img src="${CR.img}" alt="" class="${CR.filter}">`}</div>
          ${CR.video ? `<section class="said2 pad" id="said2">${saidBox()}</section>` : ''}
          ${CR.video ? '' : `<div class="filters">${FILTERS.map((f, i) => `<button class="${f === CR.filter ? 'on' : ''}" data-act="filter" data-f="${f}"><img src="${CR.img}" alt="" class="${f}"><span>${esc(t('cr.f' + i))}</span></button>`).join('')}</div>`}
-         <div class="pad stack"><textarea class="field" id="cap" rows="3" maxlength="1000" placeholder="${esc(t('cr.caption'))}" dir="auto">${esc(CR.text || '')}</textarea>
-         <input class="field" id="place" maxlength="60" placeholder="${esc(t('cr.place'))}" value="${esc(CR.place || '')}" dir="auto">
+         <div class="pad stack"><textarea class="field" id="cap" rows="3" maxlength="1000" placeholder="${esc(t('cr.caption'))}" aria-label="${esc(t('cr.caption'))}" dir="auto">${esc(CR.text || '')}</textarea>
+         <input class="field" id="place" maxlength="60" placeholder="${esc(t('cr.place'))}" aria-label="${esc(t('cr.place'))}" value="${esc(CR.place || '')}" dir="auto">
          <div class="btns"><label class="btn soft">${icon('image')} ${esc(t('cr.pick'))}${pick}</label><a class="btn soft" href="#cam">${icon('camera')} ${esc(t('cam.open'))}</a></div>
          <button class="btn big" data-act="publish">${icon('send', 'flip')} ${esc(t('cr.share'))}</button></div>`
       : `<div class="picks"><label class="drop">${icon('image')}<b>${esc(t('cr.pick'))}</b><small>${esc(t('cr.pickHint'))}</small>${pick}</label>`
@@ -1136,7 +1186,7 @@ async function saidStop() {
 function saidWrite() {
   if (!CR) return;
   const el = sheet(`<h3>${esc(t('cr.saidT'))}</h3><p class="hint">${esc(t('cr.saidWX'))}</p>
-    <textarea class="field" id="saidtx" rows="6" maxlength="3000" dir="auto">${esc((CR.said || []).map(x => x[1]).join('\n'))}</textarea>
+    <textarea class="field" id="saidtx" rows="6" maxlength="3000" aria-label="${esc(t('cr.saidT'))}" dir="auto">${esc((CR.said || []).map(x => x[1]).join('\n'))}</textarea>
     <div class="btns"><button class="btn ghost" data-a="no">${esc(t('g.cancel'))}</button><button class="btn" data-a="ok">${esc(t('g.ok'))}</button></div>`);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -1294,7 +1344,11 @@ async function sendFile(user, file) {
       const r = await shrinkImage(file, 1440);
       pushDm(user, { kind: 'img', mid: await saveMedia(r.blob), w: r.w, h: r.h });
     } else if (/^video\//.test(file.type)) {
-      if (file.size > (netTo(user) ? MAX_MEDIA : 80e6)) return toast(t('dm.tooBig'));
+      if (netTo(user) && file.size > MAX_MEDIA) {
+        if (!canShrink() || file.size > BIG_IN) return toast(t('dm.tooBig'));
+        const r = await lighten(file); if (!r) return;
+        file = r.blob;
+      } else if (file.size > 80e6) return toast(t('dm.tooBig'));
       const v = await videoInfo(file);
       pushDm(user, { kind: 'vid', mid: await saveMedia(file), w: v.w, h: v.h, dur: v.ms });
     } else toast('✕');
@@ -1705,7 +1759,7 @@ function roomScreen(kind, id) {
   };
   shell({
     cls: 'roomv', nav: false,
-    head: `<header class="top night"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button><h1 class="tt">${esc(roomTitle(kind, id))}</h1></header>`,
+    head: `<header class="top night"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button><h1 class="tt">${esc(roomTitle(kind, id))}</h1>${demo ? '' : `<button class="tbtn light" data-act="invite" data-h="#room/${esc(normRoom(id))}">${icon('link')} ${esc(t('rm.invite'))}</button>`}</header>`,
     body: `<section class="prejoin">
       <div class="who-list" id="pjwho">${who()}</div>
       <div class="me-card">${avatar(meP(), 64)}<b>${esc(S.me.name)}</b><button class="chip" data-act="mylang">${icon('globe')} ${esc(LANG[S.me.lang].name)}</button></div>
@@ -1969,7 +2023,7 @@ async function invite(hash = R ? '#room/' + R.id : '') {
     if (navigator.share) { await navigator.share({ title: 'Multichat', text: t('rm.inviteText'), url }); return; }
   } catch (e) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(t('rm.inviteText') + ' ' + url); toast(t('rm.copied')); }
-  catch { sheet(`<h3>${esc(t('rm.invite'))}</h3><input class="field" readonly value="${esc(url)}">`); }
+  catch { sheet(`<h3>${esc(t('rm.invite'))}</h3><input class="field" readonly value="${esc(url)}" aria-label="${esc(t('rm.invite'))}" dir="ltr">`); }
 }
 
 /* ---------- Appels vidéo traduits : Rencontre (au hasard), appel privé, appel de démo ---------- */
@@ -2682,7 +2736,8 @@ const ACT = {
   save: el => { const id = el.dataset.id; S.saved[id] = !S.saved[id]; if (!S.saved[id]) delete S.saved[id]; save(); refreshPost(id); if (S.saved[id]) toast(t('feed.saved')); },
   comments: el => commentsSheet(el.dataset.id),
   sharepost: async el => {
-    const p = findPost(el.dataset.id), url = location.origin + location.pathname;
+    // le lien mène à la publication (sauf une publication restée sur cet appareil, que les autres ne peuvent pas ouvrir)
+    const p = findPost(el.dataset.id), url = location.origin + location.pathname + (p && !p.local ? '#post/' + p.id : '');
     try { if (navigator.share) return await navigator.share({ title: 'Multichat', text: p?.text || 'Multichat', url }); } catch { return; }
     try { await navigator.clipboard.writeText(url); toast(t('feed.copied')); } catch { /* rien */ }
   },
@@ -2757,7 +2812,7 @@ const ACT = {
   },
   kbd: () => { if (!R) return; R.kbd = !R.kbd; drawRoom(); if (R.kbd) $('.kbdf input')?.focus(); },
   voice: () => { S.set.voice = !S.set.voice; save(); if (!S.set.voice) speaker.stop(); drawRoom(); },
-  invite: () => invite(),
+  invite: el => invite(el.dataset.h || undefined), // avant d'entrer dans le salon aussi
   dismiss: () => { if (R) { R.err = ''; $('.rerr')?.remove(); } },
   replay: el => {
     const m = R?.msgs.find(x => x.id === el.dataset.mid); if (!m) return;
@@ -2890,8 +2945,8 @@ function newCode() {
 const FORMS = {
   ob: f => {
     const name = f.name.value.trim(), user = f.user.value.trim().toLowerCase();
-    if (!name || !/^[a-z0-9._]{3,24}$/.test(user)) return f.reportValidity();
-    if (PEOPLE[user]) { f.user.setCustomValidity('✕'); f.reportValidity(); f.user.setCustomValidity(''); return; }
+    if (!name) return f.reportValidity();
+    if (!/^[a-z0-9._]{3,24}$/.test(user) || PEOPLE[user]) return userBad(f, PEOPLE[user] ? 'ob.userTaken' : 'ob.userBad');
     S.me = { id: rid() + rid(), name, user, lang: OB.lang, color: OB.color, av: OB.av, avSmall: OB.avSmall, bio: '' };
     save(); applyLang(S.me.lang); bus.start(); openBoard();
     const go = pendingRoom || '#home'; pendingRoom = null;
@@ -2899,7 +2954,7 @@ const FORMS = {
   },
   edit: f => {
     const user = f.user.value.trim().toLowerCase();
-    if (!/^[a-z0-9._]{3,24}$/.test(user) || (PEOPLE[user] && user !== S.me.user)) { f.user.setCustomValidity('✕'); f.reportValidity(); f.user.setCustomValidity(''); return; }
+    if (!/^[a-z0-9._]{3,24}$/.test(user) || (PEOPLE[user] && user !== S.me.user)) return userBad(f, PEOPLE[user] ? 'ob.userTaken' : 'ob.userBad');
     const old = S.me.user, langChanged = EDIT.lang !== S.me.lang;
     Object.assign(S.me, { name: f.name.value.trim() || S.me.name, user, bio: f.bio.value.trim(), av: EDIT.av, avSmall: EDIT.avSmall, color: EDIT.color, lang: EDIT.lang });
     if (old !== user) { MY.forEach(p => { p.by = user; idb.put(p).catch(() => {}); }); for (const k in S.comments) S.comments[k].forEach(c => { if (c.by === old) c.by = user; }); }
@@ -2960,9 +3015,15 @@ document.addEventListener('change', async e => {
     try {
       if (kind === 'dm') return await sendFile(el.dataset.u, el.files[0]);
       if (kind === 'post' && /^video\//.test(el.files[0].type)) {
-        if (el.files[0].size > 80e6) return toast(t('dm.tooBig'));
-        const v = await videoInfo(el.files[0]);
-        CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: el.files[0], vurl: '', w: v.w, h: v.h, ms: v.ms, filter: '', said: undefined, redub: null, auto: null, text: $('#cap')?.value || CR?.text || '', place: $('#place')?.value || CR?.place || '' };
+        let f = el.files[0];
+        // trop lourde pour être partagée : on l'allège d'abord (si on annule, elle reste sur cet appareil)
+        if (f.size > MAX_MEDIA && f.size <= BIG_IN && canShrink()) {
+          const from = location.hash, r = await lighten(f);
+          if (r) f = r.blob; else if (location.hash !== from) return; // partie ailleurs pendant ce temps
+        }
+        if (f.size > 80e6) return toast(t('dm.tooBig'));
+        const v = await videoInfo(f);
+        CR = { ...(CR || {}), img: v.poster || 'icon.svg', video: f, vurl: '', w: v.w, h: v.h, ms: v.ms, filter: '', said: undefined, redub: null, auto: null, text: $('#cap')?.value || CR?.text || '', place: $('#place')?.value || CR?.place || '' };
         return create();
       }
       const r = await readImage(el.files[0], kind === 'post' ? 1080 : 512);

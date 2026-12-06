@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -303,7 +303,6 @@
 "rp.send":"Lähetä raportti",
 "rp.thanks":"Kiitos, se on huomioitu.",
 "st.safety":"Turvallisuus",
-"st.meetBlur":"Sumenna tuntemattomia Meet-puheluiden alussa",
 "st.meetBlurHint":"Kuva pysyy sumeana, kunnes napautat \"Näytä\". Muussa tapauksessa se on epäselvä kahdeksi sekunniksi.",
 "st.blocked":"Estetyt tilit",
 "st.noBlocked":"Ei estettyjä tilejä",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Kuuntelen videotasi…",
 "cr.autoLoad":"Transkriptiotyökalu latautuu… {pct}%",
 "cr.autoWork":"Kirjoitan ylös, mitä sanot…",
-"cr.autoGo":"Literoi videoni automaattisesti"}
+"cr.autoGo":"Literoi videoni automaattisesti",
+"ob.userTaken":"Tämä käyttäjänimi on jo varattu. Valitse toinen.",
+"ob.userBad":"Käyttäjätunnuksessasi on oltava 3–24 merkkiä, joissa käytetään kirjaimia a–z, numeroita, pistettä ja merkkiä _.",
+"st.meetBlur":"Sumenna muukalainen jokaisen satunnaisen videopuhelun alussa",
+"sv.cut":"Video on pitkä: vain sen ensimmäiset 2 minuuttia säilytetään.",
+"sv.title":"Suuri videotiedosto",
+"sv.go":"Aloita",
+"sv.text":"Pienennän videon tiedostokokoa, jotta ystäväsi voivat vastaanottaa sen. Pidä sovellus auki: se kestää niin kauan kuin video kestää.",
+"sv.fail":"En voinut pienentää tämän videon tiedostokokoa"}

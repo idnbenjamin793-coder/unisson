@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -303,7 +303,6 @@
 "rp.send":"Bidali txostena",
 "rp.thanks":"Eskerrik asko, adierazi da.",
 "st.safety":"Segurtasuna",
-"st.meetBlur":"Lausotu ezezagunak Meet-en deien hasieran",
 "st.meetBlurHint":"Irudia lausotuta geratzen da \"Erakutsi\" sakatu arte. Bestela, bi segundoz lausotu egiten da.",
 "st.blocked":"Blokeatutako kontuak",
 "st.noBlocked":"Ez dago blokeatutako konturik",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Zure bideoa entzuten ari naiz...",
 "cr.autoLoad":"Transkripzio tresna kargatzen ari da... % {pct}",
 "cr.autoWork":"Esaten ari zarena idazten ari naiz...",
-"cr.autoGo":"Automatikoki transkribatu nire bideoa"}
+"cr.autoGo":"Automatikoki transkribatu nire bideoa",
+"ob.userTaken":"Erabiltzaile-izen hau dagoeneko hartua dago. Mesedez, aukeratu beste bat.",
+"ob.userBad":"Zure erabiltzaile-izenak 3 eta 24 karaktere izan behar ditu, atik z letrak, zenbakiak, puntua eta _ zeinua erabiliz.",
+"st.meetBlur":"Lausotu ezezaguna ausazko bideo-dei bakoitzaren hasieran",
+"sv.cut":"Bideoa luzea da: lehen 2 minutuak bakarrik gordetzen dira.",
+"sv.title":"Bideo-fitxategi handia",
+"sv.go":"Hasi",
+"sv.text":"Bideoaren fitxategiaren tamaina murrizten ari naiz, zure lagunek jaso dezaten. Mantendu aplikazioa irekita: bideoak irauten duen bitartean behar da.",
+"sv.fail":"Ezin izan dut bideo honen fitxategiaren tamaina murriztu"}

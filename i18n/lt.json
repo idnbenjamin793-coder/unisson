@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -303,7 +303,6 @@
 "rp.send":"Siųsti ataskaitą",
 "rp.thanks":"Ačiū, buvo pastebėta.",
 "st.safety":"Sauga",
-"st.meetBlur":"Sulieti nepažįstamus žmones „Meet“ skambučių pradžioje",
 "st.meetBlurHint":"Vaizdas lieka neryškus, kol paliesite „Rodyti“. Priešingu atveju jis dvi sekundes bus neryškus.",
 "st.blocked":"Užblokuotos paskyros",
 "st.noBlocked":"Nėra užblokuotų paskyrų",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Klausau jūsų vaizdo įrašo...",
 "cr.autoLoad":"Transkripcijos įrankis įkeliamas... {pct}%",
 "cr.autoWork":"Užrašau, ką jūs sakote...",
-"cr.autoGo":"Automatiškai transkribuoti mano vaizdo įrašą"}
+"cr.autoGo":"Automatiškai transkribuoti mano vaizdo įrašą",
+"ob.userTaken":"Šis vartotojo vardas jau užimtas. Pasirinkite kitą.",
+"ob.userBad":"Jūsų vartotojo vardą turi sudaryti nuo 3 iki 24 simbolių, naudojant raides nuo a iki z, skaičius, tašką ir ženklą _.",
+"st.meetBlur":"Suliekite nepažįstamąjį kiekvieno atsitiktinio vaizdo skambučio pradžioje",
+"sv.cut":"Vaizdo įrašas ilgas: išlaikomos tik pirmosios 2 minutės.",
+"sv.title":"Didelis vaizdo failas",
+"sv.go":"Pradėti",
+"sv.text":"Sumažinu vaizdo įrašo failo dydį, kad jūsų draugai galėtų jį gauti. Laikykite programą atidarytą: tai trunka tiek, kiek trunka vaizdo įrašas.",
+"sv.fail":"Negalėjau sumažinti šio vaizdo įrašo failo dydžio"}

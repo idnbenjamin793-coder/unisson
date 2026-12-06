@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -303,7 +303,6 @@
 "rp.send":"Raporu gönder",
 "rp.thanks":"Teşekkür ederim, not edildi.",
 "st.safety":"Güvenlik",
-"st.meetBlur":"Meet görüşmelerinin başında yabancıları bulanıklaştırın",
 "st.meetBlurHint":"Siz “Göster”e dokunana kadar görüntü bulanık kalır. Aksi takdirde iki saniye boyunca bulanıklaşır.",
 "st.blocked":"Engellenen hesaplar",
 "st.noBlocked":"Engellenen hesap yok",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Videonuzu dinliyorum…",
 "cr.autoLoad":"Transkripsiyon aracı yükleniyor… %{pct}",
 "cr.autoWork":"Söylediklerini yazıyorum…",
-"cr.autoGo":"Videomu otomatik olarak yazıya dök"}
+"cr.autoGo":"Videomu otomatik olarak yazıya dök",
+"ob.userTaken":"Bu kullanıcı adı zaten alınmış. Lütfen başka bir tane seçin.",
+"ob.userBad":"Kullanıcı adınız a'dan z'ye harfler, sayılar, nokta ve _ işaretinden oluşan 3 ila 24 karakterden oluşmalıdır.",
+"st.meetBlur":"Her rastgele video görüşmesinin başında yabancıyı bulanıklaştırın",
+"sv.cut":"Video uzun: yalnızca ilk 2 dakikası saklanıyor.",
+"sv.title":"Büyük video dosyası",
+"sv.go":"Başlat",
+"sv.text":"Arkadaşlarınızın alabilmesi için videonun dosya boyutunu küçültüyorum. Uygulamayı açık tutun: videonun süresi kadar sürer.",
+"sv.fail":"Bu videonun dosya boyutunu küçültemedim"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -303,7 +303,6 @@
 "rp.send":"Sendu skýrsluna",
 "rp.thanks":"Þakka þér fyrir, það hefur verið tekið fram.",
 "st.safety":"Öryggi",
-"st.meetBlur":"Gerðu ókunnuga ókunnuga í upphafi Meet-símtala",
 "st.meetBlurHint":"Myndin er óskýr þar til þú pikkar á „Sýna“. Annars er það óskýrt í tvær sekúndur.",
 "st.blocked":"Lokaðir reikningar",
 "st.noBlocked":"Engir lokaðir reikningar",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Ég er að hlusta á myndbandið þitt...",
 "cr.autoLoad":"Umritunartólið er að hlaða... {pct}%",
 "cr.autoWork":"Ég er að skrifa niður það sem þú ert að segja...",
-"cr.autoGo":"Skrifaðu myndbandið mitt sjálfkrafa"}
+"cr.autoGo":"Skrifaðu myndbandið mitt sjálfkrafa",
+"ob.userTaken":"Þetta notendanafn er þegar tekið. Vinsamlegast veldu annan.",
+"ob.userBad":"Notandanafnið þitt verður að vera 3 til 24 stafir, með bókstöfunum a til z, tölustafi, punktinn og táknið _.",
+"st.meetBlur":"Gerðu ókunnugan óljós við upphaf hvers handahófs myndsímtals",
+"sv.cut":"Myndbandið er langt: aðeins fyrstu 2 mínúturnar eru geymdar.",
+"sv.title":"Stór myndbandsskrá",
+"sv.go":"Byrja",
+"sv.text":"Ég er að minnka skráarstærðina á myndbandinu svo að vinir þínir geti tekið á móti því. Haltu appinu opnu: það tekur eins lengi og myndbandið endist.",
+"sv.fail":"Ég gat ekki minnkað skráarstærðina á þessu myndbandi"}

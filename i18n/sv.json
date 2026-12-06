@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -303,7 +303,6 @@
 "rp.send":"Skicka rapporten",
 "rp.thanks":"Tack, det har noterats.",
 "st.safety":"Säkerhet",
-"st.meetBlur":"Sudda ut främlingar i början av Meet-samtal",
 "st.meetBlurHint":"Bilden förblir suddig tills du trycker på \"Visa\". Annars är det suddigt i två sekunder.",
 "st.blocked":"Blockerade konton",
 "st.noBlocked":"Inga spärrade konton",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Jag lyssnar på din video...",
 "cr.autoLoad":"Transkriptionsverktyget laddas... {pct}%",
 "cr.autoWork":"Jag skriver ner vad du säger...",
-"cr.autoGo":"Transkribera min video automatiskt"}
+"cr.autoGo":"Transkribera min video automatiskt",
+"ob.userTaken":"Detta användarnamn är redan upptaget. Välj en annan.",
+"ob.userBad":"Ditt användarnamn måste ha 3 till 24 tecken, med bokstäverna a till z, siffror, punkten och tecknet _.",
+"st.meetBlur":"Sudda ut främlingen i början av varje slumpmässigt videosamtal",
+"sv.cut":"Videon är lång: bara dess första 2 minuter hålls.",
+"sv.title":"Stor videofil",
+"sv.go":"Start",
+"sv.text":"Jag minskar filstorleken på videon så att dina vänner kan ta emot den. Håll appen öppen: det tar så lång tid som videon varar.",
+"sv.fail":"Jag kunde inte minska filstorleken på den här videon"}

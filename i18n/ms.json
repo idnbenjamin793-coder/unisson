@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -303,7 +303,6 @@
 "rp.send":"Hantar laporan",
 "rp.thanks":"Terima kasih, ia telah diperhatikan.",
 "st.safety":"Keselamatan",
-"st.meetBlur":"Kaburkan orang yang tidak dikenali pada permulaan panggilan Meet",
 "st.meetBlurHint":"Imej kekal kabur sehingga anda mengetik \"Tunjukkan\". Jika tidak, ia kabur selama dua saat.",
 "st.blocked":"Akaun disekat",
 "st.noBlocked":"Tiada akaun yang disekat",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Saya sedang mendengar video anda...",
 "cr.autoLoad":"Alat transkripsi sedang dimuatkan… {pct}%",
 "cr.autoWork":"Saya sedang menulis apa yang anda katakan...",
-"cr.autoGo":"Transkripsikan video saya secara automatik"}
+"cr.autoGo":"Transkripsikan video saya secara automatik",
+"ob.userTaken":"Nama pengguna ini telah pun diambil. Sila pilih yang lain.",
+"ob.userBad":"Nama pengguna anda mesti mempunyai 3 hingga 24 aksara, menggunakan huruf a hingga z, nombor, titik dan tanda _.",
+"st.meetBlur":"Kaburkan orang yang tidak dikenali pada permulaan setiap panggilan video rawak",
+"sv.cut":"Video itu panjang: hanya 2 minit pertama disimpan.",
+"sv.title":"Fail video besar",
+"sv.go":"Mula",
+"sv.text":"Saya mengecilkan saiz fail video supaya rakan anda boleh menerimanya. Pastikan apl terbuka: ia mengambil masa selagi video itu bertahan.",
+"sv.fail":"Saya tidak dapat mengecilkan saiz fail video ini"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -303,7 +303,6 @@
 "rp.send":"Pošalji izvještaj",
 "rp.thanks":"Hvala, zapaženo je.",
 "st.safety":"Sigurnost",
-"st.meetBlur":"Zamaglite strance na početku Meet poziva",
 "st.meetBlurHint":"Slika ostaje zamućena dok ne dodirnete “Prikaži”. U suprotnom će biti zamućen na dvije sekunde.",
 "st.blocked":"Blokirani računi",
 "st.noBlocked":"Nema blokiranih računa",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Slušam vaš video...",
 "cr.autoLoad":"Alat za transkripciju se učitava... {pct}%",
 "cr.autoWork":"Zapisujem ono što govorite...",
-"cr.autoGo":"Automatski transkribiraj moj video"}
+"cr.autoGo":"Automatski transkribiraj moj video",
+"ob.userTaken":"Ovo korisničko ime je već zauzeto. Molimo odaberite drugu.",
+"ob.userBad":"Vaše korisničko ime mora imati 3 do 24 znaka, koristeći slova od a do z, brojeve, tačku i znak _.",
+"st.meetBlur":"Zamaglite stranca na početku svakog nasumičnog video poziva",
+"sv.cut":"Video je dugačak: čuvaju se samo prve 2 minute.",
+"sv.title":"Veliki video fajl",
+"sv.go":"Start",
+"sv.text":"Smanjujem veličinu datoteke videa kako bi ga vaši prijatelji mogli primiti. Ostavite aplikaciju otvorenom: potrebno je onoliko dugo koliko traje video.",
+"sv.fail":"Nisam mogao smanjiti veličinu datoteke ovog videa"}

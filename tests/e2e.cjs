@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const puppeteer = require('puppeteer-core');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(ROOT, p);
@@ -29,6 +29,15 @@ function voiceWav(f0, syl, sec, rate = 48000) {
     b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, 0.18 * v * env)) * 32767), 44 + i * 2);
   }
   return b;
+}
+// Une vidéo de galerie trop lourde pour être partagée (≈ 11 Mo, en hauteur), faite par ffmpeg s'il est là
+function heavyVideo() {
+  const file = path.join(require('os').tmpdir(), 'multichat-lourde.mp4');
+  try {
+    if (!fs.existsSync(file)) require('child_process').execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=30:duration=9', '-f', 'lavfi', '-i', 'sine=frequency=330:duration=9',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '10M', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file], { stdio: 'ignore' });
+    return { file, mo: (fs.statSync(file).size / 1048576).toFixed(1) };
+  } catch { return null; }
 }
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ✔ ' : '  ✖ ') + msg); if (!cond) fails++; };
@@ -464,6 +473,33 @@ async function onboard(page, name, langCode, query) {
     await A.waitForSelector('.sheet-wrap.in [data-a=yes]', { timeout: 8000 }); await sleep(450);
     await A.$eval('.sheet-wrap.in [data-a=yes]', e => e.click());
     ok(await B.waitForFunction(id => !document.querySelector('#' + id), { timeout: 15000 }, pid).then(() => true, () => false), 'Benjamin l’efface : elle disparaît aussi chez Jake');
+
+    /* ---------- Vidéo trop lourde de la galerie : allégée sur l'appareil, puis partagée ---------- */
+    const heavy = heavyVideo();
+    if (!heavy) console.log('  (ffmpeg absent : pas d’essai de vidéo lourde)');
+    else {
+      console.log('Vidéo lourde de la galerie');
+      await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
+      await (await A.$('.drop input')).uploadFile(heavy.file);
+      await A.waitForSelector('.sheet-wrap.in .svbar', { timeout: 8000 }).catch(() => {});
+      ok(!!await A.$('.sheet-wrap.in .svbar'), `trop lourde pour être partagée (${heavy.mo} Mo) : l’appli l’allège, avec une barre qui avance`);
+      await sleep(3000); await shot(A, '17c-video-allegee');
+      const p1 = await A.$eval('.svbar', e => +e.getAttribute('aria-valuenow')).catch(() => 0);
+      ok(p1 > 5 && p1 < 100, `la barre avance (${p1} %)`);
+      await A.waitForFunction(() => !document.querySelector('.sheet-wrap .svbar') && document.querySelector('#cap'), { timeout: 60000 }).catch(() => {});
+      await A.type('#cap', 'Vidéo lourde');
+      await A.click('[data-act=publish]');
+      await A.waitForFunction(() => location.hash === '#home' && [...document.querySelectorAll('.post')].some(e => /lourde/.test(e.textContent)), { timeout: 120000 }).catch(() => {});
+      const hid = await A.evaluate(() => [...document.querySelectorAll('.post')].find(e => /lourde/.test(e.textContent))?.id || 'post-none');
+      await B.goto(URL0 + '#home');
+      await B.waitForSelector('#' + hid, { timeout: 25000 }).catch(() => {});
+      await B.$eval('#' + hid, e => e.scrollIntoView({ block: 'center' })).catch(() => {});
+      const got = await B.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.src.startsWith('blob:') && v.readyState >= 1 && v.videoWidth > 0; }, { timeout: 40000 }, hid).then(() => true, () => false);
+      ok(got, 'Jake la reçoit, et elle se lit');
+      const vb = await B.$eval('#' + hid + ' video', v => ({ w: v.videoWidth, h: v.videoHeight, d: Math.round(v.duration) })).catch(() => ({}));
+      ok(vb.h > vb.w && vb.h <= 1280, `toujours en hauteur, plus petite (${vb.w}×${vb.h})`);
+      await B.evaluate(() => window.scrollTo(0, 0)); await sleep(400); // la barre du haut revient
+    }
 
     /* ---------- Messages privés entre les deux vrais comptes ---------- */
     console.log('Messages privés entre vrais comptes (chiffrés, traduits)');

@@ -11,7 +11,7 @@ Plus de 80 langues et variantes.
 
 - **Partagé entre vrais comptes** (`js/board.js`) : ce que je publie, aime ou commente est vu par les autres comptes Multichat, en direct.
   - Pas de serveur à nous : tout passe par les relais MQTT publics en messages **« retenus »** (le relais garde le dernier message de chaque sujet et le redonne à chaque nouvel arrivant), chiffrés en AES-GCM avec une clé tirée du nom de l'espace (`monde` par défaut, `localStorage["mc.board"]` pour un autre espace).
-  - Une photo ou une vidéo est coupée en **morceaux de 48 Ko**, gardés par HiveMQ et shiftr (EMQX ne garde que ~1 Ko) ; une petite image floue part avec la publication et s'affiche pendant que les morceaux arrivent. Vidéo jusqu'à 8 Mo (au-delà, elle reste sur l'appareil).
+  - Une photo ou une vidéo est coupée en **morceaux de 48 Ko**, gardés par HiveMQ et shiftr (EMQX ne garde que ~1 Ko) ; une petite image floue part avec la publication et s'affiche pendant que les morceaux arrivent. Vidéo jusqu'à 8 Mo : une vidéo plus lourde (galerie du téléphone) est d'abord **allégée sur l'appareil** (`shrinkVideo` dans `js/media.js` : rejouée sans bruit dans une image plus petite, avec un débit calculé pour tenir dans 8 Mo ; cela prend le temps de la vidéo, 2 minutes gardées au plus). Si on annule, elle reste sur l'appareil.
   - Sujets : `multichat/v1/<espace>/m/<id>` (publication), `/d/<id>/<n>` (morceaux), `/c/<id>/<commentaire>`, `/l/<id>/<compte>` (j'aime). Effacer = message vide.
   - **Réparation** : un relais public peut tout oublier. À chaque connexion, l'appareil vérifie ce que le relais redonne et republie ce qui est à lui (publications, commentaires, j'aime) ; une publication effacée est ré-effacée pendant 14 jours.
   - Tout ce qui arrive est vérifié (`cleanPost`, `cleanComment`) : identifiants, langue, dates, taille, type d'image (pas de SVG), on ne peut pas se faire passer pour un compte de démo.
@@ -43,7 +43,7 @@ Plus de 80 langues et variantes.
 
 - Chaque compte publie sa **fiche** sur l'espace partagé (nom, langue, photo, voix, **clé publique**) : on le trouve dans Explorer, on ouvre son profil, « Message ».
 - **Chiffrés pour les deux seulement** : en plus de la clé de l'espace partagé, chaque message est chiffré avec une clé que seuls les deux comptes peuvent calculer (ECDH P-256 ; la clé secrète ne quitte jamais l'appareil). Un message envoyé « au nom » de quelqu'un d'autre ne s'ouvre pas et est ignoré. La clé d'un compte est retenue la première fois qu'on la voit : une autre clé publiée plus tard pour ce compte est ignorée.
-- Texte, stickers, photos, vidéos (8 Mo au plus), messages vocaux : chacun écrit dans sa langue et lit dans la sienne ; un message vocal se lit aussi traduit, avec la voix ressemblante. Sur Android, si le son du message vocal est resté muet (micro pris par la reconnaissance vocale), le message part en texte et se lit avec la voix ressemblante.
+- Texte, stickers, photos, vidéos (8 Mo au plus : une vidéo plus lourde est allégée avant de partir), messages vocaux : chacun écrit dans sa langue et lit dans la sienne ; un message vocal se lit aussi traduit, avec la voix ressemblante. Sur Android, si le son du message vocal est resté muet (micro pris par la reconnaissance vocale), le message part en texte et se lit avec la voix ressemblante.
 - Les messages restent 14 jours sur les relais (le temps que l'autre les reçoive) ; l'expéditeur les republie si un relais les a oubliés. Pastille « nouveaux messages », conversations non lues en tête. Pas encore d'appel direct entre deux vrais comptes depuis la conversation (le lien d'appel vidéo privé marche).
 
 ## La Rencontre (vidéo au hasard, traduite)
@@ -61,6 +61,7 @@ Plus de 80 langues et variantes.
 
 - Messages : **photos et vidéos** (galerie ou caméra), **messages vocaux** enregistrés, transcrits et traduits (« L'entendre en français » les lit dans ta langue), **stickers** dont le texte s'affiche dans la langue de chacun, emoji.
 - **Caméra à effets** (`js/fx.js`) : filtres de couleur (WebGL), **filtres visage** façon Snapchat (chien, chat, lapin, lunettes, couronne de fleurs…) grâce au suivi du visage MediaPipe (chargé seulement quand on choisit un filtre visage), stickers emoji à placer. Touche = photo, maintenir = vidéo (30 s). Les mêmes effets marchent **pendant un appel**.
+- Vidéos et vocaux enregistrés en **mp4 (H.264 + AAC)** quand le navigateur sait le faire : le seul format que tous les téléphones lisent, iPhone compris (webm en secours). Caméra à 1,6 Mbit/s : 30 secondes ≈ 6,5 Mo, donc toujours partageables.
 - Photos, vidéos et vocaux sont rangés sur l'appareil (IndexedDB).
 - **Signaler / bloquer** depuis un profil, une conversation, un salon ou un appel ; liste des comptes bloqués dans les Réglages.
 
@@ -119,7 +120,8 @@ npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : v
                    # effacement), messages privés traduits entre les deux, voix ressemblante (faux micro
                    # à voix grave : mesure, essai, l'autre l'entend avec une voix grave), vidéo qui parle
                    # (tests/parle.webm et parle.mp4) écrite toute seule par Whisper, publiée pendant l'écriture,
-                   # puis écoutée en espagnol sur un faux téléphone Android (voix en ligne)
+                   # puis écoutée en espagnol sur un faux téléphone Android (voix en ligne), vidéo de galerie
+                   # trop lourde (faite par ffmpeg, s'il est installé) allégée, publiée et lue chez l'autre
                    # Le test utilise un espace partagé à lui (rien n'arrive chez les vrais utilisateurs).
 ```
 
@@ -135,6 +137,7 @@ npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : v
 - Pas de relais TURN : sur certains réseaux très fermés (entreprise, certains réseaux mobiles), l'image ne passe pas ; la conversation traduite continue (sous-titres et voix). Un relais TURN payant (ou à nous) règle ça : `localStorage["un.turn"]`.
 - Sur certains téléphones, l'appel vidéo et la reconnaissance vocale se disputent le micro : l'appli le détecte et passe en « voix traduite » (les autres n'entendent plus la vraie voix, mais la phrase lue) ; si même ça échoue, elle propose d'écrire. Sans écouteurs, une phrase dite en même temps qu'un autre est ignorée (on ne peut pas la distinguer de l'écho) : avec des écouteurs (Réglages → « J'ai des écouteurs »), rien n'est filtré.
 - Appel à plusieurs sans serveur vidéo : au-delà de 6, chaque téléphone devrait envoyer trop d'images à la fois. Pour de grands groupes, il faudrait un serveur vidéo (SFU).
+- Alléger une vidéo trop lourde prend le temps de la vidéo, et l'appli doit rester ouverte (en arrière-plan, tout s'arrête et reprend au retour). Firefox n'enregistre qu'en webm, que certains iPhone ne lisent pas.
 - L'âge n'est pas vérifié (simple déclaration).
 
 Photos : Unsplash, via Lorem Picsum (auteurs dans `img/credits.json`).

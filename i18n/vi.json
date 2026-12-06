@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -303,7 +303,6 @@
 "rp.send":"Gửi báo cáo",
 "rp.thanks":"Cảm ơn bạn, nó đã được ghi nhận.",
 "st.safety":"An toàn",
-"st.meetBlur":"Làm mờ người lạ khi bắt đầu cuộc gọi Meet",
 "st.meetBlurHint":"Hình ảnh vẫn bị mờ cho đến khi bạn nhấn vào “Hiển thị”. Nếu không, nó sẽ bị mờ trong hai giây.",
 "st.blocked":"Tài khoản bị chặn",
 "st.noBlocked":"Không có tài khoản bị chặn",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Tôi đang nghe video của bạn…",
 "cr.autoLoad":"Công cụ phiên âm đang tải… {pct}%",
 "cr.autoWork":"Tôi đang ghi lại những gì bạn đang nói…",
-"cr.autoGo":"Tự động chép lại video của tôi"}
+"cr.autoGo":"Tự động chép lại video của tôi",
+"ob.userTaken":"Tên người dùng này đã được sử dụng. Vui lòng chọn một cái khác.",
+"ob.userBad":"Tên người dùng của bạn phải có từ 3 đến 24 ký tự, sử dụng các chữ cái từ a đến z, số, dấu chấm và dấu _.",
+"st.meetBlur":"Làm mờ người lạ khi bắt đầu mỗi cuộc gọi điện video ngẫu nhiên",
+"sv.cut":"Video dài: chỉ giữ lại 2 phút đầu tiên.",
+"sv.title":"Tệp video lớn",
+"sv.go":"Bắt đầu",
+"sv.text":"Tôi đang giảm kích thước file của video để bạn bè của bạn có thể nhận được. Luôn mở ứng dụng: phải mất bao lâu video mới tồn tại.",
+"sv.fail":"Tôi không thể giảm kích thước tệp của video này"}

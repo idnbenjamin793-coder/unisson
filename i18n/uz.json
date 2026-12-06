@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -303,7 +303,6 @@
 "rp.send":"Hisobotni yuboring",
 "rp.thanks":"Rahmat, qayd etildi.",
 "st.safety":"Xavfsizlik",
-"st.meetBlur":"Meet chaqiruvlari boshida notanish odamlarni xiralashtirish",
 "st.meetBlurHint":"“Ko‘rsatish” tugmasini bosmaguningizcha tasvir xira bo‘lib qoladi. Aks holda, u ikki soniya davomida xiralashadi.",
 "st.blocked":"Bloklangan hisoblar",
 "st.noBlocked":"Bloklangan hisoblar yo'q",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Men sizning videongizni tinglayapman...",
 "cr.autoLoad":"Transkripsiya vositasi yuklanmoqda… {pct}%",
 "cr.autoWork":"Men siz aytayotgan gaplarni yozyapman...",
-"cr.autoGo":"Videomni avtomatik transkripsiya qilish"}
+"cr.autoGo":"Videomni avtomatik transkripsiya qilish",
+"ob.userTaken":"Bu foydalanuvchi nomi allaqachon olingan. Iltimos, boshqasini tanlang.",
+"ob.userBad":"Sizning foydalanuvchi ismingiz a dan z gacha bo'lgan harflar, raqamlar, nuqta va _ belgisidan foydalangan holda 3 dan 24 gacha belgidan iborat bo'lishi kerak.",
+"st.meetBlur":"Har bir tasodifiy video qo‘ng‘iroqning boshida notanish odamni xiralashtiring",
+"sv.cut":"Video uzoq: uning faqat dastlabki 2 daqiqasi saqlanadi.",
+"sv.title":"Katta video fayl",
+"sv.go":"Boshlash",
+"sv.text":"Do'stlaringiz qabul qilishlari uchun men video fayl hajmini kichraytiraman. Ilovani ochiq tuting: bu video davom etguncha vaqt oladi.",
+"sv.fail":"Ushbu videoning fayl hajmini kamaytira olmadim"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -303,7 +303,6 @@
 "rp.send":"Thumela umbiko",
 "rp.thanks":"Ngiyabonga, sekuphawuliwe.",
 "st.safety":"Ukuphepha",
-"st.meetBlur":"Fiphaza abantu ongabazi ekuqaleni kwamakholi we-Meet",
 "st.meetBlurHint":"Isithombe sihlala sifiphele uze uthephe okuthi \"Bonisa\". Uma kungenjalo, izofiphala imizuzwana emibili.",
 "st.blocked":"Ama-akhawunti avinjiwe",
 "st.noBlocked":"Awekho ama-akhawunti avinjiwe",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Ngilalele ividiyo yakho…",
 "cr.autoLoad":"Ithuluzi lokuloba liyalayisha… {pct}%",
 "cr.autoWork":"Ngibhala phansi okushoyo…",
-"cr.autoGo":"Loba ngokuzenzakalelayo ividiyo yami"}
+"cr.autoGo":"Loba ngokuzenzakalelayo ividiyo yami",
+"ob.userTaken":"Leli gama lomsebenzisi selithathiwe. Sicela ukhethe enye.",
+"ob.userBad":"Igama lakho lomsebenzisi kufanele libe nezinhlamvu ezi-3 kuye kwezingama-24, kusetshenziswa izinhlamvu a kuya ku-z, izinombolo, ichashazi kanye nophawu _.",
+"st.meetBlur":"Fiphalisa umuntu ongamazi ekuqaleni kwekholi yevidiyo ngayinye engahleliwe",
+"sv.cut":"Ividiyo yinde: imizuzu yayo yokuqala emi-2 kuphela egcinwayo.",
+"sv.title":"Ifayela levidiyo elikhulu",
+"sv.go":"Qala",
+"sv.text":"Ngehlisa usayizi wefayela levidiyo ukuze abangani bakho bakwazi ukuyithola. Gcina uhlelo lokusebenza luvuliwe: kuthatha isikhathi eside uma ividiyo isekhona.",
+"sv.fail":"Angikwazanga ukunciphisa usayizi wefayela wale vidiyo"}

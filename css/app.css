@@ -3,7 +3,7 @@
    IDEA    la conversation comme une belle page imprimée : des signatures, des citations, des filets fins.
    PICTURE papier ivoire et encre ; les légendes en citations à empattements ; la marque = les « … » de quelqu'un
            qui écrit, le dernier point en vermillon.
-   COLOUR  papier #F6F2EA, encre #16140F, gris chaud ; une seule couleur vive, le vermillon #D2461F (moi, j'aime,
+   COLOUR  papier #F6F2EA, encre #16140F, gris chaud ; une seule couleur vive, le vermillon #C4401A (moi, j'aime,
            la Rencontre) ; bleu encre #2F3D8F pour la traduction. La nuit (Direct, appels) : encre chaude #13110E.
    TYPE    Instrument Serif pour la marque, les titres, les noms et les légendes ; police système pour le reste
            (toutes les écritures) ; petites capitales espacées pour les repères (rubriques, langues, lieux).
@@ -12,10 +12,10 @@
            onglets en mots, la Rencontre en pastille d'encre ; des filets à la place des cartes et des ombres. */
 :root {
   color-scheme: light dark;
-  --bg: #F6F2EA; --bg2: #ECE6DA; --ink: #16140F; --mut: #7A7364; --line: #DED7C9;
+  --bg: #F6F2EA; --bg2: #ECE6DA; --ink: #16140F; --mut: #6E6758; --line: #DED7C9;
   --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
   --canvas: var(--bg); --card: #FBF8F2; --lift: 0 0 0 1px var(--line);
-  --o: #D2461F; --b: #2F3D8F; --night: #13110E; --night2: #24201B; --soft: #D8D0C2; --dim: #A39B8B; --paper: #F3EEE4;
+  --o: #C4401A; --b: #2F3D8F; --night: #13110E; --night2: #24201B; --soft: #D8D0C2; --dim: #A39B8B; --paper: #F3EEE4;
   --f: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   --d: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
   --caps: 600 10.5px/1.25 var(--f);
@@ -238,6 +238,9 @@ time { color: var(--mut); font-size: 12px; }
 .cmf, .dmf { display: flex; gap: 8px; align-items: center; }
 .cmf { border-top: 1px solid var(--line); padding-top: 10px; }
 .ask { font-size: 16px; text-align: center; margin: 10px 0; }
+.svbar { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin: 8px 0 14px; }
+.svbar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--o); border-radius: inherit; transition: width .4s var(--ease); }
+.svcut { text-align: center; color: var(--mut); font-size: 14px; margin: -6px 0 12px; }
 .btns { display: flex; gap: 10px; }
 .btns .btn { flex: 1; }
 .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 99px; font: 650 14px var(--f); z-index: 200; animation: tin .25s ease; max-width: min(90vw, 460px); text-align: center; transition: opacity .3s; }

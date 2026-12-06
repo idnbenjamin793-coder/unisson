@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -303,7 +303,6 @@
 "rp.send":"Küldje el a jelentést",
 "rp.thanks":"Köszönöm, tudomásul vették.",
 "st.safety":"Biztonság",
-"st.meetBlur":"Homályosítsa el az idegeneket a Meet-hívások elején",
 "st.meetBlurHint":"A kép elmosódott marad, amíg meg nem érinti a „Megjelenítés” gombot. Ellenkező esetben két másodpercig elmosódik.",
 "st.blocked":"Letiltott fiókok",
 "st.noBlocked":"Nincsenek letiltott fiókok",
@@ -379,4 +378,12 @@
 "cr.autoRead":"A videódat hallgatom…",
 "cr.autoLoad":"Az átíró eszköz betöltődik… {pct}%",
 "cr.autoWork":"Leírom, amit mondasz…",
-"cr.autoGo":"Videóm automatikus átírása"}
+"cr.autoGo":"Videóm automatikus átírása",
+"ob.userTaken":"Ez a felhasználónév már foglalt. Kérjük, válasszon másikat.",
+"ob.userBad":"A felhasználónévnek 3-24 karakterből kell állnia, a betűket a-tól z-ig, a számokat, a pontot és a _ jelet használva.",
+"st.meetBlur":"Homályosítsa el az idegent minden véletlenszerű videohívás elején",
+"sv.cut":"A videó hosszú: csak az első 2 perce marad meg.",
+"sv.title":"Nagy videofájl",
+"sv.go":"Start",
+"sv.text":"Csökkentem a videó fájlméretét, hogy barátaid is megkaphassák. Tartsa nyitva az alkalmazást: addig tart, amíg a videó tart.",
+"sv.fail":"Nem tudtam csökkenteni ennek a videónak a fájlméretét"}

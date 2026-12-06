@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -303,7 +303,6 @@
 "rp.send":"Pošlite správu",
 "rp.thanks":"Ďakujem, bolo to zaznamenané.",
 "st.safety":"Bezpečnosť",
-"st.meetBlur":"Rozmazať cudzincov na začiatku hovorov Meet",
 "st.meetBlurHint":"Obrázok zostane rozmazaný, kým neklepnete na „Zobraziť“. V opačnom prípade je na dve sekundy rozmazaný.",
 "st.blocked":"Blokované účty",
 "st.noBlocked":"Žiadne zablokované účty",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Počúvam vaše video...",
 "cr.autoLoad":"Nástroj na prepis sa načítava... {pct} %",
 "cr.autoWork":"Zapisujem si, čo hovoríte...",
-"cr.autoGo":"Automaticky prepísať moje video"}
+"cr.autoGo":"Automaticky prepísať moje video",
+"ob.userTaken":"Toto používateľské meno je už obsadené. Vyberte iný.",
+"ob.userBad":"Vaše používateľské meno musí mať 3 až 24 znakov pomocou písmen a až z, číslic, bodky a znaku _.",
+"st.meetBlur":"Rozmazať cudzinca na začiatku každého náhodného videohovoru",
+"sv.cut":"Video je dlhé: uchovávajú sa iba jeho prvé 2 minúty.",
+"sv.title":"Veľký video súbor",
+"sv.go":"Spustiť",
+"sv.text":"Zmenšujem veľkosť súboru videa, aby ho mohli prijímať vaši priatelia. Nechajte aplikáciu otvorenú: trvá to, kým trvá video.",
+"sv.fail":"Nepodarilo sa mi zmenšiť veľkosť súboru tohto videa"}

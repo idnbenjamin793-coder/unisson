@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -303,7 +303,6 @@
 "rp.send":"Envie o relatório",
 "rp.thanks":"Obrigado, foi anotado.",
 "st.safety":"Segurança",
-"st.meetBlur":"Desfocar estranhos no início das chamadas do Meet",
 "st.meetBlurHint":"A imagem permanece desfocada até você tocar em “Mostrar”. Caso contrário, ficará desfocado por dois segundos.",
 "st.blocked":"Contas bloqueadas",
 "st.noBlocked":"Nenhuma conta bloqueada",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Estou ouvindo seu vídeo…",
 "cr.autoLoad":"A ferramenta de transcrição está carregando… {pct}%",
 "cr.autoWork":"Estou anotando o que você está falando…",
-"cr.autoGo":"Transcrever meu vídeo automaticamente"}
+"cr.autoGo":"Transcrever meu vídeo automaticamente",
+"ob.userTaken":"Este nome de usuário já está em uso. Por favor escolha outro.",
+"ob.userBad":"Seu nome de usuário deve ter de 3 a 24 caracteres, utilizando as letras de a a z, números, o ponto e o sinal _.",
+"st.meetBlur":"Desfoque o estranho no início de cada videochamada aleatória",
+"sv.cut":"O vídeo é longo: apenas os primeiros 2 minutos são mantidos.",
+"sv.title":"Arquivo de vídeo grande",
+"sv.go":"Iniciar",
+"sv.text":"Estou reduzindo o tamanho do arquivo do vídeo para que seus amigos possam recebê-lo. Mantenha o aplicativo aberto: demora enquanto durar o vídeo.",
+"sv.fail":"Não consegui reduzir o tamanho do arquivo deste vídeo"}

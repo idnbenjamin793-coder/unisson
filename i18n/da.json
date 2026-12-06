@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -303,7 +303,6 @@
 "rp.send":"Send rapporten",
 "rp.thanks":"Tak, det er blevet noteret.",
 "st.safety":"Sikkerhed",
-"st.meetBlur":"Slør fremmede i starten af ​​Meet-opkald",
 "st.meetBlurHint":"Billedet forbliver sløret, indtil du trykker på \"Vis\". Ellers er det sløret i to sekunder.",
 "st.blocked":"Blokerede konti",
 "st.noBlocked":"Ingen blokerede konti",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Jeg lytter til din video...",
 "cr.autoLoad":"Transskriptionsværktøjet indlæses... {pct}%",
 "cr.autoWork":"Jeg skriver ned, hvad du siger...",
-"cr.autoGo":"Transskriber min video automatisk"}
+"cr.autoGo":"Transskriber min video automatisk",
+"ob.userTaken":"Dette brugernavn er allerede taget. Vælg venligst en anden.",
+"ob.userBad":"Dit brugernavn skal have 3 til 24 tegn, med bogstaverne a til z, tal, prikken og tegnet _.",
+"st.meetBlur":"Slør den fremmede i starten af ​​hvert tilfældigt videoopkald",
+"sv.cut":"Videoen er lang: kun dens første 2 minutter gemmes.",
+"sv.title":"Stor videofil",
+"sv.go":"Start",
+"sv.text":"Jeg reducerer filstørrelsen på videoen, så dine venner kan modtage den. Hold appen åben: det tager så længe videoen varer.",
+"sv.fail":"Jeg kunne ikke reducere filstørrelsen på denne video"}

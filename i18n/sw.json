@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -303,7 +303,6 @@
 "rp.send":"Tuma ripoti",
 "rp.thanks":"Asante, imezingatiwa.",
 "st.safety":"Usalama",
-"st.meetBlur":"Waa watu usiowajua mwanzoni mwa simu za Meet",
 "st.meetBlurHint":"Picha husalia na ukungu hadi uguse \"Onyesha\". Vinginevyo, ni blur kwa sekunde mbili.",
 "st.blocked":"Akaunti zilizozuiwa",
 "st.noBlocked":"Hakuna akaunti zilizozuiwa",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Ninasikiliza video yako…",
 "cr.autoLoad":"Zana ya unukuzi inapakia… {pct}%",
 "cr.autoWork":"Ninaandika unachosema…",
-"cr.autoGo":"Nakili video yangu kiotomatiki"}
+"cr.autoGo":"Nakili video yangu kiotomatiki",
+"ob.userTaken":"Jina hili la mtumiaji tayari limechukuliwa. Tafadhali chagua nyingine.",
+"ob.userBad":"Jina lako la mtumiaji lazima liwe na herufi 3 hadi 24, kwa kutumia herufi a hadi z, nambari, kitone na ishara _.",
+"st.meetBlur":"Tia ukungu mgeni mwanzoni mwa kila Hangout ya Video nasibu",
+"sv.cut":"Video ni ndefu: ni dakika 2 tu za kwanza huhifadhiwa.",
+"sv.title":"Faili kubwa ya video",
+"sv.go":"Anza",
+"sv.text":"Ninapunguza saizi ya faili ya video ili marafiki zako waweze kuipokea. Weka programu wazi: inachukua muda mrefu kama video inadumu.",
+"sv.fail":"Sikuweza kupunguza saizi ya faili ya video hii"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -303,7 +303,6 @@
 "rp.send":"Stuur die verslag",
 "rp.thanks":"Dankie, daar is kennis geneem.",
 "st.safety":"Veiligheid",
-"st.meetBlur":"Vervaag vreemdelinge aan die begin van Vergader-oproepe",
 "st.meetBlurHint":"Die prent bly vaag totdat jy op \"Wys\" tik. Andersins word dit vir twee sekondes vaag.",
 "st.blocked":"Geblokkeerde rekeninge",
 "st.noBlocked":"Geen geblokkeerde rekeninge nie",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Ek luister na jou video ...",
 "cr.autoLoad":"Die transkripsienutsding laai tans … {pct}%",
 "cr.autoWork":"Ek skryf neer wat jy sê ...",
-"cr.autoGo":"Transkribeer outomaties my video"}
+"cr.autoGo":"Transkribeer outomaties my video",
+"ob.userTaken":"Hierdie gebruikernaam is reeds geneem. Kies asseblief 'n ander een.",
+"ob.userBad":"Jou gebruikersnaam moet 3 tot 24 karakters hê, met die letters a tot z, syfers, die kolletjie en die teken _.",
+"st.meetBlur":"Vervaag die vreemdeling aan die begin van elke ewekansige video-oproep",
+"sv.cut":"Die video is lank: slegs die eerste 2 minute daarvan word gehou.",
+"sv.title":"Groot videolêer",
+"sv.go":"Begin",
+"sv.text":"Ek verminder die lêergrootte van die video sodat jou vriende dit kan ontvang. Hou die toepassing oop: dit neem so lank as wat die video duur.",
+"sv.fail":"Ek kon nie die lêergrootte van hierdie video verklein nie"}

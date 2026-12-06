@@ -58,10 +58,14 @@ export async function saveMedia(blob, extra = {}) {
 }
 
 /* ---------- Formats d'enregistrement ---------- */
+// mp4 (H.264 + AAC) d'abord : c'est le seul que tous les téléphones savent lire, iPhone compris.
+// Les navigateurs qui ne l'enregistrent pas (Firefox...) prennent le webm.
 const MIMES = {
-  audio: ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'],
-  video: ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm'],
+  audio: ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'],
+  video: ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm'],
 };
+// 1,6 Mbit/s : une vidéo de 30 secondes (le plus long à la caméra) pèse environ 6,5 Mo et peut être partagée
+const CAM_BPS = 1_600_000;
 export function pickMime(kind) {
   if (typeof MediaRecorder === 'undefined') return null;
   return MIMES[kind].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) || '';
@@ -71,7 +75,7 @@ export const canRecord = typeof MediaRecorder !== 'undefined';
 // Enregistre un flux ; stop() rend { blob, ms }. maxMs : arrêt automatique.
 export function recorder(stream, kind, { maxMs = 120000, onTick = () => {}, onAuto = () => {} } = {}) {
   const mime = pickMime(kind);
-  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, ...(kind === 'video' ? { videoBitsPerSecond: 2_500_000 } : { audioBitsPerSecond: 48000 }) } : undefined);
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, ...(kind === 'video' ? { videoBitsPerSecond: CAM_BPS, audioBitsPerSecond: 96000 } : { audioBitsPerSecond: 48000 }) } : undefined);
   const parts = [], t0 = Date.now();
   let done, stopped = false;
   const end = new Promise(r => { done = r; });
@@ -118,6 +122,93 @@ export function videoInfo(blob) {
     v.onerror = () => fin({ w: 720, h: 1280, ms: 0, poster: '' });
     setTimeout(() => fin({ w: v.videoWidth || 720, h: v.videoHeight || 1280, ms: 0, poster: '' }), 5000);
   });
+}
+/* ---------- Vidéo trop lourde pour être partagée : on l'allège, sur l'appareil ---------- */
+// La vidéo est rejouée dans une image plus petite, avec un débit calculé pour tenir dans maxBytes.
+// Son son part droit dans l'enregistrement : on n'entend rien. Cela prend le temps de la vidéo.
+// À lancer pendant un toucher : les iPhone ne laissent lire une vidéo avec son son qu'à ce moment-là.
+// Rend { done, cancel } ; done → { blob, cut } (cut : la vidéo était trop longue, la fin n'est pas gardée).
+// Erreurs : 'blocked' (il faut un toucher pour commencer), 'read' (format illisible), 'big', 'cancel'.
+export const SHRINK_MAX_S = 120;
+const AC = () => globalThis.AudioContext || globalThis.webkitAudioContext;
+export const canShrink = () => canRecord && typeof HTMLCanvasElement !== 'undefined' && 'captureStream' in HTMLCanvasElement.prototype && !!AC();
+const even = x => Math.max(2, Math.round(x / 2) * 2);
+const once = (el, ev, ms = 8000) => new Promise((res, rej) => {
+  const ok = () => { off(); res(); }, ko = () => { off(); rej(new Error('read')); }, tm = setTimeout(ok, ms);
+  const off = () => { clearTimeout(tm); el.removeEventListener(ev, ok); el.removeEventListener('error', ko); };
+  el.addEventListener(ev, ok); el.addEventListener('error', ko);
+});
+export function shrinkVideo(file, maxBytes, { onStep = () => {}, maxSec = SHRINK_MAX_S } = {}) {
+  const v = document.createElement('video'), url = URL.createObjectURL(file);
+  v.playsInline = true; v.preload = 'auto'; v.src = url;
+  // dans la page (mais invisible), sinon certains navigateurs cessent de décoder les images
+  v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+  document.body.append(v);
+  let ac = null, rec = null, stop = false, kick = null;
+  try { ac = new (AC())(); ac.resume?.().catch(() => {}); } catch { ac = null; }
+  const first = v.play(); // tout de suite, pendant le toucher
+  const fail = m => { const e = new Error(m); e.code = m; return e; };
+  const onVis = () => { if (!document.hidden && !stop && v.paused && !v.ended) v.play().catch(() => {}); };
+  const done = (async () => {
+    try {
+      const chk = () => { if (stop) throw fail('cancel'); };
+      try { await first; } catch (e) { chk(); throw fail(e?.name === 'NotAllowedError' ? 'blocked' : 'read'); }
+      chk(); v.pause();
+      if (v.readyState < 1) await once(v, 'loadedmetadata');
+      if (!isFinite(v.duration)) { v.currentTime = 1e9; await once(v, 'durationchange', 3000).catch(() => {}); } // webm sans durée écrite
+      chk();
+      const full = isFinite(v.duration) && v.duration > 0 ? v.duration : maxSec, dur = Math.min(full, maxSec);
+      if (ac && ac.state !== 'running') { await Promise.race([ac.resume?.(), new Promise(r => setTimeout(r, 800))]).catch(() => {}); chk(); if (ac.state !== 'running') throw fail('blocked'); }
+      // le débit qui tient dans la place (avec de la marge : l'encodeur ne tombe jamais pile)
+      const total = maxBytes * 8 * 0.82 / dur, abr = total > 900e3 ? 96000 : 64000;
+      const vbr = Math.round(Math.max(120e3, Math.min(2.2e6, total - abr)));
+      const long = vbr > 1.3e6 ? 1280 : vbr > 750e3 ? 960 : vbr > 400e3 ? 720 : 540;
+      const W = v.videoWidth || 720, H = v.videoHeight || 1280, k = Math.min(1, long / Math.max(W, H));
+      const c = document.createElement('canvas'); c.width = even(W * k); c.height = even(H * k);
+      const g = c.getContext('2d');
+      const tracks = [...c.captureStream(30).getVideoTracks()];
+      if (ac) { const dst = ac.createMediaStreamDestination(); ac.createMediaElementSource(v).connect(dst); tracks.push(...dst.stream.getAudioTracks()); }
+      const mime = pickMime('video');
+      rec = new MediaRecorder(new MediaStream(tracks), { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: vbr, audioBitsPerSecond: abr });
+      const parts = [], stopped = new Promise(r => { rec.onstop = r; });
+      rec.ondataavailable = e => { if (e.data?.size) parts.push(e.data); };
+      if (v.currentTime > 0.05) { v.currentTime = 0; await once(v, 'seeked', 3000).catch(() => {}); }
+      chk();
+      const draw = () => { if (v.readyState >= 2) g.drawImage(v, 0, 0, c.width, c.height); };
+      if (v.requestVideoFrameCallback) { const f = () => { if (stop) return; draw(); v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
+      else { const f = () => { if (stop) return; draw(); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+      draw();
+      // l'appli passe en arrière-plan : la vidéo s'arrête, l'enregistrement aussi, et tout reprend au retour
+      v.onpause = () => { if (rec.state === 'recording') rec.pause(); };
+      v.onplaying = () => { if (rec.state === 'paused') rec.resume(); };
+      document.addEventListener('visibilitychange', onVis);
+      rec.start(1000);
+      await v.play();
+      await new Promise(res => {
+        kick = res; v.onended = res; if (stop) res();
+        v.ontimeupdate = () => { onStep(Math.min(99, Math.floor(v.currentTime / dur * 100))); if (v.currentTime >= dur) res(); };
+      });
+      v.onpause = null; v.pause();
+      if (rec.state !== 'inactive') rec.stop();
+      await stopped;
+      if (stop) throw fail('cancel');
+      const blob = new Blob(parts, { type: (rec.mimeType || mime || 'video/webm').split(';')[0] });
+      if (!blob.size) throw fail('read');
+      if (blob.size > maxBytes) throw fail('big');
+      onStep(100);
+      return { blob, cut: full > maxSec + 0.5 };
+    } catch (e) {
+      throw e?.code ? e : fail(stop ? 'cancel' : 'read');
+    } finally {
+      stop = true; kick = null;
+      document.removeEventListener('visibilitychange', onVis);
+      if (rec && rec.state !== 'inactive') try { rec.stop(); } catch { /* déjà arrêté */ }
+      v.ontimeupdate = v.onended = v.onpause = v.onplaying = null;
+      v.pause(); v.remove(); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url);
+      ac?.close?.().catch(() => {});
+    }
+  })();
+  return { done, cancel: () => { if (stop) return; stop = true; kick?.(); v.pause(); } };
 }
 export const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 

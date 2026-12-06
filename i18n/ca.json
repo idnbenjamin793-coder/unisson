@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -303,7 +303,6 @@
 "rp.send":"Envieu l'informe",
 "rp.thanks":"Gràcies, s'ha fet notar.",
 "st.safety":"Seguretat",
-"st.meetBlur":"Desenfoca els desconeguts a l'inici de les trucades de Meet",
 "st.meetBlurHint":"La imatge es manté borrosa fins que toqueu \"Mostra\". En cas contrari, queda borrosa durant dos segons.",
 "st.blocked":"Comptes bloquejats",
 "st.noBlocked":"No hi ha cap compte bloquejat",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Estic escoltant el teu vídeo...",
 "cr.autoLoad":"L'eina de transcripció s'està carregant... {pct}%",
 "cr.autoWork":"Estic anotant el que dius...",
-"cr.autoGo":"Transcriure automàticament el meu vídeo"}
+"cr.autoGo":"Transcriure automàticament el meu vídeo",
+"ob.userTaken":"Aquest nom d'usuari ja està pres. Si us plau, trieu-ne un altre.",
+"ob.userBad":"El vostre nom d'usuari ha de tenir entre 3 i 24 caràcters, utilitzant les lletres de la a a la z, números, el punt i el signe _.",
+"st.meetBlur":"Desenfoca l'estrany al començament de cada videotrucada aleatòria",
+"sv.cut":"El vídeo és llarg: només es conserven els primers 2 minuts.",
+"sv.title":"Fitxer de vídeo gran",
+"sv.go":"Inicia",
+"sv.text":"Estic reduint la mida del fitxer del vídeo perquè els vostres amics el rebin. Manteniu l'aplicació oberta: triga el temps que duri el vídeo.",
+"sv.fail":"No he pogut reduir la mida del fitxer d'aquest vídeo"}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -303,7 +303,6 @@
 "rp.send":"Wyślij raport",
 "rp.thanks":"Dziękuję, zostało to odnotowane.",
 "st.safety":"Bezpieczeństwo",
-"st.meetBlur":"Rozmyj nieznajomych na początku rozmów w Meet",
 "st.meetBlurHint":"Obraz pozostaje rozmazany, dopóki nie klikniesz „Pokaż”. W przeciwnym razie obraz będzie rozmazany przez dwie sekundy.",
 "st.blocked":"Zablokowane konta",
 "st.noBlocked":"Brak zablokowanych kont",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Słucham Twojego wideo…",
 "cr.autoLoad":"Trwa ładowanie narzędzia do transkrypcji… {pct}%",
 "cr.autoWork":"Zapisuję, co mówisz…",
-"cr.autoGo":"Automatycznie transkrybuj mój film"}
+"cr.autoGo":"Automatycznie transkrybuj mój film",
+"ob.userTaken":"Ta nazwa użytkownika jest już zajęta. Proszę wybrać inny.",
+"ob.userBad":"Twoja nazwa użytkownika musi zawierać od 3 do 24 znaków, w tym litery od a do z, cyfry, kropkę i znak _.",
+"st.meetBlur":"Rozmyj nieznajomego na początku każdej losowej rozmowy wideo",
+"sv.cut":"Film jest długi: zachowano tylko pierwsze 2 minuty.",
+"sv.title":"Duży plik wideo",
+"sv.go":"Start",
+"sv.text":"Zmniejszam rozmiar pliku wideo, aby Twoi znajomi mogli go otrzymać. Pozostaw aplikację otwartą: trwa to tyle, ile trwa film.",
+"sv.fail":"Nie udało mi się zmniejszyć rozmiaru pliku tego filmu"}

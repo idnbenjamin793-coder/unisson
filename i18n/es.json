@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -303,7 +303,6 @@
 "rp.send":"Enviar el informe",
 "rp.thanks":"Gracias, se ha tomado nota.",
 "st.safety":"Seguridad",
-"st.meetBlur":"Desenfoque a extraños al inicio de las llamadas de Meet",
 "st.meetBlurHint":"La imagen permanece borrosa hasta que tocas \"Mostrar\". En caso contrario, queda borroso durante dos segundos.",
 "st.blocked":"Cuentas bloqueadas",
 "st.noBlocked":"Sin cuentas bloqueadas",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Estoy escuchando tu vídeo…",
 "cr.autoLoad":"La herramienta de transcripción se está cargando... {pct}%",
 "cr.autoWork":"Estoy anotando lo que estás diciendo…",
-"cr.autoGo":"Transcribir automáticamente mi vídeo"}
+"cr.autoGo":"Transcribir automáticamente mi vídeo",
+"ob.userTaken":"Este nombre de usuario ya está en uso. Por favor elige otro.",
+"ob.userBad":"Tu nombre de usuario debe tener de 3 a 24 caracteres, utilizando las letras de la a a la z, números, el punto y el signo _.",
+"st.meetBlur":"Desenfoca al extraño al inicio de cada videollamada aleatoria",
+"sv.cut":"El vídeo es largo: sólo se conservan sus primeros 2 minutos.",
+"sv.title":"Archivo de vídeo grande",
+"sv.go":"Inicio",
+"sv.text":"Estoy reduciendo el tamaño del archivo del video para que tus amigos puedan recibirlo. Mantén la aplicación abierta: tarda lo que dura el vídeo.",
+"sv.fail":"No pude reducir el tamaño del archivo de este video."}

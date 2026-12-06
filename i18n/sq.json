@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -303,7 +303,6 @@
 "rp.send":"Dërgo raportin",
 "rp.thanks":"Faleminderit, është vërejtur.",
 "st.safety":"Siguria",
-"st.meetBlur":"Turbullo të panjohurit në fillim të telefonatave të Meet",
 "st.meetBlurHint":"Imazhi qëndron i paqartë derisa të prekni \"Shfaq\". Përndryshe, turbullohet për dy sekonda.",
 "st.blocked":"Llogaritë e bllokuara",
 "st.noBlocked":"Nuk ka llogari të bllokuara",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Unë po dëgjoj videon tuaj…",
 "cr.autoLoad":"Vegla e transkriptimit po ngarkohet… {pct}%",
 "cr.autoWork":"Po shkruaj atë që po thua…",
-"cr.autoGo":"Transkriptoni automatikisht videon time"}
+"cr.autoGo":"Transkriptoni automatikisht videon time",
+"ob.userTaken":"Ky emër përdoruesi është marrë tashmë. Ju lutemi zgjidhni një tjetër.",
+"ob.userBad":"Emri juaj i përdoruesit duhet të ketë 3 deri në 24 karaktere, duke përdorur shkronjat a deri në z, numrat, pikën dhe shenjën _.",
+"st.meetBlur":"Mbuloni të huajin në fillim të çdo videotelefonate të rastësishme",
+"sv.cut":"Videoja është e gjatë: ruhen vetëm 2 minutat e para.",
+"sv.title":"Skedar i madh video",
+"sv.go":"Fillimi",
+"sv.text":"Po zvogëloj madhësinë e skedarit të videos në mënyrë që miqtë tuaj ta marrin atë. Mbajeni aplikacionin hapur: zgjat për aq kohë sa zgjat videoja.",
+"sv.fail":"Nuk mund ta zvogëloja madhësinë e skedarit të kësaj videoje"}

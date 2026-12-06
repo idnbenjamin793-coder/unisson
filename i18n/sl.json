@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -303,7 +303,6 @@
 "rp.send":"Pošlji poročilo",
 "rp.thanks":"Hvala, zabeleženo je.",
 "st.safety":"Varnost",
-"st.meetBlur":"Zameglite neznance na začetku klicev Meet",
 "st.meetBlurHint":"Slika ostane zamegljena, dokler ne tapnete »Prikaži«. V nasprotnem primeru je za dve sekundi zamegljen.",
 "st.blocked":"Blokirani računi",
 "st.noBlocked":"Brez blokiranih računov",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Poslušam vaš video ...",
 "cr.autoLoad":"Orodje za prepis se nalaga ... {pct}%",
 "cr.autoWork":"Zapisujem, kar govorite ...",
-"cr.autoGo":"Samodejno prepiši moj video"}
+"cr.autoGo":"Samodejno prepiši moj video",
+"ob.userTaken":"To uporabniško ime je že zasedeno. Prosim izberite drugega.",
+"ob.userBad":"Vaše uporabniško ime mora vsebovati od 3 do 24 znakov, in sicer črke od a do z, številke, piko in znak _.",
+"st.meetBlur":"Zamegli neznanca na začetku vsakega naključnega video klica",
+"sv.cut":"Video je dolg: ohranjeni sta le njegovi prvi 2 minuti.",
+"sv.title":"Velika video datoteka",
+"sv.go":"Začni",
+"sv.text":"Zmanjšujem velikost videoposnetka, da ga bodo lahko prejeli vaši prijatelji. Naj bo aplikacija odprta: traja toliko časa, kolikor traja video.",
+"sv.fail":"Nisem mogel zmanjšati velikosti datoteke tega videa"}

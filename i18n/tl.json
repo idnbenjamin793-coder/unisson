@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -303,7 +303,6 @@
 "rp.send":"Ipadala ang ulat",
 "rp.thanks":"Salamat, ito ay napansin.",
 "st.safety":"Kaligtasan",
-"st.meetBlur":"I-blur ang mga estranghero sa simula ng mga tawag sa Meet",
 "st.meetBlurHint":"Nananatiling blur ang larawan hanggang sa i-tap mo ang “Ipakita”. Kung hindi, ito ay malabo sa loob ng dalawang segundo.",
 "st.blocked":"Mga naka-block na account",
 "st.noBlocked":"Walang mga naka-block na account",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Nakikinig ako sa iyong video...",
 "cr.autoLoad":"Ang transcription tool ay naglo-load... {pct}%",
 "cr.autoWork":"Sinusulat ko ang sinasabi mo...",
-"cr.autoGo":"Awtomatikong i-transcribe ang aking video"}
+"cr.autoGo":"Awtomatikong i-transcribe ang aking video",
+"ob.userTaken":"Ang username na ito ay nakuha na. Mangyaring pumili ng isa pa.",
+"ob.userBad":"Ang iyong username ay dapat mayroong 3 hanggang 24 na character, gamit ang mga letrang a hanggang z, mga numero, tuldok at tanda _.",
+"st.meetBlur":"I-blur ang estranghero sa simula ng bawat random na video call",
+"sv.cut":"Mahaba ang video: ang unang 2 minuto lang nito ang pinananatili.",
+"sv.title":"Malaking video file",
+"sv.go":"Start",
+"sv.text":"Binabawasan ko ang laki ng file ng video para matanggap ito ng iyong mga kaibigan. Panatilihing bukas ang app: tumatagal ito hangga't tumatagal ang video.",
+"sv.fail":"Hindi ko bawasan ang laki ng file ng video na ito"}

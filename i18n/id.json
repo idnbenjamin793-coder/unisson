@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -303,7 +303,6 @@
 "rp.send":"Kirim laporannya",
 "rp.thanks":"Terima kasih, sudah dicatat.",
 "st.safety":"Keamanan",
-"st.meetBlur":"Memburamkan orang asing di awal panggilan Meet",
 "st.meetBlurHint":"Gambar tetap buram sampai Anda mengetuk “Tampilkan”. Jika tidak, gambar akan kabur selama dua detik.",
 "st.blocked":"Akun yang diblokir",
 "st.noBlocked":"Tidak ada akun yang diblokir",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Saya mendengarkan video Anda…",
 "cr.autoLoad":"Alat transkripsi sedang memuat… {pct}%",
 "cr.autoWork":"Saya menuliskan apa yang Anda katakan…",
-"cr.autoGo":"Transkripsikan video saya secara otomatis"}
+"cr.autoGo":"Transkripsikan video saya secara otomatis",
+"ob.userTaken":"Nama pengguna ini sudah dipakai. Silakan pilih yang lain.",
+"ob.userBad":"Nama pengguna Anda harus terdiri dari 3 hingga 24 karakter, menggunakan huruf a hingga z, angka, titik, dan tanda _.",
+"st.meetBlur":"Buramkan orang asing di awal setiap video call acak",
+"sv.cut":"Videonya panjang: hanya 2 menit pertama yang disimpan.",
+"sv.title":"File video besar",
+"sv.go":"Mulai",
+"sv.text":"Saya memperkecil ukuran file video agar teman Anda dapat menerimanya. Biarkan aplikasi tetap terbuka: ini akan memakan waktu selama video berlangsung.",
+"sv.fail":"Saya tidak dapat memperkecil ukuran file video ini"}

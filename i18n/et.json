@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -303,7 +303,6 @@
 "rp.send":"Saatke aruanne",
 "rp.thanks":"Aitäh, see on ära märgitud.",
 "st.safety":"Ohutus",
-"st.meetBlur":"Hägusta võõraid Meeti kõnede alguses",
 "st.meetBlurHint":"Pilt jääb häguseks, kuni puudutate nuppu \"Näita\". Vastasel juhul on see kaheks sekundiks hägune.",
 "st.blocked":"Blokeeritud kontod",
 "st.noBlocked":"Blokeeritud kontosid pole",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Ma kuulan teie videot…",
 "cr.autoLoad":"Transkriptsioonitööriista laaditakse… {pct}%",
 "cr.autoWork":"Kirjutan üles, mida sa räägid...",
-"cr.autoGo":"Automaatne minu video transkribeerimine"}
+"cr.autoGo":"Automaatne minu video transkribeerimine",
+"ob.userTaken":"See kasutajanimi on juba hõivatud. Valige mõni muu.",
+"ob.userBad":"Teie kasutajanimi peab koosnema 3–24 tähemärgist, kasutades tähti a–z, numbreid, punkti ja märki _.",
+"st.meetBlur":"Hägusta võõrast iga juhusliku videokõne alguses",
+"sv.cut":"Video on pikk: salvestatakse ainult selle esimesed 2 minutit.",
+"sv.title":"Suur videofail",
+"sv.go":"Start",
+"sv.text":"Ma vähendan video faili suurust, et teie sõbrad saaksid seda vastu võtta. Hoidke rakendus avatud: selleks kulub nii kaua, kuni video kestab.",
+"sv.fail":"Ma ei saanud selle video faili suurust vähendada"}

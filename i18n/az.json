@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -303,7 +303,6 @@
 "rp.send":"Hesabatı göndərin",
 "rp.thanks":"Sağ olun, qeyd olundu.",
 "st.safety":"Təhlükəsizlik",
-"st.meetBlur":"Meet zənglərinin əvvəlində tanımadığınız şəxsləri tutqunlaşdırın",
 "st.meetBlurHint":"“Göstər” düyməsinə toxunana qədər şəkil bulanıq qalır. Əks halda, iki saniyə ərzində bulanıq olur.",
 "st.blocked":"Bloklanmış hesablar",
 "st.noBlocked":"Bloklanmış hesab yoxdur",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Videonuzu dinləyirəm...",
 "cr.autoLoad":"Transkripsiya aləti yüklənir... {pct}%",
 "cr.autoWork":"Mən sizin dediyinizi yazıram...",
-"cr.autoGo":"Videomu avtomatik transkripsiya edin"}
+"cr.autoGo":"Videomu avtomatik transkripsiya edin",
+"ob.userTaken":"Bu istifadəçi adı artıq götürülüb. Zəhmət olmasa başqa birini seçin.",
+"ob.userBad":"İstifadəçi adınız a-z hərflərindən, rəqəmlərdən, nöqtədən və _ işarəsindən istifadə etməklə 3-24 simvoldan ibarət olmalıdır.",
+"st.meetBlur":"Hər təsadüfi video zənginin əvvəlində yad adamı bulandırın",
+"sv.cut":"Video uzundur: onun yalnız ilk 2 dəqiqəsi saxlanılır.",
+"sv.title":"Böyük video fayl",
+"sv.go":"Başlat",
+"sv.text":"Videonun fayl ölçüsünü kiçilirəm ki, dostlarınız onu qəbul etsin. Tətbiqi açıq saxlayın: video davam etdikcə bu, vaxt aparır.",
+"sv.fail":"Bu videonun fayl ölçüsünü kiçildə bilmədim"}

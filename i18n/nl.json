@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -303,7 +303,6 @@
 "rp.send":"Verstuur het rapport",
 "rp.thanks":"Bedankt, het is genoteerd.",
 "st.safety":"Veiligheid",
-"st.meetBlur":"Onbekenden vervagen aan het begin van Meet-gesprekken",
 "st.meetBlurHint":"Het beeld blijft wazig totdat u op ‘Weergeven’ tikt. Anders is het beeld gedurende twee seconden wazig.",
 "st.blocked":"Geblokkeerde accounts",
 "st.noBlocked":"Geen geblokkeerde accounts",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Ik luister naar je video…",
 "cr.autoLoad":"De transcriptietool wordt geladen... {pct}%",
 "cr.autoWork":"Ik schrijf op wat je zegt...",
-"cr.autoGo":"Mijn video automatisch transcriberen"}
+"cr.autoGo":"Mijn video automatisch transcriberen",
+"ob.userTaken":"Deze gebruikersnaam is al in gebruik. Kies een andere.",
+"ob.userBad":"Uw gebruikersnaam moet 3 tot 24 tekens bevatten, met de letters a tot z, cijfers, de punt en het teken _.",
+"st.meetBlur":"Vervaag de vreemdeling aan het begin van elk willekeurig videogesprek",
+"sv.cut":"De video is lang: alleen de eerste 2 minuten worden bewaard.",
+"sv.title":"Groot videobestand",
+"sv.go":"Start",
+"sv.text":"Ik verklein de bestandsgrootte van de video zodat je vrienden deze kunnen ontvangen. Houd de app open: het duurt zo lang als de video duurt.",
+"sv.fail":"Ik kon de bestandsgrootte van deze video niet verkleinen"}

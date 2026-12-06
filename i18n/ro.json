@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -303,7 +303,6 @@
 "rp.send":"Trimite raportul",
 "rp.thanks":"Multumesc, s-a notat.",
 "st.safety":"Siguranță",
-"st.meetBlur":"Încețoșează străinii la începutul apelurilor Meet",
 "st.meetBlurHint":"Imaginea rămâne neclară până când atingeți „Afișați”. În caz contrar, este neclar timp de două secunde.",
 "st.blocked":"Conturi blocate",
 "st.noBlocked":"Fără conturi blocate",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Îți ascult videoclipul...",
 "cr.autoLoad":"Instrumentul de transcriere se încarcă... {pct}%",
 "cr.autoWork":"Scriu ceea ce spui...",
-"cr.autoGo":"Transcrie automat videoclipul meu"}
+"cr.autoGo":"Transcrie automat videoclipul meu",
+"ob.userTaken":"Acest nume de utilizator este deja luat. Vă rugăm să alegeți altul.",
+"ob.userBad":"Numele dvs. de utilizator trebuie să aibă între 3 și 24 de caractere, folosind literele de la a la z, numerele, punctul și semnul _.",
+"st.meetBlur":"Estompați străinul la începutul fiecărui apel video aleatoriu",
+"sv.cut":"Videoclipul este lung: sunt păstrate doar primele 2 minute.",
+"sv.title":"Fișier video mare",
+"sv.go":"Start",
+"sv.text":"Reduc dimensiunea fișierului videoclipului, astfel încât prietenii tăi să-l poată primi. Păstrați aplicația deschisă: durează cât durează videoclipul.",
+"sv.fail":"Nu am putut reduce dimensiunea fișierului acestui videoclip"}

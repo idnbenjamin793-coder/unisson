@@ -1,4 +1,4 @@
-{"_v":"20261206T1727-381",
+{"_v":"20261206T1944-388",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -303,7 +303,6 @@
 "rp.send":"Nosūtiet ziņojumu",
 "rp.thanks":"Paldies, tas ir atzīmēts.",
 "st.safety":"Drošība",
-"st.meetBlur":"Aizmiglojiet svešiniekus Meet zvanu sākumā",
 "st.meetBlurHint":"Attēls paliek izplūdis, līdz pieskaraties “Rādīt”. Pretējā gadījumā tas ir izplūdis divas sekundes.",
 "st.blocked":"Bloķētie konti",
 "st.noBlocked":"Nav bloķētu kontu",
@@ -379,4 +378,12 @@
 "cr.autoRead":"Es klausos jūsu video…",
 "cr.autoLoad":"Notiek transkripcijas rīka ielāde… {pct}%",
 "cr.autoWork":"Es pierakstu, ko jūs sakāt…",
-"cr.autoGo":"Automātiski atšifrēt manu videoklipu"}
+"cr.autoGo":"Automātiski atšifrēt manu videoklipu",
+"ob.userTaken":"Šis lietotājvārds jau ir aizņemts. Lūdzu, izvēlieties citu.",
+"ob.userBad":"Jūsu lietotājvārdam ir jābūt no 3 līdz 24 rakstzīmēm, izmantojot burtus a līdz z, ciparus, punktu un zīmi _.",
+"st.meetBlur":"Katra nejauša videozvana sākumā aizmiglojiet svešinieku",
+"sv.cut":"Videoklips ir garš: tiek saglabātas tikai tā pirmās 2 minūtes.",
+"sv.title":"Liels video fails",
+"sv.go":"Sākt",
+"sv.text":"Es samazinu videoklipa faila lielumu, lai jūsu draugi varētu to saņemt. Turiet lietotni atvērtu: tas aizņem tik ilgi, cik ilgst videoklips.",
+"sv.fail":"Es nevarēju samazināt šī videoklipa faila lielumu"}
