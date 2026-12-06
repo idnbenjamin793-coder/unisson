@@ -35,7 +35,9 @@ function inject(langs) {
       const a = await count(); await new Promise(r => setTimeout(r, 1200)); const b = await count();
       return [...b].filter(([pc, n]) => n > (a.get(pc) || 0)).length;
     };
-    class FakeSR { start() { window.__srStarts = (window.__srStarts || 0) + 1; window.__sr = this; setTimeout(() => this.onstart && this.onstart(), 5); }
+    // __srQuick = n : les n prochains démarrages s'arrêtent tout de suite (téléphone qui coupe au moindre silence)
+    class FakeSR { start() { window.__srStarts = (window.__srStarts || 0) + 1; window.__sr = this; setTimeout(() => this.onstart && this.onstart(), 5);
+        if (window.__srQuick > 0) { window.__srQuick--; setTimeout(() => this.onend && this.onend(), 25); } }
       stop() { setTimeout(() => this.onend && this.onend(), 15); } abort() { this.stop(); } }
     window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
     // Comme un vrai navigateur (mode continu) : chaque nouvelle phrase a son propre numéro de résultat,
@@ -419,10 +421,15 @@ async function onboard(page, name, langCode, query) {
     await B.$eval('.row.blk [data-act=unblock]', e => e.click()); await sleep(300);
     ok((await B.$$('.row.blk')).length === 0, 'débloquer depuis les Réglages');
     const vc = 'vc' + Math.random().toString(36).slice(2, 8);
-    await A.goto(URL0 + '#vc/' + vc); await click(A, '[data-act=callgo]');
-    await A.waitForSelector('.call.ph-wait');
+    await A.goto(URL0 + '#vc/' + vc);
+    const srA = await A.evaluate(() => window.__srStarts || 0);
+    await click(A, '[data-act=callgo]');
+    await A.waitForSelector('.call.ph-wait'); await sleep(2500);
+    ok(await A.evaluate(() => window.__srStarts || 0) === srA, 'en attendant seul, le micro n’écoute pas encore (certains téléphones le coupent à chaque silence)');
     await B.goto(URL0 + '#vc/' + vc); await click(B, '[data-act=callgo]');
     await callLive(A); await callLive(B);
+    await A.waitForFunction(n => (window.__srStarts || 0) > n, { timeout: 5000 }, srA).catch(() => {});
+    ok(await A.evaluate(() => window.__srStarts || 0) > srA, 'dès que l’autre arrive, il écoute');
     ok(await videoOk(A) && await videoOk(B), 'appel privé : les deux se voient');
     ok(await A.evaluate(() => window.__audioIn()) === 1 && await B.evaluate(() => window.__audioIn()) === 1, 'et chacun reçoit le son de l’autre');
     // une troisième personne arrive par le même lien : tout le monde se voit et s'entend
@@ -459,6 +466,16 @@ async function onboard(page, name, langCode, query) {
     await A.waitForSelector('.tiles.n1', { timeout: 15000 }).catch(() => {});
     ok(!!await A.$('.tiles.n1') && !!await B.$('.tiles.n1'), 'quand Lucía raccroche, les deux autres restent en appel');
     await G.close();
+    // le micro de Benjamin se coupe 9 fois de suite (silence, téléphone capricieux) : l'écoute ne lâche pas
+    await A.evaluate(() => { window.__srQuick = 9; window.__sr.stop(); });
+    await A.waitForFunction(() => window.__srQuick === 0, { timeout: 20000 }).catch(() => {});
+    await sleep(3000);
+    for (const P of [A, B]) await P.evaluate(() => { window.__spoken = []; });
+    await A.evaluate(() => window.__speak('Le micro est revenu tout seul'));
+    await B.waitForFunction(() => window.__spoken.length > 0, { timeout: 15000 }).catch(() => {});
+    const back = await B.evaluate(() => window.__spoken[0]?.text || '');
+    ok(/micro|mic/i.test(back) && !await A.$('.cerr'), 'après une série de coupures du micro, l’écoute reprend toute seule : « ' + back + ' »');
+    ok(await A.evaluate(() => document.querySelector('#local video')?.srcObject?.getAudioTracks().length === 1), 'et l’autre entend toujours sa vraie voix (le micro reste à l’appel)');
     await click(A, '[data-act=ccam]');
     await B.waitForFunction(() => !document.querySelector('.tile .nocam')?.hidden, { timeout: 8000 }).catch(() => {});
     ok(/Camera off/i.test(await B.$eval('.tile .nocam', e => e.hidden ? '' : e.textContent).catch(() => '')), 'caméra coupée : l’autre le voit');

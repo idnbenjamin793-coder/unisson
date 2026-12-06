@@ -71,6 +71,14 @@ export class Peer {
     const s = this.senders[kind];
     if (s) await s.replaceTrack(track).catch(() => {});
   }
+  // Rien ne passe encore : un message s'est sans doute perdu en route. Offre restée sans réponse → on la renvoie ;
+  // sinon (côté qui mène) → on relance la recherche d'un chemin réseau, ce qui refait une offre toute neuve.
+  kick() {
+    const pc = this.pc;
+    if (this.closed) return;
+    if (pc.signalingState === 'have-local-offer' && pc.localDescription) this.send({ sdp: { type: 'offer', sdp: pc.localDescription.sdp } });
+    else if (pc.signalingState === 'stable' && !this.polite) { try { pc.restartIce(); } catch { /* ancien navigateur */ } }
+  }
   // débit maximum de mon image vers cette personne (kbit/s ; 0 = libre) : à plusieurs, on l'allège
   async cap(kbps) {
     const s = this.senders.video; if (!s?.getParameters) return;

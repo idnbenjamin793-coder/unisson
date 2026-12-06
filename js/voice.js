@@ -421,9 +421,11 @@ export class Listener {
   // commitMs : si le texte provisoire ne bouge plus pendant ce temps, on l'envoie sans attendre que le
   // navigateur décide que la phrase est finie (il attend souvent 1 à 2 s de silence).
   // steadyMs : plus tôt encore, on prévient (onSteady) pour que les autres préparent la traduction.
-  constructor({ lang, onPartial, onFinal, onSteady, onState, onError, commitMs = 750, steadyMs = 350 } = {}) {
+  // persist : ne jamais abandonner (appel, salon) : sur certains téléphones, un simple silence coupe la
+  // reconnaissance au bout d'une seconde ; on espace alors les essais au lieu de s'arrêter pour de bon.
+  constructor({ lang, onPartial, onFinal, onSteady, onState, onError, commitMs = 750, steadyMs = 350, persist = false } = {}) {
     const nop = () => {};
-    Object.assign(this, { lang, commitMs, steadyMs, onPartial: onPartial || nop, onFinal: onFinal || nop, onSteady: onSteady || nop, onState: onState || nop, onError: onError || nop });
+    Object.assign(this, { lang, commitMs, steadyMs, persist, onPartial: onPartial || nop, onFinal: onFinal || nop, onSteady: onSteady || nop, onState: onState || nop, onError: onError || nop });
     this.want = false; this.paused = false; this.rec = null; this.fails = 0; this.last = { text: '', at: 0 }; this.shown = '';
   }
   get state() { return !this.want ? 'off' : this.paused ? 'paused' : 'listening'; }
@@ -462,8 +464,9 @@ export class Listener {
       this.rec = null; this._clear();
       if (this.want && !this.paused) {
         this.fails = Date.now() - this.started < 1200 ? this.fails + 1 : 0;
-        if (this.fails > 6) { this.want = false; this.onError('restart'); this.onState(this.state); return; }
-        setTimeout(() => this._go(), this.fails ? 500 : 80);
+        if (this.fails > 6 && !this.persist) { this.want = false; this.onError('restart'); this.onState(this.state); return; }
+        if (this.fails === 7) this.onError('restart'); // une fois par série : l'appli décide quoi en dire
+        setTimeout(() => this._go(), this.fails > 6 ? Math.min(4000, 400 * (this.fails - 5)) : this.fails ? 500 : 80);
       } else this.onState(this.state);
     };
     this.rec = r; this.started = Date.now();

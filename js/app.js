@@ -1061,13 +1061,17 @@ function enterRoom(kind, id) {
   if (canListen) {
     R.listener = new Listener({
       lang: S.me.lang,
-      onPartial: txt => { if (!R) return; R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
+      onPartial: txt => { if (!R) return; if (txt) heardR(); R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
       // phrase posée : les autres commencent déjà à la traduire
       onSteady: txt => { if (R) sendPart(txt, true); },
-      onFinal: txt => { if (!R) return; R.myPart = ''; R.myPartAt = 0; capsUI(); sendPart(''); if (!isEcho(txt)) sayMine(txt, false); },
+      onFinal: txt => { if (!R) return; heardR(); R.myPart = ''; R.myPartAt = 0; capsUI(); sendPart(''); if (!isEcho(txt)) sayMine(txt, false); },
       onState: () => micUI(),
+      persist: true,
       onError: code => {
         if (!R) return;
+        // le micro se coupe sans cesse (silence sur certains téléphones) : il continue d'essayer ; on ne prévient
+        // que s'il n'a encore jamais rien entendu
+        if (code === 'restart') { if (!R.heard && !R.err) { R.err = t('rm.stuck'); drawRoom(); } return; }
         const msg = { 'not-allowed': 'rm.micDenied', 'service-not-allowed': 'rm.micDenied', network: 'rm.netErr', 'language-not-supported': 'rm.langErr', 'audio-capture': 'rm.micErr', restart: 'rm.stuck' }[code];
         if (msg) { R.err = t(msg); if (code !== 'network') { R.micOn = false; R.kbd = true; } drawRoom(); }
       },
@@ -1089,6 +1093,11 @@ function enterRoom(kind, id) {
   R.offNet = bus.onState(() => netUI());
   R.stopSweep = () => clearInterval(sweep);
   drawRoom();
+}
+function heardR() {
+  if (R.heard) return;
+  R.heard = true;
+  if (R.err === t('rm.stuck')) { R.err = ''; drawRoom(); }
 }
 function leaveRoom() {
   if (!R) return;
@@ -1436,6 +1445,7 @@ function callEvent(c, k, p, m, x) {
     if (c.phase !== 'live') { c.phase = 'live'; c.veil = c.mode === 'meet' && !c.demo; c.autoUnveil = c.veil && !S.set.meetBlur; }
     else if (firstName(p) === '…') mm.hi = true; else toast(t('call.joined', { name: firstName(p) }));
     startPeer(c, mm);
+    syncListen(c);
     drawCall();
     return;
   }
@@ -1489,6 +1499,9 @@ function startPeer(c, mm) {
     },
   });
   if (!c.cam || !c.mic || c.trVoice) c.room.send({ t: 'rtc', to: id, cam: c.cam, mic: c.mic, tts: c.trVoice || undefined });
+  // toujours rien au bout de 8 s, puis 13 s (un message de mise en relation perdu par les relais) : on relance
+  const kick = n => { mm.retryT = setTimeout(() => { if (!here() || mm.connected) return; mm.peer?.kick(); if (n) kick(n - 1); }, n ? 8000 : 5000); };
+  kick(1);
   // pas d'image au bout de 16 s : réseau trop fermé ; la conversation traduite continue quand même
   mm.rtcT = setTimeout(() => { if (here() && !mm.connected) { mm.rtcFail = true; netCallUI(); remoteUI(); } }, 16000);
 }
@@ -1497,13 +1510,13 @@ function capVideo(c) {
   const n = c.ms.size, kb = n >= 4 ? 250 : n === 3 ? 350 : n === 2 ? 550 : 0;
   for (const mm of c.ms.values()) if (mm.connected) mm.peer?.cap(kb);
 }
-function closePeer(mm) { mm.peer?.close(); mm.peer = null; mm.remote = null; mm.connected = false; clearTimeout(mm.rtcT); clearTimeout(mm.dropT); }
+function closePeer(mm) { mm.peer?.close(); mm.peer = null; mm.remote = null; mm.connected = false; clearTimeout(mm.rtcT); clearTimeout(mm.dropT); clearTimeout(mm.retryT); }
 function closePeers(c) { for (const mm of c.ms.values()) closePeer(mm); c.ms.clear(); }
 function memberLeft(c, mm, quiet = false) {
   const name = firstName(mm.p);
   if (c.mode === 'meet') { toast(t('mt.left', { name })); return meetNext(false); }
   closePeer(mm); c.ms.delete(mm.p.id);
-  if (!c.ms.size) c.phase = 'wait';
+  if (!c.ms.size) { c.phase = 'wait'; syncListen(c); }
   if (!quiet) toast(t('rm.left', { name }));
   capVideo(c);
   drawCall();
@@ -1515,6 +1528,7 @@ function callListen(c) {
     onPartial: txt => {
       if (CALL !== c || c.listener !== L) return;
       const now = Date.now();
+      if (txt && c.srErr) { c.srErr = ''; $('.cerr')?.remove(); } // elle marche à nouveau
       if (txt) { c.srAt = now; if (!c.uttFrom) { c.uttFrom = now; c.uttTicks = c.uttLoud = 0; } } else c.uttFrom = 0;
       c.myPart = txt; c.myPartAt = txt ? now : 0; subsUI();
       if (!overTalk(c)) callPart(c, txt);
@@ -1528,15 +1542,31 @@ function callListen(c) {
       subsUI();
     },
     onState: st => { if (st === 'listening') c.srSince = Date.now(); },
+    persist: true,
     onError: code => {
       if (CALL !== c || c.listener !== L) return;
-      // le micro est pris par l'appel (ou s'arrête sans cesse) : on le rend à la reconnaissance vocale
-      if ((code === 'audio-capture' || code === 'restart') && !c.trVoice && c.local?.getAudioTracks().length) return voiceByText(c);
+      const shared = !c.trVoice && c.local?.getAudioTracks().length;
+      // Elle s'arrête sans cesse. Si elle a déjà marché pendant cet appel, ce n'est qu'un silence : elle continue
+      // d'essayer. Sinon, le micro est sans doute pris par l'appel : on le rend à la reconnaissance vocale.
+      if (code === 'restart') {
+        if (c.srAt) return;
+        if (shared) return voiceByText(c);
+        if (!c.srErr) { c.srErr = t('call.srFail'); c.text = true; drawCall(); }
+        return;
+      }
+      if (code === 'audio-capture' && shared) return voiceByText(c);
       const k = { 'not-allowed': 'rm.micDenied', 'service-not-allowed': 'rm.micDenied', 'audio-capture': 'call.srFail', restart: 'call.srFail', network: 'rm.netErr', 'language-not-supported': 'rm.langErr' }[code];
       if (k) { c.srErr = t(k); c.text = true; drawCall(); }
     },
   });
-  if (c.mic) L.start();
+  syncListen(c);
+}
+// Le micro n'écoute que quand quelqu'un d'autre est dans l'appel (comme dans la Rencontre) : en attendant seul,
+// certains téléphones coupent la reconnaissance à chaque silence.
+function syncListen(c) {
+  const L = c.listener; if (!L) return;
+  if (c.mic && c.ms.size > 0) { if (L.state === 'off') L.start(); }
+  else if (L.state !== 'off') { L.stop(); c.myPart = ''; c.uttFrom = 0; }
 }
 // Sans écouteurs, mon micro entend aussi la voix des autres qui sort du haut-parleur, et la reconnaissance
 // vocale l'écrirait comme si je l'avais dite. Une phrase qui commence en même temps que celle d'un autre et
@@ -2081,7 +2111,7 @@ const ACT = {
     const c = CALL; if (!c || (c.noMic && !canListen)) return;
     c.mic = !c.mic;
     c.local?.getAudioTracks().forEach(tr => { tr.enabled = c.mic; });
-    if (c.mic) c.listener?.start(); else { c.listener?.stop(); c.myPart = ''; callPart(c, ''); }
+    syncListen(c); if (!c.mic) callPart(c, '');
     sendCallState(c); barUI(); subsUI();
   },
   ccam: () => {
