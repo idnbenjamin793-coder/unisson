@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Suara dengan nada sedang",
 "vx.p.high":"Suara bernada tinggi",
 "vx.p.vhigh":"Suaranya sangat tinggi",
-"vx.go":"Mulai"}
+"vx.go":"Mulai",
+"cr.saidT":"Apa yang Anda katakan di video",
+"cr.saidX":"Teman Anda akan mendengarnya diterjemahkan ke dalam bahasa mereka, dengan suara yang mirip dengan Anda. Ucapkan lagi saat video diputar (tanpa suara), atau tulis.",
+"cr.saidRec":"Ucapkan selama video",
+"cr.saidRedo":"Ucapkan lagi",
+"cr.saidWrite":"Tulislah",
+"cr.saidWX":"Satu kalimat per baris, sesuai urutan pengucapannya.",
+"cr.saidNone":"Saya tidak mendengar apa pun. Bicaralah dekat mikrofon, atau tulislah.",
+"ms.newFrom":"Pesan baru dari {name}",
+"ms.notYet":"{name} belum memiliki versi terbaru Multichat: pesan Anda belum dapat menjangkau mereka.",
+"ms.pending":"Menunggu jaringan…",
+"ms.private":"Pesan terenkripsi: hanya Anda berdua yang dapat membacanya. Masing-masing dari Anda menulis dalam bahasa Anda sendiri dan membaca dalam bahasa Anda sendiri."}

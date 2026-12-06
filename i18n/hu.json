@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Közepes hangmagasságú hang",
 "vx.p.high":"Magas hang",
 "vx.p.vhigh":"Nagyon magas hang",
-"vx.go":"Indítás"}
+"vx.go":"Indítás",
+"cr.saidT":"Amit a videóban mondasz",
+"cr.saidX":"Barátai az ő nyelvükre lefordítva hallják, olyan hangon, mint te. Mondja el újra a videó lejátszása közben (hang nélkül), vagy írja be.",
+"cr.saidRec":"Mondja ki a videó közben",
+"cr.saidRedo":"Mondja el újra",
+"cr.saidWrite":"Írd le",
+"cr.saidWX":"Soronként egy mondat, a kimondás sorrendjében.",
+"cr.saidNone":"Nem hallottam semmit. Beszéljen közel a mikrofonhoz, vagy írjon.",
+"ms.newFrom":"Új üzenet tőle: {name}",
+"ms.notYet":"A(z) {name} még nem rendelkezik a(z) Multichat legújabb verziójával: üzenetei még nem érik el őket.",
+"ms.pending":"Várakozás a hálózatra…",
+"ms.private":"Titkosított üzenetek: csak ketten olvashatják őket. Mindannyian a saját nyelvükön írnak és a saját nyelvükön olvasnak."}

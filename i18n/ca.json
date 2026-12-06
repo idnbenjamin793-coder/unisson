@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Veu de to mitjà",
 "vx.p.high":"Veu aguda",
 "vx.p.vhigh":"Veu molt aguda",
-"vx.go":"Inici"}
+"vx.go":"Inici",
+"cr.saidT":"El que dius al vídeo",
+"cr.saidX":"Els teus amics ho sentiran traduït al seu idioma, amb una veu que et soni. Torna-ho a dir mentre es reprodueix el vídeo (sense so) o escriviu-lo.",
+"cr.saidRec":"Digues-ho durant el vídeo",
+"cr.saidRedo":"Torna-ho a dir",
+"cr.saidWrite":"Escriu-ho",
+"cr.saidWX":"Una frase per línia, en l'ordre en què les dius.",
+"cr.saidNone":"No vaig sentir res. Parla a prop del micròfon o escriu-lo.",
+"ms.newFrom":"Missatge nou de {name}",
+"ms.notYet":"{name} encara no té la darrera versió de Multichat: els vostres missatges encara no hi poden arribar.",
+"ms.pending":"Esperant la xarxa...",
+"ms.private":"Missatges xifrats: només podeu llegir-los vosaltres dos. Cadascú de vosaltres escriu en la seva llengua i llegeix en la seva."}

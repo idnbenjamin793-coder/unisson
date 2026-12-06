@@ -147,12 +147,14 @@ export const cloudShift = vf => (vf ? r2(clamp(vf.f0 / 200, 0.84, 1.06)) : 1);
 // Le calcul, image par image (toutes les 25 ms) : séparé du micro pour pouvoir le tester sans navigateur.
 export const DT = 0.025;
 export class VoiceStats {
-  constructor() { this.env = []; this.f0s = []; this.n = 0; this.loud = 0; this.cut = false; }
+  constructor() { this.env = []; this.f0s = []; this.n = 0; this.loud = 0; this.cut = false; this.peak = 0; this.frames = 0; }
   // buf : les ~40 dernières ms de son ; ok : faux quand ce n'est pas moi qui parle
   frame(buf, rate, ok = true) {
     const step = Math.min(buf.length, Math.max(64, Math.round(rate * DT)));
     let s = 0; for (let i = buf.length - step; i < buf.length; i++) s += buf[i] * buf[i];
     const rms = Math.sqrt(s / step);
+    this.peak = Math.max(this.peak, rms);  // le plus fort entendu (0 : le micro ne donne que du silence)
+    this.frames++;
     if (!ok) { if (!this.cut) { this.env.push(NaN); this.cut = true; } return rms; }
     this.cut = false; this.env.push(rms); this.n++;
     if (rms > 0.015) this.loud++;
@@ -198,6 +200,9 @@ export function voiceMeter(stream, { ac, gate = () => true, onLevel } = {}) {
   return {
     read: () => st.read(),
     get voiced() { return st.voiced; },
+    get peak() { return st.peak; },
+    get frames() { return st.frames; },
+    get live() { return ac.state === 'running'; },  // un son mesuré pour de vrai (pas en pause)
     stop() {
       clearInterval(iv);
       try { src.disconnect(); } catch { /* rien */ }

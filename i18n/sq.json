@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Zëri i lartësisë mesatare",
 "vx.p.high":"Zëri i lartë",
 "vx.p.vhigh":"Zëri shumë i lartë",
-"vx.go":"Fillimi"}
+"vx.go":"Fillimi",
+"cr.saidT":"Çfarë thua në video",
+"cr.saidX":"Miqtë tuaj do ta dëgjojnë të përkthyer në gjuhën e tyre, me një zë që tingëllon si ju. Thuaj përsëri gjatë riprodhimit të videos (pa zë), ose shkruaje.",
+"cr.saidRec":"Thuaj atë gjatë videos",
+"cr.saidRedo":"Thuaj përsëri",
+"cr.saidWrite":"Shkruajeni",
+"cr.saidWX":"Një fjali për rresht, sipas renditjes që i thoni.",
+"cr.saidNone":"Unë nuk dëgjova asgjë. Flisni afër mikrofonit ose shkruani.",
+"ms.newFrom":"Mesazh i ri nga {name}",
+"ms.notYet":"{name} nuk ka ende versionin më të fundit të Multichat: mesazhet tuaja nuk mund t'i arrijnë ende ato.",
+"ms.pending":"Në pritje të rrjetit…",
+"ms.private":"Mesazhe të koduara: vetëm ju të dy mund t'i lexoni. Secili nga ju shkruan në gjuhën tuaj dhe lexon në gjuhën tuaj."}

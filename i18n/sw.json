@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Sauti ya sauti ya kati",
 "vx.p.high":"Sauti ya juu",
 "vx.p.vhigh":"Sauti ya juu sana",
-"vx.go":"Anza"}
+"vx.go":"Anza",
+"cr.saidT":"Unachosema kwenye video",
+"cr.saidX":"Marafiki zako wataisikia ikitafsiriwa katika lugha yao, kwa sauti inayosikika kama wewe. Iseme tena wakati video inacheza (bila sauti), au iandike.",
+"cr.saidRec":"Iseme wakati wa video",
+"cr.saidRedo":"Sema tena",
+"cr.saidWrite":"Andika",
+"cr.saidWX":"Sentensi moja kwa kila mstari, kwa mpangilio unaosema.",
+"cr.saidNone":"Sikusikia chochote. Zungumza karibu na maikrofoni, au uandike.",
+"ms.newFrom":"Ujumbe mpya kutoka kwa {name}",
+"ms.notYet":"{name} hana toleo jipya zaidi la Multichat bado: jumbe zako haziwezi kuwafikia bado.",
+"ms.pending":"Inasubiri mtandao…",
+"ms.private":"Ujumbe uliosimbwa kwa njia fiche: ni nyinyi wawili pekee mnaoweza kuusoma. Kila mmoja wenu anaandika kwa lugha yake na anasoma kwa lugha yake."}

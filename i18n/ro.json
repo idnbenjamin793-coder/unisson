@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Voce de ton mediu",
 "vx.p.high":"Voce ascuțită",
 "vx.p.vhigh":"Voce foarte ascuțită",
-"vx.go":"Start"}
+"vx.go":"Start",
+"cr.saidT":"Ce spui tu in video",
+"cr.saidX":"Prietenii tăi îl vor auzi tradus în limba lor, cu o voce care sună ca tine. Spuneți-l din nou în timp ce videoclipul este redat (fără sunet) sau scrieți-l.",
+"cr.saidRec":"Spuneți-l în timpul videoclipului",
+"cr.saidRedo":"Spune-o din nou",
+"cr.saidWrite":"Scrieți-l",
+"cr.saidWX":"O propoziție pe rând, în ordinea în care le rostești.",
+"cr.saidNone":"Nu am auzit nimic. Vorbește aproape de microfon sau scrie-l.",
+"ms.newFrom":"Mesaj nou de la {name}",
+"ms.notYet":"{name} nu are încă cea mai recentă versiune a Multichat: mesajele dvs. nu le ajung încă.",
+"ms.pending":"Se așteaptă rețeaua...",
+"ms.private":"Mesaje criptate: doar voi doi le puteți citi. Fiecare dintre voi scrie în limba ta și citește în propria ta."}

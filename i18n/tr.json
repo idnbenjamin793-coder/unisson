@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Orta perdenin sesi",
 "vx.p.high":"Yüksek ses",
 "vx.p.vhigh":"Çok yüksek ses",
-"vx.go":"Başlat"}
+"vx.go":"Başlat",
+"cr.saidT":"Videoda ne diyorsun",
+"cr.saidX":"Arkadaşlarınız bunun size benzeyen bir sesle kendi dillerine çevrildiğini duyacaklar. Video oynatılırken (sessiz) tekrar söyleyin veya yazın.",
+"cr.saidRec":"Video sırasında söyleyin",
+"cr.saidRedo":"Tekrar söyleyin",
+"cr.saidWrite":"Yaz",
+"cr.saidWX":"Söylediğiniz sırayla her satıra bir cümle.",
+"cr.saidNone":"Hiçbir şey duymadım. Mikrofona yakın konuşun veya yazın.",
+"ms.newFrom":"{name}'dan yeni mesaj",
+"ms.notYet":"{name} henüz Multichat'ın en son sürümüne sahip değil: mesajlarınız henüz onlara ulaşamıyor.",
+"ms.pending":"Şebeke bekleniyor…",
+"ms.private":"Şifreli mesajlar: bunları yalnızca ikiniz okuyabilirsiniz. Her biriniz kendi dilinizde yazıyor ve kendi dilinizde okuyorsunuz."}

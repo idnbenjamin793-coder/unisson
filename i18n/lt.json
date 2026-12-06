@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Vidutinio aukščio balsas",
 "vx.p.high":"Aukštas balsas",
 "vx.p.vhigh":"Labai aukštas balsas",
-"vx.go":"Pradėti"}
+"vx.go":"Pradėti",
+"cr.saidT":"Ką sakote vaizdo įraše",
+"cr.saidX":"Jūsų draugai išgirs tai išversti į jų kalbą balsu, kuris skamba kaip jūs. Pasakykite tai dar kartą, kol vaizdo įrašas leidžiamas (be garso) arba parašykite.",
+"cr.saidRec":"Pasakykite tai vaizdo įrašo metu",
+"cr.saidRedo":"Pasakykite dar kartą",
+"cr.saidWrite":"Parašykite",
+"cr.saidWX":"Po vieną sakinį eilutėje tokia tvarka, kokia juos sakote.",
+"cr.saidNone":"Nieko negirdėjau. Kalbėkite arti mikrofono arba rašykite.",
+"ms.newFrom":"Naujas pranešimas nuo {name}",
+"ms.notYet":"{name} dar neturi naujausios Multichat versijos: jūsų pranešimai dar negali jų pasiekti.",
+"ms.pending":"Laukiama tinklo…",
+"ms.private":"Šifruoti pranešimai: juos galite skaityti tik jūs abu. Kiekvienas iš jūsų rašo savo kalba ir skaito savo."}

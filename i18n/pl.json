@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Głos o średniej tonacji",
 "vx.p.high":"Wysoki głos",
 "vx.p.vhigh":"Bardzo wysoki głos",
-"vx.go":"Start"}
+"vx.go":"Start",
+"cr.saidT":"Co mówisz w filmie",
+"cr.saidX":"Twoi znajomi usłyszą to przetłumaczone na ich język, a głos będzie brzmiał jak Ty. Powiedz to jeszcze raz podczas odtwarzania filmu (bez dźwięku) lub napisz.",
+"cr.saidRec":"Powiedz to podczas filmu",
+"cr.saidRedo":"Powiedz to jeszcze raz",
+"cr.saidWrite":"Napisz to",
+"cr.saidWX":"Jedno zdanie w każdym wierszu, w kolejności, w jakiej je wypowiadasz.",
+"cr.saidNone":"Nic nie słyszałem. Mów blisko mikrofonu lub pisz.",
+"ms.newFrom":"Nowa wiadomość od {name}",
+"ms.notYet":"{name} nie ma jeszcze najnowszej wersji Multichat: Twoje wiadomości jeszcze do nich nie docierają.",
+"ms.pending":"Oczekiwanie na sieć…",
+"ms.private":"Zaszyfrowane wiadomości: tylko wy dwoje możecie je przeczytać. Każdy z Was pisze w swoim języku i czyta w swoim."}

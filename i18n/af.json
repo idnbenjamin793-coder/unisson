@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Stem van medium toonhoogte",
 "vx.p.high":"Hoë stem",
 "vx.p.vhigh":"Baie hoë stem",
-"vx.go":"Begin"}
+"vx.go":"Begin",
+"cr.saidT":"Wat jy in die video sê",
+"cr.saidX":"Jou vriende sal dit in hul taal vertaal hoor, met 'n stem wat soos jy klink. Sê dit weer terwyl die video speel (sonder klank), of skryf dit.",
+"cr.saidRec":"Sê dit tydens die video",
+"cr.saidRedo":"Sê dit weer",
+"cr.saidWrite":"Skryf dit",
+"cr.saidWX":"Een sin per reël, in die volgorde waarin jy dit sê.",
+"cr.saidNone":"Ek het niks gehoor nie. Praat naby die mikrofoon, of skryf dit.",
+"ms.newFrom":"Nuwe boodskap van {name}",
+"ms.notYet":"{name} het nog nie die nuutste weergawe van Multichat nie: jou boodskappe kan hulle nog nie bereik nie.",
+"ms.pending":"Wag tans vir die netwerk …",
+"ms.private":"Geënkripteerde boodskappe: net julle twee kan dit lees. Elkeen van julle skryf in jou eie taal en lees in jou eie."}

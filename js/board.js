@@ -2,12 +2,14 @@
 // Pas de serveur à nous : tout passe par des relais MQTT publics, en messages « retenus » (le relais garde le
 // dernier message de chaque sujet et le redonne à chaque nouvel arrivant). Tout est chiffré (AES-GCM, clé tirée du
 // nom de l'espace partagé). Une photo ou une vidéo est coupée en morceaux de 48 Ko.
+// Chaque compte publie aussi sa fiche (nom, langue, clé publique) : on peut lui écrire en privé. Un message privé est
+// chiffré une seconde fois avec une clé que seuls les deux comptes peuvent calculer (ECDH P-256).
 // Un relais public peut tout oublier (redémarrage, ménage) : chaque appareil republie ce qui est à lui quand il ne
 // le retrouve plus. Il faudra un vrai serveur avant un lancement à grande échelle.
 import { cleanVf } from './timbre.js';
 import { seal, unseal, sealRaw, unsealRaw } from './net.js';
 
-const enc = new TextEncoder();
+const enc = new TextEncoder(), dec = new TextDecoder();
 const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -19,6 +21,7 @@ export const MAX_MEDIA = 8 * 1024 * 1024;
 export const chunksOf = size => Math.max(1, Math.ceil(size / CHUNK));
 const SYNC_MS = 6000;           // après la connexion à un relais, le temps qu'il redonne tout ce qu'il garde
 const GONE_DAYS = 14;           // une publication effacée est ré-effacée à chaque lancement pendant 14 jours
+export const DM_DAYS = 14;      // un message privé reste sur les relais 14 jours (le temps que l'autre le reçoive)
 
 export const boardName = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 60) || 'monde';
 export async function boardKeys(name) {
@@ -73,12 +76,67 @@ export function cleanComment(m, { validLang = () => true, reserved = () => false
   return { id: m.id, post: m.post, uid: m.uid, by: m.by, lang: m.lang, ts: m.ts, text, ...who(m) };
 }
 
+/* ---------- Fiches des comptes, messages privés ---------- */
+const PUBK = /^[A-Za-z0-9_-]{43}$/;
+const okPub = p => !!p && typeof p === 'object' && PUBK.test(p.x || '') && PUBK.test(p.y || '');
+export function cleanProfile(m, { validLang = () => true, reserved = () => false, now = Date.now() } = {}) {
+  if (!m || typeof m !== 'object' || m.v !== 1) return null;
+  if (!ID.test(m.uid ?? '') || !USER.test(m.by ?? '') || reserved(m.by)) return null;
+  if (!validLang(m.lang) || !okTs(m.ts, now) || !okPub(m.pub)) return null;
+  const o = { uid: m.uid, by: m.by, lang: m.lang, ts: m.ts, pub: { x: m.pub.x, y: m.pub.y }, ...who(m) };
+  const vf = cleanVf(m.vf); if (vf) o.vf = vf;
+  return o;
+}
+const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid']);
+const DMT = /^(image\/(jpeg|png|webp|gif)|video\/(webm|mp4|quicktime|x-matroska)|audio\/(webm|mp4|ogg|mpeg|aac|x-m4a|wav))(;[\w=.,\- ]{0,60})?$/;
+// le contenu d'un message privé (déjà déchiffré) : texte, sticker, message vocal, photo, vidéo
+export function cleanDmBody(b) {
+  if (!b || typeof b !== 'object') return null;
+  const kind = b.kind || 'text';
+  if (!DM_KINDS.has(kind)) return null;
+  const o = { kind }, text = str(b.text, 1000).trim();
+  if (text) o.text = text;
+  if (kind === 'text' && !text) return null;
+  if (kind === 'sticker') {
+    if (typeof b.sticker === 'string' && /^[\w-]{1,20}$/.test(b.sticker)) o.sticker = b.sticker;
+    else if (typeof b.emoji === 'string' && b.emoji.trim() && b.emoji.length <= 16) o.emoji = b.emoji.trim();
+    else return null;
+  }
+  if (kind === 'voice' || kind === 'vid') o.dur = int(b.dur, 0, 3600e3) ? b.dur : 0;
+  if (kind === 'img' || kind === 'vid') { o.w = int(b.w, 1, 20000) ? b.w : 0; o.h = int(b.h, 1, 20000) ? b.h : 0; }
+  if (b.mt !== undefined || kind === 'img' || kind === 'vid') {
+    if (typeof b.mt !== 'string' || !DMT.test(b.mt) || !int(b.size, 1, MAX_MEDIA) || b.n !== chunksOf(b.size)) return null;
+    if ((kind === 'img') !== /^image\//.test(b.mt) || (kind === 'vid' && !/^video\//.test(b.mt)) || (kind === 'voice' && !/^audio\//.test(b.mt))) return null;
+    Object.assign(o, { mt: b.mt, n: b.n, size: b.size });
+  }
+  return o;
+}
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => { try { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; } catch { return null; } };
+const EC = { name: 'ECDH', namedCurve: 'P-256' };
+// Ma paire de clés pour les messages privés : la clé secrète ne quitte jamais l'appareil
+export async function dhKeys(store) {
+  let j = null;
+  try { j = JSON.parse(store?.getItem('mc.dh') || 'null'); } catch { j = null; }
+  if (!j?.priv?.d || !okPub(j.pub)) {
+    const kp = await crypto.subtle.generateKey(EC, true, ['deriveKey']);
+    const pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    j = { priv: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: { x: pub.x, y: pub.y } };
+    try { store?.setItem('mc.dh', JSON.stringify(j)); } catch { /* rien */ }
+  }
+  return { priv: await crypto.subtle.importKey('jwk', j.priv, EC, false, ['deriveKey']), pub: j.pub };
+}
+async function pairKey(priv, pub) {
+  const k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y, ext: true }, EC, false, []);
+  return crypto.subtle.deriveKey({ name: 'ECDH', public: k }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
 /* ---------- L'espace partagé ---------- */
-// Évènements : post(p), gone(id), comment(postId, c), like(postId)
+// Évènements : post(p), gone(id), comment(postId, c), like(postId), person(fiche), dm(message reçu)
 export class Board {
-  constructor(bus, { me, mine = {}, validLang, reserved, onEvent } = {}) {
-    Object.assign(this, { bus, me, onEvent: onEvent || (() => {}) });
-    this.mine = { posts: async () => [], comments: () => [], likes: () => [], ...mine };
+  constructor(bus, { me, mine = {}, validLang, reserved, onEvent, store = globalThis.localStorage } = {}) {
+    Object.assign(this, { bus, me, store, onEvent: onEvent || (() => {}) });
+    this.mine = { posts: async () => [], comments: () => [], likes: () => [], dms: async () => [], ...mine };
     this.opts = { validLang, reserved };
     this.posts = new Map();     // id → publication
     this.comments = new Map();  // id de publication → Map(id → commentaire)
@@ -87,20 +145,34 @@ export class Board {
     this.where = new Map();     // 'm:id', 'c:post/id', 'l:post/uid' → relais qui l'ont
     this.files = new Map();     // id → Promise<Blob|null>
     this.openAt = new Map(); this.healed = new Set();
-    try { this.gone = JSON.parse(localStorage.getItem('mc.gone') || '{}') || {}; } catch { this.gone = {}; }
+    try { this.gone = JSON.parse(store?.getItem('mc.gone') || '{}') || {}; } catch { this.gone = {}; }
+    this.people = new Map();    // uid → fiche
+    try { this.pins = JSON.parse(store?.getItem('mc.pins') || '{}') || {}; } catch { this.pins = {}; }
+    this.waiting = new Map();   // uid → messages arrivés avant sa fiche
+    this.pairs = new Map();     // uid → clé commune (messages privés)
+    this.follows = new Map();   // uid → abonnement à mes messages chez lui (pour savoir s'ils y sont encore)
+    this.dmSeen = new Set();
   }
   async open(name) {
     Object.assign(this, await boardKeys(name));
-    const P = this.prefix;
+    this.dh = await dhKeys(this.store);
+    const P = this.prefix, me = this.me();
     this.offs = [
       this.bus.onMatch(P + '/m/+', (t, p, u) => this._post(t.slice(P.length + 3), p, u)),
       this.bus.onMatch(P + '/c/+/+', (t, p, u) => this._comment(t.slice(P.length + 3).split('/'), p, u)),
       this.bus.onMatch(P + '/l/+/+', (t, p, u) => this._like(t.slice(P.length + 3).split('/'), p, u)),
+      this.bus.onMatch(P + '/p/+', (t, p, u) => this._profile(t.slice(P.length + 3), p, u)),
     ];
+    if (me) {
+      const box = `${P}/x/${me.id}/`;
+      this.offs.push(this.bus.onMatch(box + '+/+', (t, p, u) => this._dmIn(...t.slice(box.length).split('/'), p, u)));
+      for (const d of await this.mine.dms()) this.follow(d.to.uid);
+      this.profile().catch(() => {});
+    }
     this.tick = setInterval(() => this._watch(), 1500);
     return this;
   }
-  close() { this.offs?.forEach(f => f()); clearInterval(this.tick); }
+  close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); clearInterval(this.tick); }
   get online() { return this.bus.clients.some(c => KEEPS(c.url) && c.state === 'open'); }
 
   /* ----- ce que j'envoie ----- */
@@ -141,6 +213,59 @@ export class Board {
     this.bus.retain(`${P}/m/${id}`, none, only);
     for (let i = 0; i < n; i++) this.bus.retain(`${P}/d/${id}/${i}`, none, only);
   }
+  // Ma fiche : les autres comptes peuvent me trouver et m'écrire (ma clé publique est dedans)
+  async profile(only = KEEPS) {
+    const me = this.me();
+    if (!this.key || !me || !this.dh) return false;
+    const m = { v: 1, uid: me.id, by: me.user, name: me.name, color: me.color, av: (me.avSmall || '').length < 12000 ? me.avSmall || '' : '', lang: me.lang, ts: Date.now(), pub: this.dh.pub };
+    if (me.vf) m.vf = me.vf;
+    this.profileTs = m.ts;
+    return this.bus.retain(`${this.prefix}/p/${me.id}`, await seal(this.key, m), only);
+  }
+  _pair(uid, pub) {
+    const k = uid + ':' + pub.x;
+    if (!this.pairs.has(k)) this.pairs.set(k, pairKey(this.dh.priv, pub));
+    return this.pairs.get(k);
+  }
+  // to = { uid, pub } ; msg = { id, ts, lang, kind, text, sticker, emoji, dur, w, h, blob }
+  async dm(to, msg, only = KEEPS) {
+    const me = this.me();
+    if (!this.key || !this.dh || !me || !ID.test(to?.uid || '') || !okPub(to.pub) || !ID.test(msg?.id || '')) return false;
+    const k = await this._pair(to.uid, to.pub), P = this.prefix;
+    const body = { kind: msg.kind || 'text' };
+    for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h']) if (msg[f] !== undefined && msg[f] !== '') body[f] = msg[f];
+    let sent = true;
+    if (msg.blob) {
+      const bytes = new Uint8Array(await msg.blob.arrayBuffer());
+      if (!bytes.length || bytes.length > MAX_MEDIA) return false;
+      const n = chunksOf(bytes.length);
+      Object.assign(body, { mt: (msg.blob.type || '').slice(0, 80), n, size: bytes.length });
+      sent = false;
+      for (let i = 0; i < n; i++) {
+        sent = this.bus.retain(`${P}/xd/${msg.id}/${i}`, await sealRaw(k, bytes.subarray(i * CHUNK, (i + 1) * CHUNK)), only) || sent;
+        if (i % 4 === 3) await sleep(30);
+      }
+    }
+    const head = { v: 1, id: msg.id, from: me.id, to: to.uid, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), box: b64(await sealRaw(k, enc.encode(JSON.stringify(body)))) };
+    this.follow(to.uid);
+    return this.bus.retain(`${P}/x/${to.uid}/${me.id}/${msg.id}`, await seal(this.key, head), only) && sent;
+  }
+  // mon compte s'en va : ma fiche disparaît des relais
+  forget() { const me = this.me(); if (me && this.key) this.bus.retain(`${this.prefix}/p/${me.id}`, new Uint8Array(0), KEEPS); }
+  dmErase(toUid, id, n = 0, only = KEEPS) {
+    const me = this.me(), P = this.prefix, none = new Uint8Array(0);
+    if (!me || !this.key) return;
+    this.bus.retain(`${P}/x/${toUid}/${me.id}/${id}`, none, only);
+    for (let i = 0; i < n; i++) this.bus.retain(`${P}/xd/${id}/${i}`, none, only);
+  }
+  // je regarde si mes messages sont encore chez lui (sinon, je les republie : voir _heal)
+  follow(uid) {
+    const me = this.me();
+    if (!me || !this.key || !ID.test(uid || '') || this.follows.has(uid)) return;
+    const base = `${this.prefix}/x/${uid}/${me.id}/`;
+    this.follows.set(uid, this.bus.onMatch(base + '+', (t, p, u) => this._mark('x:' + t.slice(base.length), u, p.length > 0)));
+  }
+
   // c = { id, post, text, lang, ts }
   async comment(c, only = KEEPS) {
     if (!this.key) return false;
@@ -162,8 +287,18 @@ export class Board {
     if (this.files.has(id)) return this.files.get(id);
     const m = this.posts.get(id);
     if (!m || !this.key) return Promise.resolve(null);
+    return this._gather(id, `${this.prefix}/d/${id}/`, m, this.key);
+  }
+  // la photo, la vidéo ou le son d'un message privé reçu : m = { id, from, n, size, mt }
+  async dmFile(m) {
+    const p = this.people.get(m.from);
+    if (!p || !this.key || !this.dh) return null;
+    if (this.files.has(m.id)) return this.files.get(m.id);
+    return this._gather(m.id, `${this.prefix}/xd/${m.id}/`, m, await this._pair(m.from, p.pub));
+  }
+  _gather(id, base, m, key) {
     const pr = new Promise(res => {
-      const base = `${this.prefix}/d/${id}/`, parts = new Array(m.n);
+      const parts = new Array(m.n);
       let left = m.n, done = false, to = 0, off = () => {};
       const fin = v => {
         if (done) return; done = true; clearTimeout(to); off(); res(v);
@@ -172,7 +307,7 @@ export class Board {
       off = this.bus.onMatch(base + '+', async (t, p) => {
         const i = Number(t.slice(base.length));
         if (!Number.isInteger(i) || i < 0 || i >= m.n || parts[i] || !p.length) return;
-        const b = await unsealRaw(this.key, p);
+        const b = await unsealRaw(key, p);
         if (!b || parts[i] || done) return;
         parts[i] = b;
         if (--left) return;
@@ -223,6 +358,47 @@ export class Board {
     m.set(cid, c);
     this.onEvent('comment', post, c);
   }
+  async _profile(uid, payload, url) {
+    if (!ID.test(uid || '')) return;
+    if (!payload.length) { this._mark('p:' + uid, url, false); return; }
+    const p = cleanProfile(await unseal(this.key, payload), this.opts), me = this.me();
+    if (!p || p.uid !== uid) return;
+    if (me && uid === me.id) { // ma fiche : est-ce bien la mienne, à jour ?
+      this._mark('p:' + uid, url, p.pub.x === this.dh?.pub.x && p.pub.y === this.dh?.pub.y && p.by === me.user && p.ts >= (this.profileTs || 0));
+      return;
+    }
+    // la clé d'un compte ne change pas : sinon, quelqu'un pourrait lire ses messages à sa place
+    const pin = p.pub.x + '.' + p.pub.y;
+    if (this.pins[uid] && this.pins[uid] !== pin) return;
+    if (!this.pins[uid]) { this.pins[uid] = pin; try { this.store?.setItem('mc.pins', JSON.stringify(this.pins)); } catch { /* plein */ } }
+    const old = this.people.get(uid);
+    if (old && old.ts >= p.ts) return;
+    this.people.set(uid, p);
+    this.onEvent('person', p);
+    const w = this.waiting.get(uid);
+    if (w) { this.waiting.delete(uid); for (const f of w) f(); }
+  }
+  async _dmIn(from, id, payload) {
+    if (!ID.test(from || '') || !ID.test(id || '') || !payload?.length || this.dmSeen.has(id)) return;
+    const h = await unseal(this.key, payload), me = this.me();
+    if (!h || h.v !== 1 || h.id !== id || h.from !== from || h.to !== me?.id || !okTs(h.ts, Date.now()) || typeof h.box !== 'string' || h.box.length > 16000) return;
+    const go = async () => {
+      const p = this.people.get(from);
+      if (!p || this.dmSeen.has(id)) return;
+      const raw = await unsealRaw(await this._pair(from, p.pub), unb64(h.box) || new Uint8Array(0));
+      if (!raw || this.dmSeen.has(id)) return;  // pas pour moi, ou pas vraiment de lui
+      let b; try { b = JSON.parse(dec.decode(raw)); } catch { return; }
+      const body = cleanDmBody(b);
+      if (!body) return;
+      this.dmSeen.add(id);
+      const lang = this.opts.validLang?.(h.lang) === false ? p.lang : h.lang;
+      this.onEvent('dm', { id, from, by: p.by, name: p.name, color: p.color, av: p.av, lang, ts: h.ts, ...body });
+    };
+    if (this.people.has(from)) return go();
+    const w = this.waiting.get(from) || [];
+    if (w.length < 300) w.push(go);
+    this.waiting.set(from, w);
+  }
   async _like([post, uid], payload, url) {
     if (!ID.test(post || '') || !ID.test(uid || '')) return;
     const k = `l:${post}/${uid}`;
@@ -263,6 +439,14 @@ export class Board {
     for (const p of await this.mine.posts()) if (!this._has('m:' + p.id, url) && !this.gone[p.id]) await this.put(p, only);
     for (const c of this.mine.comments()) if (!this._has(`c:${c.post}/${c.id}`, url)) await this.comment(c, only);
     for (const id of this.mine.likes()) if (!this._has(`l:${id}/${me.id}`, url)) await this.like(id, true, only);
+    if (!this._has('p:' + me.id, url)) await this.profile(only);
+    // mes messages privés : republiés s'ils ont disparu ; effacés des relais après DM_DAYS jours
+    let k = 0;
+    for (const d of await this.mine.dms()) {
+      if (now - d.ts > DM_DAYS * 864e5) this.dmErase(d.to.uid, d.id, d.n || 0, only);
+      else if (!this._has('x:' + d.id, url)) await this.dm(d.to, d, only);
+      if (++k % 20 === 0) await sleep(50);
+    }
   }
-  _saveGone() { try { localStorage.setItem('mc.gone', JSON.stringify(this.gone)); } catch { /* plein */ } }
+  _saveGone() { try { this.store?.setItem('mc.gone', JSON.stringify(this.gone)); } catch { /* plein */ } }
 }

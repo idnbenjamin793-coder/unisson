@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Hääl keskmise kõrgusega",
 "vx.p.high":"Kõrge hääl",
 "vx.p.vhigh":"Väga kõrge hääl",
-"vx.go":"Alusta"}
+"vx.go":"Alusta",
+"cr.saidT":"Mida sa videos räägid",
+"cr.saidX":"Teie sõbrad kuulevad seda oma keelde tõlgituna teie moodi häälega. Öelge see uuesti video esitamise ajal (ilma helita) või kirjutage see üles.",
+"cr.saidRec":"Öelge seda video ajal",
+"cr.saidRedo":"Öelge see uuesti",
+"cr.saidWrite":"Kirjutage see",
+"cr.saidWX":"Üks lause rea kohta, nende ütlemise järjekorras.",
+"cr.saidNone":"Ma ei kuulnud midagi. Rääkige mikrofoni lähedal või kirjutage.",
+"ms.newFrom":"Uus sõnum kasutajalt {name}",
+"ms.notYet":"Kasutajal {name} pole veel rakenduse Multichat uusimat versiooni: teie sõnumid ei jõua veel neile kätte.",
+"ms.pending":"Võrgu ootel…",
+"ms.private":"Krüpteeritud sõnumid: neid saate lugeda ainult teie kahekesi. Igaüks teist kirjutab oma keeles ja loeb oma keeles."}

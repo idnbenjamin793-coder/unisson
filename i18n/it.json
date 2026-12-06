@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Voce di tono medio",
 "vx.p.high":"Voce acuta",
 "vx.p.vhigh":"Voce molto acuta",
-"vx.go":"Inizia"}
+"vx.go":"Inizia",
+"cr.saidT":"Quello che dici nel video",
+"cr.saidX":"I tuoi amici lo sentiranno tradotto nella loro lingua, con una voce che somiglia a te. Ripetilo mentre il video viene riprodotto (senza audio) oppure scrivilo.",
+"cr.saidRec":"Dillo durante il video",
+"cr.saidRedo":"Dillo di nuovo",
+"cr.saidWrite":"Scrivilo",
+"cr.saidWX":"Una frase per riga, nell'ordine in cui le dici.",
+"cr.saidNone":"Non ho sentito niente. Parla vicino al microfono o scrivilo.",
+"ms.newFrom":"Nuovo messaggio da {name}",
+"ms.notYet":"{name} non ha ancora l'ultima versione di Multichat: i tuoi messaggi non possono ancora raggiungerlo.",
+"ms.pending":"In attesa della rete…",
+"ms.private":"Messaggi criptati: solo voi due potrete leggerli. Ognuno di voi scrive nella propria lingua e legge nella propria."}

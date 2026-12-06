@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Glas srednje višine",
 "vx.p.high":"Visok glas",
 "vx.p.vhigh":"Zelo visok glas",
-"vx.go":"Začetek"}
+"vx.go":"Začetek",
+"cr.saidT":"Kaj praviš v videu",
+"cr.saidX":"Vaši prijatelji ga bodo slišali prevedenega v njihov jezik z glasom, ki zveni kot vi. Med predvajanjem videoposnetka (brez zvoka) ponovite ali napišite.",
+"cr.saidRec":"Izgovorite med videoposnetkom",
+"cr.saidRedo":"Povej še enkrat",
+"cr.saidWrite":"Napiši",
+"cr.saidWX":"En stavek na vrstico, v vrstnem redu, kot jih izgovorite.",
+"cr.saidNone":"Ničesar nisem slišal. Govorite blizu mikrofona ali napišite.",
+"ms.newFrom":"Novo sporočilo od {name}",
+"ms.notYet":"{name} še nima najnovejše različice Multichat: vaša sporočila še ne morejo doseči.",
+"ms.pending":"Čakanje na omrežje ...",
+"ms.private":"Šifrirana sporočila: bereta jih lahko samo vidva. Vsak od vas piše v svojem jeziku in bere v svojem."}

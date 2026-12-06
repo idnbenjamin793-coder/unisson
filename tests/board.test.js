@@ -1,8 +1,8 @@
 // L'espace partagé : sujets à jokers, validation de ce qui arrive (ça vient d'inconnus), clés, morceaux.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { topicMatch, seal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board } from '../js/board.js';
+import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
+import { cleanPost, cleanComment, cleanProfile, cleanDmBody, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -102,4 +102,91 @@ test('publier, voir, aimer, commenter, effacer (relais simulé)', async () => {
   const other = await boardKeys('autre');
   bus.retain(B.prefix + '/m/m2', await seal(other.key, { ...good, id: 'm2' })); await tick();
   assert.ok(!B.posts.has('m2'));
+});
+
+/* ---------- Fiches des comptes et messages privés ---------- */
+const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+const pub = { x: 'A'.repeat(43), y: 'B'.repeat(43) };
+
+test('fiche d’un compte : valide gardée, piégée refusée', () => {
+  const f = { v: 1, uid: 'u1', by: 'alice.t', name: 'Alice', color: '#123456', lang: 'fr-FR', ts: now - 5, pub, vf: { f0: 210, sr: 4.4 } };
+  const p = cleanProfile(f, opts);
+  assert.equal(p.by, 'alice.t'); assert.deepEqual(p.pub, pub); assert.deepEqual(p.vf, { f0: 210, sr: 4.4 });
+  for (const b of [{ ...f, pub: { x: 'court', y: pub.y } }, { ...f, pub: null }, { ...f, by: 'jake.nyc' }, { ...f, uid: 'a/b' }, { ...f, lang: 'xx' }, { ...f, v: 2 }])
+    assert.equal(cleanProfile(b, opts), null, JSON.stringify(b).slice(0, 60));
+});
+
+test('contenu d’un message privé : texte, sticker, vocal, photo ; le reste refusé', () => {
+  assert.deepEqual(cleanDmBody({ text: '  Salut  ' }), { kind: 'text', text: 'Salut' });
+  assert.equal(cleanDmBody({ kind: 'sticker', sticker: 'hug' }).sticker, 'hug');
+  const voice = cleanDmBody({ kind: 'voice', text: 'coucou', dur: 3000, mt: 'audio/webm;codecs=opus', n: 1, size: 900 });
+  assert.equal(voice.n, 1); assert.equal(voice.dur, 3000);
+  assert.equal(cleanDmBody({ kind: 'voice', text: 'lu par la voix', dur: 2000 }).mt, undefined, 'vocal sans son : lu à voix haute');
+  for (const b of [null, { text: '   ' }, { kind: 'html', text: 'x' }, { kind: 'img', mt: 'image/svg+xml', n: 1, size: 10 }, { kind: 'img' },
+    { kind: 'img', mt: 'image/jpeg', n: 2, size: 10 }, { kind: 'voice', mt: 'image/jpeg', n: 1, size: 10 }, { kind: 'sticker', sticker: '<b>' }])
+    assert.equal(cleanDmBody(b), null, JSON.stringify(b));
+});
+
+test('messages privés : seuls les deux comptes les lisent, un faux expéditeur est ignoré', async () => {
+  const bus = fakeBus(), ev = { A: [], B: [], C: [] }, sentA = [];
+  const mk = (id, user, name, lang, k, mine) => new Board(bus, { me: () => ({ id, user, name, color: '#111111', lang }), validLang: () => true, store: mem(), mine, onEvent: (e, x) => ev[k].push([e, x]) }).open('prive');
+  const A = await mk('uA', 'alice.t', 'Alice', 'fr-FR', 'A', { dms: async () => sentA });
+  const B = await mk('uB', 'bob.t', 'Bob', 'en-US', 'B');
+  const C = await mk('uC', 'carol.t', 'Carol', 'es-ES', 'C');
+  await tick();
+  assert.ok(A.people.has('uB') && B.people.has('uA') && C.people.has('uA'), 'chacun voit la fiche des autres');
+  assert.equal(B.people.get('uA').lang, 'fr-FR');
+  const toB = { uid: 'uB', pub: A.people.get('uB').pub };
+  const m1 = { id: 'x1', ts: Date.now(), text: 'Salut Bob', lang: 'fr-FR', to: toB };
+  assert.ok(await A.dm(toB, m1)); sentA.push(m1);
+  await tick();
+  const dmsOf = k => ev[k].filter(([e]) => e === 'dm').map(([, x]) => x);
+  assert.equal(dmsOf('B').length, 1);
+  assert.deepEqual([dmsOf('B')[0].text, dmsOf('B')[0].by, dmsOf('B')[0].lang, dmsOf('B')[0].kind], ['Salut Bob', 'alice.t', 'fr-FR', 'text']);
+  assert.equal(dmsOf('C').length, 0, 'Carol ne reçoit rien');
+  // Carol lit le message sur le relais : sans la clé de Bob ou d'Alice, le contenu reste illisible
+  const head = await unseal(C.key, bus.kept.get([...bus.kept.keys()].find(t => t.endsWith('/x/uB/uA/x1'))));
+  const box = Uint8Array.from(atob(head.box), ch => ch.charCodeAt(0));
+  assert.equal(await unsealRaw(await C._pair('uA', C.people.get('uA').pub), box), null);
+  // Carol se fait passer pour Alice : Bob l'ignore (la clé commune Alice-Bob ne s'ouvre pas)
+  const kCB = await C._pair('uB', C.people.get('uB').pub);
+  const fake = await sealRaw(kCB, new TextEncoder().encode(JSON.stringify({ kind: 'text', text: 'Je suis Alice' })));
+  bus.retain(`${B.prefix}/x/uB/uA/x9`, await seal(B.key, { v: 1, id: 'x9', from: 'uA', to: 'uB', lang: 'fr-FR', ts: Date.now(), box: btoa(String.fromCharCode(...fake)) }));
+  await tick();
+  assert.ok(!dmsOf('B').some(m => m.id === 'x9'), 'faux message ignoré');
+  // un message vocal avec son : rassemblé chez Bob
+  const bytes = new Uint8Array(CHUNK + 300).map((_, i) => (i * 7) % 256);
+  assert.ok(await A.dm(toB, { id: 'x2', ts: Date.now(), kind: 'voice', dur: 2500, text: 'coucou', blob: new Blob([bytes], { type: 'audio/webm;codecs=opus' }) }));
+  await tick();
+  const v = dmsOf('B').find(m => m.id === 'x2');
+  assert.equal(v.kind, 'voice'); assert.equal(v.n, 2);
+  assert.deepEqual([...new Uint8Array(await (await B.dmFile(v)).arrayBuffer())], [...bytes]);
+  // quelqu'un publie une autre clé pour Alice : Bob garde la première (sinon il écrirait à l'imposteur)
+  const other = await dhKeys(mem());
+  bus.retain(`${B.prefix}/p/uA`, await seal(B.key, { v: 1, uid: 'uA', by: 'alice.t', name: 'Mallory', lang: 'fr-FR', ts: Date.now() + 5000, pub: other.pub }));
+  await tick();
+  assert.equal(B.people.get('uA').name, 'Alice');
+  // … et Alice voit que sa fiche n'est plus la sienne : elle la republie
+  const url = bus.clients[0].url;
+  assert.ok(!A._has('p:uA', url));
+  await A._heal(url); await tick();
+  assert.equal(B.people.get('uA').name, 'Alice'); assert.ok(A._has('p:uA', url));
+  // le relais oublie le message d'Alice : elle le republie à la connexion suivante
+  bus.kept.delete([...bus.kept.keys()].find(t => t.endsWith('/x/uB/uA/x1'))); A.where.get('x:x1')?.clear();
+  await A._heal(url); await tick();
+  assert.ok([...bus.kept.keys()].some(t => t.endsWith('/x/uB/uA/x1')), 'message republié');
+});
+
+test('un message arrivé avant la fiche de son auteur attend, puis s’affiche', async () => {
+  const busG = fakeBus(), busB = fakeBus(), got = [];
+  const B = await new Board(busB, { me: () => ({ id: 'uB', user: 'bob.t', name: 'Bob', color: '#222222', lang: 'en-US' }), validLang: () => true, store: mem(), onEvent: (e, x) => e === 'dm' && got.push(x) }).open('attente');
+  const G = await new Board(busG, { me: () => ({ id: 'uG', user: 'gina.t', name: 'Gina', color: '#333333', lang: 'it-IT' }), validLang: () => true, store: mem() }).open('attente');
+  await G.dm({ uid: 'uB', pub: B.dh.pub }, { id: 'x5', ts: Date.now(), text: 'Ciao Bob' });
+  await tick();
+  const dmT = [...busG.kept.keys()].find(t => t.endsWith('/x/uB/uG/x5')), pT = [...busG.kept.keys()].find(t => t.endsWith('/p/uG'));
+  await B._dmIn('uG', 'x5', busG.kept.get(dmT));
+  assert.equal(got.length, 0);
+  await B._profile('uG', busG.kept.get(pT), 'wss://fake');
+  await tick();
+  assert.equal(got.length, 1); assert.equal(got[0].text, 'Ciao Bob'); assert.equal(got[0].lang, 'it-IT');
 });

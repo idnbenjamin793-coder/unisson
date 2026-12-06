@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Vidēja augstuma balss",
 "vx.p.high":"Augsta balss",
 "vx.p.vhigh":"Ļoti augsta balss",
-"vx.go":"Sākt"}
+"vx.go":"Sākt",
+"cr.saidT":"Ko tu saki video",
+"cr.saidX":"Jūsu draugi dzirdēs to tulkotu viņu valodā ar balsi, kas izklausās kā jūs. Sakiet to vēlreiz, kamēr tiek atskaņots videoklips (bez skaņas), vai uzrakstiet to.",
+"cr.saidRec":"Sakiet to videoklipa laikā",
+"cr.saidRedo":"Sakiet to vēlreiz",
+"cr.saidWrite":"Uzrakstiet to",
+"cr.saidWX":"Viens teikums katrā rindā tādā secībā, kādā tos sakāt.",
+"cr.saidNone":"Es neko nedzirdēju. Runājiet tuvu mikrofonam vai rakstiet.",
+"ms.newFrom":"Jauns ziņojums no {name}",
+"ms.notYet":"Lietotājam {name} vēl nav jaunākās Multichat versijas: jūsu ziņojumi viņus vēl nevar sasniegt.",
+"ms.pending":"Gaida tīklu…",
+"ms.private":"Šifrēti ziņojumi: tos varat lasīt tikai jūs abi. Katrs no jums raksta savā valodā un lasa savā valodā."}

@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Rödd með miðlungs tón",
 "vx.p.high":"Háhljóða rödd",
 "vx.p.vhigh":"Mjög hávær rödd",
-"vx.go":"Start"}
+"vx.go":"Start",
+"cr.saidT":"Það sem þú segir í myndbandinu",
+"cr.saidX":"Vinir þínir munu heyra það þýtt á þeirra tungumál, með rödd sem hljómar eins og þú. Segðu það aftur á meðan myndbandið spilar (án hljóðs), eða skrifaðu það.",
+"cr.saidRec":"Segðu það meðan á myndbandinu stendur",
+"cr.saidRedo":"Segðu það aftur",
+"cr.saidWrite":"Skrifaðu það",
+"cr.saidWX":"Ein setning í hverri línu, í þeirri röð sem þú segir þær.",
+"cr.saidNone":"Ég heyrði ekki neitt. Talaðu nálægt hljóðnemanum eða skrifaðu hann.",
+"ms.newFrom":"Ný skilaboð frá {name}",
+"ms.notYet":"{name} er ekki með nýjustu útgáfuna af Multichat ennþá: skilaboðin þín geta ekki náð þeim ennþá.",
+"ms.pending":"Bíður eftir netkerfinu...",
+"ms.private":"Dulkóðuð skilaboð: aðeins þið tvö getið lesið þau. Hver og einn skrifar á þínu tungumáli og les á þínu eigin."}

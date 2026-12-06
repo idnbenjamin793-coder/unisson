@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Stemme med middels tonehøyde",
 "vx.p.high":"Høy stemme",
 "vx.p.vhigh":"Veldig høy stemme",
-"vx.go":"Start"}
+"vx.go":"Start",
+"cr.saidT":"Det du sier i videoen",
+"cr.saidX":"Vennene dine vil høre det oversatt til deres språk, med en stemme som høres ut som deg. Si det igjen mens videoen spilles av (uten lyd), eller skriv det.",
+"cr.saidRec":"Si det under videoen",
+"cr.saidRedo":"Si det igjen",
+"cr.saidWrite":"Skriv det",
+"cr.saidWX":"En setning per linje, i den rekkefølgen du sier dem.",
+"cr.saidNone":"Jeg hørte ingenting. Snakk nær mikrofonen, eller skriv den.",
+"ms.newFrom":"Ny melding fra {name}",
+"ms.notYet":"{name} har ikke den nyeste versjonen av Multichat ennå: meldingene dine kan ikke nå dem ennå.",
+"ms.pending":"Venter på nettverket...",
+"ms.private":"Krypterte meldinger: bare dere to kan lese dem. Hver av dere skriver på deres eget språk og leser på deres eget."}

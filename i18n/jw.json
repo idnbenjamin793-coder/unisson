@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Swara nada medium",
 "vx.p.high":"Swara dhuwur",
 "vx.p.vhigh":"Swara dhuwur banget",
-"vx.go":"Mulai"}
+"vx.go":"Mulai",
+"cr.saidT":"Apa sampeyan ngomong ing video",
+"cr.saidX":"Kanca-kanca sampeyan bakal krungu terjemahan kasebut menyang basane, kanthi swara sing kaya sampeyan. Ngomong maneh nalika video diputer (tanpa swara), utawa nulis.",
+"cr.saidRec":"Ngomong nalika video",
+"cr.saidRedo":"Ngomong maneh",
+"cr.saidWrite":"Tulisen",
+"cr.saidWX":"Siji ukara saben baris, ing urutan sampeyan ngomong mau.",
+"cr.saidNone":"Aku ora krungu apa-apa. Ngomong cedhak mikropon, utawa nulis.",
+"ms.newFrom":"Pesen anyar saka {name}",
+"ms.notYet":"{name} durung duwe versi Multichat paling anyar: pesen sampeyan durung bisa tekan.",
+"ms.pending":"Ngenteni jaringan…",
+"ms.private":"Pesen sing dienkripsi: mung sampeyan loro sing bisa maca. Saben sampeyan nulis nganggo basa dhewe lan maca nganggo basa sampeyan dhewe."}

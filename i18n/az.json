@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Orta tonlu səs",
 "vx.p.high":"Yüksək səs",
 "vx.p.vhigh":"Çox yüksək səs",
-"vx.go":"Başlayın"}
+"vx.go":"Başlayın",
+"cr.saidT":"Videoda nə deyirsən",
+"cr.saidX":"Dostlarınız sizin kimi səslənən bir səslə onun dillərinə tərcümə edildiyini eşidəcəklər. Video oxuduqda (səssiz) təkrar deyin və ya yazın.",
+"cr.saidRec":"Video zamanı deyin",
+"cr.saidRedo":"Yenidən deyin",
+"cr.saidWrite":"Yazın",
+"cr.saidWX":"Hər sətirdə bir cümlə, dediyiniz ardıcıllıqla.",
+"cr.saidNone":"Mən heç nə eşitmədim. Mikrofona yaxın danışın və ya yazın.",
+"ms.newFrom":"{name} tərəfindən yeni mesaj",
+"ms.notYet":"{name} hələ Multichat proqramının ən son versiyasına malik deyil: mesajlarınız hələ onlara çata bilməz.",
+"ms.pending":"Şəbəkə gözlənilir...",
+"ms.private":"Şifrələnmiş mesajlar: onları yalnız ikiniz oxuya bilərsiniz. Hər biriniz öz dilinizdə yazır, öz dilində oxuyursunuz."}

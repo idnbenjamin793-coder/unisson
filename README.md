@@ -27,7 +27,22 @@ Plus de 80 langues et variantes.
   - **Explorer** en 2 colonnes, avec les langues en onglets typographiques (Toutes, English, 日本語…). **Profil** comme un carnet : médaillon, nom en grand, @nom, chiffres entre deux filets, publications en 3 colonnes.
   - **Mouvement** : chaque page entre en douceur, les éléments glissent en arrivant à l'écran, les images apparaissent en fondu (celles des autres comptes passent de floues à nettes), le cœur éclate quand on aime, la barre du haut s'efface quand on descend. Tout est coupé si le téléphone demande moins d'animations.
 - **« Écouter »** sur une publication : sa légende est lue à voix haute dans ta langue, avec la voix de la personne.
-- **Vidéos qui parlent** : quand quelqu'un filme en parlant, ce qu'il dit est écrit pendant qu'il filme, avec le moment de chaque phrase. Les autres touchent « Écouter en français » (ou leur langue) : chaque phrase est traduite et dite au bon moment, avec des sous-titres sur la vidéo ; si la traduction est plus longue que la phrase d'origine, la vidéo attend la voix. « Voix traduite / Voix d'origine » pour basculer. Sur sa propre vidéo, le vrai son baisse pendant la traduction. Les quatre vidéos de démo (`vid/`, sans son) parlent japonais, espagnol, arabe et portugais.
+- **Vidéos qui parlent** : ce que je dis dans ma vidéo est écrit, avec le moment de chaque phrase. Sur ordinateur, c'est écrit pendant que je filme. Sur téléphone, non : la reconnaissance vocale y prend le micro, et la vidéo serait enregistrée **muette** (Android) ou coupée (iPhone). Après avoir filmé (ou choisi une vidéo de la galerie), l'écran de publication propose « **Ce que tu dis dans la vidéo** » : « Le dire pendant la vidéo » (la vidéo repasse sans le son, je redis mes phrases, chacune prend le moment où je la commence) ou « L'écrire » (une phrase par ligne, placées dans la vidéo selon leur longueur ; on peut corriger ce qui a été entendu). Les autres touchent « Écouter en français » (ou leur langue) : chaque phrase est traduite et dite au bon moment, avec des sous-titres sur la vidéo ; si la traduction est plus longue que la phrase d'origine, la vidéo attend la voix. « Voix traduite / Voix d'origine » pour basculer. Sur sa propre vidéo, le vrai son baisse pendant la traduction. Les quatre vidéos de démo (`vid/`, sans son) parlent japonais, espagnol, arabe et portugais.
+
+## Voix ressemblante (gratuite)
+
+- Chaque traduction est lue avec une voix **proche de celle de la personne** : voix d'homme ou de femme, plus grave ou plus aiguë, plus posée ou plus rapide. Ce n'est **pas** sa vraie voix (un clonage de voix demande un service payant et un serveur) : c'est la voix du téléphone la plus proche, réglée pour lui ressembler.
+- **Mesure sur l'appareil** (`js/timbre.js`) : la hauteur de la voix (méthode YIN, 70 à 400 Hz) et le débit (« bosses » d'énergie, à peu près une par syllabe). Rien n'est enregistré : seuls ces deux nombres sont gardés et partagés. Réglé sur une vraie voix lue lentement, normalement et vite (3,3 / 4,4 / 5,2 syllabes par seconde).
+- **« Ma voix »** (Réglages, et une carte dans le Direct tant qu'elle n'est pas mesurée) : lire une phrase 6 secondes, voir « Voix grave · Débit normal », l'écouter dans une autre langue, la garder. La voix se mesure aussi pendant les appels vidéo (seulement quand c'est moi qui parle) et les messages vocaux.
+- Le profil part avec le « bonjour » des salons et des appels, avec mes publications et avec ma fiche : mes amis entendent mes traductions, mes vidéos et mes messages vocaux avec cette voix. Les comptes de démo ont leur voix aussi.
+- Choix de la voix : homme ou femme d'après le nom de la voix (Windows, Edge, Apple, Chrome) ; les voix « pour rire » du Mac sont écartées. Voix en ligne (une seule voix par langue) : rendue plus grave en la ralentissant. Interrupteur « Voix ressemblante » dans les Réglages.
+
+## Messages privés entre vrais comptes
+
+- Chaque compte publie sa **fiche** sur l'espace partagé (nom, langue, photo, voix, **clé publique**) : on le trouve dans Explorer, on ouvre son profil, « Message ».
+- **Chiffrés pour les deux seulement** : en plus de la clé de l'espace partagé, chaque message est chiffré avec une clé que seuls les deux comptes peuvent calculer (ECDH P-256 ; la clé secrète ne quitte jamais l'appareil). Un message envoyé « au nom » de quelqu'un d'autre ne s'ouvre pas et est ignoré. La clé d'un compte est retenue la première fois qu'on la voit : une autre clé publiée plus tard pour ce compte est ignorée.
+- Texte, stickers, photos, vidéos (8 Mo au plus), messages vocaux : chacun écrit dans sa langue et lit dans la sienne ; un message vocal se lit aussi traduit, avec la voix ressemblante. Sur Android, si le son du message vocal est resté muet (micro pris par la reconnaissance vocale), le message part en texte et se lit avec la voix ressemblante.
+- Les messages restent 14 jours sur les relais (le temps que l'autre les reçoive) ; l'expéditeur les republie si un relais les a oubliés. Pastille « nouveaux messages », conversations non lues en tête. Pas encore d'appel direct entre deux vrais comptes depuis la conversation (le lien d'appel vidéo privé marche).
 
 ## La Rencontre (vidéo au hasard, traduite)
 
@@ -88,19 +103,23 @@ Le rapport `i18n/_rapport.txt` liste, pour chaque langue, les textes écartés (
 
 ```
 npm test           # transport, chiffrement, espace partagé (validation, publier/aimer/commenter/effacer),
+                   # fiches et messages privés (seuls les deux lisent, faux expéditeur ignoré, clé retenue),
+                   # voix ressemblante (hauteur, débit, choix et réglage de la voix),
                    # mise en relation, messages d'appel, expressions, micro, langues
 npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : vidéo qui parle écoutée en français,
                    # « Écouter » une légende, vidéo filmée en parlant, messages photo/vocal/sticker,
                    # caméra à effets, Rencontre entre deux navigateurs (vidéo + traduction, écho), signalement,
                    # appel privé à trois (vidéo et son reçus de chacun, micro rendu à la reconnaissance),
                    # Direct FR <-> EN avec vitesse mesurée, publications partagées entre les deux comptes
-                   # (photo et vidéo rassemblées, j'aime et commentaire traduit reçus, effacement)
+                   # (photo et vidéo rassemblées, vidéo écoutée en anglais, j'aime et commentaire traduit,
+                   # effacement), messages privés traduits entre les deux, voix ressemblante (faux micro
+                   # à voix grave : mesure, essai, l'autre l'entend avec une voix grave)
                    # Le test utilise un espace partagé à lui (rien n'arrive chez les vrais utilisateurs).
 ```
 
 ## Limites de cette version
 
-- Les publications, j'aime et commentaires sont **partagés entre vrais comptes**, mais sur des relais publics gratuits, sans garantie : ils peuvent oublier des messages (l'appareil republie alors les siens à sa prochaine connexion) ou limiter le volume. Avant un vrai lancement, il faut un serveur à nous (stockage des photos, comptes, modération). Les stories, les messages privés et une partie des comptes du fil restent des **démos**.
+- Les publications, j'aime et commentaires sont **partagés entre vrais comptes**, mais sur des relais publics gratuits, sans garantie : ils peuvent oublier des messages (l'appareil republie alors les siens à sa prochaine connexion) ou limiter le volume. Avant un vrai lancement, il faut un serveur à nous (stockage des photos, comptes, modération). Les stories et une partie des comptes du fil restent des **démos**.
 - Les noms d'utilisateur ne sont pas réservés : deux personnes peuvent choisir le même.
 - Traduction et voix de secours : services gratuits de Google, sans garantie de volume (Google bloque une adresse quelques minutes si on lui envoie trop de phrases ; le relais vers la seconde adresse évite la panne). Pour beaucoup d'utilisateurs, passer à une API payante. La meilleure qualité pour les expressions et le ton viendrait d'une traduction par IA (Claude, DeepL), via un petit serveur à nous.
 - Relais temps réel publics : bien pour tester, pas pour un lancement. Les messages sont chiffrés, mais il faudra un relais à nous.

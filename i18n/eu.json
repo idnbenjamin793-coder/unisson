@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Tonu ertaineko ahotsa",
 "vx.p.high":"Ahots altua",
 "vx.p.vhigh":"Ahots oso altua",
-"vx.go":"Hasi"}
+"vx.go":"Hasi",
+"cr.saidT":"Bideoan esaten duzuna",
+"cr.saidX":"Zure lagunek beren hizkuntzara itzulita entzungo dute, zure antza duen ahots batekin. Esan berriro bideoa erreproduzitzen den bitartean (soinurik gabe), edo idatzi.",
+"cr.saidRec":"Esan bideoan zehar",
+"cr.saidRedo":"Esan berriro",
+"cr.saidWrite":"Idatzi",
+"cr.saidWX":"Lerro bakoitzeko esaldi bat, zuk esaten dituzun ordenan.",
+"cr.saidNone":"Ez nuen ezer entzun. Hitz egin mikrofonotik gertu, edo idatzi.",
+"ms.newFrom":"{name}ren mezu berria",
+"ms.notYet":"{name}-k ez du oraindik Multichat-ren azken bertsioa: zure mezuak ezin dira oraindik iritsi.",
+"ms.pending":"Sarearen zain...",
+"ms.private":"Enkriptatutako mezuak: zuek biek bakarrik irakur ditzakezue. Bakoitzak zure hizkuntzan idazten du eta zurean irakurtzen duzu."}

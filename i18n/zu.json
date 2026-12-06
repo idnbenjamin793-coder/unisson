@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Izwi lephimbo eliphakathi",
 "vx.p.high":"Izwi eliphezulu",
 "vx.p.vhigh":"Izwi eliphakeme kakhulu",
-"vx.go":"Qala"}
+"vx.go":"Qala",
+"cr.saidT":"Okushoyo kuvidiyo",
+"cr.saidX":"Abangani bakho bazoyizwa ihunyushelwa olimini lwabo, ngezwi elizwakala njengawe. Isho futhi ngenkathi ividiyo idlala (ngaphandle komsindo), noma uyibhale.",
+"cr.saidRec":"Isho phakathi nevidiyo",
+"cr.saidRedo":"Isho futhi",
+"cr.saidWrite":"Yibhale",
+"cr.saidWX":"Umusho owodwa emugqeni ngamunye, ngokulandelana kwakho.",
+"cr.saidNone":"Angizwanga lutho. Khuluma eduze nemakrofoni, noma uyibhale.",
+"ms.newFrom":"Umlayezo omusha ovela ku-{name}",
+"ms.notYet":"U-{name} akanalo inguqulo yakamuva ye-Multichat okwamanje: imilayezo yakho ayikwazi ukubafinyelela okwamanje.",
+"ms.pending":"Ilinde inethiwekhi...",
+"ms.private":"Imilayezo ebethelwe: nobabili kuphela eningayifunda. Ngamunye wenu ubhala ngolimi lwakhe futhi azifundele ngolwakhe."}

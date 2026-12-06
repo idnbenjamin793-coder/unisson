@@ -290,7 +290,14 @@ async function onboard(page, name, langCode, query) {
     ok(!!await A.$('.camprev video'), 'aperçu de la vidéo filmée');
     await click(A, '[data-act=camuse]');
     await A.waitForSelector('#cap', { timeout: 8000 });
-    ok(/1/.test(await A.$eval('.said', e => e.textContent).catch(() => '')), 'ce que je dis en filmant est écrit (pour être traduit à l’oral)');
+    ok(await A.$$eval('#said2 .saidl li', l => l.length).catch(() => 0) === 1, 'ce que je dis en filmant est écrit (pour être traduit à l’oral)');
+    // « L'écrire » : je corrige et je complète ce que je dis dans la vidéo
+    await click(A, '[data-act=saidwrite]'); await A.waitForSelector('#saidtx'); await sleep(400);
+    ok(/Paris/.test(await A.$eval('#saidtx', e => e.value)), 'ce qui a été entendu est proposé, à corriger');
+    await A.$eval('#saidtx', e => { e.value = ''; });
+    await A.type('#saidtx', 'Coucou tout le monde. Je suis à Paris et il fait beau !');
+    await click(A, '.sheet [data-a=ok]'); await sleep(400);
+    ok(await A.$$eval('#said2 .saidl li', l => l.length) === 2, '« L’écrire » : deux phrases, placées dans la vidéo');
     await A.type('#cap', 'Ma première vidéo');
     await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(600);
     ok(await A.$eval('.post', e => !!e.querySelector('video')), 'la vidéo est publiée dans le fil');
@@ -400,6 +407,14 @@ async function onboard(page, name, langCode, query) {
     ok(sharp, 'la photo arrive en entier chez Jake (rassemblée morceau par morceau)');
     await B.$eval('#' + vpid, e => e.scrollIntoView({ block: 'center' })).catch(() => {});
     ok(await B.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.src.startsWith('blob:') && v.readyState >= 1; }, { timeout: 25000 }, vpid).then(() => true, () => false), 'la vidéo aussi, et elle se lit');
+    // ce que Benjamin dit dans sa vidéo, Jake l'écoute en anglais
+    ok(await B.$eval('#' + vpid + ' .talkb', () => true).catch(() => false), 'la vidéo de Benjamin a son bouton « Écouter en anglais » chez Jake');
+    await B.evaluate(() => { window.__spoken = []; });
+    await B.$eval('#' + vpid + ' .talkb', e => e.click()).catch(() => {});
+    await B.waitForFunction(() => window.__spoken.length >= 2, { timeout: 20000 }).catch(() => {});
+    const vt = await B.evaluate(() => window.__spoken.map(x => x.lang + ' ' + x.text));
+    ok(vt.length >= 2 && vt.every(x => /^en/i.test(x)) && /Paris/.test(vt.join(' ')), 'la vidéo de Benjamin se dit en anglais : « ' + vt.join(' / ') + ' »');
+    await B.$eval('#' + vpid + ' .talkb', e => e.click()).catch(() => {});
     await B.$eval('#' + pid + ' [data-act=like]', e => e.click());
     await B.goto(URL0 + '#u/benjamin'); await B.waitForSelector('.prof');
     ok((await B.$$('.grid.pg a')).length >= 3, 'le profil de Benjamin montre ses publications');
@@ -415,6 +430,35 @@ async function onboard(page, name, langCode, query) {
     await B.goto(URL0 + '#home'); await B.waitForSelector('#' + pid);
     await A.$eval('#' + pid + ' [data-act=postmenu]', e => e.click()); await click(A, '[data-a=yes]');
     ok(await B.waitForFunction(id => !document.querySelector('#' + id), { timeout: 15000 }, pid).then(() => true, () => false), 'Benjamin l’efface : elle disparaît aussi chez Jake');
+
+    /* ---------- Messages privés entre les deux vrais comptes ---------- */
+    console.log('Messages privés entre vrais comptes (chiffrés, traduits)');
+    await A.goto(URL0 + '#u/jake'); await A.waitForSelector('.prof');
+    await A.waitForSelector('.prof a[href="#chat/jake"]', { timeout: 15000 }).catch(() => {});
+    ok(!!await A.$('.prof a[href="#chat/jake"]'), 'profil de Jake : bouton « Message »');
+    await A.$eval('.prof a[href="#chat/jake"]', e => e.click()).catch(() => {});
+    if (!await A.waitForSelector('form[data-form=dm]', { timeout: 10000 }).then(() => true, () => false)) {
+      console.log('  (diagnostic) ' + await A.evaluate(() => location.hash + ' | ' + (document.querySelector('#main')?.innerText || '').slice(0, 300).replace(/\s+/g, ' ')));
+      await A.evaluate(() => { location.hash = '#chat/jake'; }); await A.waitForSelector('form[data-form=dm]', { timeout: 10000 });
+    }
+    ok(!!await A.$('.dmlock') && !await A.$('a[href="#vcall/jake"]'), 'conversation chiffrée, sans les appels de démo');
+    await A.type('form[data-form=dm] input[name=m]', 'Salut Jake, tu as bien reçu ma vidéo ?'); await A.keyboard.press('Enter');
+    ok(await A.waitForFunction(() => document.querySelector('.dm.me') && !document.querySelector('.dm.me .pend'), { timeout: 15000 }).then(() => true, () => false), 'message envoyé (plus « en attente du réseau »)');
+    await B.goto(URL0 + '#home'); await B.waitForSelector('.post');
+    ok(await B.waitForFunction(() => document.querySelector('a[href="#msgs"] .badge')?.textContent === '1', { timeout: 20000 }).then(() => true, () => false), 'Jake voit une pastille « 1 » sur les messages');
+    await click(B, 'a[href="#msgs"]');
+    await B.waitForSelector('.row.thread[href="#chat/benjamin"]', { timeout: 8000 }).catch(() => {});
+    ok(!!await B.$('.row.thread.unread[href="#chat/benjamin"]'), 'la conversation avec Benjamin est là, non lue');
+    await click(B, '.row.thread[href="#chat/benjamin"]');
+    await B.waitForFunction(() => document.querySelector('.dm.them p') && !document.querySelector('.dm.them .pending'), { timeout: 15000 }).catch(() => {});
+    const dmB = await B.$eval('.dm.them p', e => e.textContent).catch(() => '');
+    ok(/video/i.test(dmB) && !/reçu/.test(dmB), 'Jake lit le message en anglais : « ' + dmB + ' »');
+    ok(!await B.$('a[href="#msgs"] .badge'), 'la pastille disparaît une fois lu');
+    await B.type('form[data-form=dm] input[name=m]', 'Yes I loved it, see you soon!'); await B.keyboard.press('Enter');
+    await A.waitForFunction(() => document.querySelector('.dm.them p') && !document.querySelector('.dm.them .pending'), { timeout: 20000 }).catch(() => {});
+    const dmA = await A.$eval('.dm.them p', e => e.textContent).catch(() => '');
+    ok(dmA && !/loved/i.test(dmA), 'Benjamin reçoit la réponse en français : « ' + dmA + ' »');
+    await shot(B, '17c-messages');
 
     /* ---------- Rencontre : deux inconnus, vidéo et traduction instantanée ---------- */
     console.log('Rencontre au hasard (vidéo traduite)');

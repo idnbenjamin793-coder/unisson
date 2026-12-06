@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -360,4 +360,15 @@
 "vx.p.mid":"O'rtacha balandlikdagi ovoz",
 "vx.p.high":"Yuqori ovoz",
 "vx.p.vhigh":"Juda baland ovoz",
-"vx.go":"Boshlash"}
+"vx.go":"Boshlash",
+"cr.saidT":"Videoda nima deysiz",
+"cr.saidX":"Do'stlaringiz buni o'z tillariga tarjima qilinganda sizga o'xshagan ovoz bilan eshitadilar. Video ijro etilayotganda (ovozsiz) yana ayting yoki yozing.",
+"cr.saidRec":"Buni video davomida ayting",
+"cr.saidRedo":"Yana ayting",
+"cr.saidWrite":"Uni yozing",
+"cr.saidWX":"Har bir satrga bitta jumla, siz ularni aytayotgan tartibda.",
+"cr.saidNone":"Men hech narsa eshitmadim. Mikrofonga yaqin gapiring yoki yozing.",
+"ms.newFrom":"{name}dan yangi xabar",
+"ms.notYet":"{name} hali Multichat ning soʻnggi versiyasiga ega emas: sizning xabarlaringiz hali ularga yetib boʻlmaydi.",
+"ms.pending":"Tarmoq kutilmoqda…",
+"ms.private":"Shifrlangan xabarlar: ularni faqat ikkingiz o'qiy olasiz. Har biringiz o'z tilingizda yozasiz va o'z tilingizda o'qiysiz."}

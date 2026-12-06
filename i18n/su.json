@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Sora nada sedeng",
 "vx.p.high":"Sorana luhur",
 "vx.p.vhigh":"Sora luhur pisan",
-"vx.go":"Mimitian"}
+"vx.go":"Mimitian",
+"cr.saidT":"Naon anu anjeun nyarios dina pidéo",
+"cr.saidX":"Babaturan anjeun bakal ngadangu éta ditarjamahkeun kana basana, kalayan sora anu disada sapertos anjeun. Ucapkeun deui bari video diputer (tanpa sora), atawa nulis eta.",
+"cr.saidRec":"Ucapkeun salami pidéo",
+"cr.saidRedo":"Sebutkeun deui",
+"cr.saidWrite":"Tuliskeun",
+"cr.saidWX":"Hiji kalimah per baris, dina urutan anjeun nyebutkeun aranjeunna.",
+"cr.saidNone":"Kuring teu ngadéngé nanaon. Nyarita deukeut mikropon, atawa nulis eta.",
+"ms.newFrom":"Pesen anyar ti {name}",
+"ms.notYet":"{name} can boga versi panganyarna tina Multichat: talatah anjeun can bisa ngahontal eta.",
+"ms.pending":"Ngadagoan jaringan…",
+"ms.private":"Pesen énkripsi: ngan anjeun dua anu tiasa macana. Masing-masing anjeun nyerat dina basa anjeun sorangan sareng maca ku anjeun sorangan."}

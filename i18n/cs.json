@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Hlas střední výšky",
 "vx.p.high":"Vysoký hlas",
 "vx.p.vhigh":"Velmi vysoký hlas",
-"vx.go":"Start"}
+"vx.go":"Start",
+"cr.saidT":"Co říkáte ve videu",
+"cr.saidX":"Vaši přátelé to uslyší přeloženo do jejich jazyka s hlasem, který zní jako vy. Řekněte to znovu, zatímco se video přehrává (bez zvuku), nebo to napište.",
+"cr.saidRec":"Řekněte to během videa",
+"cr.saidRedo":"Řekněte to znovu",
+"cr.saidWrite":"Napište to",
+"cr.saidWX":"Jedna věta na řádek v pořadí, v jakém je říkáte.",
+"cr.saidNone":"Nic jsem neslyšel. Mluvte blízko mikrofonu nebo pište.",
+"ms.newFrom":"Nová zpráva od {name}",
+"ms.notYet":"{name} zatím nemá nejnovější verzi Multichat: vaše zprávy mu zatím nemohou doručit.",
+"ms.pending":"Čekání na síť…",
+"ms.private":"Šifrované zprávy: číst je můžete pouze vy dva. Každý z vás píše ve svém vlastním jazyce a čte ve svém."}

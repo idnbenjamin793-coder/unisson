@@ -1,4 +1,4 @@
-{"_v":"20261206T1322-362",
+{"_v":"20261206T1336-373",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -360,4 +360,15 @@
 "vx.p.mid":"Giọng nói có âm vực trung bình",
 "vx.p.high":"Giọng nói cao vút",
 "vx.p.vhigh":"Giọng rất cao",
-"vx.go":"Bắt đầu"}
+"vx.go":"Bắt đầu",
+"cr.saidT":"Những gì bạn nói trong video",
+"cr.saidX":"Bạn bè của bạn sẽ nghe thấy nó được dịch sang ngôn ngữ của họ với giọng nói giống bạn. Nói lại trong khi video phát (không có âm thanh) hoặc viết.",
+"cr.saidRec":"Nói trong khi xem video",
+"cr.saidRedo":"Nói lại",
+"cr.saidWrite":"Viết nó",
+"cr.saidWX":"Một câu trên mỗi dòng, theo thứ tự bạn nói.",
+"cr.saidNone":"Tôi không nghe thấy gì cả. Nói gần micro hoặc viết nó.",
+"ms.newFrom":"Tin nhắn mới từ {name}",
+"ms.notYet":"{name} chưa có phiên bản mới nhất của Multichat: tin nhắn của bạn chưa thể gửi tới họ.",
+"ms.pending":"Đang đợi mạng…",
+"ms.private":"Tin nhắn được mã hóa: chỉ có hai bạn mới có thể đọc chúng. Mỗi người trong số các bạn viết bằng ngôn ngữ của mình và đọc bằng ngôn ngữ của mình."}
