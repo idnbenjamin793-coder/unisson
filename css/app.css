@@ -626,8 +626,8 @@ label.btn input { display: none; }
 .cb.off { background: #fff; color: #E5372A; }
 .cb.on { background: #fff; color: var(--night); }
 .cb:disabled { opacity: .35; cursor: default; }
-.cb.end { background: #E5372A; width: 66px; border-radius: 99px; color: #fff; }
-.cb.end .i { fill: currentColor; width: 30px; height: 30px; }
+.cb.hang { background: #E5372A; width: 66px; border-radius: 99px; color: #fff; }
+.cb.hang .i { fill: currentColor; width: 30px; height: 30px; }
 .cb.next { width: auto; padding: 0 18px 0 14px; border-radius: 99px; display: flex; gap: 6px; background: var(--o); font: 700 15px var(--f); }
 .cb.next span { white-space: nowrap; }
 @media (max-width: 400px) { .cb { width: 42px; height: 42px; } .cbar { gap: 6px; } .cb.next { padding: 0 12px; } }

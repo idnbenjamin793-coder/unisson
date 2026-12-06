@@ -1600,7 +1600,7 @@ function barHTML(c) {
     + b('ctext', 'keyboard', t('rm.type'), c.text ? 'on' : '')
     + b('cdub', S.set.voice ? 'volume' : 'mute', t(S.set.voice ? 'rm.voiceOn' : 'rm.voiceOff'), S.set.voice ? '' : 'off')
     + (meet ? `<button class="cb next" data-act="meetnext" ${c.phase === 'search' ? 'disabled' : ''}>${icon('next')}<span>${esc(t('mt.next'))}</span></button>`
-      : `<button class="cb end" data-act="callend" aria-label="${esc(t('call.hangup'))}" title="${esc(t('call.hangup'))}">${icon('hangup')}</button>`);
+      : `<button class="cb hang" data-act="callend" aria-label="${esc(t('call.hangup'))}" title="${esc(t('call.hangup'))}">${icon('hangup')}</button>`);
 }
 const barUI = () => { const el = $('#cbar'); if (el && CALL) el.innerHTML = barHTML(CALL); };
 function panelHTML(c) {
