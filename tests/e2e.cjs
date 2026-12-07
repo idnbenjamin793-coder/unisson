@@ -589,6 +589,65 @@ async function onboard(page, name, langCode, query) {
     if (!gone) { await B.goto(URL0 + '#explore'); await B.goto(URL0 + '#home'); await sleep(800); gone = !await B.$('.st.real[data-g="benjamin"]'); }
     ok(gone, 'elle disparaît aussi chez Jake');
 
+    /* ---------- « Vu », corriger, effacer, appeler, groupe (vrais comptes) ---------- */
+    console.log('Vu, corriger, effacer, appeler, groupe');
+    const until = async (pg, fn, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) { const v = await pg.evaluate(fn).catch(() => null); if (v) return v; } return null; };
+    const longPress = async (pg, sel) => { const r = await pg.$$eval(sel, l => { const e = l[l.length - 1]; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }); await pg.mouse.move(r.x, r.y); await pg.mouse.down(); await sleep(700); await pg.mouse.up(); await sleep(400); };
+    await A.goto(URL0 + '#chat/jake'); await A.waitForSelector('form[data-form=dm]');
+    await A.type('form[data-form=dm] input[name=m]', 'On se voit demain au marché ?'); await A.keyboard.press('Enter');
+    await until(A, () => document.querySelector('#dmseen') && !document.querySelector('.dm.me .pend'));
+    await B.goto(URL0 + '#chat/benjamin');
+    ok(!!await until(A, () => /Vu/.test(document.querySelector('#dmseen')?.textContent || ''), 20000), 'Jake ouvre la conversation : Benjamin voit « Vu »');
+    await longPress(A, '.dm.me[data-i]');
+    ok(!!await A.$('.sheet-wrap.in .mmi[data-a=edit]'), 'appui long sur mon message : copier, modifier, supprimer');
+    await A.$eval('.sheet-wrap.in .mmi[data-a=edit]', e => e.click()); await A.waitForSelector('.sheet-wrap.in textarea'); await sleep(400);
+    await A.$eval('.sheet-wrap.in textarea', e => { e.value = 'On se voit demain à la plage ?'; });
+    await A.$eval('.sheet-wrap.in .edf .btn', e => e.click());
+    const edB = await until(B, () => { const d = [...document.querySelectorAll('.dm.them')].find(x => x.querySelector('.edited')); const p = d?.querySelector('p span'); return p && !p.classList.contains('pending') && p.textContent; }, 20000);
+    ok(/beach/i.test(edB || ''), 'message corrigé, chez Jake aussi (en anglais) : « ' + edB + ' »');
+    await longPress(B, '.dm.them[data-i]');
+    await B.$eval('.sheet-wrap.in .mmi[data-a=learn]', e => e.click()).catch(() => {});
+    await B.waitForSelector('.sheet-wrap.in .wchip[data-w="plage"]', { timeout: 5000 }).catch(() => {});
+    await B.$eval('.sheet-wrap.in .wchip[data-w="plage"]', e => e.click()).catch(() => {});
+    const wt = await until(B, () => { const e = document.querySelector('#wdet .wt'); return e && !e.classList.contains('pending') && e.textContent; }, 10000);
+    ok(/beach/i.test(wt || ''), 'Jake apprend les mots : « plage » → « ' + wt + ' »');
+    await B.keyboard.press('Escape'); await sleep(300);
+    await longPress(A, '.dm.me[data-i]');
+    await A.$eval('.sheet-wrap.in .mmi[data-a=del]', e => e.click()); await A.waitForSelector('.sheet-wrap.in [data-a=yes]'); await sleep(350);
+    await A.$eval('.sheet-wrap.in [data-a=yes]', e => e.click());
+    ok(!!await until(B, () => document.querySelector('.dm.them.del'), 20000), 'Benjamin l’efface : effacé chez Jake aussi');
+    await until(A, () => !document.querySelector('.sheet-wrap'), 3000);
+    await A.$eval('[data-act=dmcall][data-v="0"]', e => e.click());
+    ok(!!await until(B, () => document.querySelector('.ring.in'), 20000), 'Benjamin appelle : chez Jake, ça sonne');
+    await shot(B, '17e-sonnerie');
+    await B.$eval('.ring [data-act=ringyes]', e => e.click());
+    ok(!!await until(A, () => document.querySelector('.callv') && /Jake/.test(document.querySelector('main')?.innerText || ''), 25000), 'Jake répond : ils sont en appel');
+    await B.evaluate(() => history.back()); await A.evaluate(() => history.back()); await sleep(1500);
+    await A.goto(URL0 + '#msgs'); await A.$eval('[data-act=newgrp]', e => e.click());
+    await A.waitForSelector('.sheet-wrap.in form[data-form=newgrp]'); await A.type('.sheet-wrap.in input[name=n]', 'Plage');
+    await A.$eval('.sheet-wrap.in input[name=u][value="jake"]', e => e.click()).catch(() => {});
+    await A.$eval('.sheet-wrap.in form[data-form=newgrp] .btn', e => e.click());
+    await until(A, () => document.querySelector('form[data-form=gmsg]'));
+    await A.type('form[data-form=gmsg] input[name=m]', 'Rendez-vous à midi sous le grand parasol'); await A.keyboard.press('Enter');
+    await B.goto(URL0 + '#msgs'); await until(B, () => document.querySelector('a.row.thread[href^="#grp/"]'), 25000);
+    await B.$eval('a.row.thread[href^="#grp/"]', e => e.click()).catch(() => {});
+    const gtx = await until(B, () => { const p = [...document.querySelectorAll('.gms .dm.them p span')].find(x => !x.classList.contains('pending')); return p && p.textContent; }, 20000);
+    ok(/noon|umbrella|parasol/i.test(gtx || ''), 'groupe : Jake lit le message de Benjamin en anglais : « ' + gtx + ' »');
+    await shot(B, '17f-groupe');
+    // face à face et photo traduite (Benjamin)
+    await A.goto(URL0 + '#face'); await A.waitForSelector('.ff');
+    await A.type('.ffh.bot form[data-form=fftype] input', 'Où est la gare la plus proche ?'); await A.keyboard.press('Enter');
+    const ffo = await until(A, () => /station/i.test(document.querySelector('#ffo0')?.textContent || '') && document.querySelector('#ffo0').textContent, 15000);
+    ok(!!ffo, 'face à face : en haut, l’autre lit « ' + ffo + ' »');
+    await shot(A, '17g-face');
+    const png = await A.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 420; const g = c.getContext('2d'); g.fillStyle = '#f4efe2'; g.fillRect(0, 0, 900, 420); g.fillStyle = '#222'; g.font = 'bold 64px Arial'; g.fillText('Emergency exit', 60, 150); g.font = '48px Arial'; g.fillText('No smoking here', 60, 290); return c.toDataURL('image/png').split(',')[1]; });
+    const pimg = path.join(require('os').tmpdir(), 'multichat-texte.png'); fs.writeFileSync(pimg, Buffer.from(png, 'base64'));
+    await A.goto(URL0 + '#lens'); await A.waitForSelector('#lnlang'); await A.select('#lnlang', 'eng');
+    await (await A.$('input[data-pick=lens]:not([capture])')).uploadFile(pimg);
+    const lens = await until(A, () => document.querySelector('.ltext')?.textContent || (document.querySelector('#lres .warn') && 'ÉCHEC'), 90000);
+    ok(/secours|urgence|fumer/i.test(lens || ''), 'photo traduite (lue sur l’appareil) : « ' + (lens || '').replace(/\s+/g, ' ').slice(0, 90) + ' »');
+    await shot(A, '17h-photo');
+
     /* ---------- Rencontre : deux inconnus, vidéo et traduction instantanée ---------- */
     console.log('Rencontre au hasard (vidéo traduite)');
     const callLive = pg => pg.waitForFunction(() => document.querySelector('.call.ph-live'), { timeout: 40000 });

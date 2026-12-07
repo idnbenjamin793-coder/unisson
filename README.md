@@ -56,6 +56,29 @@ Plus de 80 langues et variantes.
 - **À l'écrit aussi** : ce qu'on tape dans un salon ou pendant un appel part en direct (champ `typed`), et les autres le lisent traduit **avant même l'envoi**, marqué « écrit… » au lieu de « parle… ». Sans frappe pendant 10 s, l'aperçu s'efface chez eux.
 - **Messages privés** : « … » quand l'autre est en train d'écrire (signal éphémère sur `/t/<destinataire>/<expéditeur>`, jamais retenu par les relais, chiffré pour les deux comptes seulement ; envoyé au plus toutes les 3 s, effacé à l'envoi ou après 5 s sans taper ; chez l'autre, les points disparaissent d'eux-mêmes après 6 s).
 
+## Appels, « Vu », corriger, effacer (vrais comptes)
+
+- **Appeler depuis la conversation** (téléphone = audio, caméra coupée au départ ; caméra = vidéo) : l'appel part en message privé chiffré (`kind: 'call'`, code tiré au hasard par `crypto.getRandomValues`) et l'appel privé démarre aussitôt. Chez l'autre, **ça sonne** en plein écran (Répondre / Refuser, sonnerie et vibration si le navigateur l'autorise, 45 s au plus). Refuser, ou raccrocher avant la réponse, envoie `callno` : « Appel manqué » / « Sans réponse ». Un appel terminé montre sa durée.
+- **« Vu »** sous mon dernier message : chacun publie, retenu et chiffré pour les deux (`/r/<destinataire>/<lecteur>`), jusqu'où il a lu. Réglage « Confirmations de lecture » (coupé : je n'envoie plus et je ne vois plus).
+- **Appui long sur un message** (ou clic droit) : Copier ; **Modifier** et **Supprimer pour tous** pour les miens (messages `edit` / `del` avec `ref`, appliqués chez l'autre même s'ils arrivent avant le message ; l'original est aussi effacé des relais) ; **Apprendre les mots** pour un message reçu dans une autre langue ; **Traduire le texte de la photo** pour une photo.
+
+## Apprendre en discutant
+
+- « Apprendre les mots » découpe le message en mots (`Intl.Segmenter`, aussi pour le japonais, le chinois, le thaï) : toucher un mot le traduit, « Écouter » le dit dans sa langue, « Garder » le range dans **Mes mots** (profil). « Réviser » : des cartes (le mot, puis sa traduction ; « Je savais » / « À revoir », les moins sus d'abord).
+
+## Groupes
+
+- « Nouveau groupe » (en haut des messages) : un nom, des personnes avec qui on a déjà parlé (32 au plus). Le groupe a sa **propre clé** (AES-GCM, 256 bits, tirée au hasard), donnée à chaque membre dans un message privé chiffré (`kind: 'grp'`) ; ses messages sont chiffrés avec elle sur `/g/<groupe>/<message>` (retenus 14 jours : un membre ajouté plus tard voit les derniers messages). Chacun écrit dans sa langue et lit les autres traduits. Ajouter des personnes, quitter le groupe.
+- Limite : tout membre a la clé ; un membre pourrait écrire « au nom » d'un autre membre du groupe (pas de signature par personne).
+
+## Face à face
+
+- Un seul téléphone posé entre deux personnes (Direct → « Face à face ») : la moitié du haut est tournée vers l'autre. Chacun choisit sa langue, touche son micro (ou écrit) : sa phrase apparaît en grand, traduite, du côté de l'autre (déjà pendant qu'il parle), et se lit à voix haute. Pas besoin de compte pour l'autre.
+
+## Traduire une photo
+
+- Direct → « Traduire une photo » (ou appui long sur une photo reçue) : le texte est lu **sur l'appareil** par Tesseract (`js/ocr.js`, chargé la première fois depuis jsDelivr : ≈ 3 Mo + 2 à 4 Mo par langue ; le « worker » passe par `js/ocr.worker.js` pour respecter les règles de sécurité de la page), chaque ligne est traduite et **posée sur l'image** à sa place (fond pris sur la photo, taille ajustée). « Voir l'original », copier, écouter.
+
 ## Messages privés entre vrais comptes
 
 - Chaque compte publie sa **fiche** sur l'espace partagé (nom, langue, photo, voix, **clé publique**) : on le trouve dans Explorer, on ouvre son profil, « Message ».
@@ -141,7 +164,9 @@ npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : v
                    # trop lourde (faite par ffmpeg, s'il est installé) allégée, publiée et lue chez l'autre,
                    # traduction instantanée (Jake lit déjà en anglais pendant que Benjamin parle encore, et
                    # Benjamin lit en français ce que Jake tape avant l'envoi), « … » quand l'autre écrit un message privé,
-                   # story entre les deux comptes (vue, texte traduit, réponse en message, « Vu par 1 », effacée)
+                   # story entre les deux comptes (vue, texte traduit, réponse en message, « Vu par 1 », effacée),
+                   # « Vu », message corrigé puis effacé chez l'autre, mots appris, appel qui sonne et décroché,
+                   # groupe traduit, face à face, photo traduite (Tesseract)
                    # Le test utilise un espace partagé à lui (rien n'arrive chez les vrais utilisateurs).
 ```
 

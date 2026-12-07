@@ -6,7 +6,7 @@ import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, T
 import { idb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
-import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS } from './board.js';
+import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -94,11 +94,11 @@ const COLORS = ['#B9502C', '#3B4796', '#2F7A66', '#9A3B5A', '#6A5A9C', '#A7792B'
 
 /* ---------- État (sur l'appareil) ---------- */
 const KEY = 'un.v1';
-const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false };
+const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false, receipts: true };
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -165,7 +165,7 @@ const board = new Board(bus, {
     dms: async () => {
       const out = [], now = Date.now();
       for (const l of Object.values(S.threads)) for (const m of l) {
-        if (!m.me || !m.to || !m.id || now - m.ts > (DM_DAYS + 7) * 864e5) continue;
+        if (!m.me || !m.to || !m.id || m.del || now - m.ts > (DM_DAYS + 7) * 864e5) continue;
         if (m.mid && now - m.ts <= DM_DAYS * 864e5) {
           if (now - m.ts > 3 * 864e5) continue;
           const r = await idb.getMedia(m.mid).catch(() => null);
@@ -452,7 +452,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', u: 'explore', create: 'home' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
 }
 // Dock : les onglets dans une barre flottante (seul l'onglet ouvert montre son nom), et la Rencontre
 // (vidéo au hasard, traduite) à part, en gros bouton à droite. Les messages sont en haut du fil.
@@ -525,6 +525,10 @@ function render() {
     case 'create': return create();
     case 'edit': return editProfile();
     case 'settings': return settings();
+    case 'words': return wordsScreen();
+    case 'face': return faceScreen();
+    case 'lens': return lensScreen();
+    case 'grp': return b && S.groups[b] ? groupChat(b) : messages();
     default: return feed();
   }
 }
@@ -632,6 +636,8 @@ function netEvent(k, x, c) {
   if (k === 'person') return seeProfile(x);
   if (k === 'dm') return dmIn(x);
   if (k === 'typing') return typingIn(x, c);
+  if (k === 'read') return readIn(x, c);
+  if (k === 'gmsg') return gIn(x);
   if (k === 'story') { seePerson(x); return stBarSoon(); }
   if (k === 'storygone') { const u = SURL.get(x); if (u) { URL.revokeObjectURL(u); SURL.delete(x); } return stBarSoon(); }
   if (k === 'view') { const b = story?.G[story.gi]?.me && $('.sviews span', story.el); if (b && story.G[story.gi].items[story.ii]?.id === x) b.textContent = t('sy.views', { n: fmtN(board.views.get(x)?.size || 0) }); return; }
@@ -1334,7 +1340,7 @@ function profile(user) {
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
       <div class="pbtns">${mine
-        ? `<a class="btn soft" href="#edit">${esc(t('pf.edit'))}</a><a class="btn soft" href="#settings">${esc(t('pf.settings'))}</a>`
+        ? `<a class="btn soft" href="#edit">${esc(t('pf.edit'))}</a><a class="btn soft" href="#settings">${esc(t('pf.settings'))}</a><a class="pwl" href="#words">${icon('translate')}<span>${esc(t('wd.title'))}</span><b>${fmtN(S.words.length)}</b>${icon('back', 'rot')}</a>`
         : net ? `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button>${netTo(user) ? `<a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a>` : ''}`
         : `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button><a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a><a class="btn soft" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a><a class="btn soft" href="#demo/${esc(user)}" aria-label="${esc(t('pf.call'))}" title="${esc(t('pf.call'))}">${icon('phone')}</a>`}</div>
     </section>
@@ -1401,6 +1407,7 @@ function settings() {
       <h4 class="sec">${esc(t('st.safety'))}</h4>
       <section class="grp">
         ${tog('meetBlur', t('st.meetBlur'), t('st.meetBlurHint'))}
+        ${tog('receipts', t('st.receipts'), t('st.receiptsHint'))}
         <div class="gi blks"><b class="lbl2">${esc(t('st.blocked'))}</b>
         ${Object.keys(S.blocked).length ? Object.entries(S.blocked).map(([id, b]) => `<div class="row blk">${avatar({ name: PEOPLE[id]?.name || b.name, color: PEOPLE[id]?.color || '#888' }, 36)}<span><b dir="auto">${esc(PEOPLE[id]?.name || b.name)}</b><small>${esc(ago(b.ts))}</small></span><button class="btn soft sm" data-act="unblock" data-u="${esc(id)}">${esc(t('rp.unblock'))}</button></div>`).join('') : `<p class="hint">${esc(t('st.noBlocked'))}</p>`}
         ${S.reports?.length ? `<p class="hint">${icon('flag')} ${esc(t('st.reports', { n: S.reports.length }))}</p>` : ''}</div>
@@ -1648,6 +1655,8 @@ const stickerTray = () => `<div class="sks">${STICKERS.map(k => `<button type="b
   <p class="hint">${icon('translate')} ${esc(t('sk.hint'))}</p>`;
 // aperçu d'un message dans la liste des conversations
 function preview(m) {
+  if (m.del) return '🚫 ' + t('ms.deleted');
+  if (m.kind === 'call') return (m.video ? '🎥 ' : '📞 ') + t(m.video ? 'cl.video' : 'cl.audio');
   if (m.kind === 'img') return '📷 ' + t('dm.photo');
   if (m.kind === 'vid') return '🎥 ' + t('dm.video');
   if (m.kind === 'voice') return '🎤 ' + t('vm.title');
@@ -1660,16 +1669,48 @@ function threads() {
   return Object.entries(S.threads).filter(([u, l]) => l.length && !isBlocked(u)).sort((a, b) => lastTs(b[1]) - lastTs(a[1]));
 }
 function messages() {
-  const list = threads();
+  const all = [...threads().map(([u, msgs]) => ({ u, msgs, ts: msgs[msgs.length - 1].ts })),
+    ...Object.entries(S.groups).map(([gid, g]) => { const l = S.gthreads[gid] || []; return { gid, g, last: l[l.length - 1], ts: l.length ? l[l.length - 1].ts : g.ts }; })].sort((a, b) => b.ts - a.ts);
+  const row = x => {
+    if (x.gid) {
+      const last = x.last; let prev = '';
+      if (last?.kind === 'sys' || last?.kind === 'add') prev = esc(gSys(last));
+      else if (last) { const pv = last.kind === 'sticker' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : last.me ? `<span dir="auto">${esc(last.text)}</span>` : tr(last.text, last.lang).body); }
+      return `<a class="row thread${S.unread['g:' + x.gid] ? ' unread' : ''}" href="#grp/${esc(x.gid)}">${groupAv(x.gid, 50)}<span><span class="tn"><b dir="auto">${esc(x.g.name)}</b><span class="lc">${esc(t('gr.members', { n: x.g.members.length }))}</span><time>${esc(agoShort(x.ts))}</time></span><small class="one tb">${prev}</small></span></a>`;
+    }
+    const { u, msgs } = x, p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
+    const prev = pv ? { body: esc(pv) } : last.me ? { body: `<span dir="auto">${esc(last.text)}</span>` } : tr(last.text, last.lang || p.lang);
+    return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
+  };
   shell({
-    head: topBar(esc(t('ms.title')), { back: true }),
-    body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>` + (list.map(([u, msgs]) => {
-      const p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
-      const prev = pv ? { body: esc(pv) } : last.me ? { body: `<span dir="auto">${esc(last.text)}</span>` } : tr(last.text, last.lang || p.lang);
-      return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
-    }).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`),
+    head: topBar(esc(t('ms.title')), { back: true, right: `<button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>` }),
+    body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>` + (all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`),
     cls: 'feedv',
   });
+}
+async function newGroup(f) {
+  const name = f.n.value.trim(), users = [...f.querySelectorAll('input[name=u]:checked')].map(x => x.value);
+  if (!name) return f.n.focus();
+  if (!users.length) return toast(t('gr.pick'));
+  const gid = 'g' + rid(), key = b64k(crypto.getRandomValues(new Uint8Array(32)));
+  const mem = u => { const c = contactOf(u); return { uid: c.uid, by: u, name: String(c.name || u).slice(0, 40) }; };
+  const members = [{ uid: S.me.id, by: S.me.user, name: S.me.name.slice(0, 40) }, ...users.slice(0, 31).map(mem)];
+  S.groups[gid] = { name, key, members, by: S.me.user, ts: Date.now() }; S.gthreads[gid] = []; save();
+  closeSheet();
+  await openBoard(); await board.joinGroup(gid, key);
+  for (const u of users) { S.contacts[u] ||= contactOf(u); dmControl(u, { kind: 'grp', gid, key, gname: name, members }); }
+  gPush(gid, { kind: 'sys', text: 'new' });
+  location.hash = '#grp/' + gid;
+}
+function addToGroup(f) {
+  const gid = f.dataset.g, g = S.groups[gid]; if (!g) return;
+  const users = [...f.querySelectorAll('input[name=u]:checked')].map(x => x.value).slice(0, 32 - g.members.length);
+  if (!users.length) return;
+  const add = users.map(u => { const c = contactOf(u); return { uid: c.uid, by: u, name: String(c.name || u).slice(0, 40) }; });
+  g.members.push(...add); save();
+  for (const u of users) dmControl(u, { kind: 'grp', gid, key: g.key, gname: g.name, members: g.members });
+  gPush(gid, { kind: 'add', members: add });
+  closeSheet(); groupChat(gid);
 }
 const vbars = seed => { let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Array.from({ length: 22 }, (_, i) => `<i style="--h:${25 + ((h >> (i % 24)) + i * 37) % 70}%"></i>`).join(''); };
 function voiceHTML(m, p, i, user) {
@@ -1680,20 +1721,23 @@ function voiceHTML(m, p, i, user) {
     <p class="vtx">${tx.body}</p>${tx.note}
     ${other ? `<button class="vhear" data-act="vhear" data-u="${esc(user)}" data-i="${i}">${icon('volume')} ${esc(t('vm.hearIn', { lang: ll(S.me.lang, true) }))}</button>` : ''}`;
 }
-function dmHTML(m, p, i, user) {
+function dmHTML(m, p, i, user, tail = '') {
   let inner;
-  if ((m.kind === 'img' || m.kind === 'vid') && m.net) inner = `<div class="dmwait" style="aspect-ratio:${((m.w || 1) / (m.h || 1)).toFixed(3)}"><span class="spin"></span></div>`;
+  if (m.del) inner = `<p class="gone"><em>${icon('block')} ${esc(t('ms.deleted'))}</em></p>`;
+  else if (m.kind === 'call') inner = callPill(m, user);
+  else if ((m.kind === 'img' || m.kind === 'vid') && m.net) inner = `<div class="dmwait" style="aspect-ratio:${((m.w || 1) / (m.h || 1)).toFixed(3)}"><span class="spin"></span></div>`;
   else if (m.kind === 'img') inner = `<button class="dmimg" data-act="viewimg" data-mid="${esc(m.mid)}" style="aspect-ratio:${((m.w || 1) / (m.h || 1)).toFixed(3)}"><img data-mid="${esc(m.mid)}" alt="${esc(t('dm.photo'))}"></button>`;
   else if (m.kind === 'vid') inner = `<video class="dmvid" data-mid="${esc(m.mid)}" controls playsinline preload="metadata" style="aspect-ratio:${((m.w || 9) / (m.h || 16)).toFixed(3)}"></video>`;
   else if (m.kind === 'voice') inner = voiceHTML(m, p, i, user);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
   else if (m.me) inner = `<p dir="auto">${esc(m.text)}</p>`;
   else { const x = tr(m.text, m.lang || p.lang); inner = `<p>${x.body}</p>${x.note}`; }
-  const to = m.me && (!m.kind || m.kind === 'voice') && m.text ? `<small dir="auto" data-dmto="${i}"></small>` : '';
+  const to = m.me && (!m.kind || m.kind === 'voice') && m.text && !m.del ? `<small dir="auto" data-dmto="${i}"></small>` : '';
   const pend = m.me && m.pend ? `<small class="pend">${esc(t('ms.pending'))}</small>` : '';
   // une réponse à une story : la petite image de la story au-dessus
   const re = typeof m.re === 'string' && /^data:image\/jpeg;base64,/.test(m.re) ? `<span class="dmre"><img src="${esc(m.re)}" alt=""><small>${esc(t(m.me ? 'sy.reMe' : 'sy.re'))}</small></span>` : '';
-  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}${re ? ' hasre' : ''}">${re}${inner}${to}${pend}</div>`;
+  const ed = m.edited && !m.del ? `<small class="edited">${esc(t('ms.edited'))}</small>` : '';
+  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}${re ? ' hasre' : ''}${m.del ? ' del' : ''}" data-i="${i}">${re}${inner}${m.del ? '' : to}${ed}${pend}${tail}</div>`;
 }
 // photos, vidéos et sons rangés sur l'appareil : on les branche une fois la page dessinée
 function fillMedia(root = document) {
@@ -1719,10 +1763,11 @@ function chat(user) {
   shell({
     head: `<header class="top"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>
       <a class="who" href="#u/${esc(user)}">${avatar(p, 34)}<span><b>${esc(p.name)}</b><small>${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</small></span></a>
+      ${!blocked && real && netTo(user) ? `<button class="ib accent" data-act="dmcall" data-u="${esc(user)}" data-v="0" aria-label="${esc(t('cl.audio'))}" title="${esc(t('cl.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="dmcall" data-u="${esc(user)}" data-v="1" aria-label="${esc(t('cl.video'))}" title="${esc(t('cl.video'))}">${icon('video')}</button>` : ''}
       ${blocked || real ? '' : `<a class="ib accent" href="#demo/${esc(user)}" aria-label="${esc(t('ms.call'))}" title="${esc(t('ms.call'))}">${icon('phone')}</a><a class="ib accent" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a>`}
       <button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button></header>`,
     nav: false, cls: 'chatv',
-    body: `<div class="dms" id="dms">${real ? `<p class="dmlock">${esc(t('ms.private'))}</p>` : ''}${msgs.map((m, i) => dmHTML(m, p, i, user)).join('')}<div class="typing" id="typing" hidden><i></i><i></i><i></i></div></div>
+    body: `<div class="dms" id="dms">${real ? `<p class="dmlock">${esc(t('ms.private'))}</p>` : ''}${msgs.map((m, i) => dmHTML(m, p, i, user, real && i === lastMine(msgs) ? `<small class="seen" id="dmseen">${seenText(user, m)}</small>` : '')).join('')}<div class="typing" id="typing" hidden><i></i><i></i><i></i></div></div>
       ${blocked ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('rp.youBlocked'))}</span><button class="btn soft" data-act="unblock" data-u="${esc(user)}">${esc(t('rp.unblock'))}</button></div>` : dmForm(user)}`,
   });
   fillDmTo(user); fillMedia(app);
@@ -1731,7 +1776,7 @@ function chat(user) {
   $$('img[data-mid], video[data-mid]', box).forEach(el => { el.addEventListener('load', down, { once: true }); el.addEventListener('loadedmetadata', down, { once: true }); });
   const input = $('.dmf input[name=m]');
   input?.addEventListener('input', () => { $('.dmf')?.classList.toggle('typing', !!input.value.trim()); if (real) typeOut(user, !!input.value.trim()); });
-  if (real) typingUI(user, true);
+  if (real) { typingUI(user, true); readOut(user); }
   cleanup.push(() => { stopVoice(true); stopPlay(); if (real) typeOut(user, false); });
 }
 // « … écrit » entre vrais comptes : j'envoie « j'écris » (au plus toutes les 3 s), puis « j'ai fini » (message envoyé,
@@ -1766,6 +1811,473 @@ function typingUI(user, now) {
   if (on && !now) el.animate?.([{ opacity: 0, transform: 'translateY(8px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
   if (on && near) box.scrollTop = box.scrollHeight;
 }
+/* ---------- Appeler depuis une conversation (vrais comptes) ---------- */
+// L'appel part en message privé (chiffré) avec un code d'appel tiré au hasard ; chez l'autre, ça sonne.
+let AUTOCALL = null, RING = null, LENS = null;
+const callCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => (b % 36).toString(36)).join('');
+function dmCall(user, video) {
+  const to = netTo(user); if (!to) return toast(t('ms.notYet', { name: person(user).name }));
+  const code = callCode();
+  speaker.unlock();
+  pushDm(user, { kind: 'call', code, video });
+  AUTOCALL = { code, audio: !video, user };
+  location.hash = '#vc/' + code;
+}
+function joinDmCall(user, code, video) {
+  speaker.unlock();
+  AUTOCALL = { code, audio: !video, user };
+  location.hash = '#vc/' + code;
+}
+// un message « de service » (appel refusé, correction, effacement, groupe) : il ne s'affiche pas tel quel
+function dmControl(user, body) {
+  const to = netTo(user); if (!to) return;
+  openBoard()?.then(() => board.dm(to, { id: 'x' + rid(), ts: Date.now(), lang: S.me.lang, ...body })).catch(() => {});
+}
+function callPill(m, user) {
+  const fresh = !m.me && !m.no && !m.done && Date.now() - m.ts < 10 * 60e3;
+  const st = m.no ? t(m.me ? 'cl.noAnswer' : 'cl.missed') : m.done ? `${agoShort(m.ts)} · ${fmtDur(m.dur || 0)}` : agoShort(m.ts);
+  return `<div class="callp${m.no ? ' no' : ''}"><span class="cpi">${icon(m.video ? 'video' : 'phone')}</span><span><b>${esc(t(m.video ? 'cl.video' : 'cl.audio'))}</b><small>${esc(st)}</small></span>`
+    + (fresh ? `<button class="btn sm" data-act="joincall" data-u="${esc(user)}" data-code="${esc(m.code)}" data-v="${m.video ? 1 : 0}">${esc(t('cl.join'))}</button>` : '') + '</div>';
+}
+function callNo(user, code) {
+  const c = (S.threads[user] || []).find(x => x.kind === 'call' && x.code === code);
+  if (RING?.code === code) ringStop();
+  if (!c || c.no) return;
+  c.no = true; save();
+  if (location.hash === '#chat/' + user && !VR) chat(user);
+  if (c.me && CALL && CALL.dmCode === code && !CALL.met) toast(t('cl.noAnswer'));
+}
+// La sonnerie : en plein écran, « Répondre » ou « Refuser » ; elle s'arrête seule au bout de 45 s.
+function ringShow(user, code, video) {
+  ringStop();
+  const p = person(user), el = document.createElement('div');
+  el.className = 'ring'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', t(video ? 'cl.inVideo' : 'cl.inAudio'));
+  el.innerHTML = `<div class="ringc"><span class="ringav">${avatar(p, 104)}</span><b dir="auto">${esc(p.name)}</b><small>${esc(t(video ? 'cl.inVideo' : 'cl.inAudio'))}</small>
+    <div class="ringb"><button class="rno" data-act="ringno"><span>${icon('hangup')}</span>${esc(t('cl.decline'))}</button><button class="ryes" data-act="ringyes"><span>${icon(video ? 'video' : 'phone')}</span>${esc(t('cl.answer'))}</button></div></div>`;
+  layer.append(el); requestAnimationFrame(() => el.classList.add('in'));
+  RING = { el, user, code, video, t: setTimeout(() => ringStop(), 45e3), stop: ringTone() };
+  buzz(400);
+}
+function ringStop() {
+  const r = RING; if (!r) return;
+  RING = null; clearTimeout(r.t); r.stop?.();
+  r.el.classList.remove('in'); setTimeout(() => r.el.remove(), 300);
+}
+function ringTone() {
+  let ac = null, iv = 0;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const beep = () => {
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      for (const [f, at] of [[880, 0], [660, .22], [880, .9], [660, 1.12]]) {
+        const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
+        o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .02); g.gain.linearRampToValueAtTime(0, t0 + .2);
+        o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + .22);
+      }
+    };
+    beep(); iv = setInterval(() => { beep(); buzz(300); }, 2600);
+  } catch { /* pas de son : la sonnerie reste visible */ }
+  return () => { clearInterval(iv); ac?.close().catch(() => {}); };
+}
+
+/* ---------- « Vu » ---------- */
+const lastMine = l => { for (let i = l.length - 1; i >= 0; i--) if (l[i].me && !l[i].del && l[i].kind !== 'call') return i; return -1; };
+function seenText(user, m) {
+  if (m.pend) return '';
+  return S.set.receipts !== false && (S.readIn[user] || 0) >= m.ts ? `${icon('check')} ${esc(t('ms.seen'))}` : esc(t('ms.sent'));
+}
+function readOut(user) {
+  if (S.set.receipts === false || document.hidden || location.hash !== '#chat/' + user) return;
+  const l = S.threads[user] || [];
+  let last = null; for (let i = l.length - 1; i >= 0 && !last; i--) if (!l[i].me) last = l[i];
+  const ts = last && (last.sts || last.ts), to = netTo(user);
+  if (!ts || !to || (S.readOut[user] || 0) >= ts) return;
+  S.readOut[user] = ts; save();
+  openBoard()?.then(() => board.read(to, ts)).catch(() => {});
+}
+function readIn(uid, ts) {
+  const user = board.people.get(uid)?.by; if (!user || (S.readIn[user] || 0) >= ts) return;
+  S.readIn[user] = ts; save();
+  if (location.hash !== '#chat/' + user) return;
+  const l = S.threads[user] || [], i = lastMine(l), el = $('#dmseen');
+  if (el && i >= 0) { el.innerHTML = seenText(user, l[i]); el.classList.add('pop'); }
+}
+document.addEventListener('visibilitychange', () => { const m = location.hash.match(/^#chat\/(.+)$/); if (m && !document.hidden) readOut(decodeURIComponent(m[1])); });
+
+/* ---------- Corriger, effacer, copier : le menu d'un message (appui long) ---------- */
+const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited'];
+function applyOp(x, k, text) {
+  if (k === 'edit' && !x.del && (!x.kind || x.kind === 'text')) { x.text = text; x.edited = true; }
+  if (k === 'del') { if (x.mid) idb.delMedia(x.mid).catch(() => {}); x.del = true; for (const f of DROP) delete x[f]; }
+}
+function dmOp(by, op) {
+  const x = (S.threads[by] || []).find(y => y.id === op.ref && !y.me);
+  if (!x) { S.dmOps[op.ref] = { k: op.kind, text: op.text, ts: Date.now() }; save(); return; } // le message n'est pas encore là
+  applyOp(x, op.kind, op.text); save();
+  if (location.hash === '#chat/' + by && !VR) chat(by); else if (location.hash === '#msgs') messages();
+}
+function msgCtx(el) {
+  const i = +el.dataset.i, g = location.hash.match(/^#grp\/(.+)$/), c = location.hash.match(/^#chat\/(.+)$/);
+  if (g) { const gid = decodeURIComponent(g[1]); return { gid, i, m: S.gthreads[gid]?.[i] }; }
+  if (c) { const user = decodeURIComponent(c[1]); return { user, i, m: S.threads[user]?.[i] }; }
+  return null;
+}
+function msgMenu(el) {
+  const x = msgCtx(el); if (!x?.m || x.m.del) return;
+  const { m } = x, real = x.user && !PEOPLE[x.user], text = m.text && (!m.kind || m.kind === 'text' || m.kind === 'voice') ? m.text : '';
+  const lang = m.lang || (x.user ? person(x.user).lang : S.me.lang);
+  buzz(12);
+  const row = (a, ic, label, cls = '') => `<button class="mmi${cls}" data-a="${a}">${icon(ic)}<span>${esc(label)}</span></button>`;
+  const el2 = sheet(`<div class="mmprev" dir="auto">${esc(text || preview(m) || '')}</div><div class="mm">
+    ${text ? row('copy', 'link', t('mm.copy')) : ''}
+    ${!m.me && text && !sameLang(lang, S.me.lang) ? row('learn', 'translate', t('mm.learn')) : ''}
+    ${m.kind === 'img' && m.mid ? row('lens', 'camera', t('mm.lens')) : ''}
+    ${x.user && m.me && (!m.kind || m.kind === 'text') ? row('edit', 'keyboard', t('mm.edit')) : ''}
+    ${x.user && m.me ? row('del', 'trash', t(real ? 'mm.del' : 'mm.delMe'), ' danger') : ''}</div>`, { cls: 'mms' });
+  el2.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'copy') { closeSheet(); try { await navigator.clipboard.writeText(text); toast(t('mm.copied')); } catch { toast('✕'); } }
+    if (a === 'learn') wordsSheet(text, lang);
+    if (a === 'lens') { closeSheet(); const r = await idb.getMedia(m.mid).catch(() => null); if (r?.blob) { LENS = { blob: r.blob }; location.hash = '#lens'; } }
+    if (a === 'edit') editSheet(x.user, x.i);
+    if (a === 'del') { const ok = await ask(t('mm.delQ'), t(real ? 'mm.del' : 'mm.delMe')); if (ok) delDm(x.user, x.i); }
+  });
+}
+function editSheet(user, i) {
+  const m = S.threads[user]?.[i]; if (!m) return;
+  const el = sheet(`<h3>${esc(t('mm.edit'))}</h3><form class="edf"><textarea class="field" rows="3" maxlength="1000" dir="auto">${esc(m.text)}</textarea><button class="btn big">${esc(t('mm.save'))}</button></form>`);
+  const ta = el.querySelector('textarea'); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 350);
+  el.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = ta.value.trim(); closeSheet();
+    if (!text || text === m.text) return;
+    m.text = text; m.edited = true; save();
+    if (netTo(user) && m.id) dmControl(user, { kind: 'edit', ref: m.id, text });
+    chat(user);
+  });
+}
+function delDm(user, i) {
+  const m = S.threads[user]?.[i]; if (!m) return;
+  const to = netTo(user);
+  if (to && m.id) { dmControl(user, { kind: 'del', ref: m.id }); openBoard()?.then(() => board.dmErase(to.uid, m.id, m.n || 0)); }
+  applyOp(m, 'del'); delete m.pend; save();
+  chat(user);
+}
+// appui long sur un message (ou clic droit) : son menu
+let mmT = 0, mmAt = null, mmDone = false;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest?.('.dms .dm[data-i]'); if (!el || e.button) return;
+  mmDone = false; mmAt = { x: e.clientX, y: e.clientY };
+  clearTimeout(mmT); mmT = setTimeout(() => { mmDone = true; msgMenu(el); }, 480);
+});
+document.addEventListener('pointermove', e => { if (mmAt && Math.hypot(e.clientX - mmAt.x, e.clientY - mmAt.y) > 10) { clearTimeout(mmT); mmAt = null; } }, { passive: true });
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { clearTimeout(mmT); mmAt = null; });
+document.addEventListener('click', e => { if (mmDone && e.target.closest?.('.dms .dm')) { mmDone = false; e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('contextmenu', e => { const el = e.target.closest?.('.dms .dm[data-i]'); if (!el || e.target.closest('video')) return; e.preventDefault(); clearTimeout(mmT); msgMenu(el); });
+
+/* ---------- Apprendre les mots d'un message ---------- */
+function wordsOf(text, lang) {
+  try {
+    const seg = new Intl.Segmenter(lang, { granularity: 'word' }), seen = new Set(), out = [];
+    for (const s of seg.segment(text)) { const w = s.segment.trim(); if (s.isWordLike && w && !/^\d+$/.test(w) && !seen.has(w.toLowerCase())) { seen.add(w.toLowerCase()); out.push(w); } }
+    return out.slice(0, 60);
+  } catch { return [...new Set(text.split(/[\s.,!?;:«»"()¿¡、。！？]+/).filter(Boolean))].slice(0, 60); }
+}
+const kept = (w, lang) => S.words.find(x => x.w.toLowerCase() === w.toLowerCase() && sameLang(x.lang, lang));
+function wordsSheet(text, lang) {
+  const ws = wordsOf(text, lang);
+  const el = sheet(`<h3>${esc(t('wd.words'))}</h3><p class="hint">${esc(t('wd.tap'))}</p>
+    <div class="wchips" dir="auto">${ws.map(w => `<button class="wchip${kept(w, lang) ? ' on' : ''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+    <div class="wdet" id="wdet" aria-live="polite"></div>`, { cls: 'wds' });
+  const det = el.querySelector('#wdet');
+  const show = async w => {
+    for (const b of el.querySelectorAll('.wchip')) b.classList.toggle('cur', b.dataset.w === w);
+    det.innerHTML = `<b class="ww" dir="auto">${esc(w)}</b><span class="wt pending" dir="auto">…</span>
+      <div class="wact"><button class="btn soft sm" data-a="say">${icon('volume')} ${esc(t('wd.listen'))}</button><button class="btn sm" data-a="keep">${esc(t(kept(w, lang) ? 'wd.kept' : 'wd.keep'))}</button></div>`;
+    det.dataset.w = w;
+    const out = await translate(w, lang, S.me.lang).catch(() => '');
+    if (det.dataset.w !== w) return;
+    const sp = det.querySelector('.wt'); sp.textContent = out || '—'; sp.classList.remove('pending'); det.dataset.tr = out;
+  };
+  el.addEventListener('click', e => {
+    const c = e.target.closest('.wchip'); if (c) return show(c.dataset.w);
+    const a = e.target.closest('[data-a]')?.dataset.a, w = det.dataset.w; if (!a || !w) return;
+    if (a === 'say') speaker.say(w, lang, null, { cloud: PHONE }).catch(() => {});
+    if (a === 'keep') {
+      const k = kept(w, lang);
+      if (k) S.words.splice(S.words.indexOf(k), 1); else S.words.unshift({ w, lang, tr: det.dataset.tr || '', ts: Date.now(), ok: 0 });
+      save(); buzz(10);
+      e.target.closest('[data-a]').textContent = t(k ? 'wd.keep' : 'wd.kept');
+      el.querySelector(`.wchip[data-w="${CSS.escape(w)}"]`)?.classList.toggle('on', !k);
+    }
+  });
+  if (ws[0]) show(ws[0]);
+}
+function wordsScreen() {
+  const by = new Map();
+  for (const w of S.words) { const k = tlOf(w.lang); if (!by.has(k)) by.set(k, []); by.get(k).push(w); }
+  shell({
+    head: topBar(esc(t('wd.title')), { back: true, right: S.words.length ? `<button class="btn sm" data-act="wreview">${esc(t('wd.review'))}</button>` : '' }),
+    body: `<div class="pad wlist">${S.words.length ? [...by].map(([k, l]) => `<h4 class="sec">${esc(ll(l[0].lang, true))} · ${esc(t('wd.n', { n: l.length }))}</h4><div class="grp">${l.map(w => {
+      const i = S.words.indexOf(w);
+      return `<div class="gi wrow"><span><b dir="auto">${esc(w.w)}</b><small dir="auto">${esc(w.tr || '')}</small></span><button class="ib" data-act="wsay" data-i="${i}" aria-label="${esc(t('wd.listen'))}">${icon('volume')}</button><button class="ib" data-act="wdel" data-i="${i}" aria-label="${esc(t('wd.remove'))}">${icon('close')}</button></div>`;
+    }).join('')}</div>`).join('') : `<p class="empty">${esc(t('wd.empty'))}</p>`}</div>`,
+  });
+  // les traductions pas encore faites (mot gardé hors ligne)
+  for (const w of S.words) if (!w.tr) translate(w.w, w.lang, S.me.lang).then(o => { w.tr = o; save(); }).catch(() => {});
+}
+function reviewSheet() {
+  const deck = [...S.words].sort((a, b) => (a.ok || 0) - (b.ok || 0) || Math.random() - .5).slice(0, 12);
+  let i = 0;
+  const el = sheet(`<h3>${esc(t('wd.review'))}</h3><div class="card wcard" id="wcard"></div>`, { cls: 'wds' });
+  const draw = (open = false) => {
+    const w = deck[i], box = el.querySelector('#wcard');
+    if (!w) { box.innerHTML = `<p class="wdone">🎉 ${esc(t('wd.done'))}</p>`; return; }
+    box.innerHTML = `<small>${i + 1} / ${deck.length} · ${esc(ll(w.lang, true))}</small><b class="ww" dir="auto">${esc(w.w)}</b>
+      <button class="ib" data-a="say" aria-label="${esc(t('wd.listen'))}">${icon('volume')}</button>
+      ${open ? `<span class="wt" dir="auto">${esc(w.tr || '—')}</span><div class="wact"><button class="btn soft" data-a="again">${esc(t('wd.again'))}</button><button class="btn" data-a="knew">${esc(t('wd.knew'))}</button></div>`
+        : `<button class="btn" data-a="show">${esc(t('wd.show'))}</button>`}`;
+    box.classList.remove('flip'); void box.offsetWidth; box.classList.add('flip');
+  };
+  el.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a, w = deck[i]; if (!a || !w) return;
+    if (a === 'say') speaker.say(w.w, w.lang, null, { cloud: PHONE }).catch(() => {});
+    if (a === 'show') draw(true);
+    if (a === 'knew' || a === 'again') { w.ok = Math.max(0, (w.ok || 0) + (a === 'knew' ? 1 : -1)); save(); i++; draw(); }
+  });
+  draw();
+}
+
+/* ---------- Groupes : chacun écrit dans sa langue, chacun lit dans la sienne ---------- */
+// La clé du groupe est donnée à chaque membre dans un message privé chiffré ; les messages du groupe
+// sont chiffrés avec elle (les relais et les autres comptes n'y lisent rien).
+const b64k = u => btoa(String.fromCharCode(...u));
+const gColor = gid => COLORS[[...gid].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % COLORS.length];
+const groupAv = (gid, s = 40) => `<span class="av gav" style="--s:${s}px;--c:${gColor(gid)}" aria-hidden="true">${icon('users')}</span>`;
+function groupsOn() { for (const [gid, g] of Object.entries(S.groups)) board.joinGroup(gid, g.key).catch(() => {}); }
+function knownPeople(except = []) {
+  const out = new Map();
+  for (const [u, c] of [...Object.entries(S.contacts), ...NETP]) {
+    if (PEOPLE[u] || u === S.me.user || isBlocked(u) || except.includes(u) || out.has(u)) continue;
+    const n = netTo(u); if (!n) continue;
+    out.set(u, { by: u, uid: n.uid, name: c.name || u, lang: c.lang, color: c.color, av: c.av, talked: !!S.threads[u]?.length });
+  }
+  return [...out.values()].sort((a, b) => b.talked - a.talked || a.name.localeCompare(b.name)).slice(0, 60);
+}
+const pickList = l => l.length ? `<div class="gpick">${l.map(c => `<label class="row"><input type="checkbox" name="u" value="${esc(c.by)}">${avatar(c, 40)}<span><b dir="auto">${esc(c.name)}</b><small>@${esc(c.by)} · ${esc(ll(c.lang))}</small></span></label>`).join('')}</div>`
+  : `<p class="hint">${esc(t('gr.noContacts'))}</p>`;
+function newGroupSheet() {
+  sheet(`<h3>${esc(t('gr.new'))}</h3><form class="gform" data-form="newgrp"><input class="field" name="n" maxlength="60" placeholder="${esc(t('gr.name'))}" aria-label="${esc(t('gr.name'))}" required dir="auto">${pickList(knownPeople())}<button class="btn big">${esc(t('gr.create'))}</button></form>`, { cls: 'tall' });
+}
+async function gSend(gid, m) {
+  await openBoard();
+  return board.gsend(gid, m).catch(() => false);
+}
+function gPush(gid, m) {
+  const e = { id: 'm' + rid(), me: true, by: S.me.user, name: S.me.name, lang: S.me.lang, ts: Date.now(), ...m };
+  (S.gthreads[gid] ||= []).push(e); save();
+  gSend(gid, { ...e, kind: e.kind || 'text' });
+  return e;
+}
+function groupInvite(m) {
+  if (S.groups[m.gid] || S.gleft[m.gid]) return;
+  S.groups[m.gid] = { name: m.gname, key: m.key, members: m.members, by: m.by, ts: Date.now() };
+  S.gthreads[m.gid] ||= [];
+  if (Date.now() - m.ts < DM_DAYS * 864e5) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
+  save();
+  openBoard()?.then(() => board.joinGroup(m.gid, m.key)).catch(() => {});
+  badgeUI();
+  if (location.hash === '#msgs') messages();
+  toast(t('gr.invited', { name: m.name || m.by, g: m.gname }));
+}
+function gIn(m) {
+  const g = S.groups[m.gid]; if (!g || isBlocked(m.by)) return;
+  const l = S.gthreads[m.gid] ||= [];
+  if (l.some(x => x.id === m.id)) return;
+  const mine = m.from === S.me.id;
+  if (m.kind === 'add') for (const x of m.members) if (!g.members.some(y => y.uid === x.uid)) g.members.push(x);
+  if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
+  const e = { id: m.id, me: mine, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
+  if (m.kind !== 'text') e.kind = m.kind;
+  for (const f of ['text', 'sticker', 'emoji', 'members']) if (m[f] !== undefined) e[f] = m[f];
+  l.push(e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
+  const here = location.hash === '#grp/' + m.gid;
+  if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
+  save();
+  if (here) { if (!VR) groupChat(m.gid); return; }
+  badgeUI();
+  if (location.hash === '#msgs') messages();
+}
+function gSys(m, g) {
+  const who = (m.members || []).map(x => x.name).join(', ');
+  if (m.text === 'new') return m.me ? t('gr.createdMe') : t('gr.created', { name: m.name });
+  if (m.text === 'left') return t('gr.left', { name: m.name });
+  if (m.kind === 'add') return m.me ? t('gr.addedMe', { who }) : t('gr.added', { name: m.name, who });
+  return '';
+}
+function gmHTML(m, i, prev) {
+  if (m.kind === 'sys' || m.kind === 'add') return `<p class="gsys">${esc(gSys(m))}</p>`;
+  let inner;
+  if (m.kind === 'sticker') inner = stickerHTML(m);
+  else if (m.me) inner = `<p dir="auto">${esc(m.text)}</p>`;
+  else { const x = tr(m.text, m.lang); inner = `<p>${x.body}</p>${x.note}`; }
+  const head = !m.me && prev?.by !== m.by ? `<b class="gwho" style="color:${esc(person(m.by).color || '#888')}" dir="auto">${esc(m.name)}</b>` : '';
+  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}" data-i="${i}">${head}${inner}</div>`;
+}
+function groupChat(gid) {
+  const g = S.groups[gid]; if (!g) return messages();
+  const msgs = S.gthreads[gid] ||= [];
+  if (S.unread['g:' + gid]) { delete S.unread['g:' + gid]; save(); }
+  shell({
+    head: `<header class="top"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>
+      <button class="who gwhoh" data-act="ginfo" data-g="${esc(gid)}">${groupAv(gid, 34)}<span><b dir="auto">${esc(g.name)}</b><small>${esc(t('gr.members', { n: g.members.length }))}</small></span></button></header>`,
+    nav: false, cls: 'chatv',
+    body: `<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1])).join('')}</div>
+      <form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
+  });
+  const box = $('#dms'); box.scrollTop = box.scrollHeight;
+}
+function groupInfo(gid) {
+  const g = S.groups[gid]; if (!g) return;
+  const others = knownPeople(g.members.map(m => m.by));
+  const el = sheet(`<h3 dir="auto">${esc(g.name)}</h3><p class="hint">${esc(t('gr.members', { n: g.members.length }))}</p>
+    <div class="svl">${g.members.map(m => `<a class="row" href="${m.by === S.me.user ? '#me' : '#u/' + esc(m.by)}">${avatar(m.by === S.me.user ? meP() : person(m.by), 36)}<span><b dir="auto">${esc(m.by === S.me.user ? t('gr.you') : m.name)}</b><small>@${esc(m.by)}</small></span></a>`).join('')}</div>
+    <details class="gadd"><summary class="btn soft">${icon('add')} ${esc(t('gr.add'))}</summary><form class="gform" data-form="gaddp" data-g="${esc(gid)}">${pickList(others)}${others.length ? `<button class="btn">${esc(t('gr.add'))}</button>` : ''}</form></details>
+    <button class="btn danger soft" data-a="leave">${esc(t('gr.leave'))}</button>`, { cls: 'tall' });
+  el.querySelector('[data-a=leave]').addEventListener('click', async () => {
+    if (!await ask(t('gr.leaveQ'), t('gr.leave'))) return;
+    await gSend(gid, { id: 'm' + rid(), ts: Date.now(), lang: S.me.lang, kind: 'sys', text: 'left' });
+    board.leaveGroup(gid); delete S.groups[gid]; delete S.gthreads[gid]; delete S.unread['g:' + gid]; S.gleft[gid] = 1; save();
+    location.hash = '#msgs';
+  });
+}
+
+/* ---------- Face à face : un seul téléphone posé entre deux personnes ---------- */
+// La moitié du haut est tournée vers l'autre (à l'envers pour moi). Chacun touche son micro, parle sa langue ;
+// sa phrase s'écrit traduite (en grand) du côté de l'autre, et se lit à voix haute.
+const FF = { langs: null, side: -1, L: null, sound: true, said: ['', ''], out: ['', ''], part: ['', ''] };
+function faceScreen() {
+  FF.langs ||= [S.faceOther || (tlOf(S.me.lang) === 'en' ? 'es-ES' : 'en-US'), S.me.lang];
+  const half = s => {
+    const l = FF.langs[s];
+    return `<section class="ffh ${s ? 'bot' : 'top'}" data-side="${s}" lang="${esc(l)}">
+      <button class="chip ffl" data-act="fflang" data-side="${s}">${icon('globe')} ${esc(LANG[l]?.name || l)}</button>
+      <div class="ffout" id="ffo${s}" dir="auto" aria-live="polite">${esc(FF.out[s] || '')}</div>
+      <p class="ffsaid" id="ffs${s}" dir="auto">${esc(FF.part[s] || FF.said[s] || '')}</p>
+      <div class="ffbar">
+        <form class="fftype" data-form="fftype" data-side="${s}"><input class="field" name="t" maxlength="300" autocomplete="off" dir="auto" aria-label="${esc(t('ff.type'))}" placeholder="⌨"></form>
+        <button class="ffmic${FF.side === s ? ' on' : ''}" data-act="ffmic" data-side="${s}" aria-label="${esc(t('ff.tap'))}">${icon('mic')}<span class="fftap" data-k="ff.tap" data-l="${esc(l)}">${esc(t('ff.tap'))}</span></button>
+      </div></section>`;
+  };
+  shell({
+    cls: 'facev', nav: false,
+    body: `<div class="ff">${half(0)}<div class="ffmid"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('close')}</button><b>${esc(t('ff.title'))}</b>
+      <button class="ib" data-act="ffswap" aria-label="${esc(t('ff.swap'))}" title="${esc(t('ff.swap'))}">${icon('shuffle')}</button>
+      <button class="ib${FF.sound ? '' : ' off'}" data-act="ffsound" aria-label="${esc(t('ff.sound'))}" title="${esc(t('ff.sound'))}">${icon(FF.sound ? 'volume' : 'mute')}</button></div>${half(1)}</div>`,
+  });
+  // les mots de chaque côté, dans la langue de ce côté
+  for (const el of $$('.fftap')) if (!sameLang(el.dataset.l, uiLang())) translate('Tap to speak', 'en-US', el.dataset.l).then(o => { if (el.isConnected) el.textContent = o; }, () => {});
+  cleanup.push(() => ffStop());
+}
+function ffStop() { const L = FF.L; FF.L = null; FF.side = -1; FF.part = ['', '']; L?.stop(); for (const b of $$('.ffmic')) b.classList.remove('on'); }
+function ffShow() {
+  for (const s of [0, 1]) {
+    const o = $('#ffo' + s), p = $('#ffs' + s);
+    if (o) { o.textContent = FF.out[s] || ''; o.classList.toggle('live', !!FF.livePart?.[s]); }
+    if (p) p.textContent = FF.part[s] || FF.said[s] || '';
+  }
+}
+async function ffSaid(side, text) {
+  text = polish(text, FF.langs[side]); if (!text) return;
+  const other = 1 - side, from = FF.langs[side], to = FF.langs[other];
+  FF.said[side] = text; FF.part[side] = ''; FF.livePart = null; ffShow();
+  const out = sameLang(from, to) ? text : await translate(text, from, to).catch(() => '');
+  FF.out[other] = out || text; ffShow();
+  const o = $('#ffo' + other); o?.classList.remove('new'); void o?.offsetWidth; o?.classList.add('new');
+  if (FF.sound && out) speaker.say(out, to, null, { cloud: PHONE }).catch(() => {});
+}
+function ffMic(side) {
+  if (FF.side === side) return ffStop();
+  ffStop(); speaker.stop(); speaker.unlock();
+  if (!canListen) { toast(t('ff.noMic')); $(`.fftype[data-side="${side}"] input`)?.focus(); return; }
+  FF.side = side;
+  $(`.ffmic[data-side="${side}"]`)?.classList.add('on'); buzz(10);
+  const other = 1 - side, key = 'ff:' + side;
+  const L = FF.L = new Listener({
+    lang: FF.langs[side], commitMs: 1300,
+    onPartial: x => {
+      if (FF.L !== L) return;
+      FF.part[side] = x;
+      const l = x ? liveTr(key, x, FF.langs[side], () => { if (FF.L === L) ffPart(); }, FF.langs[other]) : '';
+      FF.livePart = { [other]: l }; if (l) FF.out[other] = l;
+      ffShow();
+    },
+    onFinal: x => { if (FF.L !== L) return; ffStop(); LIVE.delete(key); ffSaid(side, x); },
+    onError: () => { if (FF.L === L) { ffStop(); toast(t('ff.noMic')); } },
+  });
+  const ffPart = () => { const x = FF.part[side]; if (!x) return; const l = liveTr(key, x, FF.langs[side], () => {}, FF.langs[other]); if (l) { FF.out[other] = l; ffShow(); } };
+  L.start();
+}
+
+/* ---------- Traduire une photo : le texte lu sur l'image (Tesseract, sur l'appareil), traduit, posé dessus ---------- */
+const OCR = { eng: 'en-US', fra: 'fr-FR', spa: 'es-ES', deu: 'de-DE', ita: 'it-IT', por: 'pt-PT', nld: 'nl-NL', pol: 'pl-PL', tur: 'tr-TR', rus: 'ru-RU', ukr: 'uk-UA', ara: 'ar-SA', heb: 'he-IL', hin: 'hi-IN', tha: 'th-TH', vie: 'vi-VN', ind: 'id-ID', chi_sim: 'zh-CN', chi_tra: 'zh-TW', jpn: 'ja-JP', kor: 'ko-KR' };
+const ocrLang = code => { for (const [k, v] of Object.entries(OCR)) if (sameLang(v, code)) return k; return 'eng'; };
+function lensScreen() {
+  const cur = S.lensLang || (tlOf(S.me.lang) === 'en' ? 'fra' : 'eng');
+  shell({
+    head: topBar(esc(t('ln.title')), { back: true }),
+    body: `<section class="pad lens"><p class="hint">${esc(t('ln.hint', { lang: ll(S.me.lang, true) }))}</p>
+      <label class="lsel"><span>${esc(t('ln.lang'))}</span><select class="field" id="lnlang">${Object.entries(OCR).filter(([, v]) => LANG[v] || validLang(v)).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(LANG[v]?.name || v)}</option>`).join('')}</select></label>
+      <div class="lpick"><label class="btn">${icon('camera')} ${esc(t('ln.take'))}<input type="file" accept="image/*" capture="environment" data-pick="lens" hidden></label>
+      <label class="btn soft">${icon('image')} ${esc(t('ln.pick'))}<input type="file" accept="image/*" data-pick="lens" hidden></label></div>
+      <div id="lres"></div></section>`,
+  });
+  $('#lnlang')?.addEventListener('change', e => { S.lensLang = e.target.value; save(); if (LENS?.blob) lensRun(LENS.blob); });
+  if (LENS?.blob) lensRun(LENS.blob);
+}
+async function lensRun(file) {
+  const res = $('#lres'); if (!res) return;
+  const run = LENS = { blob: file, n: (LENS?.n || 0) + 1 };
+  const code = $('#lnlang')?.value || 'eng', from = OCR[code];
+  let img;
+  try { img = await shrinkImage(file, 1800); } catch { return void (res.innerHTML = `<p class="warn">${esc(t('ln.fail'))}</p>`); }
+  const url = URL.createObjectURL(img.blob);
+  res.innerHTML = `<div class="lstage"><img src="${url}" alt=""><div class="lscan"></div></div>
+    <div class="svbar" role="progressbar" aria-label="${esc(t('ln.reading'))}" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="hint" id="lstate">${esc(t('ln.reading'))} ${esc(t('ln.first'))}</p>`;
+  const bar = res.querySelector('.svbar');
+  let lines;
+  try {
+    const { read } = await import('./ocr.js');
+    lines = await read(img.blob, code, p => bar.style.setProperty('--p', p));
+  } catch (e) { if (LENS === run) res.querySelector('#lstate').textContent = t('ln.fail'); return; }
+  if (LENS !== run || !res.isConnected) return;
+  lines = lines.filter(l => l.conf > 35 && /\p{L}/u.test(l.text));
+  if (!lines.length) { res.innerHTML = `<div class="lstage"><img src="${url}" alt=""></div><p class="warn">${esc(t('ln.none'))}</p>`; return; }
+  const outs = await Promise.all(lines.map(l => sameLang(from, S.me.lang) ? l.text : translate(l.text, from, S.me.lang).catch(() => l.text)));
+  if (LENS !== run || !res.isConnected) return;
+  // l'image avec la traduction posée sur chaque ligne
+  const im = new Image(); im.src = url; await im.decode().catch(() => {});
+  const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  lines.forEach((l, i) => {
+    const { x0, y0, x1, y1 } = l.box, w = x1 - x0, h = y1 - y0; if (w < 4 || h < 4) return;
+    const d = g.getImageData(Math.max(0, x0 - 2), Math.max(0, y0 - 2), Math.min(cv.width - x0, w + 4), 2).data;
+    let r = 0, gg = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; gg += d[k + 1]; b += d[k + 2]; }
+    const n = d.length / 4 || 1; r /= n; gg /= n; b /= n;
+    g.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`; g.fillRect(x0 - 3, y0 - 3, w + 6, h + 6);
+    g.fillStyle = (r * .299 + gg * .587 + b * .114) > 140 ? '#111' : '#fff';
+    let fs = Math.max(9, h * .82); g.textBaseline = 'middle';
+    do { g.font = `600 ${fs}px system-ui, sans-serif`; } while (g.measureText(outs[i]).width > w * 1.05 && (fs -= 1) > 8);
+    g.direction = isRtl(S.me.lang) ? 'rtl' : 'ltr'; g.textAlign = isRtl(S.me.lang) ? 'right' : 'left';
+    g.fillText(outs[i], isRtl(S.me.lang) ? x1 : x0, y0 + h / 2, w * 1.15);
+  });
+  const done = cv.toDataURL('image/jpeg', .88);
+  res.innerHTML = `<div class="lstage on"><img id="limg" src="${done}" alt="${esc(outs.join(' '))}"></div>
+    <div class="lbtns"><button class="btn soft sm" data-act="lflip" data-o="${url}" data-t="${done}">${esc(t('ln.orig'))}</button><button class="btn soft sm" data-act="lcopy">${icon('link')} ${esc(t('ln.copy'))}</button><button class="btn soft sm" data-act="lsay">${icon('volume')} ${esc(t('wd.listen'))}</button></div>
+    <div class="grp ltext">${lines.map((l, i) => `<div class="gi"><small dir="auto">${esc(l.text)}</small><b dir="auto">${esc(outs[i])}</b></div>`).join('')}</div>`;
+  LENS.out = outs;
+}
+
 function fillDmTo(user) {
   const p = person(user), msgs = S.threads[user] || [];
   for (const el of $$('[data-dmto]')) {
@@ -1835,11 +2347,17 @@ function badgeUI() {
 }
 function dmIn(m) {
   if (isBlocked(m.by) || PEOPLE[m.by] || m.by === S.me.user) return;
+  if (m.kind === 'callno') return callNo(m.by, m.code);
+  if (m.kind === 'edit' || m.kind === 'del') return dmOp(m.by, m);
+  if (m.kind === 'grp') return groupInvite(m);
   const l = S.threads[m.by] ||= [];
   if (l.some(x => x.id === m.id)) return;
   const e = { id: m.id, me: false, from: m.from, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
+  if (e.ts !== m.ts) e.sts = m.ts; // son heure à lui (pour lui dire jusqu'où j'ai lu)
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're']) if (m[f] !== undefined) e[f] = m[f];
+  for (const f of DM_FIELDS) if (m[f] !== undefined && !['ref', 'gid', 'key', 'gname', 'members'].includes(f)) e[f] = m[f];
+  const op = S.dmOps[m.id]; if (op) { applyOp(e, op.k, op.text); delete S.dmOps[m.id]; }
+  if (m.kind === 'call' && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video);
   if (m.n) e.net = { n: m.n, size: m.size, mt: m.mt };
   l.push(e); l.sort((a, b) => a.ts - b.ts);
   if (!S.contacts[m.by]) S.contacts[m.by] = contactOf(m.by);
@@ -2138,6 +2656,8 @@ function liveHub() {
         ${canListen ? '' : `<p class="warn">${esc(t('lv.noSR'))}</p>`}
       </section>
       ${S.me.vf ? '' : `<button class="vxcard card" data-act="myvoice"><span class="mic2">${icon('mic')}</span><span><b>${esc(t('vx.cardT'))}</b><small>${esc(t('vx.cardX'))}</small></span>${icon('back', 'rot')}</button>`}
+      <a class="toolc card" href="#face"><span class="mic2">${icon('users')}</span><span><b>${esc(t('ff.title'))}</b><small>${esc(t('ff.cardX'))}</small></span>${icon('back', 'rot')}</a>
+      <a class="toolc card" href="#lens"><span class="mic2">${icon('camera')}</span><span><b>${esc(t('ln.title'))}</b><small>${esc(t('ln.cardX'))}</small></span>${icon('back', 'rot')}</a>
       <a class="meetcard card" href="#meet"><span class="mic2">${icon('shuffle')}</span><span><b>${esc(t('mt.title'))}</b><small>${esc(t('mt.cardSub'))}</small></span>${icon('back', 'rot')}</a>
       <a class="demo card" href="#demo/${esc(demoBuddy())}">${avatar(buddy, 52, 'ring live')}<span><b>${esc(t('lv.demo', { name: buddy.name.split(' ')[0] }))}</b><small>${esc(t('lv.demoSub', { name: buddy.name.split(' ')[0], lang: ll(buddy.lang, true) }))}</small></span>${icon('back', 'rot')}</a>
       ${S.recent.length ? `<h4 class="sec pad">${esc(t('lv.recent'))}</h4>` + S.recent.map(r => `<a class="row" href="#room/${esc(r.code)}"><span class="rdot" style="--c:#2B3DF5">${icon('users')}</span><span><b>${esc(fmt(r.code))}</b><small>${esc((r.names || []).join(', ') || t('rm.private'))} · ${esc(ago(r.ts))}</small></span></a>`).join('') : ''}
@@ -2410,9 +2930,9 @@ const peopleUI = () => { const el = $('#people'); if (el && R) el.innerHTML = pe
 // Au plus une demande à la fois par personne, espacées d'au moins 0,7 s : on suit sa phrase sans inonder le service.
 // La phrase finie arrive ensuite, déjà traduite (voir « st » : traduite dès qu'il marque une pause).
 const LIVE = new Map();
-function liveTr(key, text, from, redraw) {
+function liveTr(key, text, from, redraw, to = S.me.lang) {
   if (!text) { LIVE.delete(key); return ''; }
-  if (sameLang(from, S.me.lang)) return '';
+  if (sameLang(from, to)) return '';
   let o = LIVE.get(key);
   if (!o) LIVE.set(key, o = { busy: false, at: 0, src: '', out: '', want: '', timer: 0 });
   o.want = text;
@@ -2421,7 +2941,7 @@ function liveTr(key, text, from, redraw) {
     const wait = 700 - (Date.now() - o.at);
     if (wait > 0) { clearTimeout(o.timer); o.timer = setTimeout(go, wait); return; }
     const q = o.want; o.busy = true; o.at = Date.now();
-    translate(polish(q, from), from, S.me.lang, { keep: false })
+    translate(polish(q, from), from, to, { keep: false })
       .then(out => { if (LIVE.get(key) === o && out) { o.out = out.replace(/\s*[.。．]+$/u, ''); o.src = q; } }, () => { o.src = q; }) // phrase pas finie : pas de point
       .finally(() => { o.busy = false; if (LIVE.get(key) === o) { redraw(); go(); } });
   };
@@ -2681,6 +3201,7 @@ function callEvent(c, k, p, m, x) {
     if (c.mode !== 'vc' && (c.ms.size || (c.partnerId && p.id !== c.partnerId))) return; // Rencontre et démo : à deux
     if (c.ms.size >= MAXV - 1) { if (!c.fullSaid) { c.fullSaid = true; toast(t('call.full', { n: MAXV })); } return; }
     const mm = { p, cam: true, mic: true, partial: '', wins: [] };
+    if (!c.met) { c.met = true; c.metAt = Date.now(); }
     c.ms.set(p.id, mm); clearTimeout(c.noShow);
     if (c.phase !== 'live') { c.phase = 'live'; c.veil = c.mode === 'meet' && !c.demo; c.autoUnveil = c.veil && !S.set.meetBlur; }
     else if (firstName(p) === '…') mm.hi = true; else toast(t('call.joined', { name: firstName(p) }));
@@ -2930,6 +3451,7 @@ async function dub(c, line, text) {
 function callScreen(kind, id) {
   const key = kind === 'demo' ? 'demo:' + id : 'vc:' + normRoom(id);
   if (CALL?.key === key) return drawCall();
+  if (kind === 'vc' && AUTOCALL?.code === normRoom(id)) { const a = AUTOCALL; AUTOCALL = null; return startCall('vc', id, a); }
   const p = kind === 'demo' ? person(id) : null, code = normRoom(id);
   shell({
     cls: 'roomv callpre', nav: false,
@@ -2946,14 +3468,19 @@ function callScreen(kind, id) {
     </section>`,
   });
 }
-async function startCall(kind, id) {
+async function startCall(kind, id, opts = {}) {
   endCall();
   cleanup.forEach(f => f()); cleanup = [];
   const c = newCall(kind, kind === 'vc' ? normRoom(id) : id);
   c.phase = kind === 'vc' ? 'wait' : 'connecting';
+  if (opts.user) { c.dmUser = opts.user; c.dmCode = normRoom(id); }
   drawCall();
   await callMedia(c);
   if (CALL !== c) return;
+  if (opts.audio && c.local) { // appel audio : la caméra reste coupée (on peut l'allumer pendant l'appel)
+    c.cam = false; c.local.getVideoTracks().forEach(x => { x.enabled = false; });
+    if (c.sendVideo) c.sendVideo.enabled = false;
+  }
   localUI(); barUI(); if (c.err) drawCall();
   startMeter(c);
   if (kind === 'demo') startDemo(c, id); else joinCallRoom(c, id);
@@ -2961,6 +3488,8 @@ async function startCall(kind, id) {
 function endCall(keepHall = false) {
   const c = CALL; if (!c) return;
   CALL = null;
+  if (c.dmUser && !c.met) callNo(c.dmUser, c.dmCode), dmControl(c.dmUser, { kind: 'callno', code: c.dmCode }); // personne n'a répondu
+  else if (c.dmUser) { const x = (S.threads[c.dmUser] || []).find(y => y.kind === 'call' && y.code === c.dmCode); if (x) { x.done = true; x.dur = Date.now() - (c.metAt || Date.now()); save(); } }
   clearTimeout(c.noShow); clearTimeout(c.veilT); clearInterval(c.searchT); clearTimeout(c.partTimer);
   closePeers(c); c.room?.leave(); c.listener?.stop(); speaker.stop(); speaker.preferCloud = false;
   stopMeter(c); vxAutoEnd(c); c.ac?.close().catch(() => {});
@@ -3232,6 +3761,22 @@ const ACT = {
   'ed-color': el => { EDIT.color = el.dataset.c; keepEdit(); editProfile(); },
   'ed-lang': () => langSheet(EDIT.lang, code => { EDIT.lang = code; keepEdit(); editProfile(); }),
   mylang: () => langSheet(S.me.lang, code => setMyLang(code)),
+  dmcall: el => dmCall(el.dataset.u, el.dataset.v === '1'),
+  joincall: el => joinDmCall(el.dataset.u, el.dataset.code, el.dataset.v === '1'),
+  ringyes: () => { const r = RING; if (!r) return; ringStop(); joinDmCall(r.user, r.code, r.video); },
+  ringno: () => { const r = RING; if (!r) return; ringStop(); callNo(r.user, r.code); dmControl(r.user, { kind: 'callno', code: r.code }); },
+  wreview: () => reviewSheet(),
+  wsay: el => { const w = S.words[+el.dataset.i]; if (w) speaker.say(w.w, w.lang, null, { cloud: PHONE }).catch(() => {}); },
+  wdel: el => { S.words.splice(+el.dataset.i, 1); save(); wordsScreen(); },
+  newgrp: () => newGroupSheet(),
+  ginfo: el => groupInfo(el.dataset.g),
+  ffmic: el => ffMic(+el.dataset.side),
+  ffswap: () => { ffStop(); for (const k of ['langs', 'out', 'said']) FF[k].reverse(); S.faceOther = FF.langs[0]; save(); faceScreen(); },
+  ffsound: () => { FF.sound = !FF.sound; if (!FF.sound) speaker.stop(); faceScreen(); },
+  fflang: el => { const sd = +el.dataset.side; langSheet(FF.langs[sd], code => { ffStop(); FF.langs[sd] = code; if (!sd) { S.faceOther = code; save(); } faceScreen(); }); },
+  lflip: el => { const i = $('#limg'); if (!i) return; const tr = i.src === el.dataset.t; i.src = tr ? el.dataset.o : el.dataset.t; el.textContent = t(tr ? 'ln.tr' : 'ln.orig'); i.parentElement.classList.toggle('on', !tr); },
+  lcopy: async () => { try { await navigator.clipboard.writeText((LENS?.out || []).join('\n')); toast(t('mm.copied')); } catch { toast('✕'); } },
+  lsay: () => { if (LENS?.out) speaker.say(LENS.out.join('. '), S.me.lang, null, { cloud: PHONE }).catch(() => {}); },
   story: el => openStory(el.dataset.g, el.closest('.st') || el),
   storyadd: () => storyAdd(),
   like: el => toggleLike(el.dataset.id),
@@ -3463,6 +4008,10 @@ function newCode() {
 }
 
 const FORMS = {
+  gmsg: f => { const text = f.m.value.trim(), gid = f.dataset.g; if (!text || !S.groups[gid]) return; f.m.value = ''; gPush(gid, { text }); groupChat(gid); $('form[data-form=gmsg] input')?.focus(); },
+  newgrp: f => newGroup(f),
+  gaddp: f => addToGroup(f),
+  fftype: f => { const v = f.t.value.trim(); f.t.value = ''; f.t.blur(); if (v) ffSaid(+f.dataset.side, v); },
   ob: f => {
     const name = f.name.value.trim(), user = f.user.value.trim().toLowerCase();
     if (!name) return f.reportValidity();
@@ -3537,6 +4086,7 @@ document.addEventListener('change', async e => {
     try {
       if (kind === 'dm') return await sendFile(el.dataset.u, el.files[0]);
       if (kind === 'story') { const f = el.files[0]; closeSheet(); return await storyFromFile(f); }
+      if (kind === 'lens') { const f = el.files[0]; el.value = ''; if (f) lensRun(f); return; }
       if (kind === 'post' && /^video\//.test(el.files[0].type)) {
         let f = el.files[0];
         // trop lourde pour être partagée : on l'allège d'abord (si on annule, elle reste sur cet appareil)
@@ -3597,7 +4147,8 @@ async function loadMine(wait) {
     go(back ? 'back' : navKind(prev, h), back ? SCROLLS.get(h) || 0 : 0, prev, h);
   });
   render();
-  if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => purgeStories()); }, 1200);
+  if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); }); }, 1200);
+  for (const [k, o] of Object.entries(S.dmOps)) if (Date.now() - o.ts > (DM_DAYS + 1) * 864e5) delete S.dmOps[k];
   setInterval(purgeStories, 60e3); // une story vit 24 heures
   myVoice();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});

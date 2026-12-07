@@ -228,6 +228,45 @@ test('« … écrit » : seul le destinataire le voit, rien n’est retenu, un f
   assert.equal(typ('B').length, 2, 'faux signal ignoré');
 });
 
+test('appel, correction, effacement, invitation de groupe : validés ; le reste refusé', () => {
+  assert.deepEqual(cleanDmBody({ kind: 'call', code: 'abc123def' }), { kind: 'call', code: 'abc123def', video: true });
+  assert.deepEqual(cleanDmBody({ kind: 'call', code: 'abc123def', video: false }), { kind: 'call', code: 'abc123def', video: false });
+  assert.equal(cleanDmBody({ kind: 'call', code: 'AB-<script>' }), null);
+  assert.deepEqual(cleanDmBody({ kind: 'edit', ref: 'x123', text: ' Corrigé ' }), { kind: 'edit', text: 'Corrigé', ref: 'x123' });
+  assert.equal(cleanDmBody({ kind: 'edit', ref: 'x123' }), null, 'correction sans texte');
+  assert.equal(cleanDmBody({ kind: 'del', ref: '../x' }), null);
+  const key = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
+  const g = cleanDmBody({ kind: 'grp', gid: 'gfamille1', key, gname: 'Famille', members: [{ uid: 'uA', by: 'alice.t', name: 'Alice' }] });
+  assert.equal(g.gname, 'Famille'); assert.equal(g.members.length, 1);
+  assert.equal(cleanDmBody({ kind: 'grp', gid: 'gfamille1', key: 'court', gname: 'F', members: [{ uid: 'uA', by: 'alice.t' }] }), null);
+  assert.equal(cleanDmBody({ kind: 'grp', gid: 'gfamille1', key, gname: 'F', members: [{ uid: 'uA', by: 'Pas Valide' }] }), null);
+});
+
+test('« Vu » et groupes : seuls les bons comptes lisent', async () => {
+  const bus = fakeBus(), ev = { A: [], B: [], C: [] };
+  const mk = (id, user, lang, k) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang }), validLang: () => true, store: mem(), onEvent: (e, ...x) => ev[k].push([e, ...x]) }).open('vu');
+  const A = await mk('uA', 'alice.t', 'fr-FR', 'A'), B = await mk('uB', 'bob.t', 'en-US', 'B'), C = await mk('uC', 'carol.t', 'es-ES', 'C');
+  await tick();
+  const ts = Date.now() - 1000;
+  assert.ok(await B.read({ uid: 'uA', pub: B.people.get('uA').pub }, ts));
+  await tick();
+  assert.deepEqual(ev.A.filter(([e]) => e === 'read').map(([, f, t]) => [f, t]), [['uB', ts]]);
+  assert.equal(ev.C.filter(([e]) => e === 'read').length, 0);
+  // un groupe : Alice et Bob ont la clé, Carol non
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  assert.ok(await A.joinGroup('gtest01', key)); assert.ok(await B.joinGroup('gtest01', key));
+  await C.joinGroup('gtest01', btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))));
+  assert.ok(await A.gsend('gtest01', { id: 'm1', text: 'Salut le groupe', lang: 'fr-FR' }));
+  await tick();
+  const gm = k => ev[k].filter(([e]) => e === 'gmsg').map(([, m]) => m);
+  assert.equal(gm('B').length, 1); assert.equal(gm('B')[0].text, 'Salut le groupe'); assert.equal(gm('B')[0].by, 'alice.t');
+  assert.equal(gm('A').length, 1, 'Alice voit aussi le sien (autre appareil)');
+  assert.equal(gm('C').length, 0, 'sans la clé, rien');
+  // un nouveau membre arrive plus tard : il reçoit l'historique (retenu)
+  const D = await mk('uD', 'dan.t', 'de-DE', 'C'); await D.joinGroup('gtest01', key); await tick();
+  assert.equal(ev.C.filter(([e, m]) => e === 'gmsg' && m.id === 'm1').length, 1);
+});
+
 test('un message arrivé avant la fiche de son auteur attend, puis s’affiche', async () => {
   const busG = fakeBus(), busB = fakeBus(), got = [];
   const B = await new Board(busB, { me: () => ({ id: 'uB', user: 'bob.t', name: 'Bob', color: '#222222', lang: 'en-US' }), validLang: () => true, store: mem(), onEvent: (e, x) => e === 'dm' && got.push(x) }).open('attente');

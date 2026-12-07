@@ -104,7 +104,20 @@ export function cleanProfile(m, { validLang = () => true, reserved = () => false
   const vf = cleanVf(m.vf); if (vf) o.vf = vf;
   return o;
 }
-const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid']);
+// call : « je t'appelle » (code de l'appel) ; callno : appel refusé ou annulé ; edit / del : je corrige ou j'efface
+// un de mes messages (ref) ; grp : je t'ajoute à un groupe (sa clé n'est lisible que par toi)
+const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp']);
+const CALLC = /^[a-z0-9]{6,40}$/, GID = /^g[\w-]{4,40}$/, GKEY = /^[A-Za-z0-9+/]{43}=$/;
+export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members'];
+export function cleanMembers(l) {
+  if (!Array.isArray(l) || !l.length || l.length > 32) return null;
+  const out = [];
+  for (const m of l) {
+    if (!m || !ID.test(m.uid || '') || !USER.test(m.by || '')) return null;
+    out.push({ uid: m.uid, by: m.by, name: str(m.name, 40).trim() || m.by });
+  }
+  return out;
+}
 const DMT = /^(image\/(jpeg|png|webp|gif)|video\/(webm|mp4|quicktime|x-matroska)|audio\/(webm|mp4|ogg|mpeg|aac|x-m4a|wav))(;[\w=.,\- ]{0,60})?$/;
 // le contenu d'un message privé (déjà déchiffré) : texte, sticker, message vocal, photo, vidéo
 export function cleanDmBody(b) {
@@ -113,7 +126,14 @@ export function cleanDmBody(b) {
   if (!DM_KINDS.has(kind)) return null;
   const o = { kind }, text = str(b.text, 1000).trim();
   if (text) o.text = text;
-  if (kind === 'text' && !text) return null;
+  if ((kind === 'text' || kind === 'edit') && !text) return null;
+  if (kind === 'edit' || kind === 'del') { if (!ID.test(b.ref || '')) return null; o.ref = b.ref; }
+  if (kind === 'call' || kind === 'callno') { if (!CALLC.test(b.code || '')) return null; o.code = b.code; if (kind === 'call') o.video = b.video !== false; }
+  if (kind === 'grp') {
+    const members = cleanMembers(b.members), gname = str(b.gname, 60).trim();
+    if (!GID.test(b.gid || '') || !GKEY.test(b.key || '') || !members || !gname) return null;
+    Object.assign(o, { gid: b.gid, key: b.key, gname, members });
+  }
   if (kind === 'sticker') {
     if (typeof b.sticker === 'string' && /^[\w-]{1,20}$/.test(b.sticker)) o.sticker = b.sticker;
     else if (typeof b.emoji === 'string' && b.emoji.trim() && b.emoji.length <= 16) o.emoji = b.emoji.trim();
@@ -173,6 +193,7 @@ export class Board {
     this.pairs = new Map();     // uid → clé commune (messages privés)
     this.follows = new Map();   // uid → abonnement à mes messages chez lui (pour savoir s'ils y sont encore)
     this.dmSeen = new Set();
+    this.groups = new Map();    // id de groupe → { key, off, seen }
   }
   async open(name) {
     Object.assign(this, await boardKeys(name));
@@ -191,13 +212,15 @@ export class Board {
       this.offs.push(this.bus.onMatch(box + '+/+', (t, p, u) => this._dmIn(...t.slice(box.length).split('/'), p, u)));
       const tb = `${P}/t/${me.id}/`;
       this.offs.push(this.bus.onMatch(tb + '+', (t, p) => this._typing(t.slice(tb.length), p)));
+      const rb = `${P}/r/${me.id}/`;
+      this.offs.push(this.bus.onMatch(rb + '+', (t, p) => this._readIn(t.slice(rb.length), p)));
       for (const d of await this.mine.dms()) this.follow(d.to.uid);
       this.profile().catch(() => {});
     }
     this.tick = setInterval(() => this._watch(), 1500);
     return this;
   }
-  close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); this.viewSubs.forEach(f => f()); this.viewSubs.clear(); clearInterval(this.tick); }
+  close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); this.viewSubs.forEach(f => f()); this.viewSubs.clear(); for (const g of this.groups.values()) g.off?.(); this.groups.clear(); clearInterval(this.tick); }
   get online() { return this.bus.clients.some(c => KEEPS(c.url) && c.state === 'open'); }
 
   /* ----- ce que j'envoie ----- */
@@ -308,7 +331,7 @@ export class Board {
     if (!this.key || !this.dh || !me || !ID.test(to?.uid || '') || !okPub(to.pub) || !ID.test(msg?.id || '')) return false;
     const k = await this._pair(to.uid, to.pub), P = this.prefix;
     const body = { kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're']) if (msg[f] !== undefined && msg[f] !== '') body[f] = msg[f];
+    for (const f of DM_FIELDS) if (msg[f] !== undefined && msg[f] !== '') body[f] = msg[f];
     let sent = true;
     if (msg.blob) {
       const bytes = new Uint8Array(await msg.blob.arrayBuffer());
@@ -343,6 +366,67 @@ export class Board {
     let b; try { b = JSON.parse(dec.decode(raw)); } catch { return; }
     if (typeof b?.on !== 'boolean' || !Number.isFinite(b.ts) || Math.abs(Date.now() - b.ts) > 30e3) return; // trop vieux : ignoré
     this.onEvent('typing', from, b.on);
+  }
+  // « Vu » : jusqu'où j'ai lu ses messages (retenu : il le saura même s'il n'est pas là), lisible par nous deux seulement
+  async read(to, ts) {
+    const me = this.me();
+    if (!this.key || !this.dh || !me || !ID.test(to?.uid || '') || !okPub(to.pub) || !okTs(ts, Date.now())) return false;
+    const k = await this._pair(to.uid, to.pub);
+    const box = b64(await sealRaw(k, enc.encode(JSON.stringify({ ts, at: Date.now() }))));
+    return this.bus.retain(`${this.prefix}/r/${to.uid}/${me.id}`, await seal(this.key, { v: 1, from: me.id, to: to.uid, box }), KEEPS);
+  }
+  async _readIn(from, payload) {
+    const me = this.me(), p = this.people.get(from);
+    if (!me || !ID.test(from || '') || !payload?.length) return;
+    if (!p) { const w = this.waiting.get(from) || []; if (w.length < 300) w.push(() => this._readIn(from, payload)); this.waiting.set(from, w); return; }
+    const h = await unseal(this.key, payload);
+    if (!h || h.v !== 1 || h.from !== from || h.to !== me.id || typeof h.box !== 'string' || h.box.length > 400) return;
+    const raw = await unsealRaw(await this._pair(from, p.pub), unb64(h.box) || new Uint8Array(0));
+    if (!raw) return;
+    let b; try { b = JSON.parse(dec.decode(raw)); } catch { return; }
+    if (!okTs(b?.ts, Date.now())) return;
+    this.onEvent('read', from, b.ts);
+  }
+
+  /* Groupes : une clé à eux (donnée à chacun dans un message privé), un sujet par message, retenu 14 jours */
+  async joinGroup(gid, keyB64) {
+    if (!GID.test(gid || '') || !GKEY.test(keyB64 || '') || this.groups.has(gid) || !this.key) return false;
+    const key = await crypto.subtle.importKey('raw', unb64(keyB64), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const g = { key, seen: new Set() }, base = `${this.prefix}/g/${gid}/`;
+    this.groups.set(gid, g);
+    g.off = this.bus.onMatch(base + '+', (t, p) => this._gmsg(gid, t.slice(base.length), p));
+    return true;
+  }
+  leaveGroup(gid) { const g = this.groups.get(gid); g?.off?.(); this.groups.delete(gid); }
+  // msg = { id, ts, lang, kind: 'text' | 'sticker' | 'add' | 'sys', text, sticker, emoji, members }
+  async gsend(gid, msg) {
+    const g = this.groups.get(gid), me = this.me();
+    if (!g || !me || !ID.test(msg?.id || '')) return false;
+    const m = { v: 1, id: msg.id, from: me.id, by: me.user, name: me.name, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), kind: msg.kind || 'text' };
+    for (const f of ['text', 'sticker', 'emoji', 'members']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    return this.bus.retain(`${this.prefix}/g/${gid}/${msg.id}`, await sealRaw(g.key, enc.encode(JSON.stringify(m))), KEEPS);
+  }
+  async _gmsg(gid, id, payload) {
+    const g = this.groups.get(gid);
+    if (!g || !ID.test(id || '') || !payload?.length || g.seen.has(id)) return;
+    const raw = await unsealRaw(g.key, payload);
+    if (!raw) return;
+    let m; try { m = JSON.parse(dec.decode(raw)); } catch { return; }
+    const now = Date.now();
+    if (!m || m.v !== 1 || m.id !== id || !ID.test(m.from || '') || !USER.test(m.by || '') || !okTs(m.ts, now) || now - m.ts > DM_DAYS * 864e5) return;
+    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys'].includes(m.kind)) return;
+    const o = { id, gid, from: m.from, by: m.by, name: str(m.name, 40).trim() || m.by, lang: m.lang, ts: m.ts, kind: m.kind };
+    const text = str(m.text, 1000).trim();
+    if (text) o.text = text;
+    if (m.kind === 'text' && !text) return;
+    if (m.kind === 'sticker') {
+      if (typeof m.sticker === 'string' && /^[\w-]{1,20}$/.test(m.sticker)) o.sticker = m.sticker;
+      else if (typeof m.emoji === 'string' && m.emoji.trim() && m.emoji.length <= 16) o.emoji = m.emoji.trim();
+      else return;
+    }
+    if (m.kind === 'add') { const l = cleanMembers(m.members); if (!l) return; o.members = l; }
+    g.seen.add(id);
+    this.onEvent('gmsg', o);
   }
   // mon compte s'en va : ma fiche disparaît des relais
   forget() { const me = this.me(); if (me && this.key) this.bus.retain(`${this.prefix}/p/${me.id}`, new Uint8Array(0), KEEPS); }
