@@ -159,6 +159,27 @@ test('story « amis proches » : seul le compte choisi l’ouvre, les autres ne 
   assert.ok(!B.stories.has('sc1'));
 });
 
+test('story : « j’aime » et commentaires ; ceux d’une story « amis proches » restent entre amis proches', async () => {
+  const bus = fakeBus();
+  const mk = id => new Board(bus, { me: () => ({ id, user: id.slice(1).toLowerCase() + '.t', name: id, color: '#111111', lang: 'fr-FR' }), validLang: () => true, store: mem() }).open('likes');
+  const A = await mk('uAli'), B = await mk('uBob'), C = await mk('uCar');
+  await tick();
+  const blob = new Blob([new Uint8Array(100)], { type: 'image/jpeg' });
+  assert.ok(await A.putStory({ id: 'cf1', ts: Date.now(), lang: 'fr-FR', ck: newStoryKey(), to: [{ uid: 'uBob', pub: B.dh.pub }], blob }));
+  await tick(); await tick();
+  B.watchStory('cf1'); C.watchStory('cf1');
+  assert.ok(await B.storyLike('cf1', true)); await B.storyComment({ id: 'q1', story: 'cf1', text: 'Trop bien', lang: 'fr-FR', ts: Date.now() }); await tick();
+  assert.equal(A.stLikes.get('cf1').get('uBob').by, 'bob.t', 'l’auteur voit le « j’aime »');
+  assert.equal(A.stComs.get('cf1').get('q1').text, 'Trop bien', 'l’auteur voit le commentaire');
+  assert.ok(!C.stComs.get('cf1')?.size, 'pas dans la liste : le commentaire ne se lit pas');
+  await B.storyLike('cf1', false); await tick();
+  assert.ok(!A.stLikes.get('cf1')?.has('uBob'), '« je n’aime plus »');
+  A.storyUncomment('cf1', 'q1'); await tick();
+  assert.ok(!B.stComs.get('cf1')?.has('q1'), 'l’auteur de la story efface un commentaire : parti chez tous');
+  A.dropStory('cf1', 1); await tick();
+  assert.equal([...bus.kept.keys()].filter(t => t.includes('/cf1')).length, 0, 'plus rien de gardé');
+});
+
 /* ---------- Fiches des comptes et messages privés ---------- */
 const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const pub = { x: 'A'.repeat(43), y: 'B'.repeat(43) };

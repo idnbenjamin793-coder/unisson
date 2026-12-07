@@ -184,6 +184,9 @@ export class Board {
     this.stories = new Map();   // id → story (24 h)
     this.views = new Map();     // id de ma story → Map(uid → { by, name, ts })
     this.viewSubs = new Map();  // id de ma story → désabonnement
+    this.stLikes = new Map();   // id de ma story → Map(uid → { by, name, ts }) : qui l'a aimée
+    this.stComs = new Map();    // id d'une story → Map(id → commentaire) : visibles par tous ceux qui la voient
+    this.stSubs = new Map();    // id d'une story → désabonnement (j'aime, commentaires)
     this.skeys = new Map();     // id d'une story « amis proches » → sa clé (les miennes et celles qu'on m'a ouvertes)
     this.comments = new Map();  // id de publication → Map(id → commentaire)
     this.likes = new Map();     // id de publication → Map(uid → nom d'utilisateur)
@@ -225,7 +228,7 @@ export class Board {
     this.tick = setInterval(() => this._watch(), 1500);
     return this;
   }
-  close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); this.viewSubs.forEach(f => f()); this.viewSubs.clear(); for (const g of this.groups.values()) g.off?.(); this.groups.clear(); clearInterval(this.tick); }
+  close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); this.viewSubs.forEach(f => f()); this.viewSubs.clear(); this.stSubs.forEach(f => f()); this.stSubs.clear(); for (const g of this.groups.values()) g.off?.(); this.groups.clear(); clearInterval(this.tick); }
   get online() { return this.bus.clients.some(c => KEEPS(c.url) && c.state === 'open'); }
 
   /* ----- ce que j'envoie ----- */
@@ -299,8 +302,74 @@ export class Board {
     this.bus.retain(`${P}/s/${id}`, none, only);
     for (let i = 0; i < n; i++) this.bus.retain(`${P}/d/${id}/${i}`, none, only);
     for (const uid of this.views.get(id)?.keys() || []) this.bus.retain(`${P}/v/${id}/${uid}`, none, only);
+    for (const uid of this.stLikes.get(id)?.keys() || []) this.bus.retain(`${P}/k/${id}/${uid}`, none, only);
+    for (const cid of this.stComs.get(id)?.keys() || []) this.bus.retain(`${P}/q/${id}/${cid}`, none, only);
     this.viewSubs.get(id)?.(); this.viewSubs.delete(id); this.views.delete(id); this.skeys.delete(id);
+    this._unwatchStory(id);
   }
+  /* ----- « J'aime » et commentaires d'une story ----- */
+  // Chiffrés avec la clé de la story : ceux d'une story « amis proches » ne se lisent qu'entre amis proches.
+  // Le « j'aime » ne compte que pour l'auteur ; les commentaires, tous ceux qui voient la story les voient.
+  async storyLike(id, on, only = KEEPS) {
+    const me = this.me();
+    if (!this.key || !me || !ID.test(id || '')) return false;
+    const t = `${this.prefix}/k/${id}/${me.id}`;
+    if (!on) return this.bus.retain(t, new Uint8Array(0), only);
+    return this.bus.retain(t, await seal(this.skeys.get(id) || this.key, { v: 1, uid: me.id, by: me.user, name: me.name, ts: Date.now() }), only);
+  }
+  // c = { id, story, text, lang, ts }
+  async storyComment(c, only = KEEPS) {
+    const me = this.me();
+    if (!this.key || !me || !ID.test(c?.id || '') || !ID.test(c.story || '')) return false;
+    const m = { v: 1, id: c.id, post: c.story, uid: me.id, by: me.user, name: me.name, color: me.color, av: (me.avSmall || '').length < 12000 ? me.avSmall || '' : '', lang: c.lang, ts: c.ts, text: c.text };
+    let map = this.stComs.get(c.story);
+    if (!map) this.stComs.set(c.story, map = new Map());
+    map.set(c.id, { ...m }); // le mien : tout de suite à l'écran
+    return this.bus.retain(`${this.prefix}/q/${c.story}/${c.id}`, await seal(this.skeys.get(c.story) || this.key, m), only);
+  }
+  // effacer un commentaire (le mien, ou n'importe lequel sur ma story)
+  storyUncomment(story, cid, only = KEEPS) {
+    if (!this.key || !ID.test(story || '') || !ID.test(cid || '')) return false;
+    if (this.stComs.get(story)?.delete(cid)) this.onEvent('scomment', story);
+    return this.bus.retain(`${this.prefix}/q/${story}/${cid}`, new Uint8Array(0), only);
+  }
+  // suivre les « j'aime » (seulement sur mes stories) et les commentaires d'une story
+  watchStory(id, mine = false) {
+    if (!this.key || !ID.test(id || '') || this.stSubs.has(id)) return;
+    const P = this.prefix, offs = [];
+    const qb = `${P}/q/${id}/`;
+    offs.push(this.bus.onMatch(qb + '+', async (t, p) => {
+      const cid = t.slice(qb.length);
+      if (!ID.test(cid)) return;
+      if (!p.length) { if (this.stComs.get(id)?.delete(cid)) this.onEvent('scomment', id); return; }
+      if (this.stComs.get(id)?.has(cid)) return;
+      const c = cleanComment(await unseal(this.skeys.get(id) || this.key, p), this.opts);
+      if (!c || c.id !== cid || c.post !== id) return;
+      let m = this.stComs.get(id);
+      if (!m) this.stComs.set(id, m = new Map());
+      if (m.has(cid) || m.size >= 300) return;
+      m.set(cid, c);
+      this.onEvent('scomment', id, c);
+    }));
+    if (mine) {
+      const kb = `${P}/k/${id}/`;
+      offs.push(this.bus.onMatch(kb + '+', async (t, p) => {
+        const uid = t.slice(kb.length), me = this.me();
+        if (!ID.test(uid) || uid === me?.id) return;
+        if (!p.length) { if (this.stLikes.get(id)?.delete(uid)) this.onEvent('slike', id); return; }
+        if (this.stLikes.get(id)?.has(uid)) return;
+        const l = await unseal(this.skeys.get(id) || this.key, p);
+        if (!l || l.v !== 1 || l.uid !== uid || !USER.test(l.by || '') || !okTs(l.ts, Date.now())) return;
+        let m = this.stLikes.get(id);
+        if (!m) this.stLikes.set(id, m = new Map());
+        if (m.size >= 1000) return;
+        m.set(uid, { by: l.by, name: str(l.name, 40).trim() || l.by, ts: l.ts });
+        this.onEvent('slike', id);
+      }));
+    }
+    this.stSubs.set(id, () => offs.forEach(f => f()));
+  }
+  _unwatchStory(id) { this.stSubs.get(id)?.(); this.stSubs.delete(id); this.stLikes.delete(id); this.stComs.delete(id); }
   // j'ai vu sa story : il le saura (« vu par »)
   async view(id, only = KEEPS) {
     const me = this.me();
@@ -309,6 +378,7 @@ export class Board {
   }
   // qui a vu ma story
   watchViews(id) {
+    this.watchStory(id, true); // et qui l'a aimée, et ses commentaires
     if (!this.key || !ID.test(id || '') || this.viewSubs.has(id)) return;
     const base = `${this.prefix}/v/${id}/`;
     this.viewSubs.set(id, this.bus.onMatch(base + '+', async (t, p) => {
@@ -553,7 +623,7 @@ export class Board {
     if (!ID.test(id)) return;
     if (!payload.length) {
       this._mark('s:' + id, url, false);
-      if (this.stories.delete(id)) { this.skeys.delete(id); this.onEvent('storygone', id); }
+      if (this.stories.delete(id)) { this.skeys.delete(id); this._unwatchStory(id); this.onEvent('storygone', id); }
       return;
     }
     this._mark('s:' + id, url);

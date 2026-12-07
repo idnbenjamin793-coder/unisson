@@ -100,7 +100,7 @@ const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, 
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -691,6 +691,8 @@ function netEvent(k, x, c) {
   if (k === 'read') return readIn(x, c);
   if (k === 'gmsg') return gIn(x);
   if (k === 'story') { seePerson(x); return stBarSoon(); }
+  if (k === 'scomment') { const it = story?.G[story.gi]?.items[story.ii]; if (it?.id === x) stComDraw(); return; }
+  if (k === 'slike') { const it = story?.G[story.gi]?.items[story.ii], b = story?.G[story.gi]?.me && $('.sviews', story.el); if (b && it?.id === x) { $('.slk', b)?.remove(); b.insertAdjacentHTML('beforeend', stLikesChip(x)); } return; }
   if (k === 'storygone') { const u = SURL.get(x); if (u) { URL.revokeObjectURL(u); SURL.delete(x); } return stBarSoon(); }
   if (k === 'view') { const b = story?.G[story.gi]?.me && $('.sviews span', story.el); if (b && story.G[story.gi].items[story.ii]?.id === x) b.textContent = t('sy.views', { n: fmtN(board.views.get(x)?.size || 0) }); return; }
   if (k === 'post') {
@@ -1018,6 +1020,7 @@ function purgeStories() {
     S.stories = S.stories.filter(s => now - s.ts < STORY_MS); ch = true;
   }
   for (const [id, ts] of Object.entries(S.seenSt)) if (now - ts > 2 * STORY_MS) { delete S.seenSt[id]; ch = true; }
+  for (const [id, ts] of Object.entries(S.stLiked || {})) if (now - ts > 2 * STORY_MS) { delete S.stLiked[id]; ch = true; }
   if (ch) { save(); stBarSoon(); }
 }
 
@@ -1181,6 +1184,7 @@ function openStory(key, from) {
   } else anim(el, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
   bindStoryGestures(el);
   story.raf = requestAnimationFrame(stTick);
+  story.comT = setInterval(stComTick, SC_MS);
   document.addEventListener('visibilitychange', stVis);
 }
 const stVis = () => stPause('hidden', document.hidden);
@@ -1215,11 +1219,16 @@ function stShow(dir) {
   else if (it.net && !S.seenSt[it.id]) { S.seenSt[it.id] = Date.now(); save(); openBoard().then(() => board.view(it.id)).catch(() => {}); }
   const x = it.text ? tr(it.text, lang, 'stext') : null;
   const views = g.me ? board.views.get(it.id)?.size || 0 : 0;
+  s.ci = 0; s.el.classList.remove('pub');
+  if (!it.demo && !g.me) openBoard().then(() => board.watchStory(it.id)).catch(() => {}); // ses commentaires
+  const liked = !!S.stLiked?.[it.id], dm = t('sy.reply', { name: a.name.split(' ')[0] });
   const foot = g.me
-    ? `<button class="sviews" data-sx="views">${icon('users')} <span>${esc(t('sy.views', { n: fmtN(views) }))}</span></button><span class="sp"></span><button class="ib" data-sx="add" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button>`
+    ? `<button class="sviews" data-sx="views">${icon('users')} <span>${esc(t('sy.views', { n: fmtN(views) }))}</span>${stLikesChip(it.id)}</button><span class="sp"></span><button class="ib" data-sx="add" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button>`
     : `${g.live ? `<a class="btn golive" href="#demo/${esc(g.by)}">${icon('waves')} ${esc(t('feed.liveNow', { name: a.name.split(' ')[0] }))}</a>` : ''}
        <div class="sreact" aria-label="${esc(t('sk.title'))}">${['❤️', '😂', '😮', '😢', '👏', '🔥'].map(e => `<button type="button" data-sx="emo" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
-       <form class="sreply" data-form="sreply"><input name="r" maxlength="500" autocomplete="off" dir="auto" placeholder="${esc(t('sy.reply', { name: a.name.split(' ')[0] }))}" aria-label="${esc(t('sy.reply', { name: a.name.split(' ')[0] }))}"><button class="ib" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`;
+       <form class="sreply" data-form="sreply" data-dm="${esc(dm)}"><input name="r" maxlength="500" autocomplete="off" dir="auto" placeholder="${esc(dm)}" aria-label="${esc(dm)}"><button class="ib" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>
+       <button type="button" class="ib slike${liked ? ' on' : ''}" data-sx="like" aria-pressed="${liked}" aria-label="${esc(t('sc.like'))}" title="${esc(t('sc.like'))}">${icon('heart')}</button>
+       ${it.demo ? '' : `<button type="button" class="ib scom" data-sx="com" aria-pressed="false" aria-label="${esc(t('sc.write'))}" title="${esc(t('sc.write'))}">${icon('chat')}</button>`}`;
   s.el.innerHTML = `<div class="sbox">
     <div class="smedia${isVid || !it.demo ? ' wait' : ''}" ${it.thumb ? `style="--th:url('${esc(it.thumb)}')"` : ''}><span class="spin"></span></div>
     <div class="bars">${g.items.map((_, k) => `<i class="${k < s.ii ? 'done' : ''}"><b></b></i>`).join('')}</div>
@@ -1229,8 +1238,10 @@ function stShow(dir) {
       <button class="ib" data-sx="close" aria-label="${esc(t('g.close'))}">${icon('close')}</button></header>
     <button class="tap prev" data-sx="prev" aria-label="${esc(t('sy.prev'))}"></button><button class="tap next" data-sx="next" aria-label="${esc(t('sy.next'))}"></button>
     ${x ? `<div class="scap">${x.body}${x.note}<button class="slisten" data-sx="listen">${icon('volume')} ${esc(t('feed.listen'))}</button></div>` : ''}
+    <div class="scoms" aria-live="polite"></div>
     <footer class="sfoot">${foot}</footer></div>`;
   s.bar = $$('.bars i', s.el)[s.ii]?.firstElementChild || null;
+  stComDraw();
   hydrate(s.el);
   const box = $('.sbox', s.el);
   if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1283,7 +1294,7 @@ function stGroup(d) {
 function closeStory(now) {
   const s = story; if (!s) return;
   story = null;
-  cancelAnimationFrame(s.raf); s.vid.pause(); s.vid.removeAttribute('src');
+  cancelAnimationFrame(s.raf); clearInterval(s.comT); s.vid.pause(); s.vid.removeAttribute('src');
   document.removeEventListener('visibilitychange', stVis);
   if (s.paused.has('speak')) speaker.stop();
   const key = s.G[s.gi]?.key, bub = key && $(`.stories [data-g="${CSS.escape(key)}"]`);
@@ -1344,6 +1355,29 @@ function bindStoryGestures(el) {
     if (k === 'mute') { s.vid.muted = !s.vid.muted; S.set.stMute = s.vid.muted; save(); return muteUI(); }
     if (k === 'add') { closeStory(true); return storyAdd(); }
     if (k === 'emo') { buzz(10); return stReply('', b.dataset.e); }
+    if (k === 'like') {
+      const on = !S.stLiked[it.id];
+      if (on) S.stLiked[it.id] = Date.now(); else delete S.stLiked[it.id];
+      save(); buzz(on ? 15 : 8);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      if (!it.demo) openBoard().then(() => board.storyLike(it.id, on)).catch(() => {});
+      return;
+    }
+    if (k === 'com') { // le champ du bas : message privé <-> commentaire que tous voient
+      const f = $('.sreply', s.el), pub = !s.el.classList.contains('pub');
+      s.el.classList.toggle('pub', pub); b.setAttribute('aria-pressed', String(pub));
+      f.r.placeholder = pub ? t('sc.write') : f.dataset.dm; f.r.setAttribute('aria-label', f.r.placeholder);
+      return f.r.focus();
+    }
+    if (k === 'cdel') {
+      const c = board.stComs.get(it.id)?.get(b.dataset.c); if (!c) return;
+      stPause('sheet', true);
+      const yes = await ask(t('sc.delQ'), t('feed.delete'));
+      stPause('sheet', false);
+      if (yes) { board.storyUncomment(it.id, c.id); stComDraw(); }
+      return;
+    }
     if (k === 'listen') {
       const text = $('.stext', s.el)?.textContent || it.text; if (!text) return;
       speaker.unlock(); speaker.stop(); stPause('speak', true); b.classList.add('on');
@@ -1353,8 +1387,8 @@ function bindStoryGestures(el) {
     }
     if (k === 'views') {
       stPause('sheet', true);
-      const l = [...(board.views.get(it.id)?.values() || [])].sort((a, b2) => b2.ts - a.ts);
-      sheet(`<h3>${esc(t('sy.viewsT'))}</h3><div class="svl">${l.map(v => `<a class="row" href="#u/${esc(v.by)}">${avatar(person(v.by), 36)}<span><b dir="auto">${esc(v.name)}</b><small>@${esc(v.by)} · ${esc(agoShort(v.ts))}</small></span></a>`).join('') || `<p class="empty">${esc(t('sy.noViews'))}</p>`}</div>`, { onClose: () => stPause('sheet', false) });
+      const lk = board.stLikes.get(it.id), l = [...(board.views.get(it.id)?.entries() || [])].map(([uid, v]) => ({ ...v, lk: !!lk?.has(uid) })).sort((a, b2) => b2.lk - a.lk || b2.ts - a.ts);
+      sheet(`<h3>${esc(t('sy.viewsT'))}</h3><div class="svl">${l.map(v => `<a class="row" href="#u/${esc(v.by)}">${avatar(person(v.by), 36)}<span><b dir="auto">${esc(v.name)}</b><small>@${esc(v.by)} · ${esc(agoShort(v.ts))}</small></span>${v.lk ? `<span class="svlk" title="${esc(t('sc.liked'))}">${icon('heart')}</span>` : ''}</a>`).join('') || `<p class="empty">${esc(t('sy.noViews'))}</p>`}</div>`, { onClose: () => stPause('sheet', false) });
       return;
     }
     if (k === 'del') {
@@ -1371,9 +1405,45 @@ function bindStoryGestures(el) {
   el.addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target, v = f.r.value.trim(); if (!v) return;
-    f.r.value = ''; f.r.blur(); stReply(v);
+    f.r.value = ''; f.r.blur();
+    if (el.classList.contains('pub')) return stComment(v);
+    stReply(v);
   });
 }
+/* ----- Commentaires d'une story : en petit, en bas à droite ; plusieurs : chacun 1 seconde, puis le suivant ----- */
+const SC_MS = 1000;
+function stComList(it) {
+  if (!it || it.demo) return [];
+  return [...(board.stComs.get(it.id)?.values() || [])].filter(c => !isBlocked(c.by)).sort((a, b) => a.ts - b.ts);
+}
+function stComDraw() {
+  const s = story, box = s && $('.scoms', s.el); if (!box) return;
+  const g = s.G[s.gi], it = g?.items[s.ii], l = stComList(it);
+  if (!l.length) { box.innerHTML = ''; return; }
+  s.ci = (s.ci || 0) % l.length;
+  const c = l[s.ci], mine = c.uid === S.me.id, a = mine ? meP() : person(c.by), x = tr(c.text, c.lang || a.lang);
+  const del = mine || g.me; // l'auteur du commentaire, ou celui de la story
+  box.innerHTML = `<div class="scm${del ? ' can' : ''}"${del ? ` data-sx="cdel" data-c="${esc(c.id)}" role="button" tabindex="0" title="${esc(t('sc.del'))}"` : ''}>${avatar(a, 22)}<span><b dir="auto">${esc((a.name || c.by).split(' ')[0])}</b> ${x.body}</span>${l.length > 1 ? `<i>${s.ci + 1}/${l.length}</i>` : ''}${del ? icon('trash', 'scx') : ''}</div>`;
+}
+function stComTick() {
+  const s = story; if (!s || s.paused.size) return;
+  if (stComList(s.G[s.gi]?.items[s.ii]).length < 2) return;
+  s.ci = (s.ci || 0) + 1; stComDraw();
+}
+async function stComment(text) {
+  const s = story; if (!s) return;
+  const it = s.G[s.gi].items[s.ii]; if (it.demo) return;
+  await openBoard().catch(() => {});
+  const c = { id: 'q' + rid(), story: it.id, text, lang: S.me.lang, ts: Date.now() };
+  board.storyComment(c).catch(() => {});
+  if (story !== s) return;
+  s.ci = Math.max(0, stComList(it).findIndex(x => x.id === c.id)); stComDraw();
+  s.el.classList.remove('pub'); const b = $('[data-sx=com]', s.el); if (b) b.setAttribute('aria-pressed', 'false');
+  const f = $('.sreply', s.el); if (f) { f.r.placeholder = f.dataset.dm; f.r.setAttribute('aria-label', f.dataset.dm); }
+  toast(t('sc.sent'));
+}
+// sur ma story : combien l'ont aimée
+function stLikesChip(id) { const n = board.stLikes.get(id)?.size || 0; return n ? ` <span class="slk">${icon('heart')} ${esc(fmtN(n))}</span>` : ''; }
 // une réponse à sa story part en message privé, avec une petite image de la story
 async function stReply(text, emoji) {
   const s = story; if (!s) return;
