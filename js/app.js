@@ -732,8 +732,11 @@ function storiesBar() {
   const me = mine
     ? `<div class="st mine has${mine.cf ? ' cf' : ''}" role="listitem"><button class="stv" data-act="story" data-g="me" aria-label="${esc(t('feed.yourStory'))}"><span class="stimg" style="background-image:url('${esc(mt.thumb || '')}')">${avatar(meP(), 24)}${mine.items.length > 1 ? `<i class="stn">${mine.items.length}</i>` : ''}</span><b>${esc(t('feed.yourStory'))}</b><small>${esc(agoShort(mt.ts))}</small></button><button class="stadd" data-act="storyadd" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button></div>`
     : `<button class="st mine" data-act="storyadd" role="listitem"><span class="stimg"><span class="stplus">${icon('add')}</span></span><b>${esc(t('feed.yourStory'))}</b><small dir="auto">${esc(langSelf(S.me.lang))}</small></button>`;
+  // amis proches : en un geste, une photo ou une vidéo pour eux seulement
+  const nc = closeTo().length;
+  const cfst = `<button class="st cfst" data-act="storyaddcf" role="listitem" aria-label="${esc(t('cf.new'))}"><span class="stimg"><span class="stplus">${icon('star')}</span>${closeStack(3)}</span><b>${esc(t('cf.title'))}</b><small dir="auto">${esc(nc ? t('cf.count', { n: fmtN(nc) }) : t('cf.pick'))}</small></button>`;
   return `<section class="now"><h2 class="kick">${esc(t('feed.now'))}</h2><div class="stories" role="list">
-    ${me}
+    ${me}${cfst}
     ${G.filter(g => !g.me).map(g => {
       const a = person(g.by), last = g.items.at(-1), img = g.demo ? last.img : last.thumb;
       return `<button class="st${g.seen ? ' seen' : ''}${g.live ? ' lv' : ''}${g.net ? ' real' : ''}${g.cf ? ' cf' : ''}" data-act="story" data-g="${esc(g.key)}" role="listitem" aria-label="${esc(a.name)}"><span class="stimg" style="background-image:url('${esc(img || '')}')">${avatar(a, 24)}${g.live ? `<i class="lvb">${esc(t('feed.live'))}</i>` : ''}${g.items.length > 1 ? `<i class="stn">${g.items.length}</i>` : ''}</span><b dir="auto">${esc(a.name.split(' ')[0])}</b><small dir="auto">${g.live ? `<i class="dot"></i>` : ''}${esc(g.net ? agoShort(last.ts) : langSelf(a.lang))}</small></button>`;
@@ -968,11 +971,28 @@ function purgeStories() {
 }
 
 /* ----- Ajouter une story : caméra ou galerie, puis un texte ----- */
-function storyAdd() {
+// ST_CF : la story en préparation est pour les amis proches (bulle verte « Amis proches »)
+let ST_CF = false;
+function storyAdd(cf = false) {
+  ST_CF = cf;
+  if (cf && !closeTo().length) return closeFriends(() => { if (closeTo().length) storyAdd(true); }, true);
+  if (cf) {
+    const n = closeTo().length;
+    return sheet(`<h3>${icon('star', 'cfi')} ${esc(t('cf.new'))}</h3>
+      <button class="cfwho" data-act="closefriends">${closeStack(5)}<span>${esc(t('cf.newX', { n: fmtN(n) }))}</span><u>${esc(t('cf.change'))}</u></button>
+      <div class="stpick"><label class="btn big cfgo">${icon('image')} ${esc(t('cf.gallery'))}<input type="file" accept="image/*,video/*" data-pick="story" hidden></label>
+      <a class="btn big soft" href="#cam/story">${icon('camera')} ${esc(t('cam.open'))}</a></div>`);
+  }
   sheet(`<h3>${esc(t('sy.new'))}</h3><p class="ask">${esc(t('sy.newX'))}</p>
     <div class="stpick"><a class="btn big" href="#cam/story">${icon('camera')} ${esc(t('cam.open'))}</a>
     <label class="btn big soft">${icon('image')} ${esc(t('cr.pick'))}<input type="file" accept="image/*,video/*" data-pick="story" hidden></label>
-    <button class="btn soft cfopen" data-act="closefriends">${icon('star')} ${esc(t('cf.edit'))}</button></div>`);
+    <button class="btn soft cfopen" data-act="storyaddcf">${icon('star')} ${esc(t('cf.new'))}</button></div>`);
+}
+// les visages des amis proches, en petite pile
+function closeStack(max) {
+  const us = Object.keys(S.close || {}).filter(u => !isBlocked(u) && netTo(u));
+  if (!us.length) return '';
+  return `<span class="cfstack">${us.slice(0, max).map(u => avatar(person(u), 22)).join('')}${us.length > max ? `<i>+${us.length - max}</i>` : ''}</span>`;
 }
 async function storyFromFile(file) {
   if (/^image\//.test(file.type)) { const r = await shrinkImage(file, 1440); return storyCompose({ blob: r.blob, kind: 'img', w: r.w, h: r.h }); }
@@ -988,14 +1008,18 @@ async function storyFromFile(file) {
 }
 let STC = null;
 function storyCompose(m) {
-  closeCompose(true);
+  const cf = ST_CF; closeCompose(true); ST_CF = cf;
   const url = URL.createObjectURL(m.blob), el = document.createElement('div');
   el.className = 'stc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('sy.new'));
   el.innerHTML = `<div class="stcm">${m.kind === 'vid' ? `<video src="${url}" autoplay loop muted playsinline></video>` : `<img src="${url}" alt="">`}</div>
     <header><button class="ib" data-sc="x" aria-label="${esc(t('g.close'))}">${icon('close')}</button><span class="sp"></span><span class="lc">${esc(lc(S.me.lang))}</span></header>
     <div class="stct"><textarea id="stctx" rows="1" maxlength="250" dir="auto" placeholder="${esc(t('sy.write'))}" aria-label="${esc(t('sy.write'))}"></textarea><small>${icon('translate')} ${esc(t('sy.writeX'))}</small></div>
-    <footer><div class="stcf"><button class="btn big cfb" data-sc="cf">${icon('star')} <span>${esc(t('cf.title'))}</span></button><button class="ib cfl" data-sc="cfl" aria-label="${esc(t('cf.edit'))}" title="${esc(t('cf.edit'))}">${icon('users')}</button></div>
-      <button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button></footer>`;
+    <footer>${ST_CF
+      ? `<button class="cfwho dark" data-sc="cfl">${closeStack(5)}<span>${esc(t('cf.only'))}</span><u>${esc(t('cf.change'))}</u></button>
+        <button class="btn big cfb" data-sc="cf">${icon('star')} <span class="cfbt">${esc(t('cf.share', { n: fmtN(closeTo().length) }))}</span> ${icon('send', 'flip')}</button>
+        <button class="cfall" data-sc="go">${esc(t('cf.everyone'))}</button>`
+      : `<div class="stcf"><button class="btn big cfb" data-sc="cf">${icon('star')} <span>${esc(t('cf.title'))}</span></button><button class="ib cfl" data-sc="cfl" aria-label="${esc(t('cf.edit'))}" title="${esc(t('cf.edit'))}">${icon('users')}</button></div>
+      <button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button>`}</footer>`;
   layer.append(el);
   STC = { el, m, url, at: Date.now() };
   requestAnimationFrame(() => el.classList.add('in'));
@@ -1006,7 +1030,10 @@ function storyCompose(m) {
     const k = b.dataset.sc;
     if (k === 'x') return closeCompose();
     if (k === 'go') return storyPublish(false);
-    if (k === 'cfl') return closeFriends();
+    if (k === 'cfl') return closeFriends(() => { // la liste a changé : le bouton et les visages suivent
+      const b = $('.cfbt', el); if (b) b.textContent = t('cf.share', { n: fmtN(closeTo().length) });
+      const s = $('.cfwho .cfstack', el), h = closeStack(5); if (s) s.outerHTML = h || ''; else if (h) $('.cfwho', el)?.insertAdjacentHTML('afterbegin', h);
+    });
     if (k === 'cf') return closeTo().length ? storyPublish(true) : closeFriends(() => { if (closeTo().length) storyPublish(true); });
   });
 }
@@ -1022,25 +1049,25 @@ function closeCandidates() {
   }
   return out.sort((a, b) => (!!S.close[b] - !!S.close[a]) || person(a).name.localeCompare(person(b).name));
 }
-function closeFriends(onDone) {
+function closeFriends(onDone, first = false) {
   const list = closeCandidates();
   const rows = list.map(u => { const p = person(u); return `<label class="cfrow" data-u="${esc(u)}" data-q="${esc((p.name + ' ' + u).toLowerCase())}">${avatar(p, 40)}<span><b dir="auto">${esc(p.name)}</b><small>@${esc(u)}</small></span><input type="checkbox" data-cf="${esc(u)}" ${S.close[u] ? 'checked' : ''}><i class="cfck">${icon('check')}</i></label>`; }).join('');
   const n = () => Object.keys(S.close).length;
   const el = sheet(`<h3>${icon('star', 'cfi')} ${esc(t('cf.title'))}</h3><p class="ask">${esc(t('cf.hint'))}</p>
     ${list.length > 6 ? `<input class="field cfq" type="search" placeholder="${esc(t('cf.search'))}" aria-label="${esc(t('cf.search'))}" autocomplete="off" dir="auto">` : ''}
     <div class="cfl">${rows || `<p class="empty">${esc(t('cf.none'))}</p>`}</div>
-    <button class="btn big cfdone" data-cfdone>${esc(t('cf.done'))} <span class="cfn">${n() ? n() : ''}</span></button>`, { cls: 'tall', onClose: () => { const f = onDone; onDone = null; f?.(); } });
+    <button class="btn big cfdone" data-cfdone>${esc(t(first ? 'cf.next' : 'cf.done'))} <span class="cfn">${n() ? n() : ''}</span></button>`, { cls: 'tall', onClose: () => { const f = onDone; onDone = null; f?.(); } });
   el.addEventListener('change', e => {
     const u = e.target.dataset.cf; if (!u) return;
     if (e.target.checked) S.close[u] = 1; else delete S.close[u];
-    save(); $('.cfn', el).textContent = n() || '';
+    save(); $('.cfn', el).textContent = n() || ''; stBarSoon();
   });
   $('.cfq', el)?.addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); $$('.cfrow', el).forEach(r => { r.hidden = !!q && !r.dataset.q.includes(q); }); });
   $('[data-cfdone]', el).addEventListener('click', () => closeSheet());
 }
 function closeCompose(now) {
   const c = STC; if (!c) return;
-  STC = null; c.el.classList.remove('in');
+  STC = null; ST_CF = false; c.el.classList.remove('in');
   setTimeout(() => { c.el.remove(); URL.revokeObjectURL(c.url); }, now ? 0 : 300);
 }
 async function storyPublish(close) {
@@ -3820,7 +3847,8 @@ const ACT = {
   lsay: () => { if (LENS?.out) speaker.say(LENS.out.join('. '), S.me.lang, null, { cloud: PHONE }).catch(() => {}); },
   story: el => openStory(el.dataset.g, el.closest('.st') || el),
   storyadd: () => storyAdd(),
-  closefriends: () => closeFriends(),
+  storyaddcf: () => storyAdd(true),
+  closefriends: () => closeFriends(() => { if (closeTo().length) storyAdd(true); }),
   like: el => toggleLike(el.dataset.id),
   dbl: (el, e) => {
     const now = Date.now(), id = el.dataset.id;
