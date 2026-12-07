@@ -342,6 +342,36 @@ time { color: var(--mut); font-size: 12px; }
 .stpick { display: grid; gap: 10px; margin-top: 4px; }
 .stpick .btn { width: 100%; }
 
+/* Amis proches : une story pour les comptes choisis seulement (vert, avec une étoile) */
+:root { --cf: #1E9E52; }
+.st.cf:not(.seen) .stimg, .st.mine.has.cf .stimg { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--cf); }
+.av.ring.cf::after { border-color: var(--cf); }
+.cfbadge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; border-radius: 999px; background: var(--cf); color: #fff; font: 650 12px/1.2 var(--f); white-space: nowrap; }
+.cfbadge .i { width: 12px; height: 12px; fill: currentColor; stroke-width: 1.5; }
+.stc ~ .sheet-wrap { z-index: 170; }
+.stc footer { display: grid; gap: 10px; }
+.stcf { display: flex; gap: 8px; }
+.stc footer .btn.cfb { flex: 1; background: var(--cf); color: #fff; }
+.cfb .i { fill: currentColor; }
+.stc .cfl { width: 52px; height: 52px; flex: none; }
+.cfi { width: 20px; height: 20px; fill: var(--cf); stroke: var(--cf); vertical-align: -3px; }
+.cfopen .i { fill: var(--cf); stroke: var(--cf); }
+.cfq { width: 100%; margin-bottom: 8px; }
+.sheet .cfl { display: grid; gap: 2px; margin-bottom: 14px; }
+.cfrow { display: flex; align-items: center; gap: 12px; padding: 8px 4px; cursor: pointer; border-radius: 10px; }
+.cfrow[hidden] { display: none; }
+.cfrow > span { flex: 1; min-width: 0; display: grid; }
+.cfrow b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfrow small { color: var(--mut); }
+.cfrow input { position: absolute; opacity: 0; pointer-events: none; }
+.cfck { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); color: transparent; font-style: normal; transition: background .15s, border-color .15s; }
+.cfck .i { width: 16px; height: 16px; stroke-width: 2.6; }
+.cfrow input:checked + .cfck { background: var(--cf); border-color: var(--cf); color: #fff; }
+.cfrow input:focus-visible + .cfck { outline: 2px solid var(--cf); outline-offset: 2px; }
+.cfdone { width: 100%; }
+.cfn:empty { display: none; }
+.cfn { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--cf); color: #fff; font-size: 13px; }
+
 /* Le monde (Explorer), listes */
 .top:has(.searchbar) { border-bottom-color: transparent; }
 .searchbar { flex: 1; display: flex; align-items: center; gap: 10px; height: 46px; margin: 0 8px; padding: 0 2px; color: var(--mut); border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); }

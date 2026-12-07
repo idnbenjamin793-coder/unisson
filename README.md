@@ -49,6 +49,7 @@ Plus de 80 langues et variantes.
 - Les autres la voient arriver avec un anneau de couleur ; la phrase est **traduite dans leur langue** (« Écouter » la lit avec la voix ressemblante). Toucher à droite / à gauche : suivante / précédente ; garder le doigt : pause ; glisser sur le côté : personne suivante ; glisser vers le bas : fermer.
 - **Répondre** (texte ou réaction ❤️ 😂 …) : la réponse arrive dans les messages privés, chiffrée, avec une petite image de la story (« A répondu à ta story »).
 - **Vu par** : chacun qui l'ouvre laisse une trace chiffrée (`/v/<story>/<compte>`) ; l'auteur voit « Vu par n » et la liste. Il peut l'effacer : elle disparaît aussi chez les autres.
+- **Amis proches** : une story que seuls les comptes choisis peuvent voir (bouton vert « Amis proches » au moment de partager ; liste modifiable, gardée sur l'appareil). Elle a sa propre clé, tirée au hasard, envoyée chiffrée à chacun des comptes choisis comme un message privé (ECDH) ; la story, ses morceaux et ses « vu par » sont chiffrés avec cette clé : avec la seule clé de l'espace partagé, on ne lit rien. Anneau et étiquette verts. La liste est figée au moment de la publication (la réparation la republie pour les mêmes comptes).
 
 ## Traduction instantanée, pendant qu'on parle
 

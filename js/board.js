@@ -22,6 +22,7 @@ export const chunksOf = size => Math.max(1, Math.ceil(size / CHUNK));
 const SYNC_MS = 6000;           // après la connexion à un relais, le temps qu'il redonne tout ce qu'il garde
 const GONE_DAYS = 14;           // une publication effacée est ré-effacée à chaque lancement pendant 14 jours
 export const DM_DAYS = 14;      // un message privé reste sur les relais 14 jours (le temps que l'autre le reçoive)
+export const MAX_CLOSE = 300;   // au plus 300 « amis proches »
 
 export const boardName = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 60) || 'monde';
 export async function boardKeys(name) {
@@ -164,6 +165,9 @@ export async function dhKeys(store) {
   }
   return { priv: await crypto.subtle.importKey('jwk', j.priv, EC, false, ['deriveKey']), pub: j.pub };
 }
+// Story « amis proches » : une clé à elle, tirée au hasard ; seuls les comptes choisis la reçoivent
+export const newStoryKey = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+const storyKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
 async function pairKey(priv, pub) {
   const k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y, ext: true }, EC, false, []);
   return crypto.subtle.deriveKey({ name: 'ECDH', public: k }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
@@ -180,6 +184,7 @@ export class Board {
     this.stories = new Map();   // id → story (24 h)
     this.views = new Map();     // id de ma story → Map(uid → { by, name, ts })
     this.viewSubs = new Map();  // id de ma story → désabonnement
+    this.skeys = new Map();     // id d'une story « amis proches » → sa clé (les miennes et celles qu'on m'a ouvertes)
     this.comments = new Map();  // id de publication → Map(id → commentaire)
     this.likes = new Map();     // id de publication → Map(uid → nom d'utilisateur)
     this.dead = new Set();      // effacées pendant cette session
@@ -206,7 +211,7 @@ export class Board {
       this.bus.onMatch(P + '/p/+', (t, p, u) => this._profile(t.slice(P.length + 3), p, u)),
       this.bus.onMatch(P + '/s/+', (t, p, u) => this._story(t.slice(P.length + 3), p, u)),
     ];
-    if (me) for (const st of await this.mine.stories()) this.watchViews(st.id);
+    if (me) for (const st of await this.mine.stories()) { if (st.ck) await this._myKey(st); this.watchViews(st.id); }
     if (me) {
       const box = `${P}/x/${me.id}/`;
       this.offs.push(this.bus.onMatch(box + '+/+', (t, p, u) => this._dmIn(...t.slice(box.length).split('/'), p, u)));
@@ -226,13 +231,13 @@ export class Board {
   /* ----- ce que j'envoie ----- */
   // post = { id, ts, lang, text, place, w, h, filter, speech, thumb, blob, mt }
   // les morceaux d'abord : quand les autres voient la publication, son image est déjà là
-  async _chunks(id, blob, only) {
+  async _chunks(id, blob, only, key = this.key) {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     if (!bytes.length || bytes.length > MAX_MEDIA) return null;
     const n = chunksOf(bytes.length);
     let sent = false;
     for (let i = 0; i < n; i++) {
-      sent = this.bus.retain(`${this.prefix}/d/${id}/${i}`, await sealRaw(this.key, bytes.subarray(i * CHUNK, (i + 1) * CHUNK)), only) || sent;
+      sent = this.bus.retain(`${this.prefix}/d/${id}/${i}`, await sealRaw(key,bytes.subarray(i * CHUNK, (i + 1) * CHUNK)), only) || sent;
       if (i % 4 === 3) await sleep(30);
     }
     return { n, size: bytes.length, sent };
@@ -252,10 +257,23 @@ export class Board {
     if (me.vf) meta.vf = me.vf;
     return this.bus.retain(`${P}/m/${post.id}`, await seal(this.key, meta), only) && sent;
   }
+  // la clé d'une de mes stories « amis proches » (gardée sur l'appareil avec elle)
+  async _myKey(st) {
+    if (this.skeys.has(st.id)) return this.skeys.get(st.id);
+    const raw = unb64(st.ck || '');
+    if (!raw || raw.length !== 32) return null;
+    const k = await storyKey(raw); this.skeys.set(st.id, k);
+    return k;
+  }
   // story = { id, ts, lang, text, w, h, dur, thumb, blob }
+  // « amis proches » : st.ck (sa clé) et st.to = [{ uid, pub }]. La clé part chiffrée pour chacun d'eux seulement
+  // (comme un message privé) ; la story, ses morceaux et ses « vu par » sont chiffrés avec elle.
   async putStory(st, only = KEEPS) {
     if (!this.key || !st?.blob || !this.me()) return false;
-    const c = await this._chunks(st.id, st.blob, only);
+    const close = !!st.ck;
+    const sk = close ? await this._myKey(st) : this.key;
+    if (!sk || (close && (!this.dh || !Array.isArray(st.to)))) return false;
+    const c = await this._chunks(st.id, st.blob, only, sk);
     if (!c) return false;
     const me = this.me();
     const meta = {
@@ -265,20 +283,29 @@ export class Board {
     };
     if (me.vf) meta.vf = me.vf;
     this.watchViews(st.id);
-    return this.bus.retain(`${this.prefix}/s/${st.id}`, await seal(this.key, meta), only) && c.sent;
+    let out = meta;
+    if (close) {
+      const raw = unb64(st.ck), keys = {};
+      for (const p of st.to.slice(0, MAX_CLOSE)) {
+        if (!ID.test(p?.uid || '') || !okPub(p.pub) || p.uid === me.id) continue;
+        keys[p.uid] = b64(await sealRaw(await this._pair(p.uid, p.pub), raw));
+      }
+      out = { v: 1, cf: 1, id: st.id, from: me.id, keys, box: b64(await seal(sk, meta)) };
+    }
+    return this.bus.retain(`${this.prefix}/s/${st.id}`, await seal(this.key, out), only) && c.sent;
   }
   dropStory(id, n, only = KEEPS) {
     const P = this.prefix, none = new Uint8Array(0);
     this.bus.retain(`${P}/s/${id}`, none, only);
     for (let i = 0; i < n; i++) this.bus.retain(`${P}/d/${id}/${i}`, none, only);
     for (const uid of this.views.get(id)?.keys() || []) this.bus.retain(`${P}/v/${id}/${uid}`, none, only);
-    this.viewSubs.get(id)?.(); this.viewSubs.delete(id); this.views.delete(id);
+    this.viewSubs.get(id)?.(); this.viewSubs.delete(id); this.views.delete(id); this.skeys.delete(id);
   }
   // j'ai vu sa story : il le saura (« vu par »)
   async view(id, only = KEEPS) {
     const me = this.me();
     if (!this.key || !me || !ID.test(id || '') || !this.stories.has(id)) return false;
-    return this.bus.retain(`${this.prefix}/v/${id}/${me.id}`, await seal(this.key, { v: 1, uid: me.id, by: me.user, name: me.name, ts: Date.now() }), only);
+    return this.bus.retain(`${this.prefix}/v/${id}/${me.id}`, await seal(this.skeys.get(id) || this.key, { v: 1, uid: me.id, by: me.user, name: me.name, ts: Date.now() }), only);
   }
   // qui a vu ma story
   watchViews(id) {
@@ -287,7 +314,7 @@ export class Board {
     this.viewSubs.set(id, this.bus.onMatch(base + '+', async (t, p) => {
       const uid = t.slice(base.length), me = this.me();
       if (!ID.test(uid) || !p.length || uid === me?.id || this.views.get(id)?.has(uid)) return;
-      const v = await unseal(this.key, p);
+      const v = await unseal(this.skeys.get(id) || this.key, p);
       if (!v || v.v !== 1 || v.uid !== uid || !USER.test(v.by || '') || !okTs(v.ts, Date.now())) return;
       let m = this.views.get(id);
       if (!m) this.views.set(id, m = new Map());
@@ -465,7 +492,7 @@ export class Board {
     if (this.files.has(id)) return this.files.get(id);
     const m = this.posts.get(id) || this.stories.get(id);
     if (!m || !this.key) return Promise.resolve(null);
-    return this._gather(id, `${this.prefix}/d/${id}/`, m, this.key);
+    return this._gather(id, `${this.prefix}/d/${id}/`, m, this.skeys.get(id) || this.key);
   }
   // la photo, la vidéo ou le son d'un message privé reçu : m = { id, from, n, size, mt }
   async dmFile(m) {
@@ -526,15 +553,43 @@ export class Board {
     if (!ID.test(id)) return;
     if (!payload.length) {
       this._mark('s:' + id, url, false);
-      if (this.stories.delete(id)) this.onEvent('storygone', id);
+      if (this.stories.delete(id)) { this.skeys.delete(id); this.onEvent('storygone', id); }
       return;
     }
     this._mark('s:' + id, url);
     if (this.stories.has(id)) return;
-    const m = cleanStory(await unseal(this.key, payload), this.opts);
+    const o = await unseal(this.key, payload);
+    if (o?.cf) return this._closeStory(id, o);
+    const m = cleanStory(o, this.opts);
     if (!m || m.id !== id || this.stories.has(id) || m.uid === this.me()?.id) return;
+    this._addStory(m);
+  }
+  // une story « amis proches » : elle ne s'ouvre que si son auteur m'a mis dans sa liste
+  _closeStory(id, o) {
+    const me = this.me();
+    if (!me || !this.dh || o.v !== 1 || o.id !== id || !ID.test(o.from || '') || o.from === me.id) return;
+    if (!o.keys || typeof o.keys !== 'object' || typeof o.keys[me.id] !== 'string' || o.keys[me.id].length > 200) return; // pas pour moi
+    if (typeof o.box !== 'string' || o.box.length > 120000) return;
+    const go = async () => {
+      const p = this.people.get(o.from);
+      if (!p || this.stories.has(id)) return;
+      const raw = await unsealRaw(await this._pair(o.from, p.pub), unb64(o.keys[me.id]) || new Uint8Array(0));
+      if (!raw || raw.length !== 32) return; // pas vraiment de lui
+      const k = await storyKey(raw);
+      const m = cleanStory(await unseal(k, unb64(o.box) || new Uint8Array(0)), this.opts);
+      if (!m || m.id !== id || m.uid !== o.from || this.stories.has(id)) return;
+      m.cf = true; this.skeys.set(id, k);
+      this._addStory(m);
+    };
+    if (this.people.has(o.from)) return go();
+    const w = this.waiting.get(o.from) || [];
+    if (w.length < 300) w.push(go);
+    this.waiting.set(o.from, w);
+  }
+  _addStory(m) {
+    const id = m.id;
     this.stories.set(id, m);
-    if (this.stories.size > 400) { const old = [...this.stories.values()].sort((a, b) => a.ts - b.ts)[0]; this.stories.delete(old.id); if (old.id === id) return; }
+    if (this.stories.size > 400) { const old = [...this.stories.values()].sort((a, b) => a.ts - b.ts)[0]; this.stories.delete(old.id); this.skeys.delete(old.id); if (old.id === id) return; }
     this.onEvent('story', m);
   }
   async _comment([post, cid], payload, url) {

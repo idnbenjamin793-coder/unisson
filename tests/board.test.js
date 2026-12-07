@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, cleanProfile, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board } from '../js/board.js';
+import { cleanPost, cleanComment, cleanProfile, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -132,6 +132,31 @@ test('story publiée : les autres la voient et la regardent, je sais qui l’a v
   A.dropStory('s1', 2); await tick();
   assert.ok(!B.stories.has('s1')); assert.ok(evB.some(e => e[0] === 'storygone' && e[1] === 's1'));
   assert.equal([...bus.kept.keys()].filter(t => t.includes('/s1')).length, 0, 'plus rien de gardé : story, morceaux, vues');
+});
+
+test('story « amis proches » : seul le compte choisi l’ouvre, les autres ne voient rien', async () => {
+  const bus = fakeBus(), evA = [], evC = [];
+  const mk = (id, user, ev = []) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang: 'fr-FR' }), validLang: () => true, store: mem(), onEvent: (k, ...x) => ev.push([k, ...x]) }).open('cf');
+  const A = await mk('uA', 'alice.t', evA), B = await mk('uB', 'bob.t'), C = await mk('uC', 'carl.t', evC);
+  await tick();
+  const bytes = new Uint8Array(CHUNK + 3).map((_, i) => (i * 5) % 256);
+  assert.ok(await A.putStory({ id: 'sc1', ts: Date.now(), lang: 'fr-FR', text: 'Rien que pour toi', ck: newStoryKey(), to: [{ uid: 'uB', pub: B.dh.pub }], blob: new Blob([bytes], { type: 'image/jpeg' }) }));
+  await tick(); await tick();
+  assert.ok(B.stories.has('sc1')); assert.ok(B.stories.get('sc1').cf); assert.equal(B.stories.get('sc1').text, 'Rien que pour toi');
+  assert.deepEqual([...new Uint8Array(await (await B.file('sc1')).arrayBuffer())], [...bytes]);
+  assert.ok(!C.stories.has('sc1'), 'pas dans la liste : rien'); assert.ok(!evC.some(e => e[0] === 'story'));
+  // même avec la clé de l'espace partagé, ni le texte ni les morceaux ne s'ouvrent
+  const k = (await boardKeys('cf')).key;
+  assert.equal(JSON.stringify(await unseal(k, bus.kept.get(A.prefix + '/s/sc1'))).includes('Rien que pour toi'), false);
+  assert.equal(await unsealRaw(k, bus.kept.get(A.prefix + '/d/sc1/0')), null);
+  assert.ok(await B.view('sc1')); assert.ok(!await C.view('sc1')); await tick();
+  assert.equal(A.views.get('sc1').get('uB').by, 'bob.t');
+  // quelqu'un qui se fait passer pour Alice : sa clé ne s'ouvre pas
+  const fake = await seal(k, { v: 1, cf: 1, id: 'sc2', from: 'uA', keys: { uB: 'AAAA'.repeat(20) }, box: 'AAAA' });
+  bus.retain(A.prefix + '/s/sc2', fake); await tick();
+  assert.ok(!B.stories.has('sc2'));
+  A.dropStory('sc1', 2); await tick();
+  assert.ok(!B.stories.has('sc1'));
 });
 
 /* ---------- Fiches des comptes et messages privés ---------- */

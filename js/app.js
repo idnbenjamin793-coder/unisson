@@ -6,7 +6,7 @@ import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, T
 import { idb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
-import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS } from './board.js';
+import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, newStoryKey } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -70,6 +70,7 @@ const I = {
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
   sparkle: '<path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   play: '<path d="M7.5 5v14l11-7z"/>',
+  star: '<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   hangup: '<path d="M3 14.5c5-4.7 13-4.7 18 0l-2.4 2.6-3.6-1.8v-2.5a12 12 0 0 0-6 0v2.5L5.4 17.1z"/>',
@@ -98,7 +99,7 @@ const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, 
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -729,13 +730,13 @@ const langSelf = code => String(LANG[code]?.name || lc(code)).replace(/\s*\(.*\)
 function storiesBar() {
   const G = storyGroups(), mine = G[0]?.me ? G[0] : null, mt = mine?.items.at(-1);
   const me = mine
-    ? `<div class="st mine has" role="listitem"><button class="stv" data-act="story" data-g="me" aria-label="${esc(t('feed.yourStory'))}"><span class="stimg" style="background-image:url('${esc(mt.thumb || '')}')">${avatar(meP(), 24)}${mine.items.length > 1 ? `<i class="stn">${mine.items.length}</i>` : ''}</span><b>${esc(t('feed.yourStory'))}</b><small>${esc(agoShort(mt.ts))}</small></button><button class="stadd" data-act="storyadd" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button></div>`
+    ? `<div class="st mine has${mine.cf ? ' cf' : ''}" role="listitem"><button class="stv" data-act="story" data-g="me" aria-label="${esc(t('feed.yourStory'))}"><span class="stimg" style="background-image:url('${esc(mt.thumb || '')}')">${avatar(meP(), 24)}${mine.items.length > 1 ? `<i class="stn">${mine.items.length}</i>` : ''}</span><b>${esc(t('feed.yourStory'))}</b><small>${esc(agoShort(mt.ts))}</small></button><button class="stadd" data-act="storyadd" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button></div>`
     : `<button class="st mine" data-act="storyadd" role="listitem"><span class="stimg"><span class="stplus">${icon('add')}</span></span><b>${esc(t('feed.yourStory'))}</b><small dir="auto">${esc(langSelf(S.me.lang))}</small></button>`;
   return `<section class="now"><h2 class="kick">${esc(t('feed.now'))}</h2><div class="stories" role="list">
     ${me}
     ${G.filter(g => !g.me).map(g => {
       const a = person(g.by), last = g.items.at(-1), img = g.demo ? last.img : last.thumb;
-      return `<button class="st${g.seen ? ' seen' : ''}${g.live ? ' lv' : ''}${g.net ? ' real' : ''}" data-act="story" data-g="${esc(g.key)}" role="listitem" aria-label="${esc(a.name)}"><span class="stimg" style="background-image:url('${esc(img || '')}')">${avatar(a, 24)}${g.live ? `<i class="lvb">${esc(t('feed.live'))}</i>` : ''}${g.items.length > 1 ? `<i class="stn">${g.items.length}</i>` : ''}</span><b dir="auto">${esc(a.name.split(' ')[0])}</b><small dir="auto">${g.live ? `<i class="dot"></i>` : ''}${esc(g.net ? agoShort(last.ts) : langSelf(a.lang))}</small></button>`;
+      return `<button class="st${g.seen ? ' seen' : ''}${g.live ? ' lv' : ''}${g.net ? ' real' : ''}${g.cf ? ' cf' : ''}" data-act="story" data-g="${esc(g.key)}" role="listitem" aria-label="${esc(a.name)}"><span class="stimg" style="background-image:url('${esc(img || '')}')">${avatar(a, 24)}${g.live ? `<i class="lvb">${esc(t('feed.live'))}</i>` : ''}${g.items.length > 1 ? `<i class="stn">${g.items.length}</i>` : ''}</span><b dir="auto">${esc(a.name.split(' ')[0])}</b><small dir="auto">${g.live ? `<i class="dot"></i>` : ''}${esc(g.net ? agoShort(last.ts) : langSelf(a.lang))}</small></button>`;
     }).join('')}
   </div></section>`;
 }
@@ -925,7 +926,7 @@ const myStories = () => (S.stories || []).filter(s => Date.now() - s.ts < STORY_
 const SURL = new Map(); // id d'une story d'un autre compte → adresse de sa photo ou de sa vidéo
 function storyGroups() {
   const now = Date.now(), G = [], mine = myStories(), by = new Map();
-  if (mine.length) G.push({ key: 'me', by: S.me.user, me: true, seen: true, items: mine.map(s => ({ ...s, by: S.me.user, mine: true })) });
+  if (mine.length) G.push({ key: 'me', by: S.me.user, me: true, seen: true, cf: mine.some(s => s.cf), items: mine.map(s => ({ ...s, by: S.me.user, mine: true })) });
   for (const s of board.stories.values()) {
     if (now - s.ts >= STORY_MS || isBlocked(s.by) || s.by === S.me.user || PEOPLE[s.by]) continue;
     if (!by.has(s.by)) by.set(s.by, []);
@@ -933,7 +934,7 @@ function storyGroups() {
   }
   const net = [...by].map(([u, items]) => {
     items.sort((a, b) => a.ts - b.ts);
-    return { key: u, by: u, net: true, items, last: items.at(-1).ts, seen: items.every(i => S.seenSt[i.id]) };
+    return { key: u, by: u, net: true, items, last: items.at(-1).ts, seen: items.every(i => S.seenSt[i.id]), cf: items.some(i => i.cf && !S.seenSt[i.id]) };
   });
   net.sort((a, b) => a.seen - b.seen || b.last - a.last);
   G.push(...net);
@@ -942,7 +943,7 @@ function storyGroups() {
 }
 function storyRing(user) {
   const g = storyGroups().find(x => x.by === user);
-  return g ? (g.seen && !g.me ? 'ring seen' : 'ring') : '';
+  return g ? (g.seen && !g.me ? 'ring seen' : g.cf ? 'ring cf' : 'ring') : '';
 }
 const storyKey = user => user === S.me?.user ? 'me' : user;
 let stBarT = 0;
@@ -970,7 +971,8 @@ function purgeStories() {
 function storyAdd() {
   sheet(`<h3>${esc(t('sy.new'))}</h3><p class="ask">${esc(t('sy.newX'))}</p>
     <div class="stpick"><a class="btn big" href="#cam/story">${icon('camera')} ${esc(t('cam.open'))}</a>
-    <label class="btn big soft">${icon('image')} ${esc(t('cr.pick'))}<input type="file" accept="image/*,video/*" data-pick="story" hidden></label></div>`);
+    <label class="btn big soft">${icon('image')} ${esc(t('cr.pick'))}<input type="file" accept="image/*,video/*" data-pick="story" hidden></label>
+    <button class="btn soft cfopen" data-act="closefriends">${icon('star')} ${esc(t('cf.edit'))}</button></div>`);
 }
 async function storyFromFile(file) {
   if (/^image\//.test(file.type)) { const r = await shrinkImage(file, 1440); return storyCompose({ blob: r.blob, kind: 'img', w: r.w, h: r.h }); }
@@ -992,31 +994,70 @@ function storyCompose(m) {
   el.innerHTML = `<div class="stcm">${m.kind === 'vid' ? `<video src="${url}" autoplay loop muted playsinline></video>` : `<img src="${url}" alt="">`}</div>
     <header><button class="ib" data-sc="x" aria-label="${esc(t('g.close'))}">${icon('close')}</button><span class="sp"></span><span class="lc">${esc(lc(S.me.lang))}</span></header>
     <div class="stct"><textarea id="stctx" rows="1" maxlength="250" dir="auto" placeholder="${esc(t('sy.write'))}" aria-label="${esc(t('sy.write'))}"></textarea><small>${icon('translate')} ${esc(t('sy.writeX'))}</small></div>
-    <footer><button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button></footer>`;
+    <footer><div class="stcf"><button class="btn big cfb" data-sc="cf">${icon('star')} <span>${esc(t('cf.title'))}</span></button><button class="ib cfl" data-sc="cfl" aria-label="${esc(t('cf.edit'))}" title="${esc(t('cf.edit'))}">${icon('users')}</button></div>
+      <button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button></footer>`;
   layer.append(el);
   STC = { el, m, url, at: Date.now() };
   requestAnimationFrame(() => el.classList.add('in'));
   const ta = $('#stctx', el), grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; };
   ta.addEventListener('input', grow);
-  el.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b) return; if (b.dataset.sc === 'x') closeCompose(); else storyPublish(); });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-sc]'); if (!b) return;
+    const k = b.dataset.sc;
+    if (k === 'x') return closeCompose();
+    if (k === 'go') return storyPublish(false);
+    if (k === 'cfl') return closeFriends();
+    if (k === 'cf') return closeTo().length ? storyPublish(true) : closeFriends(() => { if (closeTo().length) storyPublish(true); });
+  });
+}
+
+/* ----- Amis proches : une story que seuls les comptes choisis peuvent voir ----- */
+// Seuls les vrais comptes dont on connaît la clé publique peuvent recevoir la clé de la story.
+const closeTo = () => Object.keys(S.close || {}).filter(u => !isBlocked(u)).map(netTo).filter(Boolean).slice(0, MAX_CLOSE);
+function closeCandidates() {
+  const seen = new Set(), out = [];
+  for (const u of [...NETP.keys(), ...Object.keys(S.contacts), ...Object.keys(S.close || {})]) {
+    if (seen.has(u) || u === S.me.user || PEOPLE[u] || isBlocked(u) || !netTo(u)) continue;
+    seen.add(u); out.push(u);
+  }
+  return out.sort((a, b) => (!!S.close[b] - !!S.close[a]) || person(a).name.localeCompare(person(b).name));
+}
+function closeFriends(onDone) {
+  const list = closeCandidates();
+  const rows = list.map(u => { const p = person(u); return `<label class="cfrow" data-u="${esc(u)}" data-q="${esc((p.name + ' ' + u).toLowerCase())}">${avatar(p, 40)}<span><b dir="auto">${esc(p.name)}</b><small>@${esc(u)}</small></span><input type="checkbox" data-cf="${esc(u)}" ${S.close[u] ? 'checked' : ''}><i class="cfck">${icon('check')}</i></label>`; }).join('');
+  const n = () => Object.keys(S.close).length;
+  const el = sheet(`<h3>${icon('star', 'cfi')} ${esc(t('cf.title'))}</h3><p class="ask">${esc(t('cf.hint'))}</p>
+    ${list.length > 6 ? `<input class="field cfq" type="search" placeholder="${esc(t('cf.search'))}" aria-label="${esc(t('cf.search'))}" autocomplete="off" dir="auto">` : ''}
+    <div class="cfl">${rows || `<p class="empty">${esc(t('cf.none'))}</p>`}</div>
+    <button class="btn big cfdone" data-cfdone>${esc(t('cf.done'))} <span class="cfn">${n() ? n() : ''}</span></button>`, { cls: 'tall', onClose: () => { const f = onDone; onDone = null; f?.(); } });
+  el.addEventListener('change', e => {
+    const u = e.target.dataset.cf; if (!u) return;
+    if (e.target.checked) S.close[u] = 1; else delete S.close[u];
+    save(); $('.cfn', el).textContent = n() || '';
+  });
+  $('.cfq', el)?.addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); $$('.cfrow', el).forEach(r => { r.hidden = !!q && !r.dataset.q.includes(q); }); });
+  $('[data-cfdone]', el).addEventListener('click', () => closeSheet());
 }
 function closeCompose(now) {
   const c = STC; if (!c) return;
   STC = null; c.el.classList.remove('in');
   setTimeout(() => { c.el.remove(); URL.revokeObjectURL(c.url); }, now ? 0 : 300);
 }
-async function storyPublish() {
+async function storyPublish(close) {
   const c = STC; if (!c || c.busy) return;
-  c.busy = true; $('[data-sc=go]', c.el).disabled = true;
+  const to = close ? closeTo() : [];
+  if (close && !to.length) return toast(t('cf.none'));
+  c.busy = true; $$('[data-sc=go], [data-sc=cf]', c.el).forEach(b => { b.disabled = true; });
   const { m } = c, text = $('#stctx', c.el).value.trim();
   const src = m.kind === 'vid' ? m.poster || '' : c.url;
   let thumb = src ? await thumbOf(src, 200, 0.62).catch(() => '') : '';
   if (thumb.length > 28000) thumb = await thumbOf(src, 120, 0.5).catch(() => '');
   const st = { id: 's' + rid(), ts: Date.now(), mid: await saveMedia(m.blob), mt: m.blob.type || (m.kind === 'vid' ? 'video/mp4' : 'image/jpeg'), w: m.w || 0, h: m.h || 0, dur: m.kind === 'vid' ? Math.round(m.ms || 0) : 0, text, lang: S.me.lang, thumb, n: chunksOf(m.blob.size) };
+  if (close) Object.assign(st, { cf: true, ck: newStoryKey(), to }); // sa clé et la liste du moment : la réparation la republie pour les mêmes
   S.stories = [...(S.stories || []), st]; save();
   closeCompose();
   if (/^#?(home)?$/.test(location.hash)) refreshStoriesBar(); else location.hash = '#home';
-  toast(t('sy.done'));
+  toast(close ? t('cf.sent', { n: fmtN(to.length) }) : t('sy.done'));
   if (m.blob.size > MAX_MEDIA) return;
   await openBoard();
   if (!await board.putStory({ ...st, blob: m.blob }).catch(() => false)) toast(t('cr.later'));
@@ -1104,7 +1145,7 @@ function stShow(dir) {
   s.el.innerHTML = `<div class="sbox">
     <div class="smedia${isVid || !it.demo ? ' wait' : ''}" ${it.thumb ? `style="--th:url('${esc(it.thumb)}')"` : ''}><span class="spin"></span></div>
     <div class="bars">${g.items.map((_, k) => `<i class="${k < s.ii ? 'done' : ''}"><b></b></i>`).join('')}</div>
-    <header><a href="#u/${esc(g.by)}">${avatar(a, 32)}<b dir="auto">${esc(g.me ? t('feed.yourStory') : a.name.split(' ')[0])}</b></a>${it.ts ? `<time>${esc(agoShort(it.ts))}</time>` : ''}<span class="lc">${esc(lc(lang))}</span><span class="sp"></span>
+    <header><a href="#u/${esc(g.by)}">${avatar(a, 32)}<b dir="auto">${esc(g.me ? t('feed.yourStory') : a.name.split(' ')[0])}</b></a>${it.ts ? `<time>${esc(agoShort(it.ts))}</time>` : ''}<span class="lc">${esc(lc(lang))}</span>${it.cf ? `<span class="cfbadge" title="${esc(t(g.me ? 'cf.mineX' : 'cf.theirsX'))}">${icon('star')} ${esc(t('cf.title'))}</span>` : ''}<span class="sp"></span>
       ${isVid ? `<button class="ib" data-sx="mute" aria-label="${esc(t('sy.sound'))}" aria-pressed="${!s.vid.muted}">${icon(s.vid.muted ? 'mute' : 'volume')}</button>` : ''}
       ${g.me ? `<button class="ib" data-sx="del" aria-label="${esc(t('feed.delete'))}" title="${esc(t('feed.delete'))}">${icon('trash')}</button>` : ''}
       <button class="ib" data-sx="close" aria-label="${esc(t('g.close'))}">${icon('close')}</button></header>
@@ -3779,6 +3820,7 @@ const ACT = {
   lsay: () => { if (LENS?.out) speaker.say(LENS.out.join('. '), S.me.lang, null, { cloud: PHONE }).catch(() => {}); },
   story: el => openStory(el.dataset.g, el.closest('.st') || el),
   storyadd: () => storyAdd(),
+  closefriends: () => closeFriends(),
   like: el => toggleLike(el.dataset.id),
   dbl: (el, e) => {
     const now = Date.now(), id = el.dataset.id;
