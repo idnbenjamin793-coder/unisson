@@ -1245,3 +1245,11 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 .ltext small { color: var(--mut); font-size: 13px; }
 
 .toolc.card { text-decoration: none; }
+
+/* Micro bloqué : la demande, puis le chemin vers le réglage */
+.mich { display: grid; justify-items: center; text-align: center; gap: 4px; }
+.mich .micx { width: 44px; height: 44px; padding: 10px; box-sizing: content-box; border-radius: 50%; background: color-mix(in srgb, var(--o) 14%, transparent); color: var(--o); }
+.mich .stpick { width: 100%; }
+.micsteps { counter-reset: s; list-style: none; width: 100%; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; text-align: start; }
+.micsteps li { counter-increment: s; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg2); font-weight: 550; }
+.micsteps li::before { content: counter(s); flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 13px/1 var(--f); }

@@ -290,6 +290,44 @@ function closeSheet() {
   el.classList.remove('in'); setTimeout(() => el.remove(), 260);
   onClose?.();
 }
+
+/* ---------- Micro refusé : on redemande, puis on montre où l'autoriser ---------- */
+// Une page web ne peut pas ouvrir elle-même les réglages du téléphone. On redemande donc le micro (certains
+// navigateurs reposent la question) ; sinon on montre le chemin exact pour ce téléphone et ce navigateur, et
+// dès que le micro est autorisé (même ailleurs), la feuille se ferme et l'action reprend.
+const micBlocked = e => !e || e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'PermissionDeniedError';
+async function micTry() {
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); stopStream(s); return true; } catch { return false; }
+}
+// à appeler quand le micro a été refusé ; retry : l'action à refaire une fois le micro autorisé
+function micHelp(retry) {
+  if (curSheet?.el?.querySelector('.mich')) return; // déjà affichée
+  let done = false, perm = null;
+  const ok = () => { if (done) return; done = true; closeSheet(); toast(t('mic.ok')); retry?.(); };
+  const el = sheet(`<div class="mich">${icon('micoff', 'micx')}<h3>${esc(t('mic.title'))}</h3><p class="ask">${esc(t('mic.ask'))}</p>
+    <div class="stpick"><button class="btn big" data-m="yes">${icon('mic')} ${esc(t('mic.yes'))}</button><button class="btn soft" data-m="no">${esc(t('mic.no'))}</button></div></div>`,
+  { onClose: () => { done = true; if (perm) perm.onchange = null; } });
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const k = b.dataset.m;
+    if (k === 'no') return closeSheet();
+    if (k === 'reload') return location.reload();
+    b.disabled = true;
+    if (await micTry()) return ok();
+    b.disabled = false;
+    if (k === 'again') return toast(t('mic.still'));
+    // toujours bloqué : le chemin vers le réglage, pas à pas
+    const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const key = IOS ? (app ? 'mic.iosApp' : 'mic.ios') : ANDROID ? (app ? 'mic.andApp' : 'mic.and') : 'mic.pc';
+    $('.mich', el).innerHTML = `${icon('sliders', 'micx')}<h3>${esc(t('mic.how'))}</h3><p class="ask">${esc(t('mic.noWeb'))}</p>
+      <ol class="micsteps">${t(key).split(' → ').map(s => `<li dir="auto">${esc(s)}</li>`).join('')}</ol>
+      ${ANDROID ? `<p class="hint small">${esc(t('mic.andOs'))}</p>` : ''}
+      <div class="stpick"><button class="btn big" data-m="again">${icon('check')} ${esc(t('mic.again'))}</button>${IOS || ANDROID ? '' : `<button class="btn soft" data-m="reload">${esc(t('mic.reload'))}</button>`}</div>`;
+    sheetStill($('.sheet', el));
+  });
+  // autorisé pendant que la feuille est ouverte (dans les réglages) : on reprend tout seul
+  navigator.permissions?.query({ name: 'microphone' }).then(p => { if (done) return; perm = p; p.onchange = () => { if (p.state === 'granted') ok(); }; }).catch(() => {});
+}
 // Vidéo trop lourde pour l'espace partagé : on l'allège sur l'appareil avant de l'envoyer.
 // Rend le fichier allégé, ou null (annulé, ou impossible : un message le dit).
 const BIG_IN = 600e6; // au-delà, même allégée elle prendrait trop longtemps
@@ -1537,7 +1575,7 @@ async function vxStart() {
   speaker.stop(); stopPlay();
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-  catch { return toast(t('rm.micDenied')); }
+  catch (e) { if (!micBlocked(e)) return toast(t('rm.micErr')); return micHelp(() => voiceSheet()); }
   if (VX !== prev) { stopStream(stream); return; } // la feuille a été fermée entre-temps
   const v = VX = { state: 'rec', stream, t0: Date.now(), lvl: 0 };
   v.m = voiceMeter(stream, { onLevel: l => { v.lvl = l; } });
@@ -2474,7 +2512,7 @@ async function startVoice(user) {
   if (!canRecord || !navigator.mediaDevices?.getUserMedia) return toast(t('vm.noRec'));
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch { return toast(t('rm.micDenied')); }
+  catch (e) { if (!micBlocked(e)) return toast(t('rm.micErr')); return micHelp(() => startVoice(user)); }
   stopPlay(); speaker.stop();
   const v = VR = { user, stream, text: '', part: '' };
   if (!IOS) v.vx = voiceMeter(stream, { gate: () => !speaker.pending });
@@ -2844,6 +2882,7 @@ function enterRoom(kind, id) {
         if (code === 'restart') { if (!R.heard && !R.err) { R.err = t('rm.stuck'); drawRoom(); } return; }
         const msg = { 'not-allowed': 'rm.micDenied', 'service-not-allowed': 'rm.micDenied', network: 'rm.netErr', 'language-not-supported': 'rm.langErr', 'audio-capture': 'rm.micErr', restart: 'rm.stuck' }[code];
         if (msg) { R.err = t(msg); if (code !== 'network') { R.micOn = false; R.kbd = true; } drawRoom(); }
+        if (code === 'not-allowed') { const r = R; micHelp(() => { if (R !== r || !r.listener) return; r.err = ''; r.micOn = true; r.kbd = false; r.listener.start(); drawRoom(); }); }
       },
     });
     if (S.set.mode === 'hands') { R.micOn = true; R.listener.start(); }
@@ -3182,7 +3221,7 @@ function newCall(mode, id) {
 async function callMedia(c) {
   if (!canCall) return false;
   try { c.local = await openCam({ facing: 'user', audio: true, hd: false }); }
-  catch { try { c.local = await openCam({ facing: 'user', audio: false, hd: false }); c.noMic = true; } catch { c.local = null; } }
+  catch (e) { try { c.local = await openCam({ facing: 'user', audio: false, hd: false }); c.noMic = true; } catch { c.local = null; } if (c.noMic && micBlocked(e)) micHelp(); }
   // pas de micro pour l'appel : la reconnaissance vocale garde le sien, et les autres entendent ma phrase traduite
   if (!c.local?.getAudioTracks().length) c.trVoice = true;
   if (CALL !== c) { stopStream(c.local); return false; }
@@ -3386,6 +3425,7 @@ function callListen(c) {
       if (code === 'audio-capture' && shared) return voiceByText(c);
       const k = { 'not-allowed': 'rm.micDenied', 'service-not-allowed': 'rm.micDenied', 'audio-capture': 'call.srFail', restart: 'call.srFail', network: 'rm.netErr', 'language-not-supported': 'rm.langErr' }[code];
       if (k) { c.srErr = t(k); c.text = true; drawCall(); }
+      if (code === 'not-allowed') micHelp();
     },
   });
   syncListen(c);
