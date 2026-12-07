@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, cleanProfile, cleanDmBody, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board } from '../js/board.js';
+import { cleanPost, cleanComment, cleanProfile, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -76,6 +76,7 @@ function fakeBus() {
     clients: [client], kept,
     onMatch(f, fn) { const s = { f, fn }; subs.push(s); for (const [t, p] of kept) if (topicMatch(f, t)) queueMicrotask(() => fn(t, p, client.url)); return () => subs.splice(subs.indexOf(s), 1); },
     retain(t, p) { if (p.length) kept.set(t, p); else kept.delete(t); for (const s of [...subs]) if (topicMatch(s.f, t)) queueMicrotask(() => s.fn(t, p, client.url)); return true; },
+    publish(t, p) { for (const s of [...subs]) if (topicMatch(s.f, t)) queueMicrotask(() => s.fn(t, p, client.url)); return true; }, // pas retenu
   };
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
@@ -102,6 +103,35 @@ test('publier, voir, aimer, commenter, effacer (relais simulé)', async () => {
   const other = await boardKeys('autre');
   bus.retain(B.prefix + '/m/m2', await seal(other.key, { ...good, id: 'm2' })); await tick();
   assert.ok(!B.posts.has('m2'));
+});
+
+/* ---------- Stories : 24 heures, « vu par » ---------- */
+test('une story : valide gardée, trop vieille ou piégée refusée', () => {
+  const st = { v: 1, id: 'sab12', uid: 'u1', by: 'alice.t', name: 'Alice', color: '#123456', lang: 'fr-FR', ts: now - 3600e3, text: ' Au soleil ', mt: 'video/mp4', n: 1, size: 900, w: 720, h: 1280, dur: 8000, thumb: 'data:image/jpeg;base64,AAAA' };
+  const o = cleanStory(st, opts);
+  assert.equal(o.text, 'Au soleil'); assert.equal(o.dur, 8000); assert.equal(o.h, 1280);
+  assert.equal(cleanStory({ ...st, mt: 'image/jpeg' }, opts).dur, 0, 'une photo n’a pas de durée');
+  for (const b of [{ ...st, ts: now - STORY_MS - 1 }, { ...st, by: 'jake.nyc' }, { ...st, mt: 'text/html' }, { ...st, n: 2 }, { ...st, id: 'a/b' }, { ...st, v: 2 }, null])
+    assert.equal(cleanStory(b, opts), null, JSON.stringify(b)?.slice(0, 70));
+});
+
+test('story publiée : les autres la voient et la regardent, je sais qui l’a vue, puis elle s’efface', async () => {
+  const bus = fakeBus(), evA = [], evB = [];
+  const A = await new Board(bus, { me: () => ({ id: 'uA', user: 'alice.t', name: 'Alice', color: '#111111' }), validLang: () => true, store: mem(), onEvent: (k, ...x) => evA.push([k, ...x]) }).open('st');
+  const B = await new Board(bus, { me: () => ({ id: 'uB', user: 'bob.t', name: 'Bob', color: '#222222' }), validLang: () => true, store: mem(), onEvent: (k, x) => evB.push([k, x]) }).open('st');
+  const bytes = new Uint8Array(CHUNK + 7).map((_, i) => (i * 7) % 256);
+  assert.ok(await A.putStory({ id: 's1', ts: Date.now(), lang: 'fr-FR', text: 'Coucou', w: 720, h: 1280, blob: new Blob([bytes], { type: 'image/jpeg' }) }));
+  await tick();
+  assert.ok(B.stories.has('s1')); assert.ok(!A.stories.has('s1'), 'ma propre story n’arrive pas comme celle d’un autre');
+  assert.equal(evB.find(e => e[0] === 'story')[1].text, 'Coucou');
+  assert.ok(!B.posts.has('s1'), 'une story n’est pas une publication');
+  assert.deepEqual([...new Uint8Array(await (await B.file('s1')).arrayBuffer())], [...bytes]);
+  assert.ok(await B.view('s1')); await tick();
+  assert.equal(A.views.get('s1').get('uB').by, 'bob.t');
+  assert.ok(evA.some(e => e[0] === 'view' && e[1] === 's1'));
+  A.dropStory('s1', 2); await tick();
+  assert.ok(!B.stories.has('s1')); assert.ok(evB.some(e => e[0] === 'storygone' && e[1] === 's1'));
+  assert.equal([...bus.kept.keys()].filter(t => t.includes('/s1')).length, 0, 'plus rien de gardé : story, morceaux, vues');
 });
 
 /* ---------- Fiches des comptes et messages privés ---------- */
@@ -175,6 +205,27 @@ test('messages privés : seuls les deux comptes les lisent, un faux expéditeur 
   bus.kept.delete([...bus.kept.keys()].find(t => t.endsWith('/x/uB/uA/x1'))); A.where.get('x:x1')?.clear();
   await A._heal(url); await tick();
   assert.ok([...bus.kept.keys()].some(t => t.endsWith('/x/uB/uA/x1')), 'message republié');
+});
+
+test('« … écrit » : seul le destinataire le voit, rien n’est retenu, un faux est ignoré', async () => {
+  const bus = fakeBus(), ev = { A: [], B: [], C: [] };
+  const mk = (id, user, lang, k) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang }), validLang: () => true, store: mem(), onEvent: (e, ...x) => ev[k].push([e, ...x]) }).open('ecrit');
+  const A = await mk('uA', 'alice.t', 'fr-FR', 'A'), B = await mk('uB', 'bob.t', 'en-US', 'B'), C = await mk('uC', 'carol.t', 'es-ES', 'C');
+  await tick();
+  const n0 = bus.kept.size;
+  assert.ok(await A.typing({ uid: 'uB', pub: A.people.get('uB').pub }, true));
+  await tick();
+  const typ = k => ev[k].filter(([e]) => e === 'typing').map(([, from, on]) => [from, on]);
+  assert.deepEqual(typ('B'), [['uA', true]]);
+  assert.deepEqual(typ('C'), [], 'Carol ne voit rien');
+  assert.equal(bus.kept.size, n0, 'rien n’est gardé sur le relais');
+  await A.typing({ uid: 'uB', pub: A.people.get('uB').pub }, false); await tick();
+  assert.deepEqual(typ('B').at(-1), ['uA', false]);
+  // Carol se fait passer pour Alice : ignoré
+  const k = await C._pair('uB', C.people.get('uB').pub);
+  const box = btoa(String.fromCharCode(...await sealRaw(k, new TextEncoder().encode(JSON.stringify({ on: true, ts: Date.now() })))));
+  bus.publish(`${B.prefix}/t/uB/uA`, await seal(B.key, { v: 1, from: 'uA', to: 'uB', box })); await tick();
+  assert.equal(typ('B').length, 2, 'faux signal ignoré');
 });
 
 test('un message arrivé avant la fiche de son auteur attend, puis s’affiche', async () => {

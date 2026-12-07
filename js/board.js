@@ -67,6 +67,23 @@ export function cleanPost(m, { validLang = () => true, reserved = () => false, n
   if (vf) o.vf = vf;
   return o;
 }
+// Une story : une photo ou une vidéo courte, visible 24 heures
+export const STORY_MS = 24 * 3600e3;
+export function cleanStory(m, { validLang = () => true, reserved = () => false, now = Date.now() } = {}) {
+  if (!m || typeof m !== 'object' || m.v !== 1) return null;
+  if (!ID.test(m.id ?? '') || !ID.test(m.uid ?? '') || !USER.test(m.by ?? '') || reserved(m.by)) return null;
+  if (!validLang(m.lang) || !okTs(m.ts, now) || now - m.ts > STORY_MS) return null;
+  if (typeof m.mt !== 'string' || !MT.test(m.mt)) return null;
+  if (!int(m.size, 1, MAX_MEDIA) || m.n !== chunksOf(m.size)) return null;
+  const o = {
+    id: m.id, uid: m.uid, by: m.by, lang: m.lang, ts: m.ts, mt: m.mt, n: m.n, size: m.size, ...who(m),
+    text: str(m.text, 250).trim(), w: int(m.w, 1, 20000) ? m.w : 0, h: int(m.h, 1, 20000) ? m.h : 0,
+    dur: /^video\//.test(m.mt) && int(m.dur, 0, 120e3) ? m.dur : 0,
+    thumb: typeof m.thumb === 'string' && m.thumb.length < 30000 && JPEG.test(m.thumb) ? m.thumb : '',
+  };
+  const vf = cleanVf(m.vf); if (vf) o.vf = vf;
+  return o;
+}
 export function cleanComment(m, { validLang = () => true, reserved = () => false, now = Date.now() } = {}) {
   if (!m || typeof m !== 'object' || m.v !== 1) return null;
   if (!ID.test(m.id ?? '') || !ID.test(m.post ?? '') || !ID.test(m.uid ?? '') || !USER.test(m.by ?? '') || reserved(m.by)) return null;
@@ -103,6 +120,7 @@ export function cleanDmBody(b) {
     else return null;
   }
   if (kind === 'voice' || kind === 'vid') o.dur = int(b.dur, 0, 3600e3) ? b.dur : 0;
+  if (typeof b.re === 'string' && b.re.length < 7000 && JPEG.test(b.re)) o.re = b.re; // réponse à une story : sa petite image
   if (kind === 'img' || kind === 'vid') { o.w = int(b.w, 1, 20000) ? b.w : 0; o.h = int(b.h, 1, 20000) ? b.h : 0; }
   if (b.mt !== undefined || kind === 'img' || kind === 'vid') {
     if (typeof b.mt !== 'string' || !DMT.test(b.mt) || !int(b.size, 1, MAX_MEDIA) || b.n !== chunksOf(b.size)) return null;
@@ -136,9 +154,12 @@ async function pairKey(priv, pub) {
 export class Board {
   constructor(bus, { me, mine = {}, validLang, reserved, onEvent, store = globalThis.localStorage } = {}) {
     Object.assign(this, { bus, me, store, onEvent: onEvent || (() => {}) });
-    this.mine = { posts: async () => [], comments: () => [], likes: () => [], dms: async () => [], ...mine };
+    this.mine = { posts: async () => [], comments: () => [], likes: () => [], dms: async () => [], stories: async () => [], ...mine };
     this.opts = { validLang, reserved };
     this.posts = new Map();     // id → publication
+    this.stories = new Map();   // id → story (24 h)
+    this.views = new Map();     // id de ma story → Map(uid → { by, name, ts })
+    this.viewSubs = new Map();  // id de ma story → désabonnement
     this.comments = new Map();  // id de publication → Map(id → commentaire)
     this.likes = new Map();     // id de publication → Map(uid → nom d'utilisateur)
     this.dead = new Set();      // effacées pendant cette session
@@ -162,41 +183,95 @@ export class Board {
       this.bus.onMatch(P + '/c/+/+', (t, p, u) => this._comment(t.slice(P.length + 3).split('/'), p, u)),
       this.bus.onMatch(P + '/l/+/+', (t, p, u) => this._like(t.slice(P.length + 3).split('/'), p, u)),
       this.bus.onMatch(P + '/p/+', (t, p, u) => this._profile(t.slice(P.length + 3), p, u)),
+      this.bus.onMatch(P + '/s/+', (t, p, u) => this._story(t.slice(P.length + 3), p, u)),
     ];
+    if (me) for (const st of await this.mine.stories()) this.watchViews(st.id);
     if (me) {
       const box = `${P}/x/${me.id}/`;
       this.offs.push(this.bus.onMatch(box + '+/+', (t, p, u) => this._dmIn(...t.slice(box.length).split('/'), p, u)));
+      const tb = `${P}/t/${me.id}/`;
+      this.offs.push(this.bus.onMatch(tb + '+', (t, p) => this._typing(t.slice(tb.length), p)));
       for (const d of await this.mine.dms()) this.follow(d.to.uid);
       this.profile().catch(() => {});
     }
     this.tick = setInterval(() => this._watch(), 1500);
     return this;
   }
-  close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); clearInterval(this.tick); }
+  close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); this.viewSubs.forEach(f => f()); this.viewSubs.clear(); clearInterval(this.tick); }
   get online() { return this.bus.clients.some(c => KEEPS(c.url) && c.state === 'open'); }
 
   /* ----- ce que j'envoie ----- */
   // post = { id, ts, lang, text, place, w, h, filter, speech, thumb, blob, mt }
-  async put(post, only = KEEPS) {
-    if (!this.key || !post?.blob) return false;
-    const bytes = new Uint8Array(await post.blob.arrayBuffer());
-    if (!bytes.length || bytes.length > MAX_MEDIA) return false;
-    const P = this.prefix, n = chunksOf(bytes.length);
+  // les morceaux d'abord : quand les autres voient la publication, son image est déjà là
+  async _chunks(id, blob, only) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    if (!bytes.length || bytes.length > MAX_MEDIA) return null;
+    const n = chunksOf(bytes.length);
     let sent = false;
-    // les morceaux d'abord : quand les autres voient la publication, son image est déjà là
     for (let i = 0; i < n; i++) {
-      sent = this.bus.retain(`${P}/d/${post.id}/${i}`, await sealRaw(this.key, bytes.subarray(i * CHUNK, (i + 1) * CHUNK)), only) || sent;
+      sent = this.bus.retain(`${this.prefix}/d/${id}/${i}`, await sealRaw(this.key, bytes.subarray(i * CHUNK, (i + 1) * CHUNK)), only) || sent;
       if (i % 4 === 3) await sleep(30);
     }
+    return { n, size: bytes.length, sent };
+  }
+  async put(post, only = KEEPS) {
+    if (!this.key || !post?.blob) return false;
+    const c = await this._chunks(post.id, post.blob, only);
+    if (!c) return false;
+    const P = this.prefix, { n, sent } = c;
     const me = this.me();
     const meta = {
       v: 1, id: post.id, uid: me.id, by: me.user, name: me.name, color: me.color, av: me.avSmall || '',
       lang: post.lang, ts: post.ts, text: post.text || '', place: post.place || '', w: post.w || 0, h: post.h || 0,
-      filter: post.filter || '', thumb: post.thumb || '', mt: (post.mt || post.blob.type || 'image/jpeg').slice(0, 80), n, size: bytes.length,
+      filter: post.filter || '', thumb: post.thumb || '', mt: (post.mt || post.blob.type || 'image/jpeg').slice(0, 80), n, size: c.size,
     };
     if (post.speech?.length) meta.speech = post.speech;
     if (me.vf) meta.vf = me.vf;
     return this.bus.retain(`${P}/m/${post.id}`, await seal(this.key, meta), only) && sent;
+  }
+  // story = { id, ts, lang, text, w, h, dur, thumb, blob }
+  async putStory(st, only = KEEPS) {
+    if (!this.key || !st?.blob || !this.me()) return false;
+    const c = await this._chunks(st.id, st.blob, only);
+    if (!c) return false;
+    const me = this.me();
+    const meta = {
+      v: 1, id: st.id, uid: me.id, by: me.user, name: me.name, color: me.color, av: me.avSmall || '',
+      lang: st.lang, ts: st.ts, text: st.text || '', w: st.w || 0, h: st.h || 0, dur: Math.round(st.dur || 0), thumb: st.thumb || '',
+      mt: (st.mt || st.blob.type || 'image/jpeg').slice(0, 80), n: c.n, size: c.size,
+    };
+    if (me.vf) meta.vf = me.vf;
+    this.watchViews(st.id);
+    return this.bus.retain(`${this.prefix}/s/${st.id}`, await seal(this.key, meta), only) && c.sent;
+  }
+  dropStory(id, n, only = KEEPS) {
+    const P = this.prefix, none = new Uint8Array(0);
+    this.bus.retain(`${P}/s/${id}`, none, only);
+    for (let i = 0; i < n; i++) this.bus.retain(`${P}/d/${id}/${i}`, none, only);
+    for (const uid of this.views.get(id)?.keys() || []) this.bus.retain(`${P}/v/${id}/${uid}`, none, only);
+    this.viewSubs.get(id)?.(); this.viewSubs.delete(id); this.views.delete(id);
+  }
+  // j'ai vu sa story : il le saura (« vu par »)
+  async view(id, only = KEEPS) {
+    const me = this.me();
+    if (!this.key || !me || !ID.test(id || '') || !this.stories.has(id)) return false;
+    return this.bus.retain(`${this.prefix}/v/${id}/${me.id}`, await seal(this.key, { v: 1, uid: me.id, by: me.user, name: me.name, ts: Date.now() }), only);
+  }
+  // qui a vu ma story
+  watchViews(id) {
+    if (!this.key || !ID.test(id || '') || this.viewSubs.has(id)) return;
+    const base = `${this.prefix}/v/${id}/`;
+    this.viewSubs.set(id, this.bus.onMatch(base + '+', async (t, p) => {
+      const uid = t.slice(base.length), me = this.me();
+      if (!ID.test(uid) || !p.length || uid === me?.id || this.views.get(id)?.has(uid)) return;
+      const v = await unseal(this.key, p);
+      if (!v || v.v !== 1 || v.uid !== uid || !USER.test(v.by || '') || !okTs(v.ts, Date.now())) return;
+      let m = this.views.get(id);
+      if (!m) this.views.set(id, m = new Map());
+      if (m.has(uid) || m.size >= 1000) return;
+      m.set(uid, { by: v.by, name: str(v.name, 40).trim() || v.by, ts: v.ts });
+      this.onEvent('view', id, m.get(uid));
+    }));
   }
   drop(id, n) {
     this.gone[id] = { n, ts: Date.now() }; this._saveGone();
@@ -233,7 +308,7 @@ export class Board {
     if (!this.key || !this.dh || !me || !ID.test(to?.uid || '') || !okPub(to.pub) || !ID.test(msg?.id || '')) return false;
     const k = await this._pair(to.uid, to.pub), P = this.prefix;
     const body = { kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h']) if (msg[f] !== undefined && msg[f] !== '') body[f] = msg[f];
+    for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're']) if (msg[f] !== undefined && msg[f] !== '') body[f] = msg[f];
     let sent = true;
     if (msg.blob) {
       const bytes = new Uint8Array(await msg.blob.arrayBuffer());
@@ -249,6 +324,25 @@ export class Board {
     const head = { v: 1, id: msg.id, from: me.id, to: to.uid, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), box: b64(await sealRaw(k, enc.encode(JSON.stringify(body)))) };
     this.follow(to.uid);
     return this.bus.retain(`${P}/x/${to.uid}/${me.id}/${msg.id}`, await seal(this.key, head), only) && sent;
+  }
+  // « … écrit » : un signal éphémère (jamais retenu par les relais), lisible par les deux comptes seulement
+  async typing(to, on) {
+    const me = this.me();
+    if (!this.key || !this.dh || !me || !ID.test(to?.uid || '') || !okPub(to.pub)) return false;
+    const k = await this._pair(to.uid, to.pub);
+    const box = b64(await sealRaw(k, enc.encode(JSON.stringify({ on: !!on, ts: Date.now() }))));
+    return this.bus.publish(`${this.prefix}/t/${to.uid}/${me.id}`, await seal(this.key, { v: 1, from: me.id, to: to.uid, box }));
+  }
+  async _typing(from, payload) {
+    const me = this.me(), p = this.people.get(from);
+    if (!me || !p || !ID.test(from || '') || !payload?.length) return;
+    const h = await unseal(this.key, payload);
+    if (!h || h.v !== 1 || h.from !== from || h.to !== me.id || typeof h.box !== 'string' || h.box.length > 400) return;
+    const raw = await unsealRaw(await this._pair(from, p.pub), unb64(h.box) || new Uint8Array(0));
+    if (!raw) return; // pas vraiment de lui
+    let b; try { b = JSON.parse(dec.decode(raw)); } catch { return; }
+    if (typeof b?.on !== 'boolean' || !Number.isFinite(b.ts) || Math.abs(Date.now() - b.ts) > 30e3) return; // trop vieux : ignoré
+    this.onEvent('typing', from, b.on);
   }
   // mon compte s'en va : ma fiche disparaît des relais
   forget() { const me = this.me(); if (me && this.key) this.bus.retain(`${this.prefix}/p/${me.id}`, new Uint8Array(0), KEEPS); }
@@ -285,7 +379,7 @@ export class Board {
   /* ----- la photo ou la vidéo d'une publication, rassemblée depuis ses morceaux ----- */
   file(id) {
     if (this.files.has(id)) return this.files.get(id);
-    const m = this.posts.get(id);
+    const m = this.posts.get(id) || this.stories.get(id);
     if (!m || !this.key) return Promise.resolve(null);
     return this._gather(id, `${this.prefix}/d/${id}/`, m, this.key);
   }
@@ -343,6 +437,21 @@ export class Board {
       this.posts.delete(old.id); if (old.id === id) return;
     }
     this.onEvent('post', m);
+  }
+  async _story(id, payload, url) {
+    if (!ID.test(id)) return;
+    if (!payload.length) {
+      this._mark('s:' + id, url, false);
+      if (this.stories.delete(id)) this.onEvent('storygone', id);
+      return;
+    }
+    this._mark('s:' + id, url);
+    if (this.stories.has(id)) return;
+    const m = cleanStory(await unseal(this.key, payload), this.opts);
+    if (!m || m.id !== id || this.stories.has(id) || m.uid === this.me()?.id) return;
+    this.stories.set(id, m);
+    if (this.stories.size > 400) { const old = [...this.stories.values()].sort((a, b) => a.ts - b.ts)[0]; this.stories.delete(old.id); if (old.id === id) return; }
+    this.onEvent('story', m);
   }
   async _comment([post, cid], payload, url) {
     if (!ID.test(post || '') || !ID.test(cid || '')) return;
@@ -440,6 +549,10 @@ export class Board {
     for (const c of this.mine.comments()) if (!this._has(`c:${c.post}/${c.id}`, url)) await this.comment(c, only);
     for (const id of this.mine.likes()) if (!this._has(`l:${id}/${me.id}`, url)) await this.like(id, true, only);
     if (!this._has('p:' + me.id, url)) await this.profile(only);
+    for (const st of await this.mine.stories()) {
+      if (now - st.ts > STORY_MS) this.dropStory(st.id, st.n || 1, only);
+      else if (!this._has('s:' + st.id, url) && st.blob) await this.putStory(st, only);
+    }
     // mes messages privés : republiés s'ils ont disparu ; effacés des relais après DM_DAYS jours
     let k = 0;
     for (const d of await this.mine.dms()) {

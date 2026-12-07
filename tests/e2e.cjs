@@ -62,9 +62,9 @@ function inject(langs) {
       return [...b].filter(([pc, n]) => n > (a.get(pc) || 0)).length;
     };
     // __srQuick = n : les n prochains démarrages s'arrêtent tout de suite (téléphone qui coupe au moindre silence)
-    class FakeSR { start() { window.__srStarts = (window.__srStarts || 0) + 1; window.__sr = this; setTimeout(() => this.onstart && this.onstart(), 5);
+    class FakeSR { start() { window.__srStarts = (window.__srStarts || 0) + 1; window.__sr = this; (window.__srAll ||= []).push(this); setTimeout(() => this.onstart && this.onstart(), 5);
         if (window.__srQuick > 0) { window.__srQuick--; setTimeout(() => this.onend && this.onend(), 25); } }
-      stop() { setTimeout(() => this.onend && this.onend(), 15); } abort() { this.stop(); } }
+      stop() { setTimeout(() => { this.__ended = true; this.onend && this.onend(); }, 15); } abort() { this.stop(); } }
     window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
     // Comme un vrai navigateur (mode continu) : chaque nouvelle phrase a son propre numéro de résultat,
     // les phrases finies restent dans la liste.
@@ -109,7 +109,8 @@ async function onboard(page, name, langCode, query) {
 (async () => {
   const browser = await puppeteer.launch({
     executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: 'new',
-    args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--no-first-run'],
+    // chaque personne a son appli au premier plan sur son téléphone : pas de ralentissement des onglets cachés
+    args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--no-first-run', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
   });
   try {
     /* ---------- Benjamin, en français ---------- */
@@ -172,8 +173,9 @@ async function onboard(page, name, langCode, query) {
     ok(await A.$eval('#pcms .cm.me:last-child', e => /y aller aussi/.test(e.textContent)).catch(() => false) && await A.$eval('#pcn', e => e.textContent) === '5', 'réponse ajoutée à la conversation (5 commentaires)');
     await A.goto(URL0 + '#home'); await A.waitForSelector('.post');
     // story
-    await click(A, '[data-act=story][data-i="1"]'); await sleep(1500); await shot(A, '06-story');
-    await A.keyboard.press('Escape');
+    await click(A, '.st[data-act=story]:not(.mine)'); await A.waitForSelector('.story header b', { timeout: 8000 }); await sleep(1500); await shot(A, '06-story');
+    ok(!!await A.$('.story .bars i'), 'story d’un compte de démo : elle s’ouvre, avec sa barre de progression');
+    await A.keyboard.press('Escape'); await A.waitForFunction(() => !document.querySelector('.story'), { timeout: 5000 }).catch(() => {});
     // explorer, profil, réglages
     await A.goto(URL0 + '#explore'); await A.waitForSelector('.grid.ex'); await sleep(800); await shot(A, '07-explorer');
     await A.$eval('.lfil [data-l=ja]', e => e.click());
@@ -411,10 +413,31 @@ async function onboard(page, name, langCode, query) {
     await sleep(1500);
     ok(await A.evaluate(() => [...document.querySelectorAll('.bub.mine p')].filter(p => /flemme/.test(p.textContent)).length) === 1, 'la phrase n’est envoyée qu’une fois');
     ok(await A.evaluate(() => [...document.querySelectorAll('.bub.mine p')].some(p => /^Ce soir j'ai la flemme de cuisiner\.$/.test(p.textContent))), 'majuscule et point ajoutés à la phrase dite');
+    // instantané : pendant que Benjamin parle encore, Jake lit déjà la traduction de ce qu'il dit
+    await sleep(800);
+    const longue = 'demain matin je vais courir au bord de la mer avec mon frère et ensuite nous irons manger des croissants';
+    const avant = await A.evaluate(() => (document.querySelector('#mstate')?.textContent || '∅') + ' | démarrages ' + window.__srStarts + ' | en cours ' + (window.__srAll || []).filter(r => !r.__ended).length);
+    const vu = []; const t0v = Date.now();
+    const veille = setInterval(async () => { try { vu.push(((Date.now() - t0v) / 1000).toFixed(1) + 's A[' + await A.evaluate(() => (document.querySelector('#caps')?.innerText || '').replace(/\s+/g, ' ')) + '] B[' + await B.evaluate(() => (document.querySelector('#caps')?.innerText || '').replace(/\s+/g, ' ')) + ']'); } catch { /* rien */ } }, 500);
+    // (comme un vrai navigateur : la phrase restée en suspens finit par arriver « finie », la suivante a son propre numéro)
+    const said = A.evaluate(t => (async () => { const sr0 = window.__sr, d0 = sr0.__done ||= [], f = [{ transcript: "ce soir j'ai la flemme de cuisiner" }]; f.isFinal = true; d0.push(f); sr0.onresult({ resultIndex: d0.length - 1, results: [...d0] }); const w = t.split(' '); for (let i = 1; i <= w.length; i++) { window.__lastInterimAt = Date.now(); const sr = window.__sr, done = sr.__done ||= [], r = [{ transcript: w.slice(0, i).join(' ') }]; r.isFinal = false; sr.onresult({ resultIndex: done.length, results: [...done, r] }); await new Promise(r => setTimeout(r, 230)); } })(), longue);
+    let live = ''; // (relu toutes les 0,15 s : l'attente de puppeteer rate parfois ce changement quand plusieurs navigateurs tournent)
+    for (const end = Date.now() + 9000; !live && Date.now() < end; await sleep(150)) live = await B.evaluate(() => { const e = document.querySelector('#caps .cap.live .ltr'); return e && /(tomorrow|morning|run|sea|beach|brother)/i.test(e.textContent) ? e.textContent : ''; }).catch(() => '');
+    const stillTalking = await A.evaluate(() => Date.now() - window.__lastInterimAt < 400);
+    ok(!!live && stillTalking, `pendant qu’il parle encore, Jake lit déjà en anglais : « ${live} »`);
+    clearInterval(veille);
+    if (!live || !stillTalking) console.log('  (diagnostic) avant : ' + avant + ' | après : ' + await A.evaluate(() => (document.querySelector('#mstate')?.textContent || '∅') + ' | démarrages ' + window.__srStarts) + ' — ' + vu.join(' / '));
+    if (!live || !stillTalking) console.log('  (diagnostic) Jake voit : ' + await B.evaluate(() => (document.querySelector('#caps')?.innerText || '∅').replace(/\s+/g, ' ') + ' | caché : ' + document.hidden) + ' — Benjamin : ' + await A.evaluate(() => (document.querySelector('#caps')?.innerText || '∅').replace(/\s+/g, ' ') + ' | caché : ' + document.hidden + ' | dernier mot il y a ' + (Date.now() - window.__lastInterimAt) + ' ms'));
+    await said; await sleep(2500);
     // écrit au clavier
-    await click(B, '[data-act=kbd]'); await B.type('.kbdf input', 'Where are you from?'); await B.keyboard.press('Enter');
+    await click(B, '[data-act=kbd]'); await B.type('.kbdf input', 'Where are you from?', { delay: 70 });
+    // pendant qu'il tape (avant d'envoyer), Benjamin lit déjà la phrase en français
+    const typedLive = await A.waitForFunction(() => [...document.querySelectorAll('#caps .cap.live')].some(c => /où/i.test(c.querySelector('.ltr')?.textContent || '') && /écrit/.test(c.textContent)), { timeout: 10000, polling: 150 }).then(() => true, () => false);
+    ok(typedLive, 'pendant que Jake tape, Benjamin lit déjà sa phrase en français (« écrit… »)');
+    await B.keyboard.press('Enter');
     await A.waitForFunction(() => [...document.querySelectorAll('.bub:not(.mine) p')].some(p => /où|d'où|d’où/i.test(p.textContent)), { timeout: 15000 }).catch(() => {});
     ok(await A.evaluate(() => [...document.querySelectorAll('.bub:not(.mine) p')].some(p => /où/i.test(p.textContent))), 'un message écrit est traduit aussi');
+    ok(await A.waitForFunction(() => !document.querySelector('#caps .cap'), { timeout: 5000 }).then(() => true, () => false), 'une fois envoyé, l’aperçu en cours disparaît');
     await sleep(800); await shot(A, '16-salon-A'); await shot(B, '17-salon-B');
     // départ
     await B.click('[data-act=back]');
@@ -524,11 +547,47 @@ async function onboard(page, name, langCode, query) {
     const dmB = await B.$eval('.dm.them p', e => e.textContent).catch(() => '');
     ok(/video/i.test(dmB) && !/reçu/.test(dmB), 'Jake lit le message en anglais : « ' + dmB + ' »');
     ok(!await B.$('a[href="#msgs"] .badge'), 'la pastille disparaît une fois lu');
-    await B.type('form[data-form=dm] input[name=m]', 'Yes I loved it, see you soon!'); await B.keyboard.press('Enter');
+    await B.type('form[data-form=dm] input[name=m]', 'Yes I loved it, see you soon!', { delay: 40 });
+    ok(await A.waitForFunction(() => document.querySelector('#typing')?.hidden === false, { timeout: 10000, polling: 150 }).then(() => true, () => false), 'Benjamin voit « … » pendant que Jake écrit');
+    await shot(A, '17b-ecrit');
+    await B.keyboard.press('Enter');
     await A.waitForFunction(() => document.querySelector('.dm.them p') && !document.querySelector('.dm.them .pending'), { timeout: 20000 }).catch(() => {});
     const dmA = await A.$eval('.dm.them p', e => e.textContent).catch(() => '');
     ok(dmA && !/loved/i.test(dmA), 'Benjamin reçoit la réponse en français : « ' + dmA + ' »');
+    ok(await A.evaluate(() => document.querySelector('#typing')?.hidden !== false), 'les « … » disparaissent quand le message arrive');
     await shot(B, '17c-messages');
+
+    /* ---------- Stories : Benjamin en publie une, Jake la voit, la lit en anglais, y répond ---------- */
+    console.log('Stories entre vrais comptes');
+    await A.bringToFront(); await A.goto(URL0 + '#home'); await A.waitForSelector('.st.mine');
+    await A.click('.st.mine'); await A.waitForSelector('.sheet-wrap.in input[data-pick=story]');
+    await (await A.$('.sheet-wrap.in input[data-pick=story]')).uploadFile(path.join(ROOT, 'img/e164.jpg'));
+    await A.waitForSelector('.stc.in #stctx', { timeout: 8000 });
+    await A.type('#stctx', 'Une belle journée à la montagne avec mes amis');
+    await A.click('.stc [data-sc=go]');
+    ok(await A.waitForSelector('.st.mine.has', { timeout: 8000 }).then(() => true, () => false), 'Benjamin publie une story (photo + texte)');
+    await B.bringToFront(); await B.goto(URL0 + '#home');
+    ok(await B.waitForSelector('.st.real[data-g="benjamin"]', { timeout: 30000 }).then(() => true, () => false), 'Jake voit sa story arriver dans sa barre');
+    await B.click('.st.real[data-g="benjamin"]');
+    await B.waitForFunction(() => { const e = document.querySelector('.story .stext'); return document.querySelector('.story .smedia img') && e && !e.classList.contains('pending') && /day|mountain/i.test(e.textContent); }, { timeout: 30000 }).catch(() => {});
+    const stx = await B.$eval('.story .stext', e => e.textContent).catch(() => '');
+    ok(/mountain|day/i.test(stx) && !!await B.$('.story .smedia img'), 'Jake la voit en entier, texte en anglais : « ' + stx + ' »');
+    await sleep(500); await shot(B, '17d-story');
+    await B.click('.story .sreply input'); await B.type('.story .sreply input', 'Wow, beautiful!'); await B.keyboard.press('Enter'); await sleep(800);
+    await B.keyboard.press('Escape'); await B.waitForFunction(() => !document.querySelector('.story'), { timeout: 5000 }).catch(() => {});
+    ok(await B.$eval('.st[data-g="benjamin"]', e => e.classList.contains('seen')).catch(() => false), 'une fois vue, sa bulle passe en « vue »');
+    await A.bringToFront();
+    ok(await A.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem('un.v1')).threads).flat().some(m => !m.me && m.re), { timeout: 25000 }).then(() => true, () => false), 'Benjamin reçoit la réponse dans ses messages, avec l’image de sa story');
+    await A.goto(URL0 + '#home'); await A.waitForSelector('.st.mine.has .stv'); await A.click('.st.mine.has .stv');
+    ok(await A.waitForFunction(() => /1/.test(document.querySelector('.story .sviews')?.textContent || ''), { timeout: 15000 }).then(() => true, () => false), 'Benjamin voit « Vu par 1 »');
+    await sleep(600);
+    await A.click('.story [data-sx=del]'); await A.waitForSelector('.sheet-wrap.in [data-a=yes]'); await sleep(300);
+    await A.$eval('.sheet-wrap.in [data-a=yes]', e => e.click()); await sleep(800);
+    ok(!await A.$('.st.mine.has'), 'il l’efface');
+    await B.bringToFront();
+    let gone = await B.waitForFunction(() => !document.querySelector('.st.real[data-g="benjamin"]'), { timeout: 15000 }).then(() => true, () => false);
+    if (!gone) { await B.goto(URL0 + '#explore'); await B.goto(URL0 + '#home'); await sleep(800); gone = !await B.$('.st.real[data-g="benjamin"]'); }
+    ok(gone, 'elle disparaît aussi chez Jake');
 
     /* ---------- Rencontre : deux inconnus, vidéo et traduction instantanée ---------- */
     console.log('Rencontre au hasard (vidéo traduite)');
@@ -732,7 +791,8 @@ async function onboard(page, name, langCode, query) {
       await V.evaluate(() => { location.hash = '#live'; });
       await click(V, '.vxcard');
       ok(true, 'Direct : « Ta voix, dans toutes les langues » (pas encore mesurée)');
-      await V.waitForSelector('.sheet-wrap.in #vx [data-act=vxgo]'); await sleep(450); // la feuille finit de monter
+      await V.waitForSelector('.sheet-wrap.in #vx [data-act=vxgo]'); // la feuille finit de monter (avec son petit rebond)
+      await V.waitForFunction(() => { const s = document.querySelector('.sheet-wrap.in .sheet'); return s && getComputedStyle(s).transform === 'none'; }, { timeout: 5000 }).catch(() => {}); await sleep(100);
       await click(V, '#vx [data-act=vxgo]');
       await V.waitForSelector('#vxbar'); await sleep(2500); await shot(V, '24-voix-mesure');
       await V.waitForSelector('.vxres', { timeout: 35000 });

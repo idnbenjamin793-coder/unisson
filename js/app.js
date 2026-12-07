@@ -6,7 +6,7 @@ import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, T
 import { idb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
-import { Board, chunksOf, MAX_MEDIA, DM_DAYS } from './board.js';
+import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -98,7 +98,7 @@ const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, 
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -159,6 +159,8 @@ const board = new Board(bus, {
     posts: async () => (await Promise.all(MY.filter(p => !p.local).map(p => shareable(p).catch(() => null)))).filter(Boolean),
     comments: () => Object.entries(S.comments).flatMap(([post, l]) => findPost(post) ? l.filter(c => c.id && c.by === S.me.user).map(c => ({ ...c, post })) : []),
     likes: () => Object.keys(S.likes).filter(id => findPost(id)),
+    // mes stories (celles de plus de 24 heures aussi : la réparation les efface des relais)
+    stories: async () => Promise.all((S.stories || []).map(async st => ({ ...st, blob: Date.now() - st.ts < STORY_MS ? (await idb.getMedia(st.mid).catch(() => null))?.blob : null }))),
     // mes messages privés des derniers jours (avec leur son ou leur photo s'ils ont moins de 3 jours)
     dms: async () => {
       const out = [], now = Date.now();
@@ -223,8 +225,63 @@ function sheet(html, { cls = '', onClose } = {}) {
   el.className = 'sheet-wrap';
   el.innerHTML = `<div class="scrim" data-act="close-sheet"></div><div class="sheet ${cls}" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
   layer.append(el); curSheet = { el, onClose };
-  requestAnimationFrame(() => el.classList.add('in'));
+  requestAnimationFrame(() => { el.classList.add('in'); sheetStill(el.querySelector('.sheet')); });
+  sheetDrag(el);
   return el;
+}
+// Un volet se ferme en le tirant vers le bas (par sa poignée, ou de n'importe où s'il ne défile pas) ;
+// lâché trop tôt, il revient en place.
+function scrolls(el) {
+  for (const e of [el, ...el.querySelectorAll('*')]) {
+    const o = getComputedStyle(e);
+    if ((/auto|scroll/.test(o.overflowY) && e.scrollHeight > e.clientHeight + 1) || (/auto|scroll/.test(o.overflowX) && e.scrollWidth > e.clientWidth + 1)) return true;
+  }
+  return false;
+}
+function sheetStill(sh) { if (sh?.isConnected) sh.classList.toggle('still', !scrolls(sh)); }
+function sheetDrag(el) {
+  const sh = el.querySelector('.sheet'), scrim = el.querySelector('.scrim');
+  let st = null, still = 0;
+  // le contenu change (commentaires qui arrivent, liste filtrée) : on revoit s'il défile
+  const again = () => { cancelAnimationFrame(still); still = requestAnimationFrame(() => sheetStill(sh)); };
+  new MutationObserver(again).observe(sh, { childList: true, subtree: true, characterData: true });
+  if ('ResizeObserver' in window) new ResizeObserver(again).observe(sh);
+  const end = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const s = st; st = null;
+    if (!s.on) return;
+    sh.classList.remove('drag');
+    sh.style.removeProperty('transform'); scrim.style.removeProperty('opacity');
+    if (e.type !== 'pointercancel' && (s.d > Math.min(140, sh.offsetHeight * .32) || (s.v > .55 && s.d > 24))) {
+      const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; // le doigt levé ne doit rien toucher
+      addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 80);
+      if (curSheet?.el === el) closeSheet();
+    } else sheetStill(sh);
+  };
+  sh.addEventListener('pointerdown', e => {
+    if (e.button || st || e.target.closest('input, textarea, select, [contenteditable], .nodrag')) return;
+    const top = e.target.closest('.grab, h3') || e.clientY - sh.getBoundingClientRect().top < 34;
+    if (!top && (sh.scrollTop > 0 || (e.pointerType === 'touch' && !sh.classList.contains('still')))) return;
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0, v: 0, ly: e.clientY, lt: e.timeStamp, on: false };
+  });
+  sh.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dy = e.clientY - st.y, dx = e.clientX - st.x;
+    if (!st.on) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { st = null; return; }
+      if (dy < 8) return;
+      st.on = true; sh.classList.add('drag');
+      try { sh.setPointerCapture(e.pointerId); } catch {}
+    }
+    const dt = e.timeStamp - st.lt;
+    if (dt > 0) { st.v = st.v * .4 + ((e.clientY - st.ly) / dt) * .6; st.ly = e.clientY; st.lt = e.timeStamp; }
+    st.d = dy > 0 ? dy : dy / 6; // vers le haut : il résiste
+    sh.style.transform = `translateY(${st.d}px)`;
+    scrim.style.opacity = Math.max(0, 1 - Math.max(0, st.d) / (sh.offsetHeight * 1.2));
+    e.preventDefault();
+  });
+  sh.addEventListener('pointerup', end);
+  sh.addEventListener('pointercancel', end);
 }
 function closeSheet() {
   if (!curSheet) return;
@@ -336,9 +393,10 @@ function shell({ head = '', body = '', nav = true, cls = '' }) {
   const page = location.hash.split('/').slice(0, 2).join('/'), fresh = page !== lastPage;
   lastPage = page;
   app.className = cls;
-  app.innerHTML = `${head}<main id="main" class="${fresh ? 'enter' : ''}">${body}</main>${nav ? navBar() : ''}`;
+  const slide = /fwd|back/.test(document.documentElement.dataset.nav || '');
+  app.innerHTML = `${head}<main id="main" class="${fresh && !document.documentElement.dataset.nav ? 'enter' : ''}">${body}</main>${nav ? navBar() : ''}`;
   hydrate(app);
-  if (fresh) reveal(app);
+  if (fresh && !slide) reveal(app);
   badgeUI();
 }
 /* ---------- Mouvement ---------- */
@@ -402,7 +460,7 @@ let lastTab = '';
 function navBar() {
   const cur = tabOf(location.hash.slice(1)), moved = cur !== lastTab;
   lastTab = cur;
-  const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}">${ic}<span>${esc(label)}</span></a>`;
+  const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}">${ic}<span>${esc(label)}</span>${cur === tab ? '<i class="dkdot"></i>' : ''}</a>`;
   return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${it('live', icon('waves'), t('nav.live'))}${it('me', avatar(meP(), 26), t('nav.me'))}</div>`
     + `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''} title="${esc(t('nav.meet'))}"><span class="livebtn">${icon('shuffle')}</span><span class="lvl">${esc(t('nav.meet'))}</span></a></nav>`;
 }
@@ -412,9 +470,32 @@ const topBar = (title, { back = false, right = '' } = {}) =>
 /* ---------- Routeur ---------- */
 let cleanup = [];
 const trail = [location.hash || '#'];
+// Changer de page comme dans une vraie appli : la page suivante glisse par-dessus, le retour la fait repartir,
+// et entre deux onglets c'est un fondu. Au retour, on retrouve l'endroit où on était dans la page.
+const SCROLLS = new Map();
+const VT = 'startViewTransition' in document && !CALM && (!navigator.webdriver || localStorage.getItem('mc.vt') === '1');
+const ROOTS = /^#?(home|explore|live|me|meet)?$/, HEAVY = /^#?(room|demo|vc|vcall|cam|meet)/;
+function navKind(prev, h) {
+  if (prev === h) return '';
+  if (!ROOTS.test(h)) return 'fwd';
+  if (tabOf(h.slice(1)) !== tabOf(prev.slice(1))) return 'tab';
+  return ROOTS.test(prev) ? '' : 'back';
+}
+let vtN = 0;
+function go(kind, y, prev = '', h = '') {
+  const run = () => { render(); if (y) scrollTo(0, y); };
+  if (!VT || !kind || !S.me || document.hidden || HEAVY.test(prev) || HEAVY.test(h) || document.querySelector('.story, .stc, .sheet-wrap.in')) return run();
+  const r = document.documentElement, n = ++vtN;
+  r.dataset.nav = kind;
+  const v = document.startViewTransition(run);
+  v.updateCallbackDone.catch(e => setTimeout(() => { throw e; })); // une erreur de la page reste visible
+  v.ready.catch(() => {});
+  v.finished.catch(() => {}).finally(() => { if (vtN === n) delete r.dataset.nav; });
+}
 let pendingRoom = null;
 function render() {
   closeSheet(); closeStory(); talkStop(); capStop();
+  if (STC && Date.now() - STC.at > 800) closeCompose(true);
   cleanup.forEach(f => f()); cleanup = [];
   TRQ.clear();
   const h = decodeURIComponent(location.hash.slice(1));
@@ -437,7 +518,7 @@ function render() {
     case 'meet': return meetScreen();
     case 'vc': return b ? callScreen('vc', b) : liveHub();
     case 'vcall': return PEOPLE[b] ? callScreen('demo', b) : messages();
-    case 'cam': return camScreen(PEOPLE[b] ? b : '');
+    case 'cam': return camScreen(b === 'story' ? 'story' : PEOPLE[b] ? b : '');
     case 'me': return profile(S.me.user);
     case 'u': return profile(b);
     case 'post': return postPage(b);
@@ -550,6 +631,10 @@ function netEvent(k, x, c) {
   if (!S.me) return;
   if (k === 'person') return seeProfile(x);
   if (k === 'dm') return dmIn(x);
+  if (k === 'typing') return typingIn(x, c);
+  if (k === 'story') { seePerson(x); return stBarSoon(); }
+  if (k === 'storygone') { const u = SURL.get(x); if (u) { URL.revokeObjectURL(u); SURL.delete(x); } return stBarSoon(); }
+  if (k === 'view') { const b = story?.G[story.gi]?.me && $('.sviews span', story.el); if (b && story.G[story.gi].items[story.ii]?.id === x) b.textContent = t('sy.views', { n: fmtN(board.views.get(x)?.size || 0) }); return; }
   if (k === 'post') {
     if (x.uid === S.me.id || MY.some(p => p.id === x.id)) return; // la mienne : déjà là
     seePerson(x); NET.set(x.id, netPost(x));
@@ -633,13 +718,19 @@ function showNet(p) {
 }
 
 /* ---------- Fil ---------- */
-function storyRing(user) { return STORIES.some(s => s.by === user) ? (S.seen[user] ? 'ring seen' : 'ring') : ''; }
 // nom de la langue dans la langue elle-même, sans la variante : « 日本語 », « Español »
 const langSelf = code => String(LANG[code]?.name || lc(code)).replace(/\s*\(.*\)$/, '');
 function storiesBar() {
+  const G = storyGroups(), mine = G[0]?.me ? G[0] : null, mt = mine?.items.at(-1);
+  const me = mine
+    ? `<div class="st mine has" role="listitem"><button class="stv" data-act="story" data-g="me" aria-label="${esc(t('feed.yourStory'))}"><span class="stimg" style="background-image:url('${esc(mt.thumb || '')}')">${avatar(meP(), 24)}${mine.items.length > 1 ? `<i class="stn">${mine.items.length}</i>` : ''}</span><b>${esc(t('feed.yourStory'))}</b><small>${esc(agoShort(mt.ts))}</small></button><button class="stadd" data-act="storyadd" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button></div>`
+    : `<button class="st mine" data-act="storyadd" role="listitem"><span class="stimg"><span class="stplus">${icon('add')}</span></span><b>${esc(t('feed.yourStory'))}</b><small dir="auto">${esc(langSelf(S.me.lang))}</small></button>`;
   return `<section class="now"><h2 class="kick">${esc(t('feed.now'))}</h2><div class="stories" role="list">
-    <a class="st mine" href="#create" role="listitem"><span class="stimg"><span class="stplus">${icon('add')}</span></span><b>${esc(t('feed.yourStory'))}</b><small dir="auto">${esc(langSelf(S.me.lang))}</small></a>
-    ${STORIES.map((s, i) => { if (isBlocked(s.by)) return ''; const a = person(s.by); return `<button class="st${S.seen[s.by] ? ' seen' : ''}${s.live ? ' lv' : ''}" data-act="story" data-i="${i}" role="listitem" aria-label="${esc(a.name)}"><span class="stimg" style="background-image:url('${esc(s.img)}')">${avatar(a, 24)}${s.live ? `<i class="lvb">${esc(t('feed.live'))}</i>` : ''}</span><b dir="auto">${esc(a.name.split(' ')[0])}</b><small dir="auto">${s.live ? `<i class="dot"></i>` : ''}${esc(langSelf(a.lang))}</small></button>`; }).join('')}
+    ${me}
+    ${G.filter(g => !g.me).map(g => {
+      const a = person(g.by), last = g.items.at(-1), img = g.demo ? last.img : last.thumb;
+      return `<button class="st${g.seen ? ' seen' : ''}${g.live ? ' lv' : ''}${g.net ? ' real' : ''}" data-act="story" data-g="${esc(g.key)}" role="listitem" aria-label="${esc(a.name)}"><span class="stimg" style="background-image:url('${esc(img || '')}')">${avatar(a, 24)}${g.live ? `<i class="lvb">${esc(t('feed.live'))}</i>` : ''}${g.items.length > 1 ? `<i class="stn">${g.items.length}</i>` : ''}</span><b dir="auto">${esc(a.name.split(' ')[0])}</b><small dir="auto">${g.live ? `<i class="dot"></i>` : ''}${esc(g.net ? agoShort(last.ts) : langSelf(a.lang))}</small></button>`;
+    }).join('')}
   </div></section>`;
 }
 // En haut du fil : publier, dans sa langue
@@ -821,45 +912,355 @@ async function readCap(el) {
   if (capOn === el) { capOn = null; el.classList.toggle('on', false); }
 }
 
-/* ---------- Stories ---------- */
+/* ---------- Stories : les miennes, celles des vrais comptes (24 heures) et celles de démo ---------- */
+// Une story : une photo ou une vidéo, avec un texte que chacun lit dans sa langue. Elle part chiffrée sur
+// l'espace partagé (js/board.js : putStory), s'efface d'elle-même au bout de 24 heures, et je sais qui l'a vue.
+const myStories = () => (S.stories || []).filter(s => Date.now() - s.ts < STORY_MS);
+const SURL = new Map(); // id d'une story d'un autre compte → adresse de sa photo ou de sa vidéo
+function storyGroups() {
+  const now = Date.now(), G = [], mine = myStories(), by = new Map();
+  if (mine.length) G.push({ key: 'me', by: S.me.user, me: true, seen: true, items: mine.map(s => ({ ...s, by: S.me.user, mine: true })) });
+  for (const s of board.stories.values()) {
+    if (now - s.ts >= STORY_MS || isBlocked(s.by) || s.by === S.me.user || PEOPLE[s.by]) continue;
+    if (!by.has(s.by)) by.set(s.by, []);
+    by.get(s.by).push({ ...s, net: true });
+  }
+  const net = [...by].map(([u, items]) => {
+    items.sort((a, b) => a.ts - b.ts);
+    return { key: u, by: u, net: true, items, last: items.at(-1).ts, seen: items.every(i => S.seenSt[i.id]) };
+  });
+  net.sort((a, b) => a.seen - b.seen || b.last - a.last);
+  G.push(...net);
+  for (const s of STORIES) if (!isBlocked(s.by)) G.push({ key: s.by, by: s.by, demo: true, live: !!s.live, seen: !!S.seen[s.by], items: [{ ...s, id: 'demo-' + s.by, demo: true, lang: person(s.by).lang }] });
+  return G;
+}
+function storyRing(user) {
+  const g = storyGroups().find(x => x.by === user);
+  return g ? (g.seen && !g.me ? 'ring seen' : 'ring') : '';
+}
+const storyKey = user => user === S.me?.user ? 'me' : user;
+let stBarT = 0;
+function stBarSoon() { clearTimeout(stBarT); stBarT = setTimeout(refreshStoriesBar, 350); }
+function refreshStoriesBar() {
+  const el = $('.now'); if (!el || story) return;
+  const html = storiesBar(), box = document.createElement('div'); box.innerHTML = html;
+  const fresh = box.firstElementChild, list = $('.stories', el), x = list?.scrollLeft || 0;
+  if (fresh && el.innerHTML !== fresh.innerHTML) { el.replaceWith(fresh); const l = $('.stories', fresh); if (l) l.scrollLeft = x; }
+}
+// mes stories de plus de 24 heures : effacées des relais et de l'appareil ; ce que j'ai vu, oublié après 2 jours
+function purgeStories() {
+  if (!S.me) return;
+  const now = Date.now(), old = (S.stories || []).filter(s => now - s.ts >= STORY_MS);
+  let ch = false;
+  if (old.length && board.key) {
+    for (const s of old) { board.dropStory(s.id, s.n || 1); idb.delMedia(s.mid).catch(() => {}); }
+    S.stories = S.stories.filter(s => now - s.ts < STORY_MS); ch = true;
+  }
+  for (const [id, ts] of Object.entries(S.seenSt)) if (now - ts > 2 * STORY_MS) { delete S.seenSt[id]; ch = true; }
+  if (ch) { save(); stBarSoon(); }
+}
+
+/* ----- Ajouter une story : caméra ou galerie, puis un texte ----- */
+function storyAdd() {
+  sheet(`<h3>${esc(t('sy.new'))}</h3><p class="ask">${esc(t('sy.newX'))}</p>
+    <div class="stpick"><a class="btn big" href="#cam/story">${icon('camera')} ${esc(t('cam.open'))}</a>
+    <label class="btn big soft">${icon('image')} ${esc(t('cr.pick'))}<input type="file" accept="image/*,video/*" data-pick="story" hidden></label></div>`);
+}
+async function storyFromFile(file) {
+  if (/^image\//.test(file.type)) { const r = await shrinkImage(file, 1440); return storyCompose({ blob: r.blob, kind: 'img', w: r.w, h: r.h }); }
+  if (!/^video\//.test(file.type)) return toast('✕');
+  let f = file;
+  if (f.size > MAX_MEDIA) {
+    if (!canShrink() || f.size > BIG_IN) return toast(t('dm.tooBig'));
+    const r = await lighten(f); if (!r) return;
+    f = r.blob;
+  }
+  const v = await videoInfo(f);
+  storyCompose({ blob: f, kind: 'vid', w: v.w, h: v.h, ms: v.ms, poster: v.poster });
+}
+let STC = null;
+function storyCompose(m) {
+  closeCompose(true);
+  const url = URL.createObjectURL(m.blob), el = document.createElement('div');
+  el.className = 'stc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('sy.new'));
+  el.innerHTML = `<div class="stcm">${m.kind === 'vid' ? `<video src="${url}" autoplay loop muted playsinline></video>` : `<img src="${url}" alt="">`}</div>
+    <header><button class="ib" data-sc="x" aria-label="${esc(t('g.close'))}">${icon('close')}</button><span class="sp"></span><span class="lc">${esc(lc(S.me.lang))}</span></header>
+    <div class="stct"><textarea id="stctx" rows="1" maxlength="250" dir="auto" placeholder="${esc(t('sy.write'))}" aria-label="${esc(t('sy.write'))}"></textarea><small>${icon('translate')} ${esc(t('sy.writeX'))}</small></div>
+    <footer><button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button></footer>`;
+  layer.append(el);
+  STC = { el, m, url, at: Date.now() };
+  requestAnimationFrame(() => el.classList.add('in'));
+  const ta = $('#stctx', el), grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; };
+  ta.addEventListener('input', grow);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b) return; if (b.dataset.sc === 'x') closeCompose(); else storyPublish(); });
+}
+function closeCompose(now) {
+  const c = STC; if (!c) return;
+  STC = null; c.el.classList.remove('in');
+  setTimeout(() => { c.el.remove(); URL.revokeObjectURL(c.url); }, now ? 0 : 300);
+}
+async function storyPublish() {
+  const c = STC; if (!c || c.busy) return;
+  c.busy = true; $('[data-sc=go]', c.el).disabled = true;
+  const { m } = c, text = $('#stctx', c.el).value.trim();
+  const src = m.kind === 'vid' ? m.poster || '' : c.url;
+  let thumb = src ? await thumbOf(src, 200, 0.62).catch(() => '') : '';
+  if (thumb.length > 28000) thumb = await thumbOf(src, 120, 0.5).catch(() => '');
+  const st = { id: 's' + rid(), ts: Date.now(), mid: await saveMedia(m.blob), mt: m.blob.type || (m.kind === 'vid' ? 'video/mp4' : 'image/jpeg'), w: m.w || 0, h: m.h || 0, dur: m.kind === 'vid' ? Math.round(m.ms || 0) : 0, text, lang: S.me.lang, thumb, n: chunksOf(m.blob.size) };
+  S.stories = [...(S.stories || []), st]; save();
+  closeCompose();
+  if (/^#?(home)?$/.test(location.hash)) refreshStoriesBar(); else location.hash = '#home';
+  toast(t('sy.done'));
+  if (m.blob.size > MAX_MEDIA) return;
+  await openBoard();
+  if (!await board.putStory({ ...st, blob: m.blob }).catch(() => false)) toast(t('cr.later'));
+}
+
+/* ----- Regarder : toucher à droite = suivante, à gauche = précédente, garder le doigt = pause,
+         glisser vers le bas = fermer, sur le côté = personne suivante ----- */
 let story = null;
-function openStory(i) {
-  closeStory();
+// une animation qui se termine toujours : si le navigateur la gèle (page en arrière-plan, économie d'énergie),
+// elle est menée à sa fin, sinon la story resterait coupée à la taille de sa bulle
+function anim(el, kf, opt) {
+  const a = el.animate(kf, opt);
+  setTimeout(() => { try { if (a.playState === 'running') a.finish(); } catch { /* déjà fini */ } }, (opt.duration || 300) + 300);
+  return a;
+}
+const RTL = () => document.documentElement.dir === 'rtl';
+async function storySrc(it) {
+  if (it.demo) return it.img;
+  if (it.mine) return mediaURL(it.mid);
+  if (SURL.has(it.id)) return SURL.get(it.id);
+  const b = await board.file(it.id).catch(() => null);
+  if (!b) return '';
+  const u = URL.createObjectURL(b); SURL.set(it.id, u);
+  return u;
+}
+function openStory(key, from) {
+  const G = storyGroups(), gi = G.findIndex(g => g.key === key);
+  if (gi < 0) return;
+  closeStory(true);
   const el = document.createElement('div');
   el.className = 'story'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   layer.append(el);
-  story = { el, i, timer: 0 };
-  const show = () => {
-    while (STORIES[story.i] && isBlocked(STORIES[story.i].by)) story.i++;
-    const s = STORIES[story.i];
-    if (!s) return closeStory();
-    S.seen[s.by] = 1; save();
-    const a = person(s.by), x = tr(s.text, a.lang, 'stext');
-    el.classList.toggle('live', !!s.live);
-    el.innerHTML = `<div class="bars">${STORIES.map((_, k) => `<i class="${k < story.i ? 'done' : k === story.i ? 'run' : ''}"><b></b></i>`).join('')}</div>
-      <header><a href="#u/${esc(s.by)}">${avatar(a, 32)}<b>${esc(s.by)}</b></a><span class="lc">${lc(a.lang)}</span><span class="sp"></span><button class="ib" data-sx="close" aria-label="${esc(t('g.close'))}">${icon('close')}</button></header>
-      <img src="${esc(s.img)}" alt="">
-      <button class="tap prev" data-sx="prev" aria-label="‹"></button><button class="tap next" data-sx="next" aria-label="›"></button>
-      <div class="scap">${x.body}${x.note}</div>
-      ${s.live ? `<a class="btn golive" href="#demo/${esc(s.by)}">${icon('waves')} ${esc(t('feed.liveNow', { name: a.name.split(' ')[0] }))}</a>` : ''}`;
-    hydrate(el);
-    clearTimeout(story.timer);
-    story.timer = setTimeout(() => { story.i++; show(); }, s.live ? 9000 : 6000);
-  };
-  el.addEventListener('click', e => {
-    const b = e.target.closest('[data-sx]'); if (!b) return;
-    const k = b.dataset.sx;
-    if (k === 'close') return closeStory();
-    story.i += k === 'next' ? 1 : -1;
-    if (story.i < 0) story.i = 0;
-    show();
-  });
-  show();
+  const vid = document.createElement('video');
+  vid.playsInline = true; vid.preload = 'auto'; vid.muted = !!S.set.stMute;
+  const g = G[gi], first = g.net ? Math.max(0, g.items.findIndex(i => !S.seenSt[i.id])) : 0;
+  story = { el, G, gi, ii: first, vid, paused: new Set(), elapsed: 0, last: 0, dur: 6000, ready: false, raf: 0, seq: 0 };
+  stShow(0);
+  // elle s'ouvre depuis sa bulle
+  const r = from?.getBoundingClientRect?.(), b = el.getBoundingClientRect();
+  if (r && r.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ins = `inset(${Math.max(0, r.top - b.top)}px ${Math.max(0, b.right - r.right)}px ${Math.max(0, b.bottom - r.bottom)}px ${Math.max(0, r.left - b.left)}px round 14px)`;
+    anim(el, [{ clipPath: ins, opacity: 0.6 }, { clipPath: 'inset(0 0 0 0 round 0px)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  } else anim(el, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+  bindStoryGestures(el);
+  story.raf = requestAnimationFrame(stTick);
+  document.addEventListener('visibilitychange', stVis);
 }
-function closeStory() {
-  if (!story) return;
-  clearTimeout(story.timer); story.el.remove(); story = null;
-  if (!R && /^#?(home)?$/.test(location.hash)) $$('.stories .av').forEach((el, k) => { const s = STORIES[k - 1]; if (s && S.seen[s.by]) el.classList.add('seen'); });
+const stVis = () => stPause('hidden', document.hidden);
+function stPause(why, on) {
+  const s = story; if (!s) return;
+  if (on) s.paused.add(why); else s.paused.delete(why);
+  s.el.classList.toggle('held', s.paused.has('hold'));
+  if (!s.isVid) return;
+  if (s.paused.size) s.vid.pause();
+  else if (s.vid.getAttribute('src') && !s.vid.ended) s.vid.play().catch(() => {});
+}
+function stTick(now) {
+  const s = story; if (!s) return;
+  s.raf = requestAnimationFrame(stTick);
+  const dt = Math.min(120, now - (s.last || now)); s.last = now;
+  let p;
+  if (s.isVid) p = s.vid.duration > 0 && isFinite(s.vid.duration) ? s.vid.currentTime / s.vid.duration : (s.dur ? s.vid.currentTime * 1000 / s.dur : 0);
+  else { if (s.ready && !s.paused.size) s.elapsed += dt; p = s.elapsed / s.dur; }
+  if (s.bar) s.bar.style.transform = `scaleX(${Math.max(0, Math.min(1, p))})`;
+  if (s.ready && !s.paused.size && (p >= 1 || (s.isVid && s.vid.ended))) stNext();
+}
+function stShow(dir) {
+  const s = story; if (!s) return;
+  const g = s.G[s.gi], it = g?.items[s.ii];
+  if (!it) return closeStory();
+  const seq = ++s.seq, a = person(g.by), lang = it.lang || a.lang, isVid = !it.demo && /^video\//.test(it.mt || '');
+  s.isVid = isVid; s.ready = false; s.elapsed = 0;
+  s.dur = isVid ? (it.dur || 15000) : Math.min(9000, 5200 + (it.text || '').length * 35) + (g.live ? 3000 : 0);
+  s.vid.pause(); s.vid.onended = s.vid.onplaying = s.vid.onloadedmetadata = null;
+  // vue : retenue (anneau gris), et la personne le saura
+  if (it.demo) { if (!S.seen[g.by]) { S.seen[g.by] = 1; save(); } }
+  else if (it.net && !S.seenSt[it.id]) { S.seenSt[it.id] = Date.now(); save(); openBoard().then(() => board.view(it.id)).catch(() => {}); }
+  const x = it.text ? tr(it.text, lang, 'stext') : null;
+  const views = g.me ? board.views.get(it.id)?.size || 0 : 0;
+  const foot = g.me
+    ? `<button class="sviews" data-sx="views">${icon('users')} <span>${esc(t('sy.views', { n: fmtN(views) }))}</span></button><span class="sp"></span><button class="ib" data-sx="add" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button>`
+    : `${g.live ? `<a class="btn golive" href="#demo/${esc(g.by)}">${icon('waves')} ${esc(t('feed.liveNow', { name: a.name.split(' ')[0] }))}</a>` : ''}
+       <div class="sreact" aria-label="${esc(t('sk.title'))}">${['❤️', '😂', '😮', '😢', '👏', '🔥'].map(e => `<button type="button" data-sx="emo" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
+       <form class="sreply" data-form="sreply"><input name="r" maxlength="500" autocomplete="off" dir="auto" placeholder="${esc(t('sy.reply', { name: a.name.split(' ')[0] }))}" aria-label="${esc(t('sy.reply', { name: a.name.split(' ')[0] }))}"><button class="ib" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`;
+  s.el.innerHTML = `<div class="sbox">
+    <div class="smedia${isVid || !it.demo ? ' wait' : ''}" ${it.thumb ? `style="--th:url('${esc(it.thumb)}')"` : ''}><span class="spin"></span></div>
+    <div class="bars">${g.items.map((_, k) => `<i class="${k < s.ii ? 'done' : ''}"><b></b></i>`).join('')}</div>
+    <header><a href="#u/${esc(g.by)}">${avatar(a, 32)}<b dir="auto">${esc(g.me ? t('feed.yourStory') : a.name.split(' ')[0])}</b></a>${it.ts ? `<time>${esc(agoShort(it.ts))}</time>` : ''}<span class="lc">${esc(lc(lang))}</span><span class="sp"></span>
+      ${isVid ? `<button class="ib" data-sx="mute" aria-label="${esc(t('sy.sound'))}" aria-pressed="${!s.vid.muted}">${icon(s.vid.muted ? 'mute' : 'volume')}</button>` : ''}
+      ${g.me ? `<button class="ib" data-sx="del" aria-label="${esc(t('feed.delete'))}" title="${esc(t('feed.delete'))}">${icon('trash')}</button>` : ''}
+      <button class="ib" data-sx="close" aria-label="${esc(t('g.close'))}">${icon('close')}</button></header>
+    <button class="tap prev" data-sx="prev" aria-label="${esc(t('sy.prev'))}"></button><button class="tap next" data-sx="next" aria-label="${esc(t('sy.next'))}"></button>
+    ${x ? `<div class="scap">${x.body}${x.note}<button class="slisten" data-sx="listen">${icon('volume')} ${esc(t('feed.listen'))}</button></div>` : ''}
+    <footer class="sfoot">${foot}</footer></div>`;
+  s.bar = $$('.bars i', s.el)[s.ii]?.firstElementChild || null;
+  hydrate(s.el);
+  const box = $('.sbox', s.el);
+  if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const d = dir * (RTL() ? -1 : 1);
+    anim(box, [{ transform: `perspective(1100px) translateX(${d * 46}%) rotateY(${d * -38}deg) scale(.9)`, opacity: 0.35 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' });
+  }
+  const media = $('.smedia', s.el);
+  storySrc(it).then(src => {
+    if (!story || story.seq !== seq) return;
+    if (!src) { media.classList.add('fail'); s.ready = true; return; }
+    if (isVid) {
+      const v = s.vid;
+      v.onloadedmetadata = () => { if (isFinite(v.duration) && v.duration > 0) s.dur = v.duration * 1000; media.classList.toggle('fit', v.videoWidth / (v.videoHeight || 1) > 0.7); };
+      v.onplaying = () => { if (story?.seq !== seq) return; s.ready = true; media.classList.remove('wait'); };
+      v.onended = () => { if (story?.seq === seq && !s.paused.size) stNext(); };
+      v.src = src; v.currentTime = 0; media.prepend(v);
+      // le son n'est pas permis sans toucher (iPhone) : la vidéo part sans le son, un bouton le remet
+      if (!s.paused.size) v.play().catch(e => { if (e?.name !== 'NotAllowedError' || story?.seq !== seq) return; v.muted = true; muteUI(); if (!story.paused.size) v.play().catch(() => {}); });
+    } else {
+      const img = new Image(); img.alt = '';
+      img.onload = () => { if (story?.seq !== seq) return; media.classList.remove('wait'); media.classList.toggle('fit', img.naturalWidth / img.naturalHeight > 0.7); media.prepend(img); s.ready = true; };
+      img.onerror = () => { if (story?.seq === seq) { media.classList.add('fail'); s.ready = true; } };
+      img.src = src;
+    }
+  });
+  // la suivante est préparée pendant qu'on regarde celle-ci
+  const nx = g.items[s.ii + 1] || s.G[s.gi + 1]?.items[0];
+  if (nx && !nx.mine && !/^video\//.test(nx.mt || '')) storySrc(nx).then(u => { if (u) new Image().src = u; });
+}
+function muteUI() { const b = $('[data-sx=mute]', story?.el); if (b) { b.innerHTML = icon(story.vid.muted ? 'mute' : 'volume'); b.setAttribute('aria-pressed', String(!story.vid.muted)); } }
+function stNext() {
+  const s = story; if (!s) return;
+  if (s.ii < s.G[s.gi].items.length - 1) { s.ii++; stShow(0); } else stGroup(1);
+}
+function stPrev() {
+  const s = story; if (!s) return;
+  if (s.ii > 0) { s.ii--; stShow(0); }
+  else if (s.gi > 0) stGroup(-1);
+  else { s.elapsed = 0; if (s.isVid) s.vid.currentTime = 0; }
+}
+function stGroup(d) {
+  const s = story; if (!s) return;
+  const gi = s.gi + d;
+  if (gi < 0 || gi >= s.G.length) return closeStory();
+  s.gi = gi;
+  const g = s.G[gi];
+  s.ii = g.net ? Math.max(0, g.items.findIndex(i => !S.seenSt[i.id])) : 0;
+  stShow(d);
+}
+function closeStory(now) {
+  const s = story; if (!s) return;
+  story = null;
+  cancelAnimationFrame(s.raf); s.vid.pause(); s.vid.removeAttribute('src');
+  document.removeEventListener('visibilitychange', stVis);
+  if (s.paused.has('speak')) speaker.stop();
+  const key = s.G[s.gi]?.key, bub = key && $(`.stories [data-g="${CSS.escape(key)}"]`);
+  let gone = false;
+  const done = () => { if (gone) return; gone = true; s.el.remove(); if (!R && /^#?(home)?$/.test(location.hash)) refreshStoriesBar(); };
+  if (now || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  s.el.style.pointerEvents = 'none';
+  const r = bub?.getBoundingClientRect(), b = s.el.getBoundingClientRect(), box = $('.sbox', s.el);
+  const from = box?.style.transform || 'none';
+  if (box) box.style.transform = '';
+  const a = r && r.width && r.bottom > 0 && r.top < innerHeight
+    ? s.el.animate([{ clipPath: 'inset(0 0 0 0 round 0px)', transform: from, opacity: 1 }, { clipPath: `inset(${r.top - b.top}px ${b.right - r.right}px ${b.bottom - r.bottom}px ${r.left - b.left}px round 14px)`, transform: 'none', opacity: 0.4 }], { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' })
+    : s.el.animate([{ transform: from, opacity: 1 }, { transform: 'translateY(30%) scale(.86)', opacity: 0 }], { duration: 260, easing: 'ease-in' });
+  a.onfinish = done; a.oncancel = done; setTimeout(done, 700);
+}
+function bindStoryGestures(el) {
+  let x0 = 0, y0 = 0, axis = null, down = false, holdT = 0, held = false, dx = 0, dy = 0;
+  const box = () => $('.sbox', el);
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('header, .sfoot, .scap button, a')) return;
+    down = true; axis = null; held = false; dx = dy = 0; x0 = e.clientX; y0 = e.clientY;
+    holdT = setTimeout(() => { held = true; stPause('hold', true); }, 200);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!down) return;
+    dx = e.clientX - x0; dy = e.clientY - y0;
+    if (!axis && Math.hypot(dx, dy) > 12) { axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'; clearTimeout(holdT); stPause('hold', true); try { el.setPointerCapture(e.pointerId); } catch { /* rien */ } }
+    const b = box(); if (!b || !axis) return;
+    if (axis === 'y') { const k = Math.max(0, dy); b.style.transform = `translateY(${k}px) scale(${1 - Math.min(k, 600) / 1600})`; el.style.setProperty('--dim', String(Math.max(0, 1 - k / 500))); }
+    else b.style.transform = `translateX(${dx * 0.9}px) rotateY(${dx / -24}deg)`;
+  });
+  const up = () => {
+    if (!down) return;
+    down = false; clearTimeout(holdT);
+    const b = box();
+    if (axis === 'y' && dy > 110) { stPause('hold', false); return closeStory(); }
+    if (axis === 'x' && Math.abs(dx) > 70) { if (b) b.style.transform = ''; stPause('hold', false); return stGroup((dx < 0) !== RTL() ? 1 : -1); }
+    if (axis && b) { const f = b.style.transform; b.style.transform = ''; el.style.removeProperty('--dim'); anim(b, [{ transform: f }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.3,.4,1)' }); }
+    stPause('hold', false);
+    if (axis || held) return;
+    const r = el.getBoundingClientRect(), left = (x0 - r.left) < r.width * 0.33;
+    if (left !== RTL()) stPrev(); else stNext();
+  };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', () => { if (down) { dx = dy = 0; axis = axis || 'x'; up(); } });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  // le clavier qui s'ouvre ne doit pas faire glisser la story hors de l'écran
+  el.addEventListener('scroll', e => { if (e.target !== document && e.target.scrollTop) e.target.scrollTop = 0; }, true);
+  el.addEventListener('focusin', e => { if (e.target.matches('input')) { stPause('input', true); el.classList.add('typing'); } });
+  el.addEventListener('focusout', e => { if (e.target.matches('input')) setTimeout(() => { if (!el.contains(document.activeElement)) { stPause('input', false); el.classList.remove('typing'); } }, 120); });
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-sx]'); if (!b || !story) return;
+    const k = b.dataset.sx, s = story, g = s.G[s.gi], it = g.items[s.ii];
+    if (b.classList.contains('tap') && e.detail !== 0) return; // le doigt est déjà géré (pointerup)
+    if (k === 'close') return closeStory();
+    if (k === 'next') return stNext();
+    if (k === 'prev') return stPrev();
+    if (k === 'mute') { s.vid.muted = !s.vid.muted; S.set.stMute = s.vid.muted; save(); return muteUI(); }
+    if (k === 'add') { closeStory(true); return storyAdd(); }
+    if (k === 'emo') { buzz(10); return stReply('', b.dataset.e); }
+    if (k === 'listen') {
+      const text = $('.stext', s.el)?.textContent || it.text; if (!text) return;
+      speaker.unlock(); speaker.stop(); stPause('speak', true); b.classList.add('on');
+      const same = sameLang(it.lang || person(g.by).lang, S.me.lang);
+      await speaker.say(text, same ? it.lang || person(g.by).lang : S.me.lang, g.by, { cloud: PHONE }).catch(() => {});
+      b.classList.remove('on'); return stPause('speak', false);
+    }
+    if (k === 'views') {
+      stPause('sheet', true);
+      const l = [...(board.views.get(it.id)?.values() || [])].sort((a, b2) => b2.ts - a.ts);
+      sheet(`<h3>${esc(t('sy.viewsT'))}</h3><div class="svl">${l.map(v => `<a class="row" href="#u/${esc(v.by)}">${avatar(person(v.by), 36)}<span><b dir="auto">${esc(v.name)}</b><small>@${esc(v.by)} · ${esc(agoShort(v.ts))}</small></span></a>`).join('') || `<p class="empty">${esc(t('sy.noViews'))}</p>`}</div>`, { onClose: () => stPause('sheet', false) });
+      return;
+    }
+    if (k === 'del') {
+      stPause('sheet', true);
+      if (!await ask(t('sy.delQ'), t('feed.delete'))) return stPause('sheet', false);
+      stPause('sheet', false);
+      const mine = (S.stories || []).find(x => x.id === it.id);
+      if (mine) { if (boardOn) board.dropStory(mine.id, mine.n || 1); idb.delMedia(mine.mid).catch(() => {}); S.stories = S.stories.filter(x => x.id !== it.id); save(); }
+      g.items.splice(s.ii, 1);
+      if (!g.items.length) { s.G.splice(s.gi, 1); return closeStory(); }
+      s.ii = Math.min(s.ii, g.items.length - 1); return stShow(0);
+    }
+  });
+  el.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, v = f.r.value.trim(); if (!v) return;
+    f.r.value = ''; f.r.blur(); stReply(v);
+  });
+}
+// une réponse à sa story part en message privé, avec une petite image de la story
+async function stReply(text, emoji) {
+  const s = story; if (!s) return;
+  const g = s.G[s.gi], it = g.items[s.ii];
+  const src = it.thumb || (it.demo ? it.img : '');
+  const re = src ? await thumbOf(src, 96, 0.55).catch(() => '') : '';
+  const m = emoji ? { kind: 'sticker', emoji } : { text };
+  if (re && re.length < 7000) m.re = re;
+  if (!PEOPLE[g.by] && !netTo(g.by)) return toast(t('ms.notYet', { name: person(g.by).name }));
+  pushDm(g.by, m);
+  toast(t('sy.sent', { name: person(g.by).name.split(' ')[0] }));
+  if (emoji) { const fx = document.createElement('span'); fx.className = 'semo'; fx.textContent = emoji; s.el.append(fx); setTimeout(() => fx.remove(), 1100); }
 }
 
 /* ---------- Commentaires ---------- */
@@ -916,7 +1317,6 @@ function profile(user) {
   const followers = mine || net ? (S.follows[user] ? 1 : 0) : p.followers + (S.follows[user] ? 1 : 0);
   const following = mine ? Object.values(S.follows).filter(Boolean).length : net ? 0 : 120 + (p.followers % 280);
   const bio = mine ? { body: `<span dir="auto">${esc(S.me.bio || '')}</span>`, note: '' } : tr(p.bio || '', p.lang);
-  const st = STORIES.findIndex(s => s.by === user);
   const more = `<button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button>`;
   if (!mine && isBlocked(user)) {
     return shell({
@@ -928,7 +1328,7 @@ function profile(user) {
   shell({
     head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
     body: `<section class="prof">
-      <div class="ptop">${st >= 0 ? `<button class="plain" data-act="story" data-i="${st}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
+      <div class="ptop">${storyRing(user) ? `<button class="plain" data-act="story" data-g="${esc(storyKey(user))}" aria-label="${esc(t('sy.see', { name: p.name.split(' ')[0] }))}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
       <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>
       <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
@@ -969,38 +1369,48 @@ let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 function settings() {
   const s = S.set, hasVoice = !!speaker.voiceFor(S.me.lang);
-  const tog = (k, label, hint = '') => `<label class="tog"><span><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</span><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''}><i></i></label>`;
+  const tog = (k, label, hint = '') => `<label class="tog gi"><span><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</span><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''}><i></i></label>`;
   shell({
     head: topBar(esc(t('st.title')), { back: true }),
     body: `<div class="pad set">
-      <h4 class="sec">${esc(t('st.voice'))}</h4>
-      ${tog('voice', t('st.voiceOn'))}
-      <label class="rng"><span>${esc(t('st.rate'))} <output id="rv">${s.rate.toFixed(1)}×</output></span><input type="range" min="0.7" max="1.5" step="0.1" value="${s.rate}" data-set="rate"></label>
-      <button class="btn soft" data-act="testvoice">${icon('volume')} ${esc(t('st.test'))}</button>
-      ${hasVoice ? '' : `<p class="hint">${esc(t('st.noVoice'))}</p>`}
-      ${tog('likeVoice', t('vx.like'), t('vx.likeHint'))}
-      <button class="field myvx" data-act="myvoice">${icon('mic')}<span><b>${esc(t('vx.mine'))}</b><small id="vxl">${esc(vxLabel(S.me.vf))}</small></span>${icon('back', 'rot')}</button>
-      <h4 class="sec">${esc(t('st.mode'))}</h4>
-      <div class="radio">
-        <label><input type="radio" name="mode" value="hands" data-set="mode" ${s.mode === 'hands' ? 'checked' : ''}><span><b>${esc(t('st.hands'))}</b><small>${esc(t('st.handsHint'))}</small></span></label>
-        <label><input type="radio" name="mode" value="ptt" data-set="mode" ${s.mode === 'ptt' ? 'checked' : ''}><span><b>${esc(t('st.ptt'))}</b><small>${esc(t('st.pttHint'))}</small></span></label>
-      </div>
-      ${tog('headset', t('st.headset'), t('st.headsetHint'))}
+      ${installEvt ? `<button class="grp gi setapp" data-act="install"><span class="appic">${icon('download')}</span><span><b>${esc(t('st.install'))}</b></span>${icon('back', 'rot')}</button>` : ''}
       <h4 class="sec">${esc(t('ed.lang'))}</h4>
-      <button class="field pickl" data-act="mylang"><span class="lc">${lc(S.me.lang)}</span> ${esc(LANG[S.me.lang].name)} · ${esc(ll(S.me.lang))}</button>
-      ${isAutoUi() ? `<p class="hint">${icon('translate')} ${esc(t('st.uiAuto'))}</p>` : ''}
-      ${tog('orig', t('st.orig'))}
-      ${tog('feedTr', t('st.feedTr'))}
-      ${installEvt ? `<button class="btn" data-act="install">${esc(t('st.install'))}</button>` : ''}
+      <section class="grp">
+        <button class="gi pickl" data-act="mylang"><span class="lc">${lc(S.me.lang)}</span><span><b dir="auto">${esc(LANG[S.me.lang].name)}</b><small dir="auto">${esc(ll(S.me.lang))}</small></span>${icon('back', 'rot')}</button>
+        ${tog('orig', t('st.orig'))}
+        ${tog('feedTr', t('st.feedTr'))}
+      </section>
+      ${isAutoUi() ? `<p class="hint gh">${icon('translate')} ${esc(t('st.uiAuto'))}</p>` : ''}
+      <h4 class="sec">${esc(t('st.voice'))}</h4>
+      <section class="grp">
+        ${tog('voice', t('st.voiceOn'))}
+        <div class="gi rrow"><label class="rng"><span>${esc(t('st.rate'))} <output id="rv">${s.rate.toFixed(1)}×</output></span><input type="range" min="0.7" max="1.5" step="0.1" value="${s.rate}" data-set="rate"></label>
+          <button class="btn soft sm" data-act="testvoice">${icon('volume')} ${esc(t('st.test'))}</button></div>
+        ${tog('likeVoice', t('vx.like'), t('vx.likeHint'))}
+        <button class="gi myvx" data-act="myvoice">${icon('mic')}<span><b>${esc(t('vx.mine'))}</b><small id="vxl">${esc(vxLabel(S.me.vf))}</small></span>${icon('back', 'rot')}</button>
+      </section>
+      ${hasVoice ? '' : `<p class="hint gh">${esc(t('st.noVoice'))}</p>`}
+      <h4 class="sec">${esc(t('st.mode'))}</h4>
+      <section class="grp">
+        <div class="radio">
+          <label class="gi"><input type="radio" name="mode" value="hands" data-set="mode" ${s.mode === 'hands' ? 'checked' : ''}><span><b>${esc(t('st.hands'))}</b><small>${esc(t('st.handsHint'))}</small></span></label>
+          <label class="gi"><input type="radio" name="mode" value="ptt" data-set="mode" ${s.mode === 'ptt' ? 'checked' : ''}><span><b>${esc(t('st.ptt'))}</b><small>${esc(t('st.pttHint'))}</small></span></label>
+        </div>
+        ${tog('headset', t('st.headset'), t('st.headsetHint'))}
+      </section>
       <h4 class="sec">${esc(t('st.safety'))}</h4>
-      ${tog('meetBlur', t('st.meetBlur'), t('st.meetBlurHint'))}
-      <b class="lbl2">${esc(t('st.blocked'))}</b>
-      ${Object.keys(S.blocked).length ? Object.entries(S.blocked).map(([id, b]) => `<div class="row blk">${avatar({ name: PEOPLE[id]?.name || b.name, color: PEOPLE[id]?.color || '#888' }, 36)}<span><b dir="auto">${esc(PEOPLE[id]?.name || b.name)}</b><small>${esc(ago(b.ts))}</small></span><button class="btn soft sm" data-act="unblock" data-u="${esc(id)}">${esc(t('rp.unblock'))}</button></div>`).join('') : `<p class="hint">${esc(t('st.noBlocked'))}</p>`}
-      ${S.reports?.length ? `<p class="hint">${icon('flag')} ${esc(t('st.reports', { n: S.reports.length }))}</p>` : ''}
+      <section class="grp">
+        ${tog('meetBlur', t('st.meetBlur'), t('st.meetBlurHint'))}
+        <div class="gi blks"><b class="lbl2">${esc(t('st.blocked'))}</b>
+        ${Object.keys(S.blocked).length ? Object.entries(S.blocked).map(([id, b]) => `<div class="row blk">${avatar({ name: PEOPLE[id]?.name || b.name, color: PEOPLE[id]?.color || '#888' }, 36)}<span><b dir="auto">${esc(PEOPLE[id]?.name || b.name)}</b><small>${esc(ago(b.ts))}</small></span><button class="btn soft sm" data-act="unblock" data-u="${esc(id)}">${esc(t('rp.unblock'))}</button></div>`).join('') : `<p class="hint">${esc(t('st.noBlocked'))}</p>`}
+        ${S.reports?.length ? `<p class="hint">${icon('flag')} ${esc(t('st.reports', { n: S.reports.length }))}</p>` : ''}</div>
+      </section>
       <h4 class="sec">${esc(t('st.privacy'))}</h4>
-      <p class="hint">${esc(t('st.privText'))}</p>
-      <button class="btn danger soft" data-act="reset">${esc(t('st.reset'))}</button>
-      <p class="hint small">${esc(t('st.about'))} · ${esc(t('st.credits'))} <a href="img/credits.json" target="_blank" rel="noopener">credits</a></p>
+      <section class="grp">
+        <p class="gi hint">${esc(t('st.privText'))}</p>
+        <button class="gi gdanger" data-act="reset">${icon('trash')}<span>${esc(t('st.reset'))}</span></button>
+      </section>
+      <p class="hint small gh">${esc(t('st.about'))} · ${esc(t('st.credits'))} <a href="img/credits.json" target="_blank" rel="noopener">credits</a></p>
     </div>`,
   });
 }
@@ -1281,7 +1691,9 @@ function dmHTML(m, p, i, user) {
   else { const x = tr(m.text, m.lang || p.lang); inner = `<p>${x.body}</p>${x.note}`; }
   const to = m.me && (!m.kind || m.kind === 'voice') && m.text ? `<small dir="auto" data-dmto="${i}"></small>` : '';
   const pend = m.me && m.pend ? `<small class="pend">${esc(t('ms.pending'))}</small>` : '';
-  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}">${inner}${to}${pend}</div>`;
+  // une réponse à une story : la petite image de la story au-dessus
+  const re = typeof m.re === 'string' && /^data:image\/jpeg;base64,/.test(m.re) ? `<span class="dmre"><img src="${esc(m.re)}" alt=""><small>${esc(t(m.me ? 'sy.reMe' : 'sy.re'))}</small></span>` : '';
+  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}${re ? ' hasre' : ''}">${re}${inner}${to}${pend}</div>`;
 }
 // photos, vidéos et sons rangés sur l'appareil : on les branche une fois la page dessinée
 function fillMedia(root = document) {
@@ -1318,8 +1730,41 @@ function chat(user) {
   down();
   $$('img[data-mid], video[data-mid]', box).forEach(el => { el.addEventListener('load', down, { once: true }); el.addEventListener('loadedmetadata', down, { once: true }); });
   const input = $('.dmf input[name=m]');
-  input?.addEventListener('input', () => $('.dmf')?.classList.toggle('typing', !!input.value.trim()));
-  cleanup.push(() => { stopVoice(true); stopPlay(); });
+  input?.addEventListener('input', () => { $('.dmf')?.classList.toggle('typing', !!input.value.trim()); if (real) typeOut(user, !!input.value.trim()); });
+  if (real) typingUI(user, true);
+  cleanup.push(() => { stopVoice(true); stopPlay(); if (real) typeOut(user, false); });
+}
+// « … écrit » entre vrais comptes : j'envoie « j'écris » (au plus toutes les 3 s), puis « j'ai fini » (message envoyé,
+// champ vidé, ou 5 s sans taper). Chez l'autre, les trois points s'effacent d'eux-mêmes au bout de 6 s.
+const TYP = new Map(); // compte → minuterie : il est en train d'écrire
+let TOUT = { user: '', on: false, at: 0, idle: 0 };
+function typeOut(user, on) {
+  const to = netTo(user); if (!to || !boardOn) return;
+  clearTimeout(TOUT.idle);
+  if (on) {
+    TOUT.idle = setTimeout(() => typeOut(user, false), 5000);
+    if (TOUT.on && TOUT.user === user && Date.now() - TOUT.at < 3000) return;
+    Object.assign(TOUT, { user, on: true, at: Date.now() });
+    board.typing(to, true).catch(() => {});
+  } else if (TOUT.on && TOUT.user === user) {
+    TOUT.on = false; board.typing(to, false).catch(() => {});
+  }
+}
+function typingIn(uid, on) {
+  const user = board.people.get(uid)?.by; if (!user || isBlocked(user)) return;
+  clearTimeout(TYP.get(user)); TYP.delete(user);
+  if (on) TYP.set(user, setTimeout(() => { TYP.delete(user); typingUI(user); }, 6000));
+  typingUI(user);
+}
+function typingUI(user, now) {
+  if (location.hash !== '#chat/' + user) return;
+  const el = $('#typing'), box = $('#dms'); if (!el || !box) return;
+  const on = TYP.has(user);
+  if (el.hidden === !on) return;
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
+  el.hidden = !on;
+  if (on && !now) el.animate?.([{ opacity: 0, transform: 'translateY(8px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+  if (on && near) box.scrollTop = box.scrollHeight;
 }
 function fillDmTo(user) {
   const p = person(user), msgs = S.threads[user] || [];
@@ -1394,11 +1839,12 @@ function dmIn(m) {
   if (l.some(x => x.id === m.id)) return;
   const e = { id: m.id, me: false, from: m.from, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h']) if (m[f] !== undefined) e[f] = m[f];
+  for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're']) if (m[f] !== undefined) e[f] = m[f];
   if (m.n) e.net = { n: m.n, size: m.size, mt: m.mt };
   l.push(e); l.sort((a, b) => a.ts - b.ts);
   if (!S.contacts[m.by]) S.contacts[m.by] = contactOf(m.by);
   const here = location.hash === '#chat/' + m.by;
+  clearTimeout(TYP.get(m.by)); TYP.delete(m.by); // son message est arrivé : il n'écrit plus
   if (!here) S.unread[m.by] = (S.unread[m.by] || 0) + 1;
   save();
   if (e.net) dmMedia(m.by, e);
@@ -1512,13 +1958,15 @@ const fxColors = sel => FXC.map(c => `<button class="fxc ${c.id === sel ? 'on' :
 const fxFaces = (sel, mid = '') => FACES.map((f, i) => `${i === Math.ceil(FACES.length / 2) ? mid : ''}<button class="fxf ${f.id === sel ? 'on' : ''}" data-act="fxface" data-f="${f.id}" aria-label="${esc(t('cam.f_' + (f.id || 'none')))}" title="${esc(t('cam.f_' + (f.id || 'none')))}">${f.e}</button>`).join('');
 function camScreen(user) {
   stopCam();
-  CAM = { user, facing: 'user', shot: null };
+  const toStory = user === 'story';
+  if (toStory) user = '';
+  CAM = { user, story: toStory, facing: 'user', shot: null };
   shell({
     cls: 'camv', nav: false,
     body: `<section class="cam" id="cam">
       <div class="camstage" id="camstage"><p class="camwait">${icon('camera')}<span>${esc(t('cam.starting'))}</span></p></div>
       <header class="camtop"><button class="ib" data-act="back" aria-label="${esc(t('g.close'))}">${icon('close')}</button>
-        ${user ? `<span class="camto">${avatar(person(user), 26)} ${esc(person(user).name.split(' ')[0])}</span>` : ''}<span class="sp"></span>
+        ${user ? `<span class="camto">${avatar(person(user), 26)} ${esc(person(user).name.split(' ')[0])}</span>` : toStory ? `<span class="camto">${avatar(meP(), 26)} ${esc(t('feed.yourStory'))}</span>` : ''}<span class="sp"></span>
         <button class="ib" data-act="camsticker" aria-label="${esc(t('cam.stickers'))}" title="${esc(t('cam.stickers'))}">${icon('smile')}</button>
         <button class="ib" data-act="camflip" aria-label="${esc(t('cam.flip'))}" title="${esc(t('cam.flip'))}">${icon('flip')}</button></header>
       <p class="camstate" id="camstate" hidden></p>
@@ -1540,7 +1988,7 @@ async function startCam() {
   catch { try { stream = await openCam({ facing: c.facing, audio: false }); } catch { stream = null; } }
   if (CAM !== c) return stopStream(stream);
   if (!stream) {
-    $('#camstage').innerHTML = `<div class="camerr">${icon('camoff')}<p>${esc(t('cam.denied'))}</p><label class="btn">${icon('image')} ${esc(t('cr.pick'))}<input type="file" accept="image/*,video/*" data-pick="${c.user ? 'dm' : 'post'}" data-u="${esc(c.user)}" hidden></label></div>`;
+    $('#camstage').innerHTML = `<div class="camerr">${icon('camoff')}<p>${esc(t('cam.denied'))}</p><label class="btn">${icon('image')} ${esc(t('cr.pick'))}<input type="file" accept="image/*,video/*" data-pick="${c.story ? 'story' : c.user ? 'dm' : 'post'}" data-u="${esc(c.user)}" hidden></label></div>`;
     return;
   }
   c.stream = stream;
@@ -1627,11 +2075,18 @@ async function camPreview(shot) {
   el.innerHTML = `${shot.kind === 'vid' ? `<video src="${shot.url}" autoplay loop playsinline></video>` : `<img src="${shot.url}" alt="">`}
     <div class="camacts"><button class="btn soft" data-act="camretake">${icon('back', 'flip')} ${esc(t('cam.retake'))}</button>
       <button class="ib round" data-act="camsave" aria-label="${esc(t('cam.save'))}" title="${esc(t('cam.save'))}">${icon('download')}</button>
-      <button class="btn" data-act="camuse">${to ? `${esc(t('cam.sendTo', { name: to.name.split(' ')[0] }))}` : esc(t('cam.next'))} ${icon('send', 'flip')}</button></div>`;
+      <button class="btn" data-act="camuse">${to ? `${esc(t('cam.sendTo', { name: to.name.split(' ')[0] }))}` : c.story ? esc(t('feed.yourStory')) : esc(t('cam.next'))} ${icon('send', 'flip')}</button></div>`;
   $('#cam')?.append(el);
 }
 async function camUse() {
   const c = CAM, s = c?.shot; if (!s) return;
+  if (c.story) { // une story : on ajoute un texte, puis elle part
+    const v = s.kind === 'vid' ? await videoInfo(s.blob) : null;
+    const m = { blob: s.blob, kind: s.kind, w: v?.w || s.w, h: v?.h || s.h, ms: s.ms || v?.ms, poster: v?.poster };
+    stopCam(); location.hash = '#home';
+    await sleep(120);
+    return storyCompose(m);
+  }
   if (c.user) {
     const user = c.user;
     const mid = await saveMedia(s.blob);
@@ -1845,7 +2300,7 @@ function roomEvent(k, p, m, x) {
     if (R.kind === 'room') { const r = S.recent.find(x => x.code === R.id); if (r && !r.names.includes(p.name)) { r.names = [...r.names, p.name].slice(-4); save(); } }
   }
   if (k === 'leave') { R.partials.delete(p.id); R.talking.delete(p.id); sys(t('rm.left', { name: p.name })); }
-  if (k === 'part') { if (m) R.partials.set(p.id, { p, text: m, at: Date.now() }); else R.partials.delete(p.id); capsUI(); }
+  if (k === 'part') { if (m) R.partials.set(p.id, { p, text: m, at: Date.now(), ty: !!x?.typed }); else R.partials.delete(p.id); capsUI(); }
   if (k === 'say') onSay(p, m);
   if (k === 'join' || k === 'leave' || k === 'update' || k === 'part') { peopleUI(); waitUI(); headUI(); }
 }
@@ -1887,14 +2342,24 @@ function isEcho(txt, ls = R?.lastSpoken) {
   if (!a.length) return false;
   return a.filter(w => b.has(w)).length / a.length >= 0.6;
 }
-function sendPart(txt, steady) {
+function sendPart(txt, steady, typed) {
   if (!R || R.kind === 'demo') return;
   const now = Date.now();
   if (txt === R.partLast && !steady) return;
-  if (txt && !steady && now - (R.partAt || 0) < 450) { clearTimeout(R.partTimer); R.partTimer = setTimeout(() => sendPart(R?.myPart || ''), 470); return; }
+  if (txt && !steady && now - (R.partAt || 0) < 450) { clearTimeout(R.partTimer); R.partTimer = setTimeout(() => sendPart(typed ? R?.myType || '' : R?.myPart || '', false, typed), 470); return; }
   clearTimeout(R.partTimer);
   R.partAt = now; R.partLast = txt;
-  R.room.send({ t: 'part', lang: S.me.lang, text: txt.slice(-300), st: steady ? 1 : undefined });
+  R.room.send({ t: 'part', lang: S.me.lang, text: txt.slice(-300), st: steady ? 1 : undefined, typed: typed || undefined });
+}
+// Écrire au clavier dans un salon : les autres lisent la phrase, traduite, pendant qu'on la tape (comme la voix).
+// Sans rien taper pendant 10 s, elle s'efface chez eux.
+function typePart(v) {
+  if (!R || R.kind === 'demo') return;
+  const txt = v.replace(/\s+/g, ' ').trim();
+  R.myType = txt;
+  clearTimeout(R.typeIdle);
+  if (txt) R.typeIdle = setTimeout(() => { if (R?.myType) { R.partLast = null; sendPart('', false, true); } }, 10e3);
+  sendPart(txt, false, true);
 }
 function sayMine(text, typed) {
   text = typed ? text.trim() : polish(text, S.me.lang); if (!text || !R) return;
@@ -1936,14 +2401,41 @@ function updateMsg(m) {
 function peopleHTML() {
   const list = [{ ...meP(), id: 'me', you: true }, ...R.room.people.values()];
   return list.map(p => {
-    const talk = p.you ? !!R.myPartAt || R.holding : R.partials.has(p.id) || R.talking.has(p.id);
+    const talk = p.you ? !!R.myPartAt || R.holding : (R.partials.has(p.id) && !R.partials.get(p.id).ty) || R.talking.has(p.id);
     return `<button class="pp ${talk ? 'talk' : ''} ${R.room.muted.has(p.id) ? 'muted' : ''}" ${p.you ? 'disabled' : `data-act="person" data-id="${esc(p.id)}"`}>${avatar(p, 50)}<b dir="auto">${esc(p.you ? t('rm.you') : p.name.split(' ')[0])}</b><span class="lc">${lc(p.lang)}</span></button>`;
   }).join('');
 }
 const peopleUI = () => { const el = $('#people'); if (el && R) el.innerHTML = peopleHTML(); };
+/* ----- Ce que l'autre est en train de dire, traduit pendant qu'il parle ----- */
+// Au plus une demande à la fois par personne, espacées d'au moins 0,7 s : on suit sa phrase sans inonder le service.
+// La phrase finie arrive ensuite, déjà traduite (voir « st » : traduite dès qu'il marque une pause).
+const LIVE = new Map();
+function liveTr(key, text, from, redraw) {
+  if (!text) { LIVE.delete(key); return ''; }
+  if (sameLang(from, S.me.lang)) return '';
+  let o = LIVE.get(key);
+  if (!o) LIVE.set(key, o = { busy: false, at: 0, src: '', out: '', want: '', timer: 0 });
+  o.want = text;
+  const go = () => {
+    if (LIVE.get(key) !== o || o.busy || !o.want || o.want === o.src) return;
+    const wait = 700 - (Date.now() - o.at);
+    if (wait > 0) { clearTimeout(o.timer); o.timer = setTimeout(go, wait); return; }
+    const q = o.want; o.busy = true; o.at = Date.now();
+    translate(polish(q, from), from, S.me.lang, { keep: false })
+      .then(out => { if (LIVE.get(key) === o && out) { o.out = out.replace(/\s*[.。．]+$/u, ''); o.src = q; } }, () => { o.src = q; }) // phrase pas finie : pas de point
+      .finally(() => { o.busy = false; if (LIVE.get(key) === o) { redraw(); go(); } });
+  };
+  if (words(text).length >= 2) go();
+  return o.out;
+}
+const liveGone = (pre, alive) => { for (const k of LIVE.keys()) if (k.startsWith(pre) && !alive(k.slice(pre.length))) { clearTimeout(LIVE.get(k).timer); LIVE.delete(k); } };
 function capsUI() {
   const el = $('#caps'); if (!el || !R) return;
-  const rows = [...R.partials.values()].map(x => `<div class="cap"><b>${esc(x.p.name.split(' ')[0])}</b> <span dir="auto">${esc(x.text)}</span> <em>${esc(t('rm.typing'))}</em></div>`);
+  liveGone('r:', id => R.partials.has(id));
+  const rows = [...R.partials.values()].map(x => {
+    const l = liveTr('r:' + x.p.id, x.text, x.p.lang, capsUI);
+    return `<div class="cap${l ? ' live' : ''}"><b>${esc(x.p.name.split(' ')[0])}</b> ${l ? `<span dir="auto" class="ltr">${esc(l)}</span><small dir="auto">${esc(x.text)}</small>` : `<span dir="auto">${esc(x.text)}</span>`} <em>${esc(t(x.ty ? 'rm.writing' : 'rm.typing'))}</em></div>`;
+  });
   if (R.myPart) rows.push(`<div class="cap me"><b>${esc(t('rm.you'))}</b> <span dir="auto">${esc(R.myPart)}</span></div>`);
   el.innerHTML = rows.join('');
 }
@@ -2204,8 +2696,8 @@ function callEvent(c, k, p, m, x) {
   }
   if (k === 'leave') return memberLeft(c, mm);
   if (k === 'part') {
-    if (m) { if (!mm.talkOn) { mm.talkOn = true; mm.talkFrom = Date.now(); } } else endTalk(mm);
-    mm.partial = m || '';
+    if (m && !x?.typed) { if (!mm.talkOn) { mm.talkOn = true; mm.talkFrom = Date.now(); } } else if (!m) endTalk(mm); // taper n'est pas parler
+    mm.partial = m || ''; mm.partialTy = !!(m && x?.typed);
     if (m && x?.st && !sameLang(p.lang, S.me.lang)) translate(polish(m, p.lang), p.lang, S.me.lang).catch(() => {});
     subsUI();
   }
@@ -2372,13 +2864,22 @@ function startMeter(c) {
   } catch { /* pas de mesure : tant pis */ }
 }
 function stopMeter(c) { clearInterval(c.meterT); c.meterT = 0; }
-function callPart(c, txt, steady) {
+function callPart(c, txt, steady, typed) {
   if (!c.room) return;
   const now = Date.now();
   if (txt === c.partLast && !steady) return;
-  if (txt && !steady && now - (c.partAt || 0) < 450) { clearTimeout(c.partTimer); c.partTimer = setTimeout(() => callPart(c, c.myPart || ''), 470); return; }
+  if (txt && !steady && now - (c.partAt || 0) < 450) { clearTimeout(c.partTimer); c.partTimer = setTimeout(() => callPart(c, typed ? c.myType || '' : c.myPart || '', false, typed), 470); return; }
   clearTimeout(c.partTimer); c.partAt = now; c.partLast = txt;
-  c.room.send({ t: 'part', lang: S.me.lang, text: txt.slice(-300), st: steady ? 1 : undefined });
+  c.room.send({ t: 'part', lang: S.me.lang, text: txt.slice(-300), st: steady ? 1 : undefined, typed: typed || undefined });
+}
+// Pendant un appel aussi, ce qu'on tape se lit traduit chez l'autre avant même d'être envoyé.
+function callType(v) {
+  const c = CALL; if (!c?.room) return;
+  const txt = v.replace(/\s+/g, ' ').trim();
+  c.myType = txt;
+  clearTimeout(c.typeIdle);
+  if (txt) c.typeIdle = setTimeout(() => { if (CALL === c && c.myType) { c.partLast = null; callPart(c, '', false, true); } }, 10e3);
+  callPart(c, txt, false, true);
 }
 function pushLine(c, l) { c.lines.push(l); if (c.lines.length > 40) c.lines.splice(0, 10); subsUI(); }
 function callSay(c, text, typed) {
@@ -2582,7 +3083,12 @@ function subsUI() {
   const rows = c.lines.slice(-3).map(l => l.me
     ? `<div class="sub me"><span dir="auto">${esc(l.text)}</span>${l.tr ? `<small dir="auto"><span class="lc">${lc(l.tl)}</span> ${esc(l.tr)}</small>` : ''}</div>`
     : `<div class="sub them${l.speaking ? ' speaking' : ''}"><b dir="auto" class="${l.tr === undefined ? 'pending' : ''}">${who(l.from)}${esc(l.tr ?? l.text)}</b>${S.set.orig && l.tr && l.tr !== l.text ? `<small dir="auto">${esc(l.text)}</small>` : ''}${l.fail ? `<small>${esc(t('rm.trFail'))}</small>` : ''}</div>`);
-  for (const mm of mates(c).filter(m => m.partial).slice(0, 2)) rows.push(`<div class="sub them part"><small dir="auto">${who(mm.p.id)}${esc(mm.partial)}</small> <em>${esc(t('rm.typing'))}</em></div>`);
+  liveGone('c:', id => !!c.ms.get(id)?.partial);
+  for (const mm of mates(c).filter(m => m.partial).slice(0, 2)) {
+    const l = liveTr('c:' + mm.p.id, mm.partial, mm.p.lang, subsUI);
+    rows.push(l ? `<div class="sub them part live"><b dir="auto">${who(mm.p.id)}${esc(l)}</b><small dir="auto">${esc(mm.partial)}</small></div>`
+      : `<div class="sub them part"><small dir="auto">${who(mm.p.id)}${esc(mm.partial)}</small> <em>${esc(t(mm.partialTy ? 'rm.writing' : 'rm.typing'))}</em></div>`);
+  }
   if (c.myPart) rows.push(`<div class="sub me part"><span dir="auto">${esc(c.myPart)}</span></div>`);
   el.innerHTML = rows.join('');
 }
@@ -2704,8 +3210,11 @@ function sendCallState(c) {
 }
 
 let lastTap = { id: null, at: 0 };
+// Une petite vibration sous le doigt (téléphones Android ; ailleurs, rien)
+function buzz(ms = 8) { try { navigator.userActivation?.hasBeenActive !== false && navigator.vibrate?.(ms); } catch {} }
 function toggleLike(id, on) {
   S.likes[id] = on === undefined ? !S.likes[id] : on; if (!S.likes[id]) delete S.likes[id];
+  if (S.likes[id] && on === undefined) buzz();
   justLiked = S.likes[id] ? id : null;
   save(); refreshPost(id); justLiked = null;
   board.like(id, !!S.likes[id]);
@@ -2723,14 +3232,24 @@ const ACT = {
   'ed-color': el => { EDIT.color = el.dataset.c; keepEdit(); editProfile(); },
   'ed-lang': () => langSheet(EDIT.lang, code => { EDIT.lang = code; keepEdit(); editProfile(); }),
   mylang: () => langSheet(S.me.lang, code => setMyLang(code)),
-  story: el => openStory(+el.dataset.i),
+  story: el => openStory(el.dataset.g, el.closest('.st') || el),
+  storyadd: () => storyAdd(),
   like: el => toggleLike(el.dataset.id),
-  dbl: el => {
+  dbl: (el, e) => {
     const now = Date.now(), id = el.dataset.id;
     if (lastTap.id === id && now - lastTap.at < 360) {
       lastTap = {};
       if (!S.likes[id]) toggleLike(id, true);
-      const box = $('#post-' + CSS.escape(id) + ' .pimg'); box?.classList.add('pop'); setTimeout(() => box?.classList.remove('pop'), 900);
+      buzz(12);
+      const box = $('#post-' + CSS.escape(id) + ' .pimg');
+      if (box) { // le cœur jaillit sous le doigt, un peu penché, puis s'envole
+        const r = box.getBoundingClientRect(), at = e?.clientX || e?.clientY;
+        box.style.setProperty('--bx', (at ? e.clientX - r.left : r.width / 2) + 'px');
+        box.style.setProperty('--by', (at ? e.clientY - r.top : r.height / 2) + 'px');
+        box.style.setProperty('--rot', (Math.random() * 34 - 17).toFixed(1) + 'deg');
+        box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+        clearTimeout(box._pop); box._pop = setTimeout(() => box.classList.remove('pop'), 950);
+      }
     } else lastTap = { id, at: now };
   },
   save: el => { const id = el.dataset.id; S.saved[id] = !S.saved[id]; if (!S.saved[id]) delete S.saved[id]; save(); refreshPost(id); if (S.saved[id]) toast(t('feed.saved')); },
@@ -2794,6 +3313,7 @@ const ACT = {
     if (!await ask(t('st.resetQ'), t('g.yes'))) return;
     // mes publications partent aussi de l'espace partagé
     for (const p of MY) if (!p.local) board.drop(p.id, chunksOf(mediaSize(p)));
+    for (const st of S.stories || []) board.dropStory(st.id, st.n || 1);
     board.forget();
     await sleep(800);
     try { localStorage.clear(); await idb.clear(); } catch { /* rien */ }
@@ -2975,16 +3495,17 @@ const FORMS = {
   },
   dm: f => {
     const text = f.m.value.trim(), user = f.dataset.u; if (!text) return;
+    typeOut(user, false);
     pushDm(user, { text });
     $('form[data-form=dm] input[name=m]')?.focus();
   },
-  csay: f => { const v = f.t.value; f.t.value = ''; if (CALL && v.trim()) callSay(CALL, v, true); f.t.focus(); },
+  csay: f => { const v = f.t.value; f.t.value = ''; if (CALL?.myType) callType(''); if (CALL && v.trim()) callSay(CALL, v, true); f.t.focus(); },
   code: f => {
     const code = normRoom(f.code.value);
     if (code.length < 4) { f.code.focus(); return; }
     location.hash = '#room/' + code;
   },
-  say: f => { const v = f.t.value; f.t.value = ''; sayMine(v, true); f.t.focus(); },
+  say: f => { const v = f.t.value; f.t.value = ''; if (R?.myType) typePart(''); sayMine(v, true); f.t.focus(); },
 };
 
 document.addEventListener('click', e => {
@@ -2993,6 +3514,7 @@ document.addEventListener('click', e => {
   const fn = ACT[el.dataset.act]; if (!fn) return;
   e.preventDefault(); fn(el, e);
 });
+document.addEventListener('input', e => { if (e.target.matches?.('.kbdf input')) typePart(e.target.value); else if (e.target.matches?.('.ctext input')) callType(e.target.value); });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return;
   e.preventDefault(); FORMS[f.dataset.form]?.(f);
@@ -3014,6 +3536,7 @@ document.addEventListener('change', async e => {
     const kind = el.dataset.pick;
     try {
       if (kind === 'dm') return await sendFile(el.dataset.u, el.files[0]);
+      if (kind === 'story') { const f = el.files[0]; closeSheet(); return await storyFromFile(f); }
       if (kind === 'post' && /^video\//.test(el.files[0].type)) {
         let f = el.files[0];
         // trop lourde pour être partagée : on l'allège d'abord (si on annule, elle reste sur cet appareil)
@@ -3040,8 +3563,9 @@ document.addEventListener('input', e => {
   if (e.target.dataset.set === 'rate') { const o = $('#rv'); if (o) o.textContent = (+e.target.value).toFixed(1) + '×'; S.set.rate = +e.target.value; speaker.rate = S.set.rate; save(); }
 });
 document.addEventListener('keydown', e => {
+  if (story && !curSheet && !e.target.matches?.('input, textarea') && /^Arrow(Left|Right)$/.test(e.key)) return (e.key === 'ArrowRight') !== RTL() ? stNext() : stPrev();
   if (e.key !== 'Escape') return;
-  if (story) closeStory(); else if (curSheet) closeSheet();
+  if (curSheet) closeSheet(); else if (STC) closeCompose(); else if (story) closeStory();
 });
 addEventListener('beforeunload', () => cleanup.forEach(f => f()));
 
@@ -3066,12 +3590,15 @@ async function loadMine(wait) {
   if (fixed) save();
   applyLang(S.me ? S.me.lang : OB.lang);
   addEventListener('hashchange', () => {
-    const h = location.hash || '#';
-    if (trail.length > 1 && trail[trail.length - 2] === h) trail.pop(); else trail.push(h);
-    render();
+    const h = location.hash || '#', prev = trail[trail.length - 1];
+    SCROLLS.set(prev, scrollY);
+    const back = trail.length > 1 && trail[trail.length - 2] === h;
+    if (back) trail.pop(); else trail.push(h);
+    go(back ? 'back' : navKind(prev, h), back ? SCROLLS.get(h) || 0 : 0, prev, h);
   });
   render();
-  if (S.me) setTimeout(() => { bus.start(); openBoard(); }, 1200);
+  if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => purgeStories()); }, 1200);
+  setInterval(purgeStories, 60e3); // une story vit 24 heures
   myVoice();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   addEventListener('online', () => { if (R) netUI(); });

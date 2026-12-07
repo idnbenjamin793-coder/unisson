@@ -238,7 +238,8 @@ async function viaChrome(q, s, t) {
 }
 export const translators = [viaGoogleRelay, viaMyMemory, viaChrome];
 
-export function translate(text, from, to) {
+// keep: false = ne pas garder la traduction (une phrase pas finie, traduite pendant qu'on parle)
+export function translate(text, from, to, { keep = true } = {}) {
   text = String(text || '').trim();
   const s = tlOf(from), t = tlOf(to);
   if (!text || s === t) return Promise.resolve(text);
@@ -254,6 +255,7 @@ export function translate(text, from, to) {
     }
     throw new Error('translate');
   })();
+  if (!keep) return p;
   mem.set(k, p);
   p.then(r => remember(k, r), () => mem.delete(k));
   return p;

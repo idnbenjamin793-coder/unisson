@@ -38,6 +38,7 @@ export const idb = (() => {
     clear: async () => { await run('posts', 'readwrite', s => s.clear()); await run('media', 'readwrite', s => s.clear()); },
     putMedia: m => run('media', 'readwrite', s => s.put(m)),
     getMedia: id => run('media', 'readonly', s => s.get(id)),
+    delMedia: id => run('media', 'readwrite', s => s.delete(id)),
   };
 })();
 

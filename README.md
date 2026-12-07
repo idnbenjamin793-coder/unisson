@@ -26,6 +26,10 @@ Plus de 80 langues et variantes.
   - **L'espace d'une publication** : l'image en grand sur son reflet flou, la signature avec « Suivre », puis la **conversation** et un champ pour répondre, collé en bas.
   - **Explorer** en 2 colonnes, avec les langues en onglets typographiques (Toutes, English, 日本語…). **Profil** comme un carnet : médaillon, nom en grand, @nom, chiffres entre deux filets, publications en 3 colonnes.
   - **Mouvement** : chaque page entre en douceur, les éléments glissent en arrivant à l'écran, les images apparaissent en fondu (celles des autres comptes passent de floues à nettes), le cœur éclate quand on aime, la barre du haut s'efface quand on descend. Tout est coupé si le téléphone demande moins d'animations.
+  - **Changer de page comme dans une vraie appli** (View Transitions) : la page suivante glisse par-dessus depuis le bord, l'ancienne recule un peu dans l'ombre ; le retour fait l'inverse (de gauche à droite en hébreu et en arabe) ; entre deux onglets, un fondu, et le point vermillon glisse d'un onglet à l'autre. Sur grand écran, un glissement court en fondu. Au retour, on retrouve l'endroit où on était dans la page. Pas de glissement vers les écrans d'appel, de salon, de caméra et de Rencontre. Les navigateurs pilotés par un automate (tests) ne glissent pas, sauf `localStorage["mc.vt"] = "1"`.
+  - **Volets** : ils arrivent avec un léger rebond et se ferment en les tirant vers le bas (par la poignée, ou de n'importe où s'ils ne défilent pas) ; lâchés trop tôt, ils reviennent en place.
+  - **Double toucher** : le cœur jaillit sous le doigt, un peu penché, puis s'envole ; une petite vibration sur Android.
+  - **Réglages** en cartes groupées : ma langue d'abord, puis la voix, le micro, la sécurité, la confidentialité.
 - **« Écouter »** sur une publication : sa légende est lue à voix haute dans ta langue, avec la voix de la personne.
 - **Vidéos qui parlent** : ce que je dis dans ma vidéo est écrit, avec le moment de chaque phrase. Sur ordinateur, c'est écrit pendant que je filme. Sur téléphone, non : la reconnaissance vocale y prend le micro, et la vidéo serait enregistrée **muette** (Android) ou coupée (iPhone). Après avoir filmé (ou choisi une vidéo de la galerie), l'écran de publication propose « **Ce que tu dis dans la vidéo** » : « **Écrire tout seul ce que je dis** » (voir plus bas), « Le dire pendant la vidéo » (la vidéo repasse sans le son, je redis mes phrases, chacune prend le moment où je la commence) ou « L'écrire » (une phrase par ligne, placées dans la vidéo selon leur longueur ; on peut corriger ce qui a été entendu). Les autres touchent « Écouter en français » (ou leur langue) : chaque phrase est traduite et dite au bon moment, avec des sous-titres sur la vidéo ; si la traduction est plus longue que la phrase d'origine, la vidéo attend la voix. « Voix traduite / Voix d'origine » pour basculer. Le vrai son d'une vidéo filmée baisse pendant la traduction (sur iPhone, où le volume ne se règle pas, il est coupé le temps de la phrase). La vidéo démarre pendant le toucher (sinon l'iPhone la garde muette) ; une traduction pas encore prête la fait attendre. Sur téléphone, la traduction est lue par la **voix en ligne d'abord** (un vrai son, comme une musique : il passe même si l'iPhone est en mode silencieux et pendant que la vidéo joue), la voix du téléphone en secours ; idem pour « Écouter » une légende, les messages vocaux et l'essai de voix. Les quatre vidéos de démo (`vid/`, sans son) parlent japonais, espagnol, arabe et portugais.
 
@@ -38,6 +42,19 @@ Plus de 80 langues et variantes.
 - **« Ma voix »** (Réglages, et une carte dans le Direct tant qu'elle n'est pas mesurée) : lire une phrase 6 secondes, voir « Voix grave · Débit normal », l'écouter dans une autre langue, la garder. La voix se mesure aussi pendant les appels vidéo (seulement quand c'est moi qui parle) et les messages vocaux.
 - Le profil part avec le « bonjour » des salons et des appels, avec mes publications et avec ma fiche : mes amis entendent mes traductions, mes vidéos et mes messages vocaux avec cette voix. Les comptes de démo ont leur voix aussi.
 - Choix de la voix : homme ou femme d'après le nom de la voix (Windows, Edge, Apple, Chrome) ; les voix « pour rire » du Mac sont écartées. Voix en ligne (une seule voix par langue) : rendue plus grave en la ralentissant. Interrupteur « Voix ressemblante » dans les Réglages.
+
+## Stories (24 heures)
+
+- « Ta story » dans la barre du haut : une photo ou une vidéo (galerie ou caméra à effets), avec une phrase. Elle part sur l'espace partagé (`/s/<id>`, morceaux comme une publication) et **s'efface d'elle-même après 24 heures** (sur l'appareil et sur les relais).
+- Les autres la voient arriver avec un anneau de couleur ; la phrase est **traduite dans leur langue** (« Écouter » la lit avec la voix ressemblante). Toucher à droite / à gauche : suivante / précédente ; garder le doigt : pause ; glisser sur le côté : personne suivante ; glisser vers le bas : fermer.
+- **Répondre** (texte ou réaction ❤️ 😂 …) : la réponse arrive dans les messages privés, chiffrée, avec une petite image de la story (« A répondu à ta story »).
+- **Vu par** : chacun qui l'ouvre laisse une trace chiffrée (`/v/<story>/<compte>`) ; l'auteur voit « Vu par n » et la liste. Il peut l'effacer : elle disparaît aussi chez les autres.
+
+## Traduction instantanée, pendant qu'on parle
+
+- Dans le Direct et les appels, les sous-titres de l'autre **se traduisent pendant qu'il parle** : au plus une demande à la fois par personne, au moins toutes les 0,7 s, sur la phrase en cours ; la phrase finie est ensuite traduite et lue à voix haute comme avant. Les traductions partielles ne sont pas gardées en mémoire (et n'ont pas de point final : la phrase n'est pas finie).
+- **À l'écrit aussi** : ce qu'on tape dans un salon ou pendant un appel part en direct (champ `typed`), et les autres le lisent traduit **avant même l'envoi**, marqué « écrit… » au lieu de « parle… ». Sans frappe pendant 10 s, l'aperçu s'efface chez eux.
+- **Messages privés** : « … » quand l'autre est en train d'écrire (signal éphémère sur `/t/<destinataire>/<expéditeur>`, jamais retenu par les relais, chiffré pour les deux comptes seulement ; envoyé au plus toutes les 3 s, effacé à l'envoi ou après 5 s sans taper ; chez l'autre, les points disparaissent d'eux-mêmes après 6 s).
 
 ## Messages privés entre vrais comptes
 
@@ -121,7 +138,10 @@ npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : v
                    # à voix grave : mesure, essai, l'autre l'entend avec une voix grave), vidéo qui parle
                    # (tests/parle.webm et parle.mp4) écrite toute seule par Whisper, publiée pendant l'écriture,
                    # puis écoutée en espagnol sur un faux téléphone Android (voix en ligne), vidéo de galerie
-                   # trop lourde (faite par ffmpeg, s'il est installé) allégée, publiée et lue chez l'autre
+                   # trop lourde (faite par ffmpeg, s'il est installé) allégée, publiée et lue chez l'autre,
+                   # traduction instantanée (Jake lit déjà en anglais pendant que Benjamin parle encore, et
+                   # Benjamin lit en français ce que Jake tape avant l'envoi), « … » quand l'autre écrit un message privé,
+                   # story entre les deux comptes (vue, texte traduit, réponse en message, « Vu par 1 », effacée)
                    # Le test utilise un espace partagé à lui (rien n'arrive chez les vrais utilisateurs).
 ```
 
