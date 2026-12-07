@@ -1250,6 +1250,29 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 .mich { display: grid; justify-items: center; text-align: center; gap: 4px; }
 .mich .micx { width: 44px; height: 44px; padding: 10px; box-sizing: content-box; border-radius: 50%; background: color-mix(in srgb, var(--o) 14%, transparent); color: var(--o); }
 .mich .stpick { width: 100%; }
-.micsteps { counter-reset: s; list-style: none; width: 100%; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; text-align: start; }
-.micsteps li { counter-increment: s; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg2); font-weight: 550; }
-.micsteps li::before { content: counter(s); flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 13px/1 var(--f); }
+/* l'image : un écran dessiné, l'endroit à toucher qui pulse, l'interrupteur « Micro » allumé */
+.mpic { width: 100%; display: grid; place-items: center; padding: 6px 0 2px; }
+.mph { position: relative; width: 210px; height: 230px; border-radius: 26px; border: 2px solid var(--line); background: var(--bg2); padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.mpic.ios .mph { flex-direction: column-reverse; }
+.mpic.pc .mph { width: 280px; height: 170px; border-radius: 12px; }
+.mbar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 19px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; color: var(--mut); }
+.mchip { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--ink); }
+.mchip .i { width: 17px; height: 17px; }
+.mchip::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2.5px solid var(--cf); animation: mpulse 1.4s ease-out infinite; }
+.maa { font: 700 14px/1 var(--f); }
+.murl { flex: 1; text-align: start; }
+@keyframes mpulse { 0% { opacity: 1; scale: .85; } 100% { opacity: 0; scale: 1.35; } }
+@media (prefers-reduced-motion: reduce) { .mchip::after { animation: none; } }
+.mpop { padding: 6px; border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgba(0, 0, 0, .14); }
+.mprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; font: 600 14px/1 var(--f); }
+.mprow span { display: inline-flex; align-items: center; gap: 6px; }
+.mprow .i { width: 17px; height: 17px; }
+.mprow.dim { opacity: .45; }
+.mprow.hl { background: var(--card); box-shadow: 0 0 0 2.5px var(--cf), 0 6px 18px rgba(0, 0, 0, .12); }
+.mphd { display: flex; align-items: center; gap: 6px; padding: 2px 4px 4px; font: 700 14px/1 var(--f); }
+.mphd .i { width: 16px; height: 16px; }
+.msw { direction: ltr; position: relative; flex: none; width: 38px; height: 22px; border-radius: 11px; background: var(--cf); }
+.msw::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.msw.off { background: var(--line); }
+.msw.off::after { inset-inline-end: auto; inset-inline-start: 3px; }
+.micline { font-size: 16px; font-weight: 550; color: var(--ink); }

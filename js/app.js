@@ -70,6 +70,7 @@ const I = {
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
   sparkle: '<path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   play: '<path d="M7.5 5v14l11-7z"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   star: '<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
@@ -299,6 +300,19 @@ const micBlocked = e => !e || e.name === 'NotAllowedError' || e.name === 'Securi
 async function micTry() {
   try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); stopStream(s); return true; } catch { return false; }
 }
+// Petit dessin de l'écran (pas une capture) : la barre d'adresse ou les réglages, l'endroit à toucher qui pulse,
+// et l'interrupteur « Micro » allumé. ios : barre en bas, « aA » ; and : barre en haut, réglages du site ;
+// pc : le cadenas ; set : les réglages (appli installée).
+function micPic(kind) {
+  const inner = `<span>${icon('mic')} ${esc(t('mic.word'))}</span><i class="msw"></i>`, row = `<div class="mprow">${inner}</div>`;
+  if (kind === 'set') return `<div class="mpic set" aria-hidden="true"><div class="mph">
+    <div class="mphd">${icon('sliders')} ${IOS ? 'Safari' : 'Chrome'}</div><div class="mprow dim"><span>${icon('camera')}</span><i class="msw off"></i></div>
+    <div class="mprow hl">${inner}</div><div class="mprow dim"><span>${icon('globe')}</span><i class="msw off"></i></div></div></div>`;
+  const chip = kind === 'ios' ? '<b class="maa">aA</b>' : kind === 'pc' ? icon('lock') : icon('sliders');
+  return `<div class="mpic ${kind}" aria-hidden="true"><div class="mph">
+    <div class="mbar" dir="ltr"><span class="mchip">${chip}</span><span class="murl">multichat</span></div>
+    <div class="mpop" dir="${document.documentElement.dir || 'ltr'}">${row}</div></div></div>`;
+}
 // à appeler quand le micro a été refusé ; retry : l'action à refaire une fois le micro autorisé
 function micHelp(retry) {
   if (curSheet?.el?.querySelector('.mich')) return; // déjà affichée
@@ -316,12 +330,11 @@ function micHelp(retry) {
     if (await micTry()) return ok();
     b.disabled = false;
     if (k === 'again') return toast(t('mic.still'));
-    // toujours bloqué : le chemin vers le réglage, pas à pas
+    // toujours bloqué : une image de l'écran avec l'endroit où toucher, et une phrase
     const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const key = IOS ? (app ? 'mic.iosApp' : 'mic.ios') : ANDROID ? (app ? 'mic.andApp' : 'mic.and') : 'mic.pc';
-    $('.mich', el).innerHTML = `${icon('sliders', 'micx')}<h3>${esc(t('mic.how'))}</h3><p class="ask">${esc(t('mic.noWeb'))}</p>
-      <ol class="micsteps">${t(key).split(' → ').map(s => `<li dir="auto">${esc(s)}</li>`).join('')}</ol>
-      ${ANDROID ? `<p class="hint small">${esc(t('mic.andOs'))}</p>` : ''}
+    $('.mich', el).innerHTML = `${micPic(IOS ? (app ? 'set' : 'ios') : ANDROID ? (app ? 'set' : 'and') : 'pc')}
+      <h3>${esc(t('mic.how'))}</h3><p class="ask micline">${esc(t(key))}</p>
       <div class="stpick"><button class="btn big" data-m="again">${icon('check')} ${esc(t('mic.again'))}</button>${IOS || ANDROID ? '' : `<button class="btn soft" data-m="reload">${esc(t('mic.reload'))}</button>`}</div>`;
     sheetStill($('.sheet', el));
   });
