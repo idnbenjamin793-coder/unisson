@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -521,4 +521,6 @@
 "mic.again":"Kontrollo sërish",
 "mic.reload":"Rifresko faqen",
 "mic.ok":"Mikrofoni është gati",
-"mic.still":"Mikrofoni është ende i bllokuar. Bëni atë që tregon fotografia, pastaj provoni përsëri."}
+"mic.still":"Mikrofoni është ende i bllokuar. Bëni atë që tregon fotografia, pastaj provoni përsëri.",
+"g.demo":"Demo",
+"g.demoX":"Llogaria demo: ky nuk është një person real."}

@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -521,4 +521,6 @@
 "mic.again":"Tekrar kontrol edin",
 "mic.reload":"Sayfayı yeniden yükle",
 "mic.ok":"Mikrofon hazır",
-"mic.still":"Mikrofon hâlâ engelleniyor. Resimde gösterileni yapın ve tekrar deneyin."}
+"mic.still":"Mikrofon hâlâ engelleniyor. Resimde gösterileni yapın ve tekrar deneyin.",
+"g.demo":"Demo",
+"g.demoX":"Demo hesabı: Bu gerçek bir kişi değil."}

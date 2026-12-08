@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -521,4 +521,6 @@
 "mic.again":"Kiểm tra lại",
 "mic.reload":"Tải lại trang",
 "mic.ok":"Micrô đã sẵn sàng",
-"mic.still":"Micrô vẫn bị chặn. Hãy làm theo những gì hình ảnh hiển thị rồi thử lại."}
+"mic.still":"Micrô vẫn bị chặn. Hãy làm theo những gì hình ảnh hiển thị rồi thử lại.",
+"g.demo":"Demo",
+"g.demoX":"Tài khoản demo: đây không phải là người thật."}

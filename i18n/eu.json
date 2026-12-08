@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -521,4 +521,6 @@
 "mic.again":"Egiaztatu berriro",
 "mic.reload":"Orria berriro kargatu",
 "mic.ok":"Mikrofonoa prest dago",
-"mic.still":"Mikrofonoa blokeatuta dago oraindik. Egin irudian erakusten dena, eta saiatu berriro."}
+"mic.still":"Mikrofonoa blokeatuta dago oraindik. Egin irudian erakusten dena, eta saiatu berriro.",
+"g.demo":"Demo",
+"g.demoX":"Demo kontua: hau ez da benetako pertsona bat."}

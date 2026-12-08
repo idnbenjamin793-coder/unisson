@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -521,4 +521,6 @@
 "mic.again":"Kontrollige uuesti",
 "mic.reload":"Laadige leht uuesti",
 "mic.ok":"Mikrofon on valmis",
-"mic.still":"Mikrofon on endiselt blokeeritud. Tehke nii, nagu pildil näidatud, ja proovige uuesti."}
+"mic.still":"Mikrofon on endiselt blokeeritud. Tehke nii, nagu pildil näidatud, ja proovige uuesti.",
+"g.demo":"Demo",
+"g.demoX":"Demokonto: see pole päris inimene."}

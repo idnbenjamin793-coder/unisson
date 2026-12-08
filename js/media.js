@@ -42,6 +42,32 @@ export const idb = (() => {
   };
 })();
 
+// Clés secrètes de l'appareil (clé des messages privés), rangées comme CryptoKey non exportables (voir dhKeys
+// dans board.js). Base à part : ne demande pas de mise à niveau de « unisson », qu'un vieil onglet peut bloquer.
+export const keyDb = (() => {
+  let dbp = null;
+  const db = () => dbp ||= new Promise((res, rej) => {
+    if (typeof indexedDB === 'undefined') return rej(new Error('pas de base'));
+    const r = indexedDB.open('unisson-keys', 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('k')) r.result.createObjectStore('k'); };
+    r.onblocked = () => setTimeout(() => { if (r.readyState !== 'done') { dbp = null; rej(new Error('base bloquée')); } }, 2500);
+    r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbp = null; }; res(d); };
+    r.onerror = () => { dbp = null; rej(r.error); };
+  });
+  const run = async (mode, fn) => {
+    const d = await db();
+    return new Promise((res, rej) => {
+      const tx = d.transaction('k', mode), req = fn(tx.objectStore('k'));
+      tx.oncomplete = () => res(req?.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  };
+  return {
+    get: id => run('readonly', s => s.get(id)),
+    add: (id, v) => run('readwrite', s => s.add(v, id)), // refusé si elle existe déjà
+    clear: () => run('readwrite', s => s.clear()),
+  };
+})();
+
 const urls = new Map();
 // Adresse locale (blob:) d'un média rangé, créée une seule fois
 export async function mediaURL(id) {

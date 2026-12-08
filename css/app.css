@@ -1318,3 +1318,7 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 /* Cartes en verre teinté : on devine le ciel derrière */
 .grp:not(.setapp), .pwl, .st.mine:not(.has) .stimg { background-color: color-mix(in srgb, var(--card) 66%, transparent); }
 .dm.them p, .callp, .gsys { background: color-mix(in srgb, var(--card) 82%, transparent); }
+
+/* Compte de démonstration : petite étiquette, lisible sur fond clair comme sur la story */
+.demotag { display: inline-block; padding: 1px 6px; margin-inline-end: 4px; border-radius: 4px; background: rgba(127,127,127,.18); color: inherit; font: 650 10.5px/1.5 var(--f); letter-spacing: .02em; text-transform: uppercase; vertical-align: 1px; }
+.prof .demotag { margin-inline-start: 6px; }

@@ -3,7 +3,7 @@ import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm } from './voice.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
-import { idb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo } from './media.js';
+import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
 import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, newStoryKey } from './board.js';
@@ -159,7 +159,7 @@ const vxLabel = v => { const d = describeVf(v); return d ? `${t('vx.p.' + d.pitc
 // Ce que je publie, aime ou commente part (chiffré) sur les relais ; ce que les autres publient arrive dans NET.
 const board = new Board(bus, {
   me: () => S.me && { id: S.me.id, user: S.me.user, name: S.me.name, color: S.me.color, lang: S.me.lang, avSmall: S.me.avSmall || '', vf: myVf() },
-  validLang, reserved: u => !!PEOPLE[u],
+  validLang, reserved: u => !!PEOPLE[u], keys: keyDb,
   mine: {
     posts: async () => (await Promise.all(MY.filter(p => !p.local).map(p => shareable(p).catch(() => null)))).filter(Boolean),
     comments: () => Object.entries(S.comments).flatMap(([post, l]) => findPost(post) ? l.filter(c => c.id && c.by === S.me.user).map(c => ({ ...c, post })) : []),
@@ -822,6 +822,9 @@ const postMedia = p => p.net && !p.ready
     : `<button class="ib sm vsound" data-act="vsound" aria-label="${esc(t('feed.sound'))}">${icon('mute')}</button>`}`
   : `<img src="${esc(p.img)}" alt="" loading="lazy" class="${esc(p.filter || '')}${LOADED.has(p.img) ? ' ld' : ''}">`;
 let justLiked = null; // la publication qu'on vient d'aimer : son cœur éclate une fois
+// Comptes de démonstration (data.js) : toujours marqués « Démo », pour ne jamais passer pour de vraies personnes.
+// Leurs noms sont réservés (Board : reserved) : un vrai compte ne peut pas les prendre.
+const demoTag = by => PEOPLE[by] ? `<span class="demotag" title="${esc(t('g.demoX'))}">${esc(t('g.demo'))}</span>` : '';
 function postHTML(p, solo = false) {
   const a = person(p.by), liked = !!S.likes[p.id], saved = !!S.saved[p.id];
   const likes = (p.likes || 0) + board.likeCount(p.id) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext');
@@ -829,7 +832,7 @@ function postHTML(p, solo = false) {
   // « Écouter » : la légende lue comme un message vocal (une vidéo qui parle a déjà son bouton sur l'image)
   const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${esc(t('feed.listen'))}</span></button>` : '';
   return `<article class="post${solo ? ' solo' : ''}${justLiked === p.id ? ' justliked' : ''}" id="post-${id}">
-    <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36)}<span><b dir="auto">${esc(a.name || p.by)}</b><small dir="auto">${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a>
+    <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36)}<span><b dir="auto">${esc(a.name || p.by)}</b><small dir="auto">${demoTag(p.by)}${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a>
       <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div></header>
     <div class="pfr">
       <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
@@ -1235,7 +1238,7 @@ function stShow(dir) {
   s.el.innerHTML = `<div class="sbox">
     <div class="smedia${isVid || !it.demo ? ' wait' : ''}" ${it.thumb ? `style="--th:url('${esc(it.thumb)}')"` : ''}><span class="spin"></span></div>
     <div class="bars">${g.items.map((_, k) => `<i class="${k < s.ii ? 'done' : ''}"><b></b></i>`).join('')}</div>
-    <header><a href="#u/${esc(g.by)}">${avatar(a, 32)}<b dir="auto">${esc(g.me ? t('feed.yourStory') : a.name.split(' ')[0])}</b></a>${it.ts ? `<time>${esc(agoShort(it.ts))}</time>` : ''}<span class="lc">${esc(lc(lang))}</span>${it.cf ? `<span class="cfbadge" title="${esc(t(g.me ? 'cf.mineX' : 'cf.theirsX'))}">${icon('star')} ${esc(t('cf.title'))}</span>` : ''}<span class="sp"></span>
+    <header><a href="#u/${esc(g.by)}">${avatar(a, 32)}<b dir="auto">${esc(g.me ? t('feed.yourStory') : a.name.split(' ')[0])}</b></a>${it.ts ? `<time>${esc(agoShort(it.ts))}</time>` : ''}<span class="lc">${esc(lc(lang))}</span>${g.me ? '' : demoTag(g.by)}${it.cf ? `<span class="cfbadge" title="${esc(t(g.me ? 'cf.mineX' : 'cf.theirsX'))}">${icon('star')} ${esc(t('cf.title'))}</span>` : ''}<span class="sp"></span>
       ${isVid ? `<button class="ib" data-sx="mute" aria-label="${esc(t('sy.sound'))}" aria-pressed="${!s.vid.muted}">${icon(s.vid.muted ? 'mute' : 'volume')}</button>` : ''}
       ${g.me ? `<button class="ib" data-sx="del" aria-label="${esc(t('feed.delete'))}" title="${esc(t('feed.delete'))}">${icon('trash')}</button>` : ''}
       <button class="ib" data-sx="close" aria-label="${esc(t('g.close'))}">${icon('close')}</button></header>
@@ -1527,7 +1530,7 @@ function profile(user) {
     head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
     body: `<section class="prof">
       <div class="ptop">${storyRing(user) ? `<button class="plain" data-act="story" data-g="${esc(storyKey(user))}" aria-label="${esc(t('sy.see', { name: p.name.split(' ')[0] }))}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
-      <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>
+      <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>${mine ? '' : demoTag(user)}
       <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
@@ -4075,6 +4078,7 @@ const ACT = {
     board.forget();
     await sleep(800);
     try { localStorage.clear(); await idb.clear(); } catch { /* rien */ }
+    try { await keyDb.clear(); } catch { /* rien */ } // nouvelle identité : la clé des messages privés part aussi
     location.hash = ''; location.reload();
   },
   newroom: () => { location.hash = '#room/' + newCode(); },

@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -521,4 +521,6 @@
 "mic.again":"Tjek igen",
 "mic.reload":"Genindlæs siden",
 "mic.ok":"Mikrofonen er klar",
-"mic.still":"Mikrofonen er stadig blokeret. Gør, hvad billedet viser, og prøv derefter igen."}
+"mic.still":"Mikrofonen er stadig blokeret. Gør, hvad billedet viser, og prøv derefter igen.",
+"g.demo":"Demo",
+"g.demoX":"Demokonto: dette er ikke en rigtig person."}

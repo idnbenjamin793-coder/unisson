@@ -227,6 +227,7 @@ const FR = {
   'rm.offline': 'Connexion perdue, reconnexion…',
   'rm.private': 'Salon privé',
   'rm.handsShort': 'Mains libres', 'rm.pttShort': 'Appuyer pour parler',
+  'g.demo': 'Démo', 'g.demoX': 'Compte de démonstration : ce n’est pas une vraie personne.',
   'g.ok': 'OK', 'g.cancel': 'Annuler', 'g.back': 'Retour', 'g.close': 'Fermer', 'g.copy': 'Copier', 'g.send': 'Envoyer',
   'g.yes': 'Oui, effacer',
   // Rencontre (vidéo au hasard, traduite)
@@ -641,6 +642,7 @@ const EN = {
   'rm.offline': 'Connection lost, reconnecting…',
   'rm.private': 'Private room',
   'rm.handsShort': 'Hands-free', 'rm.pttShort': 'Push to talk',
+  'g.demo': 'Demo', 'g.demoX': 'Demo account: this is not a real person.',
   'g.ok': 'OK', 'g.cancel': 'Cancel', 'g.back': 'Back', 'g.close': 'Close', 'g.copy': 'Copy', 'g.send': 'Send',
   'g.yes': 'Yes, delete',
   // Meet (random video chat, translated)
@@ -879,6 +881,7 @@ export const HINTS = {
   'rm.invite': 'Invite (people to the room)', 'rm.code': 'Code (room code)', 'rm.you': 'You (myself, in the list of participants)',
   'rm.listen': 'Listen (play the audio)', 'rm.voiceOn': 'Sound on', 'rm.handsShort': 'Hands-free (microphone mode)',
   'rm.pttShort': 'Press and hold to talk',
+  'g.demo': 'Demo (short label on a sample account that is not a real person)', 'g.demoX': 'Demo account: this is not a real person.',
   'g.cancel': 'Cancel (the action)', 'g.back': 'Back (previous screen)', 'g.close': 'Close (the window)', 'g.copy': 'Copy (the link)', 'g.send': 'Send (the message)',
   'ob.next': 'Continue (next step)',
   // phrases réécrites pour la machine (même sens, moins de pièges : « room » → « chambre d'hôtel », « left » → « gauche »…)

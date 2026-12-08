@@ -1,277 +1,277 @@
-af: 523/523
-am: 492/523
-   cf.mineX (variable perdue) : 
-   cf.theirsX (variable perdue) : 
-   cf.new (variable perdue) : 
-   cf.newX (variable perdue) : 
-   cf.change (variable perdue) : 
-   cf.next (variable perdue) : 
-   cf.share (variable perdue) : 
-   cf.only (variable perdue) : 
-   cf.everyone (variable perdue) : 
-   cf.count (variable perdue) : 
-   cf.pick (variable perdue) : 
-   sc.like (variable perdue) : 
-   sc.liked (variable perdue) : 
-   sc.write (variable perdue) : 
-   sc.sent (variable perdue) : 
-   sc.del (variable perdue) : 
-   sc.delQ (variable perdue) : 
-   mic.title (variable perdue) : 
-   mic.ask (variable perdue) : 
-   mic.yes (variable perdue) : 
-   mic.no (variable perdue) : 
-   mic.how (variable perdue) : 
-   mic.ios (variable perdue) : 
-   mic.word (variable perdue) : 
-   mic.iosApp (variable perdue) : 
-   mic.andApp (variable perdue) : 
-   mic.pc (variable perdue) : 
-   mic.again (variable perdue) : 
-   mic.reload (variable perdue) : 
-   mic.ok (variable perdue) : 
-   mic.still (variable perdue) : 
-ar: 523/523
-az: 523/523
-bg: 522/523
+af: 525/525
+am: 494/525
+   cf.mineX (variable perdue) :
+   cf.theirsX (variable perdue) :
+   cf.new (variable perdue) :
+   cf.newX (variable perdue) :
+   cf.change (variable perdue) :
+   cf.next (variable perdue) :
+   cf.share (variable perdue) :
+   cf.only (variable perdue) :
+   cf.everyone (variable perdue) :
+   cf.count (variable perdue) :
+   cf.pick (variable perdue) :
+   sc.like (variable perdue) :
+   sc.liked (variable perdue) :
+   sc.write (variable perdue) :
+   sc.sent (variable perdue) :
+   sc.del (variable perdue) :
+   sc.delQ (variable perdue) :
+   mic.title (variable perdue) :
+   mic.ask (variable perdue) :
+   mic.yes (variable perdue) :
+   mic.no (variable perdue) :
+   mic.how (variable perdue) :
+   mic.ios (variable perdue) :
+   mic.word (variable perdue) :
+   mic.iosApp (variable perdue) :
+   mic.andApp (variable perdue) :
+   mic.pc (variable perdue) :
+   mic.again (variable perdue) :
+   mic.reload (variable perdue) :
+   mic.ok (variable perdue) :
+   mic.still (variable perdue) :
+ar: 525/525
+az: 525/525
+bg: 524/525
    lv.r.tech (anglais resté) : Tech and AI (име на стая за чат)
-bn: 523/523
-bs: 523/523
-ca: 523/523
-cs: 523/523
-da: 523/523
-de: 522/523
+bn: 525/525
+bs: 525/525
+ca: 525/525
+cs: 525/525
+da: 525/525
+de: 524/525
    rp.details (pas traduit) : Details (optional)
-el: 522/523
+el: 524/525
    lv.r.cafe (anglais resté) : World café (όνομα ενός chat room)
-es: 483/523
-   cf.title (variable perdue) : 
-   cf.edit (variable perdue) : 
-   cf.done (variable perdue) : 
-   cf.search (variable perdue) : 
-   cf.hint (variable perdue) : 
-   cf.none (variable perdue) : 
-   cf.sent (variable perdue) : 
-   cf.mineX (variable perdue) : 
-   cf.theirsX (variable perdue) : 
-   cf.new (variable perdue) : 
-   cf.newX (variable perdue) : 
-   cf.gallery (variable perdue) : 
-   cf.change (variable perdue) : 
-   cf.next (variable perdue) : 
-   cf.share (variable perdue) : 
-   cf.only (variable perdue) : 
-   cf.everyone (variable perdue) : 
-   cf.count (variable perdue) : 
-   cf.pick (variable perdue) : 
-   sc.like (variable perdue) : 
-   sc.liked (variable perdue) : 
-   sc.write (variable perdue) : 
-   sc.sent (variable perdue) : 
-   sc.del (variable perdue) : 
-   sc.delQ (variable perdue) : 
-   mic.title (variable perdue) : 
-   mic.ask (variable perdue) : 
-   mic.yes (variable perdue) : 
-   mic.no (variable perdue) : 
-   mic.how (variable perdue) : 
-   mic.ios (variable perdue) : 
-   mic.word (variable perdue) : 
-   mic.iosApp (variable perdue) : 
-   mic.and (variable perdue) : 
-   mic.andApp (variable perdue) : 
-   mic.pc (variable perdue) : 
-   mic.again (variable perdue) : 
-   mic.reload (variable perdue) : 
-   mic.ok (variable perdue) : 
-   mic.still (variable perdue) : 
-et: 523/523
-eu: 523/523
-fa: 522/523
+es: 485/525
+   cf.title (variable perdue) :
+   cf.edit (variable perdue) :
+   cf.done (variable perdue) :
+   cf.search (variable perdue) :
+   cf.hint (variable perdue) :
+   cf.none (variable perdue) :
+   cf.sent (variable perdue) :
+   cf.mineX (variable perdue) :
+   cf.theirsX (variable perdue) :
+   cf.new (variable perdue) :
+   cf.newX (variable perdue) :
+   cf.gallery (variable perdue) :
+   cf.change (variable perdue) :
+   cf.next (variable perdue) :
+   cf.share (variable perdue) :
+   cf.only (variable perdue) :
+   cf.everyone (variable perdue) :
+   cf.count (variable perdue) :
+   cf.pick (variable perdue) :
+   sc.like (variable perdue) :
+   sc.liked (variable perdue) :
+   sc.write (variable perdue) :
+   sc.sent (variable perdue) :
+   sc.del (variable perdue) :
+   sc.delQ (variable perdue) :
+   mic.title (variable perdue) :
+   mic.ask (variable perdue) :
+   mic.yes (variable perdue) :
+   mic.no (variable perdue) :
+   mic.how (variable perdue) :
+   mic.ios (variable perdue) :
+   mic.word (variable perdue) :
+   mic.iosApp (variable perdue) :
+   mic.and (variable perdue) :
+   mic.andApp (variable perdue) :
+   mic.pc (variable perdue) :
+   mic.again (variable perdue) :
+   mic.reload (variable perdue) :
+   mic.ok (variable perdue) :
+   mic.still (variable perdue) :
+et: 525/525
+eu: 525/525
+fa: 524/525
    wd.empty (anglais resté) : هنوز حرفی نیست پیامی را که دریافت کرده‌اید فشار داده و نگه دارید، سپس "Learn the words" را فشار دهید.
-fi: 523/523
-gl: 523/523
-gu: 523/523
-hi: 523/523
-hr: 523/523
-hu: 523/523
-hy: 523/523
-id: 523/523
-is: 523/523
-it: 523/523
+fi: 525/525
+gl: 525/525
+gu: 525/525
+hi: 525/525
+hr: 525/525
+hu: 525/525
+hy: 525/525
+id: 525/525
+is: 525/525
+it: 525/525
 iw: 483/483
-ja: 523/523
-jw: 518/523
-   mic.ios (variable perdue) : 
-   mic.iosApp (variable perdue) : 
-   mic.and (variable perdue) : 
-   mic.andApp (variable perdue) : 
-   mic.pc (variable perdue) : 
-ka: 523/523
-kk: 523/523
-km: 523/523
-kn: 523/523
-ko: 522/523
+ja: 525/525
+jw: 520/525
+   mic.ios (variable perdue) :
+   mic.iosApp (variable perdue) :
+   mic.and (variable perdue) :
+   mic.andApp (variable perdue) :
+   mic.pc (variable perdue) :
+ka: 525/525
+kk: 525/525
+km: 525/525
+kn: 525/525
+ko: 524/525
    lv.r.tech (anglais resté) : Tech and AI (대화방 이름)
-lo: 523/523
-lt: 523/523
-lv: 483/523
-   cf.title (variable perdue) : 
-   cf.edit (variable perdue) : 
-   cf.done (variable perdue) : 
-   cf.search (variable perdue) : 
-   cf.hint (variable perdue) : 
-   cf.none (variable perdue) : 
-   cf.sent (variable perdue) : 
-   cf.mineX (variable perdue) : 
-   cf.theirsX (variable perdue) : 
-   cf.new (variable perdue) : 
-   cf.newX (variable perdue) : 
-   cf.gallery (variable perdue) : 
-   cf.change (variable perdue) : 
-   cf.next (variable perdue) : 
-   cf.share (variable perdue) : 
-   cf.only (variable perdue) : 
-   cf.everyone (variable perdue) : 
-   cf.count (variable perdue) : 
-   cf.pick (variable perdue) : 
-   sc.like (variable perdue) : 
-   sc.liked (variable perdue) : 
-   sc.write (variable perdue) : 
-   sc.sent (variable perdue) : 
-   sc.del (variable perdue) : 
-   sc.delQ (variable perdue) : 
-   mic.title (variable perdue) : 
-   mic.ask (variable perdue) : 
-   mic.yes (variable perdue) : 
-   mic.no (variable perdue) : 
-   mic.how (variable perdue) : 
-   mic.ios (variable perdue) : 
-   mic.word (variable perdue) : 
-   mic.iosApp (variable perdue) : 
-   mic.and (variable perdue) : 
-   mic.andApp (variable perdue) : 
-   mic.pc (variable perdue) : 
-   mic.again (variable perdue) : 
-   mic.reload (variable perdue) : 
-   mic.ok (variable perdue) : 
-   mic.still (variable perdue) : 
-mk: 523/523
-ml: 523/523
-mn: 522/523
+lo: 525/525
+lt: 525/525
+lv: 485/525
+   cf.title (variable perdue) :
+   cf.edit (variable perdue) :
+   cf.done (variable perdue) :
+   cf.search (variable perdue) :
+   cf.hint (variable perdue) :
+   cf.none (variable perdue) :
+   cf.sent (variable perdue) :
+   cf.mineX (variable perdue) :
+   cf.theirsX (variable perdue) :
+   cf.new (variable perdue) :
+   cf.newX (variable perdue) :
+   cf.gallery (variable perdue) :
+   cf.change (variable perdue) :
+   cf.next (variable perdue) :
+   cf.share (variable perdue) :
+   cf.only (variable perdue) :
+   cf.everyone (variable perdue) :
+   cf.count (variable perdue) :
+   cf.pick (variable perdue) :
+   sc.like (variable perdue) :
+   sc.liked (variable perdue) :
+   sc.write (variable perdue) :
+   sc.sent (variable perdue) :
+   sc.del (variable perdue) :
+   sc.delQ (variable perdue) :
+   mic.title (variable perdue) :
+   mic.ask (variable perdue) :
+   mic.yes (variable perdue) :
+   mic.no (variable perdue) :
+   mic.how (variable perdue) :
+   mic.ios (variable perdue) :
+   mic.word (variable perdue) :
+   mic.iosApp (variable perdue) :
+   mic.and (variable perdue) :
+   mic.andApp (variable perdue) :
+   mic.pc (variable perdue) :
+   mic.again (variable perdue) :
+   mic.reload (variable perdue) :
+   mic.ok (variable perdue) :
+   mic.still (variable perdue) :
+mk: 525/525
+ml: 525/525
+mn: 524/525
    rp.alsoBlock (variable perdue) : Мөн {0-г блоклох
-mr: 523/523
-ms: 523/523
-my: 522/523
+mr: 525/525
+ms: 525/525
+my: 524/525
    lv.r.cafe (anglais resté) : World café (စကားပြောခန်းအမည်)
-ne: 522/523
+ne: 524/525
    sk.miss (anglais resté) : I miss you
-nl: 523/523
-no: 523/523
-pa: 523/523
-pl: 523/523
-pt: 523/523
-ro: 523/523
-ru: 523/523
-si: 523/523
-sk: 523/523
-sl: 523/523
-sq: 523/523
-sr: 523/523
-su: 523/523
-sv: 523/523
-sw: 523/523
-ta: 523/523
-te: 483/523
-   cf.title (variable perdue) : 
-   cf.edit (variable perdue) : 
-   cf.done (variable perdue) : 
-   cf.search (variable perdue) : 
-   cf.hint (variable perdue) : 
-   cf.none (variable perdue) : 
-   cf.sent (variable perdue) : 
-   cf.mineX (variable perdue) : 
-   cf.theirsX (variable perdue) : 
-   cf.new (variable perdue) : 
-   cf.newX (variable perdue) : 
-   cf.gallery (variable perdue) : 
-   cf.change (variable perdue) : 
-   cf.next (variable perdue) : 
-   cf.share (variable perdue) : 
-   cf.only (variable perdue) : 
-   cf.everyone (variable perdue) : 
-   cf.count (variable perdue) : 
-   cf.pick (variable perdue) : 
-   sc.like (variable perdue) : 
-   sc.liked (variable perdue) : 
-   sc.write (variable perdue) : 
-   sc.sent (variable perdue) : 
-   sc.del (variable perdue) : 
-   sc.delQ (variable perdue) : 
-   mic.title (variable perdue) : 
-   mic.ask (variable perdue) : 
-   mic.yes (variable perdue) : 
-   mic.no (variable perdue) : 
-   mic.how (variable perdue) : 
-   mic.ios (variable perdue) : 
-   mic.word (variable perdue) : 
-   mic.iosApp (variable perdue) : 
-   mic.and (variable perdue) : 
-   mic.andApp (variable perdue) : 
-   mic.pc (variable perdue) : 
-   mic.again (variable perdue) : 
-   mic.reload (variable perdue) : 
-   mic.ok (variable perdue) : 
-   mic.still (variable perdue) : 
-th: 483/523
-   cf.title (variable perdue) : 
-   cf.edit (variable perdue) : 
-   cf.done (variable perdue) : 
-   cf.search (variable perdue) : 
-   cf.hint (variable perdue) : 
-   cf.none (variable perdue) : 
-   cf.sent (variable perdue) : 
-   cf.mineX (variable perdue) : 
-   cf.theirsX (variable perdue) : 
-   cf.new (variable perdue) : 
-   cf.newX (variable perdue) : 
-   cf.gallery (variable perdue) : 
-   cf.change (variable perdue) : 
-   cf.next (variable perdue) : 
-   cf.share (variable perdue) : 
-   cf.only (variable perdue) : 
-   cf.everyone (variable perdue) : 
-   cf.count (variable perdue) : 
-   cf.pick (variable perdue) : 
-   sc.like (variable perdue) : 
-   sc.liked (variable perdue) : 
-   sc.write (variable perdue) : 
-   sc.sent (variable perdue) : 
-   sc.del (variable perdue) : 
-   sc.delQ (variable perdue) : 
-   mic.title (variable perdue) : 
-   mic.ask (variable perdue) : 
-   mic.yes (variable perdue) : 
-   mic.no (variable perdue) : 
-   mic.how (variable perdue) : 
-   mic.ios (variable perdue) : 
-   mic.word (variable perdue) : 
-   mic.iosApp (variable perdue) : 
-   mic.and (variable perdue) : 
-   mic.andApp (variable perdue) : 
-   mic.pc (variable perdue) : 
-   mic.again (variable perdue) : 
-   mic.reload (variable perdue) : 
-   mic.ok (variable perdue) : 
-   mic.still (variable perdue) : 
-tl: 523/523
-tr: 523/523
-uk: 521/523
+nl: 525/525
+no: 525/525
+pa: 525/525
+pl: 525/525
+pt: 525/525
+ro: 525/525
+ru: 525/525
+si: 525/525
+sk: 525/525
+sl: 525/525
+sq: 525/525
+sr: 525/525
+su: 525/525
+sv: 525/525
+sw: 525/525
+ta: 525/525
+te: 485/525
+   cf.title (variable perdue) :
+   cf.edit (variable perdue) :
+   cf.done (variable perdue) :
+   cf.search (variable perdue) :
+   cf.hint (variable perdue) :
+   cf.none (variable perdue) :
+   cf.sent (variable perdue) :
+   cf.mineX (variable perdue) :
+   cf.theirsX (variable perdue) :
+   cf.new (variable perdue) :
+   cf.newX (variable perdue) :
+   cf.gallery (variable perdue) :
+   cf.change (variable perdue) :
+   cf.next (variable perdue) :
+   cf.share (variable perdue) :
+   cf.only (variable perdue) :
+   cf.everyone (variable perdue) :
+   cf.count (variable perdue) :
+   cf.pick (variable perdue) :
+   sc.like (variable perdue) :
+   sc.liked (variable perdue) :
+   sc.write (variable perdue) :
+   sc.sent (variable perdue) :
+   sc.del (variable perdue) :
+   sc.delQ (variable perdue) :
+   mic.title (variable perdue) :
+   mic.ask (variable perdue) :
+   mic.yes (variable perdue) :
+   mic.no (variable perdue) :
+   mic.how (variable perdue) :
+   mic.ios (variable perdue) :
+   mic.word (variable perdue) :
+   mic.iosApp (variable perdue) :
+   mic.and (variable perdue) :
+   mic.andApp (variable perdue) :
+   mic.pc (variable perdue) :
+   mic.again (variable perdue) :
+   mic.reload (variable perdue) :
+   mic.ok (variable perdue) :
+   mic.still (variable perdue) :
+th: 485/525
+   cf.title (variable perdue) :
+   cf.edit (variable perdue) :
+   cf.done (variable perdue) :
+   cf.search (variable perdue) :
+   cf.hint (variable perdue) :
+   cf.none (variable perdue) :
+   cf.sent (variable perdue) :
+   cf.mineX (variable perdue) :
+   cf.theirsX (variable perdue) :
+   cf.new (variable perdue) :
+   cf.newX (variable perdue) :
+   cf.gallery (variable perdue) :
+   cf.change (variable perdue) :
+   cf.next (variable perdue) :
+   cf.share (variable perdue) :
+   cf.only (variable perdue) :
+   cf.everyone (variable perdue) :
+   cf.count (variable perdue) :
+   cf.pick (variable perdue) :
+   sc.like (variable perdue) :
+   sc.liked (variable perdue) :
+   sc.write (variable perdue) :
+   sc.sent (variable perdue) :
+   sc.del (variable perdue) :
+   sc.delQ (variable perdue) :
+   mic.title (variable perdue) :
+   mic.ask (variable perdue) :
+   mic.yes (variable perdue) :
+   mic.no (variable perdue) :
+   mic.how (variable perdue) :
+   mic.ios (variable perdue) :
+   mic.word (variable perdue) :
+   mic.iosApp (variable perdue) :
+   mic.and (variable perdue) :
+   mic.andApp (variable perdue) :
+   mic.pc (variable perdue) :
+   mic.again (variable perdue) :
+   mic.reload (variable perdue) :
+   mic.ok (variable perdue) :
+   mic.still (variable perdue) :
+tl: 525/525
+tr: 525/525
+uk: 523/525
    lv.r.cafe (anglais resté) : World café (назва чату)
    lv.r.tech (anglais resté) : Tech and AI (назва чату)
-ur: 523/523
-uz: 523/523
-vi: 523/523
-zh-CN: 523/523
-zh-TW: 523/523
-zu: 523/523
+ur: 525/525
+uz: 525/525
+vi: 525/525
+zh-CN: 525/525
+zh-TW: 525/525
+zu: 525/525

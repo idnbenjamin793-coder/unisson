@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -521,4 +521,6 @@
 "mic.again":"Sjekk igjen",
 "mic.reload":"Last inn siden på nytt",
 "mic.ok":"Mikrofonen er klar",
-"mic.still":"Mikrofonen er fortsatt blokkert. Gjør det bildet viser, og prøv igjen."}
+"mic.still":"Mikrofonen er fortsatt blokkert. Gjør det bildet viser, og prøv igjen.",
+"g.demo":"Demo",
+"g.demoX":"Demokonto: dette er ikke en ekte person."}

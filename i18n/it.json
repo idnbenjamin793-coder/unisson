@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -521,4 +521,6 @@
 "mic.again":"Ricontrollare",
 "mic.reload":"Ricarica la pagina",
 "mic.ok":"Il microfono è pronto",
-"mic.still":"Il microfono è ancora bloccato. Fai quello che mostra l'immagine, quindi riprova."}
+"mic.still":"Il microfono è ancora bloccato. Fai quello che mostra l'immagine, quindi riprova.",
+"g.demo":"Demo",
+"g.demoX":"Conto demo: non si tratta di una persona reale."}

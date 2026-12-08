@@ -181,7 +181,7 @@ test('story : « j’aime » et commentaires ; ceux d’une story « amis proche
 });
 
 /* ---------- Fiches des comptes et messages privés ---------- */
-const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 const pub = { x: 'A'.repeat(43), y: 'B'.repeat(43) };
 
 test('fiche d’un compte : valide gardée, piégée refusée', () => {
@@ -325,4 +325,35 @@ test('un message arrivé avant la fiche de son auteur attend, puis s’affiche',
   await B._profile('uG', busG.kept.get(pT), 'wss://fake');
   await tick();
   assert.equal(got.length, 1); assert.equal(got[0].text, 'Ciao Bob'); assert.equal(got[0].lang, 'it-IT');
+});
+
+test('clé des messages privés : reprise de localStorage vers une clé non exportable, même identité', async () => {
+  const { dhKeys } = await import('../js/board.js');
+  const ls = mem();
+  const v1 = await dhKeys(ls);                          // ancienne façon : en clair dans localStorage
+  assert.ok(ls.getItem('mc.dh'));
+  const box = new Map();
+  const keys = { get: async k => box.get(k), add: async (k, v) => { if (box.has(k)) throw new Error('existe'); box.set(k, v); } };
+  const v2 = await dhKeys(ls, keys);                    // reprise
+  assert.deepEqual(v2.pub, v1.pub, 'même clé publique : les autres la reconnaissent toujours');
+  assert.equal(ls.getItem('mc.dh'), null, 'plus de copie lisible dans localStorage');
+  assert.equal(v2.priv.extractable, false);
+  await assert.rejects(crypto.subtle.exportKey('jwk', v2.priv), 'la clé secrète ne peut pas être lue');
+  const v3 = await dhKeys(ls, keys);                    // ouverture suivante : depuis la base
+  assert.deepEqual(v3.pub, v1.pub);
+  // la clé reprise sert toujours : même secret commun qu'avec l'ancienne
+  const other = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+  const op = await crypto.subtle.exportKey('jwk', other.publicKey);
+  const pubK = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: op.x, y: op.y }, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const aes = priv => crypto.subtle.deriveKey({ name: 'ECDH', public: pubK }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const iv = new Uint8Array(12), box1 = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(v1.priv), new TextEncoder().encode('salut'));
+  assert.equal(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await aes(v3.priv), box1)), 'salut');
+  // nouvel appareil : générée directement non exportable, jamais écrite dans localStorage
+  const ls2 = mem(), box2 = new Map();
+  const n = await dhKeys(ls2, { get: async k => box2.get(k), add: async (k, v) => { box2.set(k, v); } });
+  assert.equal(ls2.getItem('mc.dh'), null); assert.equal(n.priv.extractable, false);
+  // base en panne : on garde l'ancienne façon, sans rien perdre
+  const ls3 = mem(); const a = await dhKeys(ls3);
+  const b = await dhKeys(ls3, { get: async () => { throw new Error('panne'); }, add: async () => { throw new Error('panne'); } });
+  assert.deepEqual(b.pub, a.pub); assert.ok(ls3.getItem('mc.dh'), 'copie gardée tant que la base ne marche pas');
 });

@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -521,4 +521,6 @@
 "mic.again":"Yana tekshiring",
 "mic.reload":"Sahifani qayta yuklang",
 "mic.ok":"Mikrofon tayyor",
-"mic.still":"Mikrofon hali ham bloklangan. Rasmda ko'rsatilgan narsani bajaring, keyin qayta urinib ko'ring."}
+"mic.still":"Mikrofon hali ham bloklangan. Rasmda ko'rsatilgan narsani bajaring, keyin qayta urinib ko'ring.",
+"g.demo":"Namoyish",
+"g.demoX":"Demo hisob: bu haqiqiy shaxs emas."}

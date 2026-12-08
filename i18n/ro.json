@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -521,4 +521,6 @@
 "mic.again":"Verificați din nou",
 "mic.reload":"Reîncărcați pagina",
 "mic.ok":"Microfonul este gata",
-"mic.still":"Microfonul este încă blocat. Faceți ceea ce arată imaginea, apoi încercați din nou."}
+"mic.still":"Microfonul este încă blocat. Faceți ceea ce arată imaginea, apoi încercați din nou.",
+"g.demo":"Demo",
+"g.demoX":"Cont demo: aceasta nu este o persoană reală."}

@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -521,4 +521,6 @@
 "mic.again":"Verifique novamente",
 "mic.reload":"Recarregue a página",
 "mic.ok":"O microfone está pronto",
-"mic.still":"O microfone ainda está bloqueado. Faça o que a imagem mostra e tente novamente."}
+"mic.still":"O microfone ainda está bloqueado. Faça o que a imagem mostra e tente novamente.",
+"g.demo":"Demo",
+"g.demoX":"Conta demo: esta não é uma pessoa real."}

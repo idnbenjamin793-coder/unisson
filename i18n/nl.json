@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -521,4 +521,6 @@
 "mic.again":"Controleer opnieuw",
 "mic.reload":"Laad de pagina opnieuw",
 "mic.ok":"De microfoon is klaar",
-"mic.still":"De microfoon is nog steeds geblokkeerd. Doe wat de afbeelding laat zien en probeer het vervolgens opnieuw."}
+"mic.still":"De microfoon is nog steeds geblokkeerd. Doe wat de afbeelding laat zien en probeer het vervolgens opnieuw.",
+"g.demo":"Demo",
+"g.demoX":"Demo-account: dit is geen echte persoon."}

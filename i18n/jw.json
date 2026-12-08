@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -516,4 +516,6 @@
 "mic.again":"Priksa maneh",
 "mic.reload":"Muat ulang kaca",
 "mic.ok":"Mikropon wis siyap",
-"mic.still":"Mikropon isih diblokir. Tindakake apa sing ditampilake ing gambar, banjur coba maneh."}
+"mic.still":"Mikropon isih diblokir. Tindakake apa sing ditampilake ing gambar, banjur coba maneh.",
+"g.demo":"Demo",
+"g.demoX":"Akun demo: iki dudu wong nyata."}

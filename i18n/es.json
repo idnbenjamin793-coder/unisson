@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -481,4 +481,6 @@
 "gr.you":"Tú",
 "gr.write":"Escribe al grupo...",
 "cl.answer":"Responder",
-"ms.seen":"Visto"}
+"ms.seen":"Visto",
+"g.demo":"Demostración",
+"g.demoX":"Cuenta demo: esta no es una persona real."}

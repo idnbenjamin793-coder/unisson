@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -521,4 +521,6 @@
 "mic.again":"Ellenőrizze újra",
 "mic.reload":"Töltse be újra az oldalt",
 "mic.ok":"A mikrofon készen áll",
-"mic.still":"A mikrofon továbbra is le van tiltva. Tegye a képen látható módon, majd próbálja újra."}
+"mic.still":"A mikrofon továbbra is le van tiltva. Tegye a képen látható módon, majd próbálja újra.",
+"g.demo":"Demo",
+"g.demoX":"Demo fiók: ez nem egy valós személy."}

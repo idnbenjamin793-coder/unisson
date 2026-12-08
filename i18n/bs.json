@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -521,4 +521,6 @@
 "mic.again":"Provjerite ponovo",
 "mic.reload":"Ponovo učitajte stranicu",
 "mic.ok":"Mikrofon je spreman",
-"mic.still":"Mikrofon je i dalje blokiran. Uradite ono što slika prikazuje, a zatim pokušajte ponovo."}
+"mic.still":"Mikrofon je i dalje blokiran. Uradite ono što slika prikazuje, a zatim pokušajte ponovo.",
+"g.demo":"Demo",
+"g.demoX":"Demo račun: ovo nije stvarna osoba."}

@@ -15,7 +15,7 @@ export function read(image, lang, onStep) {
       W = null;
       W = await T.createWorker(lang, 1, {
         workerPath, workerBlobURL: false,
-        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@6',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.1.2', // version exacte (« @6 » suivait la dernière)
         logger: m => onStep?.(m.status === 'recognizing text' ? .5 + m.progress / 2 : Math.min(.5, (m.progress || 0) / 2)),
       });
       cur = lang;

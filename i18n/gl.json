@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -521,4 +521,6 @@
 "mic.again":"Comproba de novo",
 "mic.reload":"Volve cargar a páxina",
 "mic.ok":"O micrófono está listo",
-"mic.still":"O micrófono aínda está bloqueado. Fai o que mostra a imaxe e téntao de novo."}
+"mic.still":"O micrófono aínda está bloqueado. Fai o que mostra a imaxe e téntao de novo.",
+"g.demo":"Demo",
+"g.demoX":"Conta de demostración: esta non é unha persoa real."}

@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -521,4 +521,6 @@
 "mic.again":"Periksa lagi",
 "mic.reload":"Muat ulang halaman",
 "mic.ok":"Mikrofon sudah siap",
-"mic.still":"Mikrofon masih diblokir. Lakukan apa yang ditunjukkan gambar, lalu coba lagi."}
+"mic.still":"Mikrofon masih diblokir. Lakukan apa yang ditunjukkan gambar, lalu coba lagi.",
+"g.demo":"Demo",
+"g.demoX":"Akun demo: ini bukan orang sungguhan."}

@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -521,4 +521,6 @@
 "mic.again":"Semak semula",
 "mic.reload":"Muat semula halaman",
 "mic.ok":"Mikrofon sudah siap",
-"mic.still":"Mikrofon masih disekat. Lakukan apa yang ditunjukkan oleh gambar, kemudian cuba lagi."}
+"mic.still":"Mikrofon masih disekat. Lakukan apa yang ditunjukkan oleh gambar, kemudian cuba lagi.",
+"g.demo":"Demo",
+"g.demoX":"Akaun demo: ini bukan orang sebenar."}

@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -521,4 +521,6 @@
 "mic.again":"Angalia tena",
 "mic.reload":"Pakia upya ukurasa",
 "mic.ok":"Maikrofoni iko tayari",
-"mic.still":"Maikrofoni bado imezuiwa. Fanya kile ambacho picha inaonyesha, kisha ujaribu tena."}
+"mic.still":"Maikrofoni bado imezuiwa. Fanya kile ambacho picha inaonyesha, kisha ujaribu tena.",
+"g.demo":"Onyesho",
+"g.demoX":"Akaunti ya onyesho: huyu si mtu halisi."}

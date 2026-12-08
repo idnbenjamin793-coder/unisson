@@ -153,11 +153,41 @@ export function cleanDmBody(b) {
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => { try { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; } catch { return null; } };
 const EC = { name: 'ECDH', namedCurve: 'P-256' };
-// Ma paire de clés pour les messages privés : la clé secrète ne quitte jamais l'appareil
-export async function dhKeys(store) {
+// Ma paire de clés pour les messages privés : la clé secrète ne quitte jamais l'appareil.
+// keys (navigateur) : base IndexedDB à part où la clé secrète est rangée comme CryptoKey NON exportable :
+// aucun script (ni extension, ni faille XSS) ne peut en lire les octets, seulement s'en servir sur cette page.
+// Avant, elle était en clair (JWK) dans localStorage « mc.dh » : elle y est reprise telle quelle (même identité,
+// les épingles des autres restent valables), rangée dans la base, puis effacée de localStorage.
+// Sans base (navigation privée stricte, tests sous Node) : comme avant, localStorage.
+const okRec = r => r?.priv?.type === 'private' && okPub(r.pub);
+export async function dhKeys(store, keys = null) {
+  if (keys) {
+    try {
+      const got = await keys.get('dh');
+      if (okRec(got)) { try { store?.removeItem('mc.dh'); } catch { /* rien */ } return { priv: got.priv, pub: got.pub }; }
+    } catch { keys = null; }
+  }
   let j = null;
   try { j = JSON.parse(store?.getItem('mc.dh') || 'null'); } catch { j = null; }
-  if (!j?.priv?.d || !okPub(j.pub)) {
+  const old = j?.priv?.d && okPub(j.pub) ? j : null;
+  if (keys) {
+    try {
+      let rec;
+      if (old) rec = { priv: await crypto.subtle.importKey('jwk', old.priv, EC, false, ['deriveKey']), pub: old.pub };
+      else {
+        const kp = await crypto.subtle.generateKey(EC, false, ['deriveKey']); // la clé publique reste lisible, pas la secrète
+        const p = await crypto.subtle.exportKey('jwk', kp.publicKey);
+        rec = { priv: kp.privateKey, pub: { x: p.x, y: p.y } };
+      }
+      try { await keys.add('dh', rec); } catch { /* un autre onglet l'a rangée juste avant : on prend la sienne */ }
+      const got = await keys.get('dh');
+      if (okRec(got)) {
+        try { store?.removeItem('mc.dh'); } catch { /* rien */ } // la copie lisible disparaît une fois la clé bien rangée
+        return { priv: got.priv, pub: got.pub };
+      }
+    } catch { /* base indisponible : comme avant */ }
+  }
+  if (!old) {
     const kp = await crypto.subtle.generateKey(EC, true, ['deriveKey']);
     const pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
     j = { priv: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: { x: pub.x, y: pub.y } };
@@ -176,8 +206,8 @@ async function pairKey(priv, pub) {
 /* ---------- L'espace partagé ---------- */
 // Évènements : post(p), gone(id), comment(postId, c), like(postId), person(fiche), dm(message reçu)
 export class Board {
-  constructor(bus, { me, mine = {}, validLang, reserved, onEvent, store = globalThis.localStorage } = {}) {
-    Object.assign(this, { bus, me, store, onEvent: onEvent || (() => {}) });
+  constructor(bus, { me, mine = {}, validLang, reserved, onEvent, store = globalThis.localStorage, keys = null } = {}) {
+    Object.assign(this, { bus, me, store, keys, onEvent: onEvent || (() => {}) });
     this.mine = { posts: async () => [], comments: () => [], likes: () => [], dms: async () => [], stories: async () => [], ...mine };
     this.opts = { validLang, reserved };
     this.posts = new Map();     // id → publication
@@ -205,7 +235,7 @@ export class Board {
   }
   async open(name) {
     Object.assign(this, await boardKeys(name));
-    this.dh = await dhKeys(this.store);
+    this.dh = await dhKeys(this.store, this.keys);
     const P = this.prefix, me = this.me();
     this.offs = [
       this.bus.onMatch(P + '/m/+', (t, p, u) => this._post(t.slice(P.length + 3), p, u)),

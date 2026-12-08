@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -521,4 +521,6 @@
 "mic.again":"Athugaðu aftur",
 "mic.reload":"Endurhlaða síðuna",
 "mic.ok":"Hljóðneminn er tilbúinn",
-"mic.still":"Hljóðneminn er enn læstur. Gerðu það sem myndin sýnir og reyndu svo aftur."}
+"mic.still":"Hljóðneminn er enn læstur. Gerðu það sem myndin sýnir og reyndu svo aftur.",
+"g.demo":"Demo",
+"g.demoX":"Demo reikningur: þetta er ekki raunveruleg manneskja."}

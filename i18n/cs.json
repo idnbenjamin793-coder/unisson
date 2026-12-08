@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -521,4 +521,6 @@
 "mic.again":"Zkontrolujte znovu",
 "mic.reload":"Znovu načtěte stránku",
 "mic.ok":"Mikrofon je připraven",
-"mic.still":"Mikrofon je stále blokován. Udělejte to, co ukazuje obrázek, a zkuste to znovu."}
+"mic.still":"Mikrofon je stále blokován. Udělejte to, co ukazuje obrázek, a zkuste to znovu.",
+"g.demo":"Demo",
+"g.demoX":"Demo účet: toto není skutečná osoba."}

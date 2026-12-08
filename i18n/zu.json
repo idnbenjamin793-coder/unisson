@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -521,4 +521,6 @@
 "mic.again":"Hlola futhi",
 "mic.reload":"Layisha kabusha ikhasi",
 "mic.ok":"Umbhobho usulungile",
-"mic.still":"Umbhobho usavinjiwe. Yenza lokho okubonisa isithombe, bese uyazama futhi."}
+"mic.still":"Umbhobho usavinjiwe. Yenza lokho okubonisa isithombe, bese uyazama futhi.",
+"g.demo":"Idemo",
+"g.demoX":"I-akhawunti yedemo: lona akuyena umuntu wangempela."}

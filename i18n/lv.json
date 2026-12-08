@@ -1,4 +1,4 @@
-{"_v":"20261208T0046-523",
+{"_v":"20261208T0108-525",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -481,4 +481,6 @@
 "gr.you":"Tu",
 "gr.write":"Raksti grupai…",
 "cl.answer":"Atbildēt",
-"ms.seen":"Redzēts"}
+"ms.seen":"Redzēts",
+"g.demo":"Demonstrācija",
+"g.demoX":"Demo konts: šī nav īsta persona."}
