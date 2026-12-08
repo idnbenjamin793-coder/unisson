@@ -13,6 +13,17 @@ Plus de 80 langues et variantes.
 - **Déjà inscrit** : en arrivant sur le site, toujours l'accueil, quelle que soit la dernière page ouverte. Exceptions : un lien partagé (salon, appel, publication) s'ouvre tel quel, et « actualiser » garde la page où l'on était.
 - Il n'y a pas de mot de passe : le compte vit sur l'appareil (stockage du navigateur). Un autre navigateur ou téléphone = une nouvelle inscription.
 
+## Le fil « pour toi »
+
+L'ordre du fil se calcule **sur l'appareil** (`js/taste.js`) ; ce que je regarde et aime n'en sort pas.
+- **Ce que montre chaque publication** : à la publication, l'appareil de l'auteur analyse la photo (ou trois images de la vidéo) avec **CLIP** (modèle d'OpenAI, licence MIT, par transformers.js ; `js/see.js`). Il en sort une empreinte de 512 nombres, envoyée avec la publication ; chacun en tire les sujets parmi 28 (cuisine, voyage, musique, sport, animaux…, préparés par `tools/see-build.cjs` dans `js/topics.js`). L'outil se télécharge la première fois (≈ 63 Mo), jamais en mode « économie de données » ; publication longue à analyser : elle part sans, et son empreinte suit.
+- **Nouvel arrivant** : d'abord ce qui est populaire (« j'aime » et commentaires, un peu moins quand c'est ancien). Les publications des vrais comptes passent toujours avant les démos (dont les « j'aime » sont inventés), chacune rangée de la même façon.
+- **Ensuite, de plus en plus, mon goût** : une empreinte apprise de ce que je fais — mon « j'aime » (+3), une vidéo regardée longtemps (+1) ou jusqu'au bout (+1,5), une publication passée tout de suite (−0,3). Plus un « j'aime » d'une personne que j'apprécie (celles que je suis, dont j'ai aimé une publication, à qui j'écris) : +1, donc **moins que mon propre « j'aime »**.
+- Coups de pouce : compte suivi, toute nouvelle ; déjà vue (ou déjà aimée) : descend. Pas deux fois de suite le même auteur. Mes publications de moins de 10 minutes restent en haut.
+- **« Pourquoi je vois ça ? »** (les trois points d'une publication) : ce qu'elle montre et les raisons de sa place.
+- **Réglages → Fil d'accueil** : « Pour toi » ou « Plus récentes d'abord » (sans personnalisation), analyser ou non mes photos, effacer ce que le fil a appris.
+- Limites : la popularité vient de « j'aime » qui peuvent être gonflés (pas de serveur pour vérifier) ; l'empreinte est calculée chez l'auteur. Voir `docs/SECURITY.md`.
+
 ## Le fil
 
 - **Partagé entre vrais comptes** (`js/board.js`) : ce que je publie, aime ou commente est vu par les autres comptes Multichat, en direct.
@@ -53,6 +64,7 @@ Plus de 80 langues et variantes.
 
 - « Ta story » dans la barre du haut : une photo ou une vidéo (galerie ou caméra à effets), avec une phrase. Elle part sur l'espace partagé (`/s/<id>`, morceaux comme une publication) et **s'efface d'elle-même après 24 heures** (sur l'appareil et sur les relais).
 - Les autres la voient arriver avec un anneau de couleur ; la phrase est **traduite dans leur langue** (« Écouter » la lit avec la voix ressemblante). Toucher à droite / à gauche : suivante / précédente ; garder le doigt : pause ; glisser sur le côté : personne suivante ; glisser vers le bas : fermer.
+- **Pour mes abonnés seulement** : une story ordinaire ne s'ouvre que chez les comptes qui me suivent (bouton « Suivre » sur un profil ou une publication). Comme les amis proches, elle a sa propre clé, envoyée chiffrée à chacun d'eux ; quand quelqu'un s'abonne, mon appareil la lui ouvre en republiant seulement l'en-tête (pas la photo). « Visible par tes abonnés (n) » avant de partager. Le nombre d'abonnés d'un vrai compte est le vrai (les abonnements sont publics dans l'espace partagé, `/f/<compte suivi>/<abonné>`). Les stories des comptes de démo restent visibles par tous.
 - **Répondre** (texte ou réaction ❤️ 😂 …) : la réponse arrive dans les messages privés, chiffrée, avec une petite image de la story (« A répondu à ta story »).
 - **En privé / Pour tous** : en écrivant sous une story, deux boutons choisissent à qui va le texte : à l'auteur seul (message privé), ou en commentaire visible par tous ceux qui voient la story (sur une story amis proches, le bouton dit « Amis proches » : le commentaire est chiffré avec sa clé). Pendant qu'on écrit, la story est en pause et reste visible en entier au-dessus du champ (et du clavier, mesuré par `visualViewport`) ; après l'envoi, on reste sur la même story, le champ ouvert : on peut répondre en privé puis commenter. Les commentaires s'affichent en petit sur la story ; s'il y en a plusieurs, chacun reste **2 secondes**, puis le suivant.
 - **Vu par** : chacun qui l'ouvre laisse une trace chiffrée (`/v/<story>/<compte>`) ; l'auteur voit « Vu par n » et la liste. Il peut l'effacer : elle disparaît aussi chez les autres.

@@ -1370,3 +1370,10 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 .oblang::after { content: ""; width: 8px; height: 8px; border: solid var(--mut); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 [dir=rtl] .oblang::after { transform: rotate(-135deg); }
 .oblang .i { width: 20px; height: 20px; color: var(--mut); }
+
+/* Story « abonnés » : qui la verra ; « Pourquoi je vois ça » */
+.stc .fohint { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; color: rgba(255, 255, 255, .8); font-size: 13px; }
+.stc .fohint .i { width: 16px; height: 16px; }
+.why { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; gap: 12px; }
+.why li { display: flex; align-items: flex-start; gap: 12px; line-height: 1.35; }
+.why li .i { flex: none; width: 22px; height: 22px; color: var(--b); }

@@ -49,6 +49,28 @@ Google (et MyMemory en secours) voient le texte de toutes les phrases traduites.
 reste sur l'appareil. À dire clairement aux utilisateurs (politique de confidentialité) ; à long terme : traduction sur
 l'appareil quand c'est possible, ou un serveur à nous avec engagement de non-conservation.
 
+### Abonnements et fil « pour toi » (ajoutés le 8 décembre 2026)
+
+- **Une story ordinaire ne s'ouvre que chez mes abonnés** : elle a sa propre clé, envoyée chiffrée (ECDH) à chacun d'eux,
+  comme une story « amis proches ». Avec la seule clé de l'espace partagé, on ne lit ni le texte ni la photo
+  (`tests/board.test.js`).
+- **Limites honnêtes.** S'abonner est libre (compte public, pas de demande à accepter) : la story protège contre ceux
+  qui ne suivent pas, pas contre quelqu'un qui décide de suivre. Un ancien abonné garde la clé des stories qu'il a déjà
+  reçues (elles s'effacent en 24 h) ; les suivantes ne partent plus pour lui. Au-delà de 1 000 abonnés, la liste ne
+  tient plus dans un message : il faudra un serveur. L'appareil de l'auteur doit être en ligne pour ouvrir une story à
+  un nouvel abonné (il republie seulement l'en-tête, pas la photo).
+- **Les abonnements sont publics** dans l'espace partagé (comme le nombre d'abonnés ailleurs). Un faux abonnement au nom
+  de quelqu'un d'autre ne fait qu'envoyer la clé à ce quelqu'un (lui seul peut l'ouvrir) ; un faux désabonnement peut
+  être publié (voir point 3 ci-dessous) : l'appareil de l'abonné le republie à sa connexion suivante.
+- **Fil « pour toi »** : ce que je regarde, aime ou passe reste sur mon appareil (`localStorage`) ; rien n'est envoyé.
+  Seule l'**empreinte CLIP** d'une publication part avec elle (512 nombres : on ne peut pas reconstruire l'image avec,
+  mais elle dit à peu près ce que l'image montre, ce que la publication dit déjà à qui la voit). Elle est calculée chez
+  l'auteur : un auteur malhonnête peut en envoyer une fausse pour toucher d'autres personnes ; le temps passé et les
+  « j'aime » corrigent vite. Le nombre de « j'aime » (popularité) peut être gonflé par de faux comptes : sans serveur, pas
+  de parade. Aucun trait sensible (religion, santé, opinions…) n'est déduit : seulement 28 sujets visuels.
+- **Réglages → Fil d'accueil** : « Plus récentes d'abord » (sans personnalisation), désactiver l'analyse, effacer ce que
+  le fil a appris. « Pourquoi je vois ça » sur chaque publication.
+
 ### 3. N'importe qui peut effacer du contenu retenu
 
 Un message « retenu » s'efface en publiant un contenu vide sur son sujet. Les sujets du fil public se calculent depuis

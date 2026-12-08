@@ -1,7 +1,7 @@
 // Multichat — service worker : l'appli s'ouvre même hors ligne. Changer CACHE à chaque version.
 // L'outil d'écriture des vidéos (« transformers-cache », ≈ 80 Mo) n'est jamais effacé : il ne se télécharge qu'une fois.
-const CACHE = 'multichat-v28';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/net.js', 'js/voice.js', 'js/idioms.js', 'js/i18n.js', 'js/data.js', 'js/media.js', 'js/fx.js', 'js/match.js', 'js/rtc.js', 'js/board.js', 'js/timbre.js', 'js/stt.js', 'js/stt.worker.js', 'js/ocr.js', 'js/ocr.worker.js', 'js/metrics.js', 'icon.svg', 'manifest.json'];
+const CACHE = 'multichat-v29';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/net.js', 'js/voice.js', 'js/idioms.js', 'js/i18n.js', 'js/data.js', 'js/media.js', 'js/fx.js', 'js/match.js', 'js/rtc.js', 'js/board.js', 'js/timbre.js', 'js/stt.js', 'js/stt.worker.js', 'js/ocr.js', 'js/ocr.worker.js', 'js/metrics.js', 'js/taste.js', 'js/topics.js', 'js/see.js', 'js/see.worker.js', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

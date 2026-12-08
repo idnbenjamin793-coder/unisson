@@ -564,7 +564,12 @@ async function onboard(page, name, langCode, query) {
 
     /* ---------- Stories : Benjamin en publie une, Jake la voit, la lit en anglais, y répond ---------- */
     console.log('Stories entre vrais comptes');
-    await A.bringToFront(); await A.goto(URL0 + '#home'); await A.waitForSelector('.st.mine');
+    // une story ordinaire ne s'ouvre que chez les abonnés : Jake s'abonne d'abord
+    await B.bringToFront(); await B.goto(URL0 + '#u/benjamin'); await click(B, '.pbtns [data-act=follow]');
+    await A.bringToFront(); await A.goto(URL0 + '#me');
+    ok(await A.waitForFunction(() => document.querySelectorAll('.prof .stats b')[1]?.textContent === '1', { timeout: 30000, polling: 500 }).then(() => true, () => false)
+      || (await A.goto(URL0 + '#home'), await A.goto(URL0 + '#me'), await A.waitForFunction(() => document.querySelectorAll('.prof .stats b')[1]?.textContent === '1', { timeout: 15000 }).then(() => true, () => false)), 'Jake s’abonne à Benjamin : Benjamin a 1 abonné');
+    await A.goto(URL0 + '#home'); await A.waitForSelector('.st.mine');
     await A.click('.st.mine'); await A.waitForSelector('.sheet-wrap.in input[data-pick=story]');
     await (await A.$('.sheet-wrap.in input[data-pick=story]')).uploadFile(path.join(ROOT, 'img/e164.jpg'));
     await A.waitForSelector('.stc.in #stctx', { timeout: 8000 });
@@ -933,6 +938,7 @@ async function onboard(page, name, langCode, query) {
     await P.goto(URL0 + '#home');
     const pv = await P.waitForFunction(() => [...document.querySelectorAll('.post')].find(e => e.querySelector('.who[href="#u/benjamin"]') && e.querySelector('.talkb'))?.id, { timeout: 30000 }).then(h => h.jsonValue(), () => '');
     ok(!!pv, 'Paco (Android, espagnol) voit une vidéo de Benjamin avec « Écouter en espagnol »');
+    if (!pv) console.log('    chez Paco :', await P.evaluate(() => location.hash + ' | ' + [...document.querySelectorAll('.post')].map(e => e.id + (e.querySelector('.who[href="#u/benjamin"]') ? '(B' + (e.querySelector('.talkb') ? '+talk' : '') + (e.querySelector('video') ? '+vid' : '') + ')' : '')).join(' ') + ' | chip:' + !!document.querySelector('.newposts')));
     if (pv) {
       await P.$eval('#' + pv, e => e.scrollIntoView({ block: 'center' }));
       await P.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.readyState >= 1; }, { timeout: 25000 }, pv).catch(() => {});

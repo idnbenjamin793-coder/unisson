@@ -392,3 +392,64 @@ test('story avec un son ajouté : il arrive avec elle, chiffré pareil (amis pro
   assert.equal(clean({ ...base, au: { mt: 'audio/mp4', n: chunksOf(MAX_SOUND + 1), size: MAX_SOUND + 1 } }).au, undefined);
   assert.equal(clean({ ...base, au: { mt: 'audio/mp4', n: 5, size: 100 } }).au, undefined);
 });
+
+/* ---------- Abonnements : une story « abonnés » ne s'ouvre que chez ceux qui me suivent ---------- */
+test('abonnement : publié, retiré ; un faux (sujet et contenu qui ne disent pas la même chose) est ignoré', async () => {
+  const bus = fakeBus(), ev = [];
+  const mk = (id, user, on = () => {}) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang: 'fr-FR' }), validLang: () => true, store: mem(), onEvent: on }).open('fans');
+  const A = await mk('uA', 'alice.t', (...e) => ev.push(e)), B = await mk('uB', 'bob.t');
+  assert.ok(await B.followUser('uA', true)); await tick();
+  assert.equal(A.fansOf('uA').get('uB').by, 'bob.t'); assert.deepEqual(A.followingOf('uB'), ['uA']);
+  assert.ok(ev.some(e => e[0] === 'fan' && e[1] === 'uA' && e[2] === 'uB' && e[3] === true));
+  assert.ok(!await B.followUser('uB', true), 'pas soi-même');
+  const k = (await boardKeys('fans')).key;
+  bus.retain(A.prefix + '/f/uA/uZ', await seal(k, { v: 1, uid: 'uB', by: 'bob.t', to: 'uA', ts: Date.now() })); await tick();
+  assert.ok(!A.fansOf('uA').has('uZ'));
+  assert.ok(await B.followUser('uA', false)); await tick();
+  assert.ok(!A.fansOf('uA').has('uB')); assert.ok(ev.some(e => e[0] === 'fan' && e[3] === false));
+});
+
+test('story « abonnés » : mes abonnés l’ouvrent, les autres non ; un nouvel abonné l’ouvre sans renvoyer la photo', async () => {
+  const bus = fakeBus();
+  const mk = (id, user) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang: 'fr-FR' }), validLang: () => true, store: mem(), onEvent: () => {} }).open('fo');
+  const A = await mk('uA', 'alice.t'), B = await mk('uB', 'bob.t'), C = await mk('uC', 'carl.t');
+  await tick();
+  const bytes = new Uint8Array(CHUNK + 9).map((_, i) => (i * 3) % 256);
+  const st = { id: 'sf1', ts: Date.now(), lang: 'fr-FR', text: 'Pour mes abonnés', fo: true, ck: newStoryKey(), to: [{ uid: 'uB', pub: B.dh.pub }], blob: new Blob([bytes], { type: 'image/jpeg' }) };
+  assert.ok(await A.putStory(st)); await tick(); await tick();
+  assert.ok(B.stories.has('sf1')); assert.ok(B.stories.get('sf1').fo); assert.ok(!B.stories.get('sf1').cf, 'pas marquée « amis proches »');
+  assert.ok(!C.stories.has('sf1'), 'Carl ne suit pas Alice : rien');
+  const k = (await boardKeys('fo')).key;
+  assert.equal(JSON.stringify(await unseal(k, bus.kept.get(A.prefix + '/s/sf1'))).includes('Pour mes abonnés'), false);
+  // Carl s'abonne : Alice republie seulement l'en-tête, avec sa clé à lui
+  const sent = [], retain = bus.retain; bus.retain = (t, p) => { sent.push(t); return retain(t, p); };
+  assert.ok(await A.storyHead({ ...st, to: [...st.to, { uid: 'uC', pub: C.dh.pub }] })); await tick(); await tick();
+  bus.retain = retain;
+  assert.deepEqual(sent, [A.prefix + '/s/sf1'], 'les morceaux ne repartent pas');
+  assert.ok(C.stories.has('sf1')); assert.deepEqual([...new Uint8Array(await (await C.file('sf1')).arrayBuffer())], [...bytes]);
+});
+
+test('empreinte d’une publication : transmise si elle est bien formée, oubliée sinon', async () => {
+  const emb = 'A'.repeat(683) + '=';
+  assert.equal(cleanPost({ ...good, emb }, opts).emb, emb);
+  for (const bad of ['A'.repeat(684), 'x', 42, '<script>'.repeat(90)]) assert.equal(cleanPost({ ...good, emb: bad }, opts).emb, undefined);
+  const bus = fakeBus();
+  const A = await new Board(bus, { me: () => ({ id: 'uA', user: 'alice.t', name: 'A', color: '#111111' }), validLang: () => true }).open('emb');
+  const B = await new Board(bus, { me: () => ({ id: 'uB', user: 'bob.t', name: 'B', color: '#222222' }), validLang: () => true }).open('emb');
+  assert.ok(await A.put({ id: 'me1', ts: Date.now(), lang: 'fr-FR', emb, blob: new Blob([new Uint8Array(10)], { type: 'image/jpeg' }) })); await tick();
+  assert.equal(B.posts.get('me1').emb, emb);
+});
+
+test('empreinte arrivée après la publication : seul l’en-tête repart, les autres la reçoivent', async () => {
+  const bus = fakeBus(), ev = [], emb = 'B'.repeat(683) + '=';
+  const A = await new Board(bus, { me: () => ({ id: 'uA', user: 'alice.t', name: 'A', color: '#111111' }), validLang: () => true }).open('emb2');
+  const B = await new Board(bus, { me: () => ({ id: 'uB', user: 'bob.t', name: 'B', color: '#222222' }), validLang: () => true, onEvent: (...e) => ev.push(e) }).open('emb2');
+  const post = { id: 'me2', ts: Date.now(), lang: 'fr-FR', blob: new Blob([new Uint8Array(CHUNK + 1)], { type: 'image/jpeg' }) };
+  assert.ok(await A.put(post)); await tick();
+  assert.equal(B.posts.get('me2').emb, undefined);
+  const sent = [], retain = bus.retain; bus.retain = (t, p) => { sent.push(t); return retain(t, p); };
+  assert.ok(await A.putHead({ ...post, emb })); await tick();
+  bus.retain = retain;
+  assert.deepEqual(sent, [A.prefix + '/m/me2']);
+  assert.equal(B.posts.get('me2').emb, emb); assert.ok(ev.some(e => e[0] === 'emb' && e[1] === 'me2'));
+});

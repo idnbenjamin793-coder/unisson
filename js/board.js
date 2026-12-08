@@ -25,6 +25,8 @@ const SYNC_MS = 6000;           // après la connexion à un relais, le temps qu
 const GONE_DAYS = 14;           // une publication effacée est ré-effacée à chaque lancement pendant 14 jours
 export const DM_DAYS = 14;      // un message privé reste sur les relais 14 jours (le temps que l'autre le reçoive)
 export const MAX_CLOSE = 300;   // au plus 300 « amis proches »
+export const MAX_FANS = 1000;   // une story « abonnés » s'ouvre pour 1 000 abonnés au plus (au-delà : il faut un serveur)
+const EMB = /^[A-Za-z0-9+/]{683}=$/; // l'empreinte d'une publication (CLIP, 512 octets) : voir js/taste.js
 
 export const boardName = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 60) || 'monde';
 export async function boardKeys(name) {
@@ -69,7 +71,14 @@ export function cleanPost(m, { validLang = () => true, reserved = () => false, n
   }
   const vf = cleanVf(m.vf);  // sa voix (hauteur, débit) : ses légendes traduites sont lues avec une voix qui lui ressemble
   if (vf) o.vf = vf;
+  if (typeof m.emb === 'string' && EMB.test(m.emb)) o.emb = m.emb; // ce que montre la publication (pour le fil « pour toi »)
   return o;
+}
+// Un abonnement : « uid suit to » (public dans l'espace partagé, comme sur les autres réseaux)
+export function cleanFan(m, { now = Date.now() } = {}) {
+  if (!m || typeof m !== 'object' || m.v !== 1) return null;
+  if (!ID.test(m.uid ?? '') || !ID.test(m.to ?? '') || m.uid === m.to || !USER.test(m.by ?? '') || !okTs(m.ts, now)) return null;
+  return { uid: m.uid, by: m.by, to: m.to, ts: m.ts };
 }
 // Une story : une photo ou une vidéo courte, visible 24 heures
 export const STORY_MS = 24 * 3600e3;
@@ -240,6 +249,7 @@ export class Board {
     this.follows = new Map();   // uid → abonnement à mes messages chez lui (pour savoir s'ils y sont encore)
     this.dmSeen = new Set();
     this.groups = new Map();    // id de groupe → { key, off, seen }
+    this.fans = new Map();      // uid → Map(uid de l'abonné → { by, ts }) : qui suit qui
   }
   async open(name) {
     Object.assign(this, await boardKeys(name));
@@ -251,6 +261,7 @@ export class Board {
       this.bus.onMatch(P + '/l/+/+', (t, p, u) => this._like(t.slice(P.length + 3).split('/'), p, u)),
       this.bus.onMatch(P + '/p/+', (t, p, u) => this._profile(t.slice(P.length + 3), p, u)),
       this.bus.onMatch(P + '/s/+', (t, p, u) => this._story(t.slice(P.length + 3), p, u)),
+      this.bus.onMatch(P + '/f/+/+', (t, p, u) => this._fan(t.slice(P.length + 3).split('/'), p, u)),
     ];
     if (me) for (const st of await this.mine.stories()) { if (st.ck) await this._myKey(st); this.watchViews(st.id); }
     if (me) {
@@ -288,7 +299,15 @@ export class Board {
     if (!this.key || !post?.blob) return false;
     const c = await this._chunks(post.id, post.blob, only);
     if (!c) return false;
-    const P = this.prefix, { n, sent } = c;
+    return await this._postHead(post, c.n, c.size, only) && c.sent;
+  }
+  // seulement l'en-tête d'une publication déjà envoyée : pour y ajouter son empreinte, arrivée après
+  putHead(post, only = KEEPS) {
+    if (!this.key || !post?.blob) return false;
+    return this._postHead(post, chunksOf(post.blob.size), post.blob.size, only);
+  }
+  async _postHead(post, n, size, only) {
+    const P = this.prefix, c = { size };
     const me = this.me();
     const meta = {
       v: 1, id: post.id, uid: me.id, by: me.user, name: me.name, color: me.color, av: me.avSmall || '',
@@ -297,7 +316,8 @@ export class Board {
     };
     if (post.speech?.length) meta.speech = post.speech;
     if (me.vf) meta.vf = me.vf;
-    return this.bus.retain(`${P}/m/${post.id}`, await seal(this.key, meta), only) && sent;
+    if (typeof post.emb === 'string' && EMB.test(post.emb)) meta.emb = post.emb;
+    return this.bus.retain(`${P}/m/${post.id}`, await seal(this.key, meta), only);
   }
   // la clé d'une de mes stories « amis proches » (gardée sur l'appareil avec elle)
   async _myKey(st) {
@@ -310,6 +330,7 @@ export class Board {
   // story = { id, ts, lang, text, w, h, dur, thumb, blob }
   // « amis proches » : st.ck (sa clé) et st.to = [{ uid, pub }]. La clé part chiffrée pour chacun d'eux seulement
   // (comme un message privé) ; la story, ses morceaux et ses « vu par » sont chiffrés avec elle.
+  // « abonnés » (st.fo) : pareil, la liste étant celle de mes abonnés ; elle est republiée quand elle change.
   async putStory(st, only = KEEPS) {
     if (!this.key || !st?.blob || !this.me()) return false;
     const close = !!st.ck;
@@ -319,6 +340,17 @@ export class Board {
     if (!c) return false;
     // le son ajouté (facultatif) part à côté, en morceaux, avec la même clé : amis proches compris
     const snd = st.sound && st.sound.size <= MAX_SOUND ? await this._chunks(st.id + '-a', st.sound, only, sk) : null;
+    return await this._storyHead(st, c, snd, only) && c.sent;
+  }
+  // seulement l'en-tête d'une story déjà envoyée (ses morceaux ne changent pas) : pour une nouvelle liste de destinataires
+  async storyHead(st, only = KEEPS) {
+    if (!this.key || !st?.blob || !this.me() || !st.ck || !Array.isArray(st.to)) return false;
+    const n = chunksOf(st.blob.size), snd = st.sound && st.sound.size <= MAX_SOUND ? { n: chunksOf(st.sound.size), size: st.sound.size } : null;
+    if (!await this._myKey(st)) return false;
+    return this._storyHead(st, { n, size: st.blob.size }, snd, only);
+  }
+  async _storyHead(st, c, snd, only) {
+    const close = !!st.ck, sk = close ? await this._myKey(st) : this.key;
     const me = this.me();
     const meta = {
       v: 1, id: st.id, uid: me.id, by: me.user, name: me.name, color: me.color, av: me.avSmall || '',
@@ -331,13 +363,14 @@ export class Board {
     let out = meta;
     if (close) {
       const raw = unb64(st.ck), keys = {};
-      for (const p of st.to.slice(0, MAX_CLOSE)) {
+      for (const p of st.to.slice(0, st.fo ? MAX_FANS : MAX_CLOSE)) {
         if (!ID.test(p?.uid || '') || !okPub(p.pub) || p.uid === me.id) continue;
         keys[p.uid] = b64(await sealRaw(await this._pair(p.uid, p.pub), raw));
       }
       out = { v: 1, cf: 1, id: st.id, from: me.id, keys, box: b64(await seal(sk, meta)) };
+      if (st.fo) out.fo = 1;
     }
-    return this.bus.retain(`${this.prefix}/s/${st.id}`, await seal(this.key, out), only) && c.sent;
+    return this.bus.retain(`${this.prefix}/s/${st.id}`, await seal(this.key, out), only);
   }
   // an : nombre de morceaux du son ajouté (0 sans son)
   dropStory(id, n, only = KEEPS, an = 0) {
@@ -586,6 +619,36 @@ export class Board {
   }
 
   // c = { id, post, text, lang, ts }
+  /* ----- abonnements ----- */
+  // je suis (ou ne suis plus) le compte uid ; public dans l'espace partagé, comme le nombre d'abonnés ailleurs
+  async followUser(uid, on, only = KEEPS) {
+    const me = this.me();
+    if (!this.key || !me || !ID.test(uid || '') || uid === me.id) return false;
+    const t = `${this.prefix}/f/${uid}/${me.id}`;
+    if (!on) { this.fans.get(uid)?.delete(me.id); return this.bus.retain(t, new Uint8Array(0), only); }
+    return this.bus.retain(t, await seal(this.key, { v: 1, uid: me.id, by: me.user, to: uid, ts: Date.now() }), only);
+  }
+  fansOf(uid) { return this.fans.get(uid) || new Map(); }
+  // les comptes que uid suit
+  followingOf(uid) { const o = []; for (const [to, m] of this.fans) if (m.has(uid)) o.push(to); return o; }
+  async _fan([to, from], payload, url) {
+    if (!ID.test(to || '') || !ID.test(from || '')) return;
+    const k = `f:${to}/${from}`;
+    if (!payload.length) {
+      this._mark(k, url, false);
+      if (this.fans.get(to)?.delete(from)) this.onEvent('fan', to, from, false);
+      return;
+    }
+    this._mark(k, url);
+    if (this.fans.get(to)?.has(from)) return;
+    const f = cleanFan(await unseal(this.key, payload));
+    if (!f || f.to !== to || f.uid !== from) return; // le sujet et le contenu doivent dire la même chose
+    let m = this.fans.get(to);
+    if (!m) this.fans.set(to, m = new Map());
+    if (m.size >= 50000) return;
+    m.set(from, { by: f.by, ts: f.ts });
+    this.onEvent('fan', to, from, true);
+  }
   async comment(c, only = KEEPS) {
     if (!this.key) return false;
     const me = this.me();
@@ -661,7 +724,13 @@ export class Board {
       return;
     }
     this._mark('m:' + id, url);
-    if (this.posts.has(id) || this.dead.has(id) || this.gone[id]) return;
+    const had = this.posts.get(id);
+    if (had && !had.emb) { // l'empreinte peut arriver après la publication (analysée un peu plus tard chez son auteur)
+      const u = cleanPost(await unseal(this.key, payload), this.opts);
+      if (u?.emb && u.id === id && u.uid === had.uid && !had.emb) { had.emb = u.emb; this.onEvent('emb', id, u.emb); }
+      return;
+    }
+    if (had || this.dead.has(id) || this.gone[id]) return;
     const m = cleanPost(await unseal(this.key, payload), this.opts);
     if (!m || m.id !== id || this.posts.has(id) || this.dead.has(id)) return;
     this.posts.set(id, m);
@@ -700,7 +769,8 @@ export class Board {
       const k = await storyKey(raw);
       const m = cleanStory(await unseal(k, unb64(o.box) || new Uint8Array(0)), this.opts);
       if (!m || m.id !== id || m.uid !== o.from || this.stories.has(id)) return;
-      m.cf = true; this.skeys.set(id, k);
+      if (o.fo === 1) m.fo = true; else m.cf = true; // « abonnés » ou « amis proches »
+      this.skeys.set(id, k);
       this._addStory(m);
     };
     if (this.people.has(o.from)) return go();
@@ -810,6 +880,7 @@ export class Board {
     for (const c of this.mine.comments()) if (!this._has(`c:${c.post}/${c.id}`, url)) await this.comment(c, only);
     for (const id of this.mine.likes()) if (!this._has(`l:${id}/${me.id}`, url)) await this.like(id, true, only);
     if (!this._has('p:' + me.id, url)) await this.profile(only);
+    for (const uid of this.mine.follows?.() || []) if (!this._has(`f:${uid}/${me.id}`, url)) await this.followUser(uid, true, only);
     for (const st of await this.mine.stories()) {
       if (now - st.ts > STORY_MS) this.dropStory(st.id, st.n || 1, only, st.an || 0);
       else if (!this._has('s:' + st.id, url) && st.blob) await this.putStory(st, only);

@@ -1,5 +1,5 @@
-af: 544/544
-am: 513/544
+af: 601/601
+am: 570/601
    cf.mineX (variable perdue) :
    cf.theirsX (variable perdue) :
    cf.new (variable perdue) :
@@ -31,20 +31,20 @@ am: 513/544
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-ar: 544/544
-az: 544/544
-bg: 543/544
+ar: 601/601
+az: 601/601
+bg: 600/601
    lv.r.tech (anglais resté) : Tech and AI (име на стая за чат)
-bn: 544/544
-bs: 544/544
-ca: 544/544
-cs: 544/544
-da: 544/544
-de: 543/544
+bn: 601/601
+bs: 601/601
+ca: 601/601
+cs: 601/601
+da: 601/601
+de: 600/601
    rp.details (pas traduit) : Details (optional)
-el: 543/544
+el: 600/601
    lv.r.cafe (anglais resté) : World café (όνομα ενός chat room)
-es: 504/544
+es: 561/601
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -85,37 +85,37 @@ es: 504/544
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-et: 544/544
-eu: 544/544
-fa: 543/544
+et: 601/601
+eu: 601/601
+fa: 600/601
    wd.empty (anglais resté) : هنوز حرفی نیست پیامی را که دریافت کرده‌اید فشار داده و نگه دارید، سپس "Learn the words" را فشار دهید.
-fi: 544/544
-gl: 544/544
-gu: 544/544
-hi: 544/544
-hr: 544/544
-hu: 544/544
-hy: 544/544
-id: 544/544
-is: 544/544
-it: 544/544
+fi: 601/601
+gl: 601/601
+gu: 601/601
+hi: 601/601
+hr: 601/601
+hu: 601/601
+hy: 601/601
+id: 601/601
+is: 601/601
+it: 601/601
 iw: 483/483
-ja: 544/544
-jw: 539/544
+ja: 601/601
+jw: 596/601
    mic.ios (variable perdue) :
    mic.iosApp (variable perdue) :
    mic.and (variable perdue) :
    mic.andApp (variable perdue) :
    mic.pc (variable perdue) :
-ka: 544/544
-kk: 544/544
-km: 544/544
-kn: 544/544
-ko: 543/544
+ka: 601/601
+kk: 601/601
+km: 601/601
+kn: 601/601
+ko: 600/601
    lv.r.tech (anglais resté) : Tech and AI (대화방 이름)
-lo: 544/544
-lt: 544/544
-lv: 504/544
+lo: 601/601
+lt: 601/601
+lv: 561/601
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -156,34 +156,34 @@ lv: 504/544
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-mk: 544/544
-ml: 544/544
-mn: 543/544
+mk: 601/601
+ml: 601/601
+mn: 600/601
    rp.alsoBlock (variable perdue) : Мөн {0-г блоклох
-mr: 544/544
-ms: 543/544
-   sc.all (variable perdue) : 
-my: 543/544
+mr: 601/601
+ms: 600/601
+   sc.all (variable perdue) :
+my: 600/601
    lv.r.cafe (anglais resté) : World café (စကားပြောခန်းအမည်)
-ne: 543/544
+ne: 600/601
    sk.miss (anglais resté) : I miss you
-nl: 544/544
-no: 544/544
-pa: 544/544
-pl: 544/544
-pt: 544/544
-ro: 544/544
-ru: 544/544
-si: 544/544
-sk: 544/544
-sl: 544/544
-sq: 544/544
-sr: 544/544
-su: 544/544
-sv: 544/544
-sw: 544/544
-ta: 544/544
-te: 504/544
+nl: 601/601
+no: 601/601
+pa: 601/601
+pl: 601/601
+pt: 601/601
+ro: 601/601
+ru: 601/601
+si: 601/601
+sk: 601/601
+sl: 601/601
+sq: 601/601
+sr: 601/601
+su: 601/601
+sv: 601/601
+sw: 601/601
+ta: 601/601
+te: 561/601
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -224,7 +224,7 @@ te: 504/544
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-th: 504/544
+th: 561/601
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -265,14 +265,14 @@ th: 504/544
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-tl: 544/544
-tr: 544/544
-uk: 542/544
+tl: 601/601
+tr: 601/601
+uk: 599/601
    lv.r.cafe (anglais resté) : World café (назва чату)
    lv.r.tech (anglais resté) : Tech and AI (назва чату)
-ur: 544/544
-uz: 544/544
-vi: 544/544
-zh-CN: 544/544
-zh-TW: 544/544
-zu: 544/544
+ur: 601/601
+uz: 601/601
+vi: 601/601
+zh-CN: 601/601
+zh-TW: 601/601
+zu: 601/601

@@ -27,7 +27,10 @@ reconnaissance vocale chez A.
 | `voice.js` | langues, **traduction**, lecture à voix haute (`Speaker`), micro (`Listener`) | `idioms.js` |
 | `idioms.js` | expressions remplacées par leur sens avant traduction | — |
 | `net.js` | client MQTT, `Bus` (3 relais), `Room` (salon chiffré), validation des messages | — |
-| `board.js` | fil, stories, messages privés, amis proches (messages retenus + ECDH) | `net.js` |
+| `board.js` | fil, stories, messages privés, amis proches et abonnés (messages retenus + ECDH) | `net.js` |
+| `taste.js` | ordre du fil « pour toi » (pur, testé sous Node) | — |
+| `see.js` + `see.worker.js` | empreinte CLIP d'une photo ou vidéo, sur l'appareil | transformers.js (CDN) |
+| `topics.js` | généré par `tools/see-build.cjs` : empreintes des 28 sujets et des publications de démo | — |
 | `rtc.js` | appels vidéo WebRTC en maillage | — |
 | `timbre.js` | voix ressemblante (hauteur, débit) | — |
 | `media.js` | IndexedDB (publications, médias, clés), enregistrement, compression | — |

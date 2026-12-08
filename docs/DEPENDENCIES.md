@@ -16,7 +16,8 @@ Ce qui est propre à Multichat (l'assemblage et les réglages, pas les briques d
 | Expressions toutes faites | `js/idioms.js` | dictionnaire écrit à la main, 14 langues, remplacé par le sens avant traduction |
 | Voix ressemblante | `js/timbre.js` | mesure de la hauteur et du débit de la voix, choix et réglage d'une voix de synthèse proche |
 | Salons chiffrés sur relais publics | `js/net.js` | client MQTT minimal écrit à la main, chiffrement AES-GCM des messages |
-| Fil, stories, messages privés sans serveur | `js/board.js` | messages « retenus » sur relais publics, chiffrement, clé ECDH par compte, stories « amis proches » |
+| Fil, stories, messages privés sans serveur | `js/board.js` | messages « retenus » sur relais publics, chiffrement, clé ECDH par compte, stories « amis proches » et « abonnés » |
+| Fil « pour toi » | `js/taste.js`, `js/see.js`, `tools/see-build.cjs` | ordre du fil calculé sur l'appareil (popularité, goût appris des « j'aime » et du temps passé, « j'aime » des proches) ; analyse des photos et vidéos avec CLIP (modèle d'OpenAI, pas le nôtre) |
 | Appels vidéo | `js/rtc.js` | WebRTC en maillage (≤ 6 personnes) |
 | Mesures | `js/metrics.js`, `tools/bench*` | voir `docs/BENCHMARKS.md` |
 
@@ -34,9 +35,17 @@ Toutes depuis jsDelivr, **version exacte épinglée** (vérifié le 8/12/2026).
 | Données de langue Tesseract (`@tesseract.js-data`) | fixée par tesseract.js 6.0.1 | Apache-2.0 | | |
 | @huggingface/transformers (transformers.js) | 4.3.2 | Apache-2.0 | faire tourner Whisper dans le navigateur | `js/stt.worker.js` |
 | Modèle Whisper base (onnx-community/whisper-base) | révision `27a07b4b` (était « la dernière ») | MIT (OpenAI) | écrire ce qui est dit dans une vidéo, sur l'appareil | `js/stt.worker.js` |
+| Modèle CLIP ViT-B/32 (Xenova/clip-vit-base-patch32, partie « image », version 4 bits, ≈ 63 Mo) | révision `6b7c5237` | MIT (OpenAI) | ce que montre une photo ou une vidéo, sur l'appareil de celui qui publie | `js/see.worker.js` |
+| Modèle CLIP ViT-B/32, partie « texte » | même révision | MIT (OpenAI) | seulement chez nous, une fois, pour préparer `js/topics.js` (jamais chez les utilisateurs) | `tools/see-build.cjs` |
 | @mediapipe/tasks-vision | 1.3.0 | Apache-2.0 | effets de visage (caméra) | `js/fx.js` |
 | Modèle face_landmarker (float16, v1) | 1 | Apache-2.0 | | `js/fx.js` |
 | Police Instrument Serif (Google Fonts) | | SIL OFL 1.1 | titres | `index.html` |
+
+**Pourquoi pas MobileCLIP (Apple), 5 fois plus léger ?** Sa licence (« Apple Machine Learning Research Model ») ne
+l'autorise que pour la recherche, pas dans un produit. CLIP est sous licence MIT. Note : la fiche du modèle d'OpenAI
+recommande de le tester sur ses propres images avant un usage en production ; c'est ce que font `tests/taste.test.js`
+(sujets des publications de démo) et `tools/see-build.cjs --compare` (la version 4 bits retrouve le même premier sujet
+que la version complète sur 12 images sur 12 ; ressemblance moyenne 0,97).
 
 Pas de vérification d'intégrité (SRI) possible sur ces chargements dynamiques (`import()`, `Worker`) :
 la confiance repose sur jsDelivr. Pour aller plus loin : copier ces fichiers sur notre propre domaine (coût : stockage et

@@ -6,10 +6,13 @@ import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, T
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
-import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, newStoryKey, SOUND_MS } from './board.js';
+import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
+import { decodeEmb, topicsOf, newTaste, learn, rank, dwell, trust, W as TW } from './taste.js';
+import { TOPICS, DEMO_EMB } from './topics.js';
+import { seePost, canSee, saveData } from './see.js';
 import * as M from './metrics.js';
 // Console : unMetrics.on() puis parler/écouter ; unMetrics.summary() (médiane, p95) ; unMetrics.dump() (export JSON)
 globalThis.unMetrics = { on: () => M.setOn(true), off: () => M.setOn(false), summary: () => M.summary(), dump: M.dump, clear: M.clear };
@@ -100,11 +103,11 @@ const COLORS = ['#3F50A8', '#1F6F72', '#6D5490', '#8E4C6B', '#3C6A94', '#8C6A3E'
 
 /* ---------- État (sur l'appareil) ---------- */
 const KEY = 'un.v1';
-const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false, receipts: true };
+const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false, receipts: true, feed: 'for', see: true };
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, taste: null, seenP: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -165,10 +168,13 @@ const board = new Board(bus, {
     posts: async () => (await Promise.all(MY.filter(p => !p.local).map(p => shareable(p).catch(() => null)))).filter(Boolean),
     comments: () => Object.entries(S.comments).flatMap(([post, l]) => findPost(post) ? l.filter(c => c.id && c.by === S.me.user).map(c => ({ ...c, post })) : []),
     likes: () => Object.keys(S.likes).filter(id => findPost(id)),
+    // les comptes (réels) que je suis : republiés si un relais les a oubliés
+    follows: () => Object.keys(S.follows).filter(u => S.follows[u] && !PEOPLE[u]).map(uidOf).filter(Boolean),
     // mes stories (celles de plus de 24 heures aussi : la réparation les efface des relais)
     stories: async () => Promise.all((S.stories || []).map(async st => {
       const fresh = Date.now() - st.ts < STORY_MS, get = async id => id && fresh ? (await idb.getMedia(id).catch(() => null))?.blob || null : null;
-      return { ...st, blob: await get(st.mid), sound: await get(st.sid) }; // sound : le son ajouté, s'il y en a un
+      // sound : le son ajouté, s'il y en a un ; une story « abonnés » part pour mes abonnés du moment
+      return { ...st, blob: await get(st.mid), sound: await get(st.sid), ...(st.fo ? { to: fansTo() } : {}) };
     })),
     // mes messages privés des derniers jours (avec leur son ou leur photo s'ils ont moins de 3 jours)
     dms: async () => {
@@ -211,7 +217,7 @@ async function shareable(p) {
     if (p.thumb.length > 50000) p.thumb = await thumbOf(p.img, 300, 0.5).catch(() => '');
     idb.put(p).catch(() => {});
   }
-  return { id: p.id, ts: p.ts, lang: p.lang, text: p.text, place: p.place, w: p.w, h: p.h, filter: p.filter, speech: p.speech, thumb: p.thumb, blob, mt: p.video ? p.video.type || 'video/mp4' : blob.type };
+  return { id: p.id, ts: p.ts, lang: p.lang, text: p.text, place: p.place, w: p.w, h: p.h, filter: p.filter, speech: p.speech, thumb: p.thumb, blob, mt: p.video ? p.video.type || 'video/mp4' : blob.type, emb: p.emb };
 }
 const mediaSize = p => p.video ? p.video.size : dataBlob(p.img)?.size || 1;
 
@@ -680,7 +686,7 @@ function seePerson(m) {
 }
 function netPost(m) {
   const vid = /^video\//.test(m.mt);
-  return { id: m.id, net: true, by: m.by, img: m.thumb || '', isVid: vid, w: m.w, h: m.h, filter: vid ? '' : m.filter, text: m.text, place: m.place, lang: m.lang, ts: m.ts, likes: 0, comments: [], speech: m.speech, ready: false };
+  return { id: m.id, net: true, by: m.by, img: m.thumb || '', isVid: vid, w: m.w, h: m.h, filter: vid ? '' : m.filter, text: m.text, place: m.place, lang: m.lang, ts: m.ts, likes: 0, comments: [], speech: m.speech, ready: false, emb: m.emb };
 }
 // la fiche d'un compte : on la garde aussi sur l'appareil si on lui parle (pour lui écrire hors connexion)
 function seeProfile(p) {
@@ -696,7 +702,9 @@ const netTo = user => { if (PEOPLE[user]) return null; const n = NETP.get(user) 
 let netNew = 0, netT = 0;
 function netEvent(k, x, c) {
   if (!S.me) return;
-  if (k === 'person') return seeProfile(x);
+  if (k === 'person') { if (boardOn && board.fansOf(S.me.id).has(x.uid)) fansSoon(); return seeProfile(x); }
+  if (k === 'fan') { if (x === S.me.id) fansSoon(); return; }
+  if (k === 'emb') { const p = NET.get(x); if (p) { p.emb = c; EMBC.delete(x); } return; }
   if (k === 'dm') return dmIn(x);
   if (k === 'typing') return typingIn(x, c);
   if (k === 'read') return readIn(x, c);
@@ -841,7 +849,7 @@ function postHTML(p, solo = false) {
   const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${esc(t('feed.listen'))}</span></button>` : '';
   return `<article class="post${solo ? ' solo' : ''}${justLiked === p.id ? ' justliked' : ''}" id="post-${id}">
     <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36)}<span><b dir="auto">${esc(a.name || p.by)}</b><small dir="auto">${demoTag(p.by)}${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a>
-      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div></header>
+      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : `<button class="ib sm" data-act="why" data-id="${id}" aria-label="${esc(t('why.more'))}" title="${esc(t('why.more'))}">${icon('more')}</button>`}</div></header>
     <div class="pfr">
       <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
     </div>
@@ -854,9 +862,112 @@ function postHTML(p, solo = false) {
     </div></div>
   </article>`;
 }
+/* ---------- Fil « pour toi » (js/taste.js) : l'ordre se calcule sur l'appareil ; mes goûts y restent ---------- */
+const TOPICS_E = TOPICS.map(([k, s]) => [k, decodeEmb(s)]);
+const EMBC = new Map();
+function embOf(p) {
+  if (EMBC.has(p.id)) return EMBC.get(p.id);
+  const s = p.emb || DEMO_EMB[p.id], e = s ? decodeEmb(s) : null;
+  if (e) EMBC.set(p.id, e);
+  return e;
+}
+const topicOf = p => { const e = embOf(p); return e ? topicsOf(e, TOPICS_E, { max: 1 })[0]?.k || null : null; };
+// les personnes que j'apprécie : celles que je suis, celles dont j'ai aimé une publication, celles à qui j'écris
+function fondOf() {
+  const f = new Set(Object.keys(S.follows).filter(u => S.follows[u]));
+  for (const id of Object.keys(S.likes)) { const p = findPost(id); if (p && p.by !== S.me.user) f.add(p.by); }
+  for (const [u, l] of Object.entries(S.threads)) if (l.some(m => m.me)) f.add(u);
+  return f;
+}
+const likesOf = p => (p.likes || 0) + board.likeCount(p.id) + (S.likes[p.id] ? 1 : 0) + allComments(p).length;
+const fondLikes = (p, F) => [...(board.likes.get(p.id)?.values() || [])].filter(u => u && u !== S.me.user && F.has(u));
+const SEED = Math.random();
+const jitter = p => { let h = 2166136261; for (const ch of String(p.id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return ((h >>> 0) / 4294967296 + SEED) % 1; };
+let WHY = new Map(), FOND = new Set();
+function feedOrder(posts) {
+  WHY = new Map();
+  if (S.set.feed === 'new') return posts; // « plus récentes d'abord » : sans personnalisation
+  FOND = fondOf();
+  const ctx = { taste: S.taste, now: Date.now(), emb: embOf, likes: likesOf, friends: p => fondLikes(p, FOND).length, followed: p => !!S.follows[p.by], mine: p => !!p.mine, seen: p => S.likes[p.id] ? 9e3 : S.seenP[p.id] || 0, rand: jitter, topic: topicOf };
+  // les vraies publications d'abord (rangées entre elles), puis les démos : leurs « j'aime » sont inventés et
+  // passeraient toujours devant ceux des vrais comptes
+  const real = rank(posts.filter(p => p.mine || p.net), ctx), demo = rank(posts.filter(p => !p.mine && !p.net), ctx);
+  WHY = new Map([...real.why, ...demo.why]);
+  return [...real.list, ...demo.list];
+}
+let tasteT = 0;
+function learnFrom(p, w) {
+  const e = p && embOf(p); if (!e || !w) return;
+  S.taste = learn(S.taste?.v ? S.taste : newTaste(), e, w);
+  clearTimeout(tasteT); tasteT = setTimeout(save, 1500);
+}
+// le temps passé sur chaque publication du fil (au moins 60 % à l'écran, ou de l'écran pour une très grande) : regardée longtemps, ou passée tout de suite
+const DWELL = new Map(), DWOK = new Set(), DWSKIP = new Set();
+const DWIO = 'IntersectionObserver' in window ? new IntersectionObserver(list => {
+  const now = performance.now();
+  for (const e of list) {
+    const id = e.target.id.slice(5);
+    if (e.isIntersecting && e.intersectionRect.height >= 0.6 * Math.min(e.boundingClientRect.height, innerHeight)) { if (!DWELL.has(id)) DWELL.set(id, now); }
+    else if (DWELL.has(id)) dwellEnd(id, now - DWELL.get(id), e.target);
+  }
+}, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] }) : null;
+function dwellEnd(id, ms, el) {
+  DWELL.delete(id);
+  const p = findPost(id); if (!p || p.mine || document.hidden) return;
+  S.seenP[id] = Math.min(6e5, (S.seenP[id] || 0) + Math.round(ms));
+  const ks = Object.keys(S.seenP); if (ks.length > 600) for (const k of ks.slice(0, ks.length - 500)) delete S.seenP[k];
+  const v = el?.querySelector('video'), dur = v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration * 1000 : p.video || p.vid || p.isVid ? 10000 : 0;
+  const w = dwell(ms, dur);
+  if (w > 0 && !DWOK.has(id)) { DWOK.add(id); learnFrom(p, w); }
+  else if (w < 0 && !DWSKIP.has(id) && !DWOK.has(id)) { DWSKIP.add(id); learnFrom(p, w); }
+  clearTimeout(tasteT); tasteT = setTimeout(save, 1500);
+}
+function dwellAll() { const now = performance.now(); for (const [id, t0] of [...DWELL]) dwellEnd(id, now - t0, $('#post-' + CSS.escape(id))); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) dwellAll(); });
+// pourquoi cette publication est là
+function whySheet(id) {
+  const p = findPost(id); if (!p) return;
+  const w = WHY.get(p), e = embOf(p), rows = [];
+  const tp = e ? topicsOf(e, TOPICS_E) : [];
+  if (tp.length) rows.push(['sparkle', t('why.shows', { list: tp.map(x => t('tp.' + x.k)).join(', ') })]);
+  if (S.set.feed === 'new') rows.push(['grid', t('why.newest')]);
+  else if (w) {
+    if (trust(S.taste) < 0.2) rows.push(['users', t('why.newbie')]);
+    if (w.parts.taste >= 0.25) rows.push(['heart', t('why.taste')]);
+    if (w.parts.pop >= 0.25) rows.push(['star', t('why.pop')]);
+    const f = fondLikes(p, FOND); if (f.length) rows.push(['heart', t('why.friends', { names: f.slice(0, 3).map(u => person(u).name.split(' ')[0]).join(', ') })]);
+    if (w.parts.follow) rows.push(['users', t('why.follow', { name: person(p.by).name.split(' ')[0] })]);
+    if (w.parts.fresh) rows.push(['sparkle', t('why.fresh')]);
+    if (w.parts.seen < 0) rows.push(['check', t('why.seen')]);
+  }
+  if (!e) rows.push(['search', t('why.noEmb')]);
+  sheet(`<h3>${esc(t('why.title'))}</h3><ul class="why">${rows.map(([ic, s]) => `<li>${icon(ic)}<span>${esc(s)}</span></li>`).join('')}</ul>
+    <p class="hint">${icon('lock')} ${esc(t('why.private'))}</p><a class="btn soft" href="#settings">${esc(t('st.feed'))}</a>`);
+}
+// mes abonnés (avec leur clé publique) : ceux pour qui part ma story « abonnés »
+function fansTo() {
+  const out = [];
+  if (!boardOn || !S.me) return out;
+  for (const uid of board.fansOf(S.me.id).keys()) { const p = board.people.get(uid); if (p?.pub) out.push({ uid, pub: p.pub }); }
+  return out.slice(0, MAX_FANS);
+}
+const uidOf = u => NETP.get(u)?.uid || S.contacts[u]?.uid || null;
+// quelqu'un s'abonne (ou se désabonne) : mes stories « abonnés » du moment repartent pour la nouvelle liste
+// (seulement leur en-tête : la photo ne repart pas)
+let fansT = 0;
+function fansSoon() { clearTimeout(fansT); fansT = setTimeout(() => fansPush().catch(() => {}), 2500); }
+async function fansPush() {
+  const to = fansTo(), sig = to.map(x => x.uid).sort().join(',');
+  for (const st of S.stories || []) {
+    if (!st.fo || Date.now() - st.ts > STORY_MS || st.toSig === sig) continue;
+    const r = await idb.getMedia(st.mid).catch(() => null); if (!r?.blob) continue;
+    const snd = st.sid ? (await idb.getMedia(st.sid).catch(() => null))?.blob || null : null;
+    if (await board.storyHead({ ...st, blob: r.blob, sound: snd, to }).catch(() => false)) { st.toSig = sig; save(); }
+  }
+}
 function feed() {
-  // les vraies publications (les miennes et celles des autres comptes) d'abord, de la plus récente ; puis les démos
-  const posts = [...MY, ...netList()].sort((a, b) => b.ts - a.ts).concat(POSTS).filter(p => !isBlocked(p.by));
+  // « pour toi » : rangé par js/taste.js ; « plus récentes » : les vraies publications de la plus récente, puis les démos
+  const posts = feedOrder([...MY, ...netList()].sort((a, b) => b.ts - a.ts).concat(POSTS).filter(p => !isBlocked(p.by)));
   shell({
     head: `<header class="top home"><button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
       <span class="mast">${WM}<small>${esc(today())}</small></span>
@@ -864,6 +975,7 @@ function feed() {
     body: storiesBar() + composer() + duoCard() + posts.map(postHTML).join('') + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
     cls: 'feedv',
   });
+  if (DWIO) { for (const el of $$('.post', app)) DWIO.observe(el); cleanup.push(() => { dwellAll(); DWIO.disconnect(); }); }
 }
 function postPage(id) {
   const p = findPost(id);
@@ -1130,7 +1242,8 @@ function storyCompose(m) {
         <button class="btn big cfb" data-sc="cf">${icon('star')} <span class="cfbt">${esc(t('cf.share', { n: fmtN(closeTo().length) }))}</span> ${icon('send', 'flip')}</button>
         <button class="cfall" data-sc="go">${esc(t('cf.everyone'))}</button>`
       : `<div class="stcf"><button class="btn big cfb" data-sc="cf">${icon('star')} <span>${esc(t('cf.title'))}</span></button><button class="ib cfl" data-sc="cfl" aria-label="${esc(t('cf.edit'))}" title="${esc(t('cf.edit'))}">${icon('users')}</button></div>
-      <button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button>`}</footer>`;
+      <button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button>
+      <small class="fohint">${icon('users')} ${esc(t('fo.who', { n: fmtN(boardOn ? board.fansOf(S.me.id).size : 0) }))}</small>`}</footer>`;
   layer.append(el);
   STC = { el, m, url, at: Date.now(), sound: null };
   requestAnimationFrame(() => el.classList.add('in'));
@@ -1272,15 +1385,19 @@ async function storyPublish(close) {
   if (thumb.length > 28000) thumb = await thumbOf(src, 120, 0.5).catch(() => '');
   const st = { id: 's' + rid(), ts: Date.now(), mid: await saveMedia(m.blob), mt: m.blob.type || (m.kind === 'vid' ? 'video/mp4' : 'image/jpeg'), w: m.w || 0, h: m.h || 0, dur: m.kind === 'vid' ? Math.round(m.ms || 0) : 0, text, lang: S.me.lang, thumb, n: chunksOf(m.blob.size) };
   if (close) Object.assign(st, { cf: true, ck: newStoryKey(), to }); // sa clé et la liste du moment : la réparation la republie pour les mêmes
+  else Object.assign(st, { fo: true, ck: newStoryKey() }); // « abonnés » : sa clé, pour mes abonnés (la liste suit les abonnements)
+  const nFans = boardOn ? board.fansOf(S.me.id).size : 0;
   const snd = c.sound; // le son ajouté : gardé sur l'appareil à côté de la photo, et envoyé avec elle
   if (snd) Object.assign(st, { sid: await saveMedia(snd.blob), sms: snd.ms, an: chunksOf(snd.blob.size) });
   S.stories = [...(S.stories || []), st]; save();
   closeCompose();
   if (/^#?(home)?$/.test(location.hash)) refreshStoriesBar(); else location.hash = '#home';
-  toast(close ? t('cf.sent', { n: fmtN(to.length) }) : t('sy.done'));
+  toast(close ? t('cf.sent', { n: fmtN(to.length) }) : nFans > 1 ? t('fo.sent', { n: fmtN(nFans) }) : nFans ? t('fo.sent1') : t('fo.none'));
   if (m.blob.size > MAX_MEDIA) return;
   await openBoard();
-  if (!await board.putStory({ ...st, blob: m.blob, sound: snd?.blob }).catch(() => false)) toast(t('cr.later'));
+  const fans = close ? to : fansTo();
+  if (!await board.putStory({ ...st, to: fans, blob: m.blob, sound: snd?.blob }).catch(() => false)) toast(t('cr.later'));
+  else if (!close) { st.toSig = fans.map(x => x.uid).sort().join(','); save(); }
 }
 
 /* ----- Regarder : toucher à droite = suivante, à gauche = précédente, garder le doigt = pause,
@@ -1701,8 +1818,10 @@ function profile(user) {
   if (!mine && !PEOPLE[user] && !net) return explore();
   const p = person(user);
   const posts = mine ? MY : net ? netList().filter(x => x.by === user) : [...POSTS, ...EXTRA].filter(x => x.by === user);
-  const followers = mine || net ? (S.follows[user] ? 1 : 0) : p.followers + (S.follows[user] ? 1 : 0);
-  const following = mine ? Object.values(S.follows).filter(Boolean).length : net ? 0 : 120 + (p.followers % 280);
+  // abonnés : les vrais pour un vrai compte (publiés dans l'espace partagé) ; inventés pour les comptes de démo
+  const uid = mine ? S.me.id : net ? uidOf(user) : null, fans = uid && boardOn ? board.fansOf(uid) : new Map();
+  const followers = mine ? fans.size : net ? fans.size + (S.follows[user] && !fans.has(S.me.id) ? 1 : 0) : p.followers + (S.follows[user] ? 1 : 0);
+  const following = mine ? Object.values(S.follows).filter(Boolean).length : net ? (uid && boardOn ? board.followingOf(uid).length : 0) : 120 + (p.followers % 280);
   const bio = mine ? { body: `<span dir="auto">${esc(S.me.bio || '')}</span>`, note: '' } : tr(p.bio || '', p.lang);
   const more = `<button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button>`;
   if (!mine && isBlocked(user)) {
@@ -1792,6 +1911,15 @@ function settings() {
         <div class="gi blks"><b class="lbl2">${esc(t('st.blocked'))}</b>
         ${Object.keys(S.blocked).length ? Object.entries(S.blocked).map(([id, b]) => `<div class="row blk">${avatar({ name: PEOPLE[id]?.name || b.name, color: PEOPLE[id]?.color || '#888' }, 36)}<span><b dir="auto">${esc(PEOPLE[id]?.name || b.name)}</b><small>${esc(ago(b.ts))}</small></span><button class="btn soft sm" data-act="unblock" data-u="${esc(id)}">${esc(t('rp.unblock'))}</button></div>`).join('') : `<p class="hint">${esc(t('st.noBlocked'))}</p>`}
         ${S.reports?.length ? `<p class="hint">${icon('flag')} ${esc(t('st.reports', { n: S.reports.length }))}</p>` : ''}</div>
+      </section>
+      <h4 class="sec">${esc(t('st.feed'))}</h4>
+      <section class="grp">
+        <div class="radio">
+          <label class="gi"><input type="radio" name="feed" value="for" data-set="feed" ${s.feed !== 'new' ? 'checked' : ''}><span><b>${esc(t('st.feedFor'))}</b><small>${esc(t('st.feedForHint'))}</small></span></label>
+          <label class="gi"><input type="radio" name="feed" value="new" data-set="feed" ${s.feed === 'new' ? 'checked' : ''}><span><b>${esc(t('st.feedNew'))}</b><small>${esc(t('st.feedNewHint'))}</small></span></label>
+        </div>
+        ${tog('see', t('st.see'), t('st.seeHint'))}
+        <button class="gi gdanger" data-act="tastereset">${icon('trash')}<span>${esc(t('st.tasteReset'))}</span></button>
       </section>
       <h4 class="sec">${esc(t('st.privacy'))}</h4>
       <section class="grp">
@@ -4142,7 +4270,9 @@ let lastTap = { id: null, at: 0 };
 // Une petite vibration sous le doigt (téléphones Android ; ailleurs, rien)
 function buzz(ms = 8) { try { navigator.userActivation?.hasBeenActive !== false && navigator.vibrate?.(ms); } catch {} }
 function toggleLike(id, on) {
+  const was = !!S.likes[id];
   S.likes[id] = on === undefined ? !S.likes[id] : on; if (!S.likes[id]) delete S.likes[id];
+  if (was !== !!S.likes[id]) learnFrom(findPost(id), S.likes[id] ? TW.like : -TW.like); // mon « j'aime » : ce qui compte le plus
   if (S.likes[id] && on === undefined) buzz();
   justLiked = S.likes[id] ? id : null;
   save(); refreshPost(id); justLiked = null;
@@ -4223,7 +4353,23 @@ const ACT = {
     span.textContent = orig ? q.text : (TRC.get(trKey(q.text, q.lang)) || q.text);
     $('span', el).textContent = orig ? t('feed.seeTr') : trNote(q.lang);
   },
-  follow: el => { const u = el.dataset.u; S.follows[u] = !S.follows[u]; save(); render(); },
+  // suivre : un vrai compte le sait (publié dans l'espace partagé) et ses stories « abonnés » s'ouvrent pour moi
+  follow: el => {
+    const u = el.dataset.u, on = !S.follows[u];
+    if (on) S.follows[u] = true; else delete S.follows[u];
+    save();
+    const uid = !PEOPLE[u] && uidOf(u);
+    if (uid) openBoard().then(() => board.followUser(uid, on)).catch(() => {});
+    toast(t(on ? 'fo.followed' : 'fo.unfollowed', { name: person(u).name.split(' ')[0] }));
+    render();
+  },
+  why: el => whySheet(el.dataset.id),
+  tastereset: async () => {
+    if (!await ask(t('st.tasteQ'), t('g.yes'))) return;
+    S.taste = newTaste(); S.seenP = {}; DWOK.clear(); DWSKIP.clear(); save();
+    closeSheet(); toast(t('st.tasteDone'));
+    if (location.hash === '#settings') render();
+  },
   filter: el => { CR.filter = el.dataset.f; CR.text = $('#cap')?.value; CR.place = $('#place')?.value; create(); },
   publish: async () => {
     if (!CR?.img) return;
@@ -4247,6 +4393,15 @@ const ACT = {
     if (!sh) return toast(t('cr.local'));
     toast(t('cr.done'));
     await openBoard();
+    // ce que montre la publication (js/see.js), sur cet appareil, avant qu'elle parte ; si c'est long (le premier
+    // téléchargement de l'outil), elle part sans, et son empreinte suit dès qu'elle est prête (l'en-tête seul)
+    if (S.set.see !== false && canSee && !saveData()) {
+      const job = seePost(p).catch(() => '');
+      const e = await Promise.race([job, sleep(20000).then(() => '')]);
+      const keep = e => { p.emb = e; sh.emb = e; EMBC.delete(p.id); idb.put(p).catch(() => {}); };
+      if (e) keep(e);
+      else job.then(e => { if (!e) return; keep(e); board.putHead(sh).catch(() => {}); });
+    }
     if (!await board.put(sh).catch(() => false)) toast(t('cr.later')); // partira dès que le réseau revient
   },
   myvoice: () => voiceSheet(),
