@@ -18,6 +18,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const KEEPS = url => !/emqx/.test(url);
 export const CHUNK = 48 * 1024;
 export const MAX_MEDIA = 8 * 1024 * 1024;
+// Le son ajouté à une story (ma voix, ou un son du téléphone) : 30 secondes au plus, 2 Mo au plus
+export const SOUND_MS = 30000, MAX_SOUND = 2 * 1024 * 1024;
 export const chunksOf = size => Math.max(1, Math.ceil(size / CHUNK));
 const SYNC_MS = 6000;           // après la connexion à un relais, le temps qu'il redonne tout ce qu'il garde
 const GONE_DAYS = 14;           // une publication effacée est ré-effacée à chaque lancement pendant 14 jours
@@ -36,6 +38,7 @@ export async function boardKeys(name) {
 const ID = /^[\w-]{1,40}$/, USER = /^[a-z0-9._]{3,24}$/, HEXC = /^#[0-9a-f]{6}$/i;
 const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const MT = /^(image\/(jpeg|png|webp|gif)|video\/(webm|mp4|quicktime|x-matroska))(;[\w=.,\- ]{0,60})?$/;
+const AUD = /^audio\/(mp4|mpeg|mp3|aac|x-m4a|webm|ogg|wav|x-wav)(;[\w=.,\- ]{0,60})?$/;
 const FILTERS = new Set(['', 'f1', 'f2', 'f3', 'f4', 'f5']);
 const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
 const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
@@ -83,6 +86,11 @@ export function cleanStory(m, { validLang = () => true, reserved = () => false, 
     thumb: typeof m.thumb === 'string' && m.thumb.length < 30000 && JPEG.test(m.thumb) ? m.thumb : '',
   };
   const vf = cleanVf(m.vf); if (vf) o.vf = vf;
+  // son ajouté : un second fichier, en morceaux comme la photo (d/<id>-a/…), chiffré avec la même clé
+  const a = m.au;
+  if (a && typeof a === 'object' && typeof a.mt === 'string' && AUD.test(a.mt) && int(a.size, 1, MAX_SOUND) && a.n === chunksOf(a.size)) {
+    o.au = { mt: a.mt, n: a.n, size: a.size, ms: int(a.ms, 0, SOUND_MS) ? a.ms : 0 };
+  }
   return o;
 }
 export function cleanComment(m, { validLang = () => true, reserved = () => false, now = Date.now() } = {}) {
@@ -309,12 +317,15 @@ export class Board {
     if (!sk || (close && (!this.dh || !Array.isArray(st.to)))) return false;
     const c = await this._chunks(st.id, st.blob, only, sk);
     if (!c) return false;
+    // le son ajouté (facultatif) part à côté, en morceaux, avec la même clé : amis proches compris
+    const snd = st.sound && st.sound.size <= MAX_SOUND ? await this._chunks(st.id + '-a', st.sound, only, sk) : null;
     const me = this.me();
     const meta = {
       v: 1, id: st.id, uid: me.id, by: me.user, name: me.name, color: me.color, av: me.avSmall || '',
       lang: st.lang, ts: st.ts, text: st.text || '', w: st.w || 0, h: st.h || 0, dur: Math.round(st.dur || 0), thumb: st.thumb || '',
       mt: (st.mt || st.blob.type || 'image/jpeg').slice(0, 80), n: c.n, size: c.size,
     };
+    if (snd) meta.au = { mt: (st.sound.type || 'audio/mp4').slice(0, 80), n: snd.n, size: snd.size, ms: Math.min(SOUND_MS, Math.round(st.sms || 0)) };
     if (me.vf) meta.vf = me.vf;
     this.watchViews(st.id);
     let out = meta;
@@ -328,10 +339,12 @@ export class Board {
     }
     return this.bus.retain(`${this.prefix}/s/${st.id}`, await seal(this.key, out), only) && c.sent;
   }
-  dropStory(id, n, only = KEEPS) {
+  // an : nombre de morceaux du son ajouté (0 sans son)
+  dropStory(id, n, only = KEEPS, an = 0) {
     const P = this.prefix, none = new Uint8Array(0);
     this.bus.retain(`${P}/s/${id}`, none, only);
     for (let i = 0; i < n; i++) this.bus.retain(`${P}/d/${id}/${i}`, none, only);
+    for (let i = 0; i < an; i++) this.bus.retain(`${P}/d/${id}-a/${i}`, none, only);
     for (const uid of this.views.get(id)?.keys() || []) this.bus.retain(`${P}/v/${id}/${uid}`, none, only);
     for (const uid of this.stLikes.get(id)?.keys() || []) this.bus.retain(`${P}/k/${id}/${uid}`, none, only);
     for (const cid of this.stComs.get(id)?.keys() || []) this.bus.retain(`${P}/q/${id}/${cid}`, none, only);
@@ -595,6 +608,14 @@ export class Board {
     if (!m || !this.key) return Promise.resolve(null);
     return this._gather(id, `${this.prefix}/d/${id}/`, m, this.skeys.get(id) || this.key);
   }
+  // le son ajouté à une story d'un autre compte (null : pas de son, ou pas encore arrivé)
+  storySound(id) {
+    const k = id + '-a';
+    if (this.files.has(k)) return this.files.get(k);
+    const m = this.stories.get(id);
+    if (!m?.au || !this.key) return Promise.resolve(null);
+    return this._gather(k, `${this.prefix}/d/${k}/`, m.au, this.skeys.get(id) || this.key);
+  }
   // la photo, la vidéo ou le son d'un message privé reçu : m = { id, from, n, size, mt }
   async dmFile(m) {
     const p = this.people.get(m.from);
@@ -790,7 +811,7 @@ export class Board {
     for (const id of this.mine.likes()) if (!this._has(`l:${id}/${me.id}`, url)) await this.like(id, true, only);
     if (!this._has('p:' + me.id, url)) await this.profile(only);
     for (const st of await this.mine.stories()) {
-      if (now - st.ts > STORY_MS) this.dropStory(st.id, st.n || 1, only);
+      if (now - st.ts > STORY_MS) this.dropStory(st.id, st.n || 1, only, st.an || 0);
       else if (!this._has('s:' + st.id, url) && st.blob) await this.putStory(st, only);
     }
     // mes messages privés : republiés s'ils ont disparu ; effacés des relais après DM_DAYS jours

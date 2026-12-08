@@ -239,6 +239,49 @@ export function shrinkVideo(file, maxBytes, { onStep = () => {}, maxSec = SHRINK
 }
 export const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
+/* ---------- Son ajouté à une story ---------- */
+// WAV 16 bits mono : lu par tous les téléphones (iPhone compris), et se fabrique sans encodeur.
+export function wav(pcm, rate) {
+  const b = new ArrayBuffer(44 + pcm.length * 2), d = new DataView(b);
+  const s = (o, x) => { for (let i = 0; i < x.length; i++) d.setUint8(o + i, x.charCodeAt(i)); };
+  s(0, 'RIFF'); d.setUint32(4, 36 + pcm.length * 2, true); s(8, 'WAVE'); s(12, 'fmt ');
+  d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, rate, true);
+  d.setUint32(28, rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) d.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, pcm[i])) * 0x7fff), true);
+  return new Blob([b], { type: 'audio/wav' });
+}
+// Un son très court et muet : lancé pendant le toucher qui ouvre une story, il « réveille » le lecteur
+// (sans cela, l'iPhone refuse ensuite de jouer le son de la story, arrivé plus tard par le réseau)
+export const SILENT = (() => {
+  const n = 220, b = new Uint8Array(44 + n * 2), d = new DataView(b.buffer);
+  const s = (o, x) => { for (let i = 0; i < x.length; i++) b[o + i] = x.charCodeAt(i); };
+  s(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true);
+  d.setUint16(22, 1, true); d.setUint32(24, 22050, true); d.setUint32(28, 44100, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true);
+  s(36, 'data'); d.setUint32(40, n * 2, true);
+  let t = ''; for (const x of b) t += String.fromCharCode(x);
+  return 'data:audio/wav;base64,' + btoa(t);
+})();
+// Un son choisi dans le téléphone (souvent une chanson de plusieurs minutes) ou ma voix enregistrée :
+// on garde les maxMs premières millisecondes, en mono 22 kHz (≈ 1,3 Mo pour 30 s), avec un petit fondu si on coupe.
+// Tout se fait sur l'appareil, en un instant. Rend { blob, ms, cut } ; erreur 'read' si le son ne se lit pas.
+export async function soundClip(blob, maxMs = 30000, rate = 22050) {
+  const C = AC(), O = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+  if (!C || !O) throw new Error('read');
+  const data = await blob.arrayBuffer(), ac = new C();
+  let buf;
+  try { buf = await new Promise((res, rej) => { const p = ac.decodeAudioData(data, res, rej); if (p?.then) p.then(res, rej); }); }
+  catch { throw new Error('read'); }
+  finally { ac.close?.().catch(() => {}); }
+  if (!buf?.duration) throw new Error('read');
+  const full = buf.duration * 1000, sec = Math.min(buf.duration, maxMs / 1000), n = Math.max(1, Math.round(sec * rate));
+  const off = new O(1, n, rate); // une seule voie : le son stéréo est mélangé
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(0);
+  const out = await new Promise((res, rej) => { off.oncomplete = e => res(e.renderedBuffer); const p = off.startRendering(); if (p?.then) p.then(res, rej); });
+  const pcm = out.getChannelData(0), cut = full > maxMs + 300;
+  if (cut) { const f = Math.min(pcm.length, Math.round(rate * 0.8)); for (let i = 0; i < f; i++) pcm[pcm.length - 1 - i] *= i / f; }
+  return { blob: wav(pcm, rate), ms: Math.round(sec * 1000), cut };
+}
+
 /* ---------- Caméra et micro ---------- */
 export async function openCam({ facing = 'user', audio = true, hd = true } = {}) {
   return navigator.mediaDevices.getUserMedia({

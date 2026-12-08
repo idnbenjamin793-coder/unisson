@@ -357,3 +357,38 @@ test('clé des messages privés : reprise de localStorage vers une clé non expo
   const b = await dhKeys(ls3, { get: async () => { throw new Error('panne'); }, add: async () => { throw new Error('panne'); } });
   assert.deepEqual(b.pub, a.pub); assert.ok(ls3.getItem('mc.dh'), 'copie gardée tant que la base ne marche pas');
 });
+
+test('story avec un son ajouté : il arrive avec elle, chiffré pareil (amis proches compris), et part avec elle', async () => {
+  const { cleanStory: clean, MAX_SOUND } = await import('../js/board.js');
+  const bus = fakeBus();
+  const mk = (id, user) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang: 'fr-FR' }), validLang: () => true, store: mem() }).open('son');
+  const A = await mk('uA', 'alice.t'), B = await mk('uB', 'bob.t'), C = await mk('uC', 'carl.t');
+  await tick();
+  const img = new Blob([new Uint8Array(500).fill(7)], { type: 'image/jpeg' });
+  const snd = new Uint8Array(CHUNK * 2 + 10).map((_, i) => (i * 3) % 256);
+  // story pour tous, avec ma voix
+  assert.ok(await A.putStory({ id: 'sa1', ts: Date.now(), lang: 'fr-FR', blob: img, sound: new Blob([snd], { type: 'audio/mp4' }), sms: 12000 }));
+  await tick(); await tick();
+  assert.deepEqual(B.stories.get('sa1').au, { mt: 'audio/mp4', n: 3, size: snd.length, ms: 12000 });
+  assert.deepEqual([...new Uint8Array(await (await B.storySound('sa1')).arrayBuffer())], [...snd]);
+  // story sans son : pas de son, rien à attendre
+  assert.ok(await A.putStory({ id: 'sa2', ts: Date.now(), lang: 'fr-FR', blob: img }));
+  await tick(); await tick();
+  assert.equal(B.stories.get('sa2').au, undefined); assert.equal(await B.storySound('sa2'), null);
+  // amis proches : le son ne s'ouvre que pour l'ami choisi
+  assert.ok(await A.putStory({ id: 'sa3', ts: Date.now(), lang: 'fr-FR', blob: img, sound: new Blob([snd], { type: 'audio/wav' }), sms: 5000, ck: newStoryKey(), to: [{ uid: 'uB', pub: B.dh.pub }] }));
+  await tick(); await tick();
+  assert.deepEqual([...new Uint8Array(await (await B.storySound('sa3')).arrayBuffer())], [...snd]);
+  assert.ok(!C.stories.has('sa3'));
+  const k = (await boardKeys('son')).key;
+  assert.equal(await unsealRaw(k, bus.kept.get(A.prefix + '/d/sa3-a/0')), null, 'la clé de l’espace ne suffit pas');
+  // effacée : le son part aussi
+  A.dropStory('sa1', 1, undefined, 3); A.dropStory('sa3', 1, undefined, 3); await tick();
+  assert.equal([...bus.kept.keys()].filter(t => /\/sa[13]/.test(t)).length, 0);
+  // ce qui arrive d'inconnus : son trop gros, mauvais type ou morceaux faux → ignoré, la story reste
+  const base = { v: 1, id: 'x1', uid: 'uZ', by: 'zed.t', lang: 'fr-FR', ts: Date.now(), mt: 'image/jpeg', n: 1, size: 10 };
+  assert.equal(clean({ ...base, au: { mt: 'audio/mp4', n: 1, size: 100, ms: 999999 } }).au.ms, 0);
+  assert.equal(clean({ ...base, au: { mt: 'text/html', n: 1, size: 100 } }).au, undefined);
+  assert.equal(clean({ ...base, au: { mt: 'audio/mp4', n: chunksOf(MAX_SOUND + 1), size: MAX_SOUND + 1 } }).au, undefined);
+  assert.equal(clean({ ...base, au: { mt: 'audio/mp4', n: 5, size: 100 } }).au, undefined);
+});

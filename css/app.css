@@ -1322,3 +1322,24 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 /* Compte de démonstration : petite étiquette, lisible sur fond clair comme sur la story */
 .demotag { display: inline-block; padding: 1px 6px; margin-inline-end: 4px; border-radius: 4px; background: rgba(127,127,127,.18); color: inherit; font: 650 10.5px/1.5 var(--f); letter-spacing: .02em; text-transform: uppercase; vertical-align: 1px; }
 .prof .demotag { margin-inline-start: 6px; }
+
+/* Son d'une story : bouton en haut de l'écran de création, son choisi en petite pastille, enregistrement de ma voix */
+.stsb { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 99px; background: rgba(0, 0, 0, .42); color: #fff; font: 650 13px var(--f); cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.stsb .i { width: 17px; height: 17px; }
+.stsnd { position: relative; z-index: 2; align-self: center; display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; max-width: calc(100% - 32px); padding: 4px 4px 4px 12px; border-radius: 99px; background: rgba(0, 0, 0, .5); color: #fff; font: 600 13px var(--f); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.stsnd[hidden] { display: none; }
+.stsnd > .i { width: 16px; height: 16px; flex: none; }
+.stsnd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stsnd small { opacity: .75; font-variant-numeric: tabular-nums; }
+.stsnd .ib { width: 28px; height: 28px; background: rgba(255, 255, 255, .16); }
+.sndrec { display: grid; justify-items: center; gap: 8px; padding: 6px 0 2px; text-align: center; }
+.sndpulse { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #d23b2a; color: #fff; animation: sndp 1.4s ease-in-out infinite; }
+.sndpulse .i { width: 30px; height: 30px; }
+@keyframes sndp { 0%, 100% { box-shadow: 0 0 0 0 rgba(210, 59, 42, .45); } 50% { box-shadow: 0 0 0 14px rgba(210, 59, 42, 0); } }
+.sndt { font: 700 28px var(--f); font-variant-numeric: tabular-nums; }
+.sndbar { display: block; width: 100%; height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
+.sndbar b { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: #d23b2a; }
+.sndrec .btn { width: 100%; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .sndpulse { animation: none; } }
+/* vidéo du fil qui parle : la barre de traduction laisse la place au bouton du son */
+.pimg:has(.vsound) .talkbar { max-width: calc(100% - 66px); }

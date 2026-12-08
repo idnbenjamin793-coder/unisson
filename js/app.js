@@ -3,10 +3,10 @@ import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm } from './voice.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
-import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo } from './media.js';
+import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
-import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, newStoryKey } from './board.js';
+import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, newStoryKey, SOUND_MS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -46,6 +46,7 @@ const I = {
   more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   back: '<path d="m15 5-7 7 7 7"/>',
   up: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
   add: '<path d="M12 5v14M5 12h14"/>',
@@ -165,7 +166,10 @@ const board = new Board(bus, {
     comments: () => Object.entries(S.comments).flatMap(([post, l]) => findPost(post) ? l.filter(c => c.id && c.by === S.me.user).map(c => ({ ...c, post })) : []),
     likes: () => Object.keys(S.likes).filter(id => findPost(id)),
     // mes stories (celles de plus de 24 heures aussi : la réparation les efface des relais)
-    stories: async () => Promise.all((S.stories || []).map(async st => ({ ...st, blob: Date.now() - st.ts < STORY_MS ? (await idb.getMedia(st.mid).catch(() => null))?.blob : null }))),
+    stories: async () => Promise.all((S.stories || []).map(async st => {
+      const fresh = Date.now() - st.ts < STORY_MS, get = async id => id && fresh ? (await idb.getMedia(id).catch(() => null))?.blob || null : null;
+      return { ...st, blob: await get(st.mid), sound: await get(st.sid) }; // sound : le son ajouté, s'il y en a un
+    })),
     // mes messages privés des derniers jours (avec leur son ou leur photo s'ils ont moins de 3 jours)
     dms: async () => {
       const out = [], now = Date.now();
@@ -417,6 +421,7 @@ function hydrate(root = document) {
   }
   hydrateImages(root);
   hydrateNet(root);
+  for (const v of $$('video[data-snd]', root)) feedWatch(v);
 }
 const say2 = code => greet(code) ? esc(greet(code)) : `<span data-tx="Hi, how are you?" data-to="${esc(code)}">Hi, how are you?</span>`;
 
@@ -817,9 +822,9 @@ const postVid = p => { if (!vidURL.has(p.id)) vidURL.set(p.id, URL.createObjectU
 const postMedia = p => p.net && !p.ready
   ? `<img ${p.img ? `src="${esc(p.img)}" ` : ''}alt="" class="netph ${esc(p.filter || '')}" data-net="${esc(p.id)}">${p.isVid ? `<span class="vwait">${icon('play')}</span>` : ''}`
   : p.video || p.vid
-  ? `<video src="${esc(p.video ? postVid(p) : p.vid)}" poster="${esc(p.img)}" muted loop playsinline autoplay preload="metadata"></video>${p.speech?.length
-    ? `<div class="talkbar">${talkBarHTML(p)}</div><div class="tsub" hidden></div>`
-    : `<button class="ib sm vsound" data-act="vsound" aria-label="${esc(t('feed.sound'))}">${icon('mute')}</button>`}`
+  ? `<video src="${esc(p.video ? postVid(p) : p.vid)}" poster="${esc(p.img)}" muted loop playsinline autoplay preload="metadata"${realSound(p) ? ' data-snd="1"' : ''}></video>${p.speech?.length
+    ? `<div class="talkbar">${talkBarHTML(p)}</div><div class="tsub" hidden></div>${realSound(p) ? soundBtnHTML() : ''}`
+    : soundBtnHTML()}`
   : `<img src="${esc(p.img)}" alt="" loading="lazy" class="${esc(p.filter || '')}${LOADED.has(p.img) ? ' ld' : ''}">`;
 let justLiked = null; // la publication qu'on vient d'aimer : son cœur éclate une fois
 // Comptes de démonstration (data.js) : toujours marqués « Démo », pour ne jamais passer pour de vraies personnes.
@@ -877,6 +882,46 @@ function refreshPost(id) {
   if (el && p) { el.outerHTML = postHTML(p, el.classList.contains('solo')); hydrate($('#post-' + CSS.escape(id))); }
 }
 
+/* ---------- Le son des vidéos du fil ---------- */
+// Une vidéo filmée par quelqu'un a son vrai son. Tant qu'on n'a pas demandé la traduction, on entend ce son
+// d'origine : celui de la vidéo la plus visible (une seule à la fois). Son bouton coupe le son du fil, ou le
+// donne à cette vidéo-là. Silence quand une story, la traduction ou la lecture d'une légende passe.
+// Les navigateurs ne laissent jouer un son qu'après un premier toucher sur la page ; l'iPhone parfois seulement
+// pendant un toucher : la vidéo reste alors muette, et son bouton remet le son.
+const soundBtnHTML = () => `<button class="ib sm vsound" data-act="vsound" aria-label="${esc(t('feed.sound'))}">${icon('mute')}</button>`;
+const VIS = new Map();
+let SNDPREF = null; // la vidéo à qui on a donné le son en touchant son bouton
+const SOUNDIO = 'IntersectionObserver' in window ? new IntersectionObserver(list => { for (const e of list) VIS.set(e.target, e.intersectionRatio); feedSound(); }, { threshold: [0, 0.3, 0.6, 0.9] }) : null;
+function feedWatch(v) { if (SOUNDIO && !VIS.has(v)) { VIS.set(v, 0); SOUNDIO.observe(v); } }
+const touched = () => navigator.userActivation ? navigator.userActivation.hasBeenActive : true;
+function feedSound() {
+  const quiet = S.set.feedMute || !touched() || document.hidden || story || STC || capOn || TALK;
+  let best = null, r = 0.55;
+  for (const [v, x] of VIS) {
+    if (!v.isConnected) { VIS.delete(v); SOUNDIO?.unobserve(v); if (SNDPREF === v) SNDPREF = null; continue; }
+    if (!quiet && x >= r) { best = v; r = x; }
+  }
+  if (!quiet && SNDPREF && (VIS.get(SNDPREF) || 0) >= 0.3) best = SNDPREF;
+  for (const v of VIS.keys()) {
+    if (TALK?.v === v) continue; // la traduction s'en occupe
+    const on = v === best;
+    if (v.muted === !on) continue;
+    v.muted = !on;
+    if (on) v.play().catch(e => { if (e?.name !== 'NotAllowedError') return; v.muted = true; v.play().catch(() => {}); soundBtns(); });
+  }
+  soundBtns();
+}
+function soundBtns() {
+  for (const v of VIS.keys()) {
+    const b = v.parentElement?.querySelector('.vsound'); if (!b) continue;
+    const on = !v.muted;
+    b.innerHTML = icon(on ? 'volume' : 'mute'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'feed.mute' : 'feed.sound'));
+  }
+}
+document.addEventListener('visibilitychange', () => feedSound());
+// le premier toucher sur la page permet le son : la vidéo à l'écran le prend tout de suite
+document.addEventListener('pointerup', () => setTimeout(feedSound, 0), { once: true });
+
 /* ---------- Vidéos qui parlent ---------- */
 // Ce que dit la personne (écrit pendant qu'elle filmait, avec le moment) est lu dans ma langue, au bon moment.
 // Si la traduction dure plus longtemps que la phrase d'origine, la vidéo attend la voix. « Voix d'origine » : sa
@@ -911,6 +956,7 @@ async function talkStart(id) {
   v.onended = () => { if (TALK !== k) return; if (k.busy) k.endAfter = true; else talkStop(); };
   v.play().catch(e => { if (TALK !== k || e?.name !== 'NotAllowedError') return; v.muted = true; if (!k.held) v.play().catch(() => {}); });
   k.iv = setInterval(() => talkTick(k), 100);
+  feedSound(); // les autres vidéos se taisent
 }
 // démo : la voix est toujours lue ; ma vidéo : seule la traduction est lue (sa vraie voix est dans le son)
 const talkReads = k => !realSound(k.p) || k.mode === 'tr';
@@ -957,6 +1003,7 @@ function talkStop() {
   k.box.classList.remove('talking');
   const s = $('.tsub', k.box); if (s) { s.hidden = true; s.innerHTML = ''; }
   talkUI(k, true);
+  feedSound(); // plus de traduction : le son d'origine revient
 }
 function talkMode(id) {
   const k = TALK; if (!k || k.id !== id || k.same) return;
@@ -974,11 +1021,11 @@ async function readCap(el) {
   if (was === el) return;
   const p = findPost(el.dataset.id); if (!p?.text) return;
   talkStop(); speaker.unlock(); speaker.rate = S.set.rate;
-  capOn = el; el.classList.add('on');
+  capOn = el; el.classList.add('on'); feedSound();
   const lang = postLang(p), same = sameLang(lang, S.me.lang);
   const text = same ? p.text : polish(await translate(p.text, lang, S.me.lang).catch(() => p.text), S.me.lang) || p.text;
   if (capOn === el) await speaker.say(text, same ? lang : S.me.lang, p.by, { cloud: PHONE });
-  if (capOn === el) { capOn = null; el.classList.toggle('on', false); }
+  if (capOn === el) { capOn = null; el.classList.toggle('on', false); feedSound(); }
 }
 
 /* ---------- Stories : les miennes, celles des vrais comptes (24 heures) et celles de démo ---------- */
@@ -1022,7 +1069,7 @@ function purgeStories() {
   const now = Date.now(), old = (S.stories || []).filter(s => now - s.ts >= STORY_MS);
   let ch = false;
   if (old.length && board.key) {
-    for (const s of old) { board.dropStory(s.id, s.n || 1); idb.delMedia(s.mid).catch(() => {}); }
+    for (const s of old) { board.dropStory(s.id, s.n || 1, undefined, s.an || 0); idb.delMedia(s.mid).catch(() => {}); if (s.sid) idb.delMedia(s.sid).catch(() => {}); }
     S.stories = S.stories.filter(s => now - s.ts < STORY_MS); ch = true;
   }
   for (const [id, ts] of Object.entries(S.seenSt)) if (now - ts > 2 * STORY_MS) { delete S.seenSt[id]; ch = true; }
@@ -1072,7 +1119,8 @@ function storyCompose(m) {
   const url = URL.createObjectURL(m.blob), el = document.createElement('div');
   el.className = 'stc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('sy.new'));
   el.innerHTML = `<div class="stcm">${m.kind === 'vid' ? `<video src="${url}" autoplay loop muted playsinline></video>` : `<img src="${url}" alt="">`}</div>
-    <header><button class="ib" data-sc="x" aria-label="${esc(t('g.close'))}">${icon('close')}</button><span class="sp"></span><span class="lc">${esc(lc(S.me.lang))}</span></header>
+    <header><button class="ib" data-sc="x" aria-label="${esc(t('g.close'))}">${icon('close')}</button><span class="sp"></span><button class="stsb" data-sc="snd">${icon('music')} <span>${esc(t('snd.add'))}</span></button><span class="lc">${esc(lc(S.me.lang))}</span></header>
+    <div class="stsnd" hidden></div><audio loop preload="auto" hidden></audio>
     <div class="stct"><textarea id="stctx" rows="1" maxlength="250" dir="auto" placeholder="${esc(t('sy.write'))}" aria-label="${esc(t('sy.write'))}"></textarea><small>${icon('translate')} ${esc(t('sy.writeX'))}</small></div>
     <footer>${ST_CF
       ? `<button class="cfwho dark" data-sc="cfl">${closeStack(5)}<span>${esc(t('cf.only'))}</span><u>${esc(t('cf.change'))}</u></button>
@@ -1081,8 +1129,12 @@ function storyCompose(m) {
       : `<div class="stcf"><button class="btn big cfb" data-sc="cf">${icon('star')} <span>${esc(t('cf.title'))}</span></button><button class="ib cfl" data-sc="cfl" aria-label="${esc(t('cf.edit'))}" title="${esc(t('cf.edit'))}">${icon('users')}</button></div>
       <button class="btn big" data-sc="go">${esc(t('sy.share'))} ${icon('send', 'flip')}</button>`}</footer>`;
   layer.append(el);
-  STC = { el, m, url, at: Date.now() };
+  STC = { el, m, url, at: Date.now(), sound: null };
   requestAnimationFrame(() => el.classList.add('in'));
+  feedSound();
+  // ma vidéo, avec son son (on vient de toucher l'écran : c'est permis ; sinon elle reste muette)
+  const pv = $('.stcm video', el);
+  if (pv) { pv.muted = false; pv.play().catch(() => { pv.muted = true; pv.play().catch(() => {}); }); }
   const ta = $('#stctx', el), grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; };
   ta.addEventListener('input', grow);
   el.addEventListener('click', e => {
@@ -1090,6 +1142,8 @@ function storyCompose(m) {
     const k = b.dataset.sc;
     if (k === 'x') return closeCompose();
     if (k === 'go') return storyPublish(false);
+    if (k === 'snd') return stcSoundSheet();
+    if (k === 'snddel') return stcSetSound(null);
     if (k === 'cfl') return closeFriends(() => { // la liste a changé : le bouton et les visages suivent
       const b = $('.cfbt', el); if (b) b.textContent = t('cf.share', { n: fmtN(closeTo().length) });
       const s = $('.cfwho .cfstack', el), h = closeStack(5); if (s) s.outerHTML = h || ''; else if (h) $('.cfwho', el)?.insertAdjacentHTML('afterbegin', h);
@@ -1128,7 +1182,81 @@ function closeFriends(onDone, first = false) {
 function closeCompose(now) {
   const c = STC; if (!c) return;
   STC = null; ST_CF = false; c.el.classList.remove('in');
-  setTimeout(() => { c.el.remove(); URL.revokeObjectURL(c.url); }, now ? 0 : 300);
+  for (const x of $$('audio, video', c.el)) x.pause();
+  setTimeout(() => { c.el.remove(); URL.revokeObjectURL(c.url); if (c.sound) URL.revokeObjectURL(c.sound.url); }, now ? 0 : 300);
+  feedSound();
+}
+/* ----- Le son d'une story : ma voix, ou un son du téléphone (30 secondes au plus) ----- */
+// Il part avec la story (amis proches compris, même chiffrement) ; sur une vidéo, il remplace son son à elle.
+function stcSoundUI() {
+  const c = STC; if (!c) return;
+  const box = $('.stsnd', c.el), a = $('audio', c.el), v = $('.stcm video', c.el), snd = c.sound;
+  box.hidden = !snd;
+  box.innerHTML = snd ? `${icon(snd.kind === 'voice' ? 'mic' : 'music')}<span dir="auto">${esc(snd.kind === 'voice' ? t('snd.mine') : snd.name || t('snd.title'))}</span><small>${esc(fmtDur(snd.ms))}</small><button class="ib sm" data-sc="snddel" aria-label="${esc(t('snd.del'))}">${icon('close')}</button>` : '';
+  $('[data-sc=snd] span', c.el).textContent = t(snd ? 'snd.change' : 'snd.add');
+  if (snd) { a.src = snd.url; a.currentTime = 0; a.play().catch(() => {}); if (v) { v.muted = true; v.currentTime = 0; } }
+  else { a.pause(); a.removeAttribute('src'); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } }
+}
+function stcSetSound(snd) {
+  const c = STC; if (!c) return;
+  if (c.sound) URL.revokeObjectURL(c.sound.url);
+  c.sound = snd ? { ...snd, url: URL.createObjectURL(snd.blob) } : null;
+  stcSoundUI();
+}
+function stcSoundSheet() {
+  const c = STC; if (!c) return;
+  const el = sheet(`<h3>${icon('music')} ${esc(t('snd.title'))}</h3><p class="ask">${esc(t('snd.ask'))}</p>
+    <div class="stpick">${canRecord ? `<button class="btn big" data-sn="voice">${icon('mic')} ${esc(t('snd.voice'))}</button>` : ''}
+    <label class="btn big soft">${icon('music')} ${esc(t('snd.file'))}<input type="file" accept="audio/*" data-sn="file" hidden></label>
+    ${c.sound ? `<button class="btn soft" data-sn="del">${icon('trash')} ${esc(t('snd.del'))}</button>` : ''}</div>`);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-sn]'); if (!b) return;
+    if (b.dataset.sn === 'voice') return stcRecord();
+    if (b.dataset.sn === 'del') { closeSheet(); stcSetSound(null); }
+  });
+  el.addEventListener('change', async e => {
+    const f = e.target.files?.[0]; if (!f || !STC) return;
+    closeSheet();
+    if (f.size > 80 * 1024 * 1024) return toast(t('snd.big'));
+    const r = await soundClip(f, SOUND_MS).catch(() => null);
+    if (!r) return toast(t('snd.bad'));
+    if (!STC) return;
+    if (r.cut) toast(t('snd.cut'));
+    stcSetSound({ blob: r.blob, ms: r.ms, kind: 'file', name: f.name.replace(/\.[a-z0-9]{2,5}$/i, '').slice(0, 40) });
+  });
+}
+async function stcRecord() {
+  closeSheet();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) { if (micBlocked(e)) micHelp(() => { if (STC) stcRecord(); }); else toast(t('snd.bad')); return; }
+  if (!STC) return stopStream(stream);
+  $('audio', STC.el)?.pause();
+  const pv = $('.stcm video', STC.el); if (pv) pv.muted = true;
+  let done = false, el = null;
+  const finish = async keep => {
+    if (done) return; done = true;
+    const r = await rec.stop(); stopStream(stream);
+    if (curSheet?.el === el) closeSheet();
+    if (!STC) return;
+    if (!keep) return stcSoundUI();
+    if (r.ms < 700 || !r.blob.size) { toast(t('snd.short')); return stcSoundUI(); }
+    // le mp4 (Chrome, Safari) reste tel quel, bien plus léger ; le webm (Firefox), que l'iPhone lit mal, passe en WAV
+    let blob = r.blob, ms = Math.min(r.ms, SOUND_MS);
+    if (!/^audio\/mp4/.test(blob.type)) {
+      const x = await soundClip(blob, SOUND_MS).catch(() => null);
+      if (!x) { toast(t('snd.bad')); return stcSoundUI(); }
+      blob = x.blob; ms = x.ms;
+    }
+    if (STC) stcSetSound({ blob, ms, kind: 'voice' });
+  };
+  const rec = recorder(stream, 'audio', {
+    maxMs: SOUND_MS, onAuto: () => finish(true),
+    onTick: ms => { const x = el && $('.sndt', el); if (x) x.textContent = fmtDur(ms); el?.querySelector('.sndrec')?.style.setProperty('--p', Math.min(1, ms / SOUND_MS)); },
+  });
+  el = sheet(`<div class="sndrec"><span class="sndpulse">${icon('mic')}</span><b class="sndt">0:00</b><small>${esc(t('snd.rec'))}</small><i class="sndbar"><b></b></i>
+    <button class="btn big" data-sn="stop">${icon('check')} ${esc(t('snd.stop'))}</button></div>`, { onClose: () => finish(false) });
+  $('[data-sn=stop]', el).addEventListener('click', () => finish(true));
 }
 async function storyPublish(close) {
   const c = STC; if (!c || c.busy) return;
@@ -1141,13 +1269,15 @@ async function storyPublish(close) {
   if (thumb.length > 28000) thumb = await thumbOf(src, 120, 0.5).catch(() => '');
   const st = { id: 's' + rid(), ts: Date.now(), mid: await saveMedia(m.blob), mt: m.blob.type || (m.kind === 'vid' ? 'video/mp4' : 'image/jpeg'), w: m.w || 0, h: m.h || 0, dur: m.kind === 'vid' ? Math.round(m.ms || 0) : 0, text, lang: S.me.lang, thumb, n: chunksOf(m.blob.size) };
   if (close) Object.assign(st, { cf: true, ck: newStoryKey(), to }); // sa clé et la liste du moment : la réparation la republie pour les mêmes
+  const snd = c.sound; // le son ajouté : gardé sur l'appareil à côté de la photo, et envoyé avec elle
+  if (snd) Object.assign(st, { sid: await saveMedia(snd.blob), sms: snd.ms, an: chunksOf(snd.blob.size) });
   S.stories = [...(S.stories || []), st]; save();
   closeCompose();
   if (/^#?(home)?$/.test(location.hash)) refreshStoriesBar(); else location.hash = '#home';
   toast(close ? t('cf.sent', { n: fmtN(to.length) }) : t('sy.done'));
   if (m.blob.size > MAX_MEDIA) return;
   await openBoard();
-  if (!await board.putStory({ ...st, blob: m.blob }).catch(() => false)) toast(t('cr.later'));
+  if (!await board.putStory({ ...st, blob: m.blob, sound: snd?.blob }).catch(() => false)) toast(t('cr.later'));
 }
 
 /* ----- Regarder : toucher à droite = suivante, à gauche = précédente, garder le doigt = pause,
@@ -1161,6 +1291,23 @@ function anim(el, kf, opt) {
   return a;
 }
 const RTL = () => document.documentElement.dir === 'rtl';
+// le son ajouté à une story : le mien est sur l'appareil, celui des autres arrive en morceaux
+async function storySnd(it) {
+  if (it.mine) return mediaURL(it.sid);
+  const k = it.id + '-a';
+  if (SURL.has(k)) return SURL.get(k);
+  const b = await board.storySound(it.id).catch(() => null);
+  if (!b) return '';
+  const u = URL.createObjectURL(b); SURL.set(k, u);
+  return u;
+}
+// le son démarre quand la photo est là (ou quand la vidéo joue), et pas avant d'être arrivé
+function stSndGo(seq) {
+  const s = story; if (!s || s.seq !== seq || !s.ready || !s.sndSrc || s.paused.size) return;
+  const a = s.aud; a.muted = s.muted;
+  try { a.currentTime = s.isVid ? s.vid.currentTime : s.elapsed / 1000; } catch { /* pas encore prêt */ }
+  a.play().catch(e => { if (e?.name !== 'NotAllowedError' || story?.seq !== seq) return; s.muted = true; a.muted = true; muteUI(); a.play().catch(() => {}); });
+}
 async function storySrc(it) {
   if (it.demo) return it.img;
   if (it.mine) return mediaURL(it.mid);
@@ -1179,8 +1326,11 @@ function openStory(key, from) {
   layer.append(el);
   const vid = document.createElement('video');
   vid.playsInline = true; vid.preload = 'auto'; vid.muted = !!S.set.stMute;
+  // le lecteur du son ajouté, « réveillé » pendant ce toucher : l'iPhone le laissera jouer le son arrivé plus tard
+  const aud = new Audio(); aud.preload = 'auto'; aud.src = SILENT; aud.play().then(() => aud.pause(), () => {});
   const g = G[gi], first = g.net ? Math.max(0, g.items.findIndex(i => !S.seenSt[i.id])) : 0;
-  story = { el, G, gi, ii: first, vid, paused: new Set(), elapsed: 0, last: 0, dur: 6000, ready: false, raf: 0, seq: 0 };
+  story = { el, G, gi, ii: first, vid, aud, muted: !!S.set.stMute, hasSnd: false, sndSrc: '', paused: new Set(), elapsed: 0, last: 0, dur: 6000, ready: false, raf: 0, seq: 0 };
+  feedSound();
   stShow(0);
   // elle s'ouvre depuis sa bulle
   const r = from?.getBoundingClientRect?.(), b = el.getBoundingClientRect();
@@ -1198,6 +1348,7 @@ function stPause(why, on) {
   const s = story; if (!s) return;
   if (on) s.paused.add(why); else s.paused.delete(why);
   s.el.classList.toggle('held', s.paused.has('hold'));
+  if (s.sndSrc) { if (s.paused.size) s.aud.pause(); else if (s.ready && !s.aud.ended) s.aud.play().catch(() => {}); }
   if (!s.isVid) return;
   if (s.paused.size) s.vid.pause();
   else if (s.vid.getAttribute('src') && !s.vid.ended) s.vid.play().catch(() => {});
@@ -1220,6 +1371,10 @@ function stShow(dir) {
   s.isVid = isVid; s.ready = false; s.elapsed = 0;
   s.dur = isVid ? (it.dur || 15000) : Math.min(9000, 5200 + (it.text || '').length * 35) + (g.live ? 3000 : 0);
   s.vid.pause(); s.vid.onended = s.vid.onplaying = s.vid.onloadedmetadata = null;
+  s.aud.pause(); s.aud.onloadedmetadata = null; s.sndSrc = '';
+  s.hasSnd = !it.demo && !!(it.mine ? it.sid : it.au);
+  // une photo avec un son reste le temps du son (30 s au plus)
+  if (s.hasSnd && !isVid) s.dur = Math.max(s.dur, Math.min(SOUND_MS, it.sms || it.au?.ms || 0));
   // vue : retenue (anneau gris), et la personne le saura
   if (it.demo) { if (!S.seen[g.by]) { S.seen[g.by] = 1; save(); } }
   else if (it.net && !S.seenSt[it.id]) { S.seenSt[it.id] = Date.now(); save(); openBoard().then(() => board.view(it.id)).catch(() => {}); }
@@ -1239,7 +1394,7 @@ function stShow(dir) {
     <div class="smedia${isVid || !it.demo ? ' wait' : ''}" ${it.thumb ? `style="--th:url('${esc(it.thumb)}')"` : ''}><span class="spin"></span></div>
     <div class="bars">${g.items.map((_, k) => `<i class="${k < s.ii ? 'done' : ''}"><b></b></i>`).join('')}</div>
     <header><a href="#u/${esc(g.by)}">${avatar(a, 32)}<b dir="auto">${esc(g.me ? t('feed.yourStory') : a.name.split(' ')[0])}</b></a>${it.ts ? `<time>${esc(agoShort(it.ts))}</time>` : ''}<span class="lc">${esc(lc(lang))}</span>${g.me ? '' : demoTag(g.by)}${it.cf ? `<span class="cfbadge" title="${esc(t(g.me ? 'cf.mineX' : 'cf.theirsX'))}">${icon('star')} ${esc(t('cf.title'))}</span>` : ''}<span class="sp"></span>
-      ${isVid ? `<button class="ib" data-sx="mute" aria-label="${esc(t('sy.sound'))}" aria-pressed="${!s.vid.muted}">${icon(s.vid.muted ? 'mute' : 'volume')}</button>` : ''}
+      ${isVid || s.hasSnd ? `<button class="ib" data-sx="mute" aria-label="${esc(t(s.hasSnd ? 'snd.title' : 'sy.sound'))}" aria-pressed="${!s.muted}">${icon(s.muted ? 'mute' : 'volume')}</button>` : ''}
       ${g.me ? `<button class="ib" data-sx="del" aria-label="${esc(t('feed.delete'))}" title="${esc(t('feed.delete'))}">${icon('trash')}</button>` : ''}
       <button class="ib" data-sx="close" aria-label="${esc(t('g.close'))}">${icon('close')}</button></header>
     <button class="tap prev" data-sx="prev" aria-label="${esc(t('sy.prev'))}"></button><button class="tap next" data-sx="next" aria-label="${esc(t('sy.next'))}"></button>
@@ -1261,23 +1416,30 @@ function stShow(dir) {
     if (isVid) {
       const v = s.vid;
       v.onloadedmetadata = () => { if (isFinite(v.duration) && v.duration > 0) s.dur = v.duration * 1000; media.classList.toggle('fit', v.videoWidth / (v.videoHeight || 1) > 0.7); };
-      v.onplaying = () => { if (story?.seq !== seq) return; s.ready = true; media.classList.remove('wait'); };
+      v.onplaying = () => { if (story?.seq !== seq) return; s.ready = true; media.classList.remove('wait'); stSndGo(seq); };
       v.onended = () => { if (story?.seq === seq && !s.paused.size) stNext(); };
+      v.muted = s.muted || s.hasSnd; // un son ajouté remplace celui de la vidéo
       v.src = src; v.currentTime = 0; media.prepend(v);
       // le son n'est pas permis sans toucher (iPhone) : la vidéo part sans le son, un bouton le remet
-      if (!s.paused.size) v.play().catch(e => { if (e?.name !== 'NotAllowedError' || story?.seq !== seq) return; v.muted = true; muteUI(); if (!story.paused.size) v.play().catch(() => {}); });
+      if (!s.paused.size) v.play().catch(e => { if (e?.name !== 'NotAllowedError' || story?.seq !== seq) return; s.muted = true; v.muted = true; muteUI(); if (!story.paused.size) v.play().catch(() => {}); });
     } else {
       const img = new Image(); img.alt = '';
-      img.onload = () => { if (story?.seq !== seq) return; media.classList.remove('wait'); media.classList.toggle('fit', img.naturalWidth / img.naturalHeight > 0.7); media.prepend(img); s.ready = true; };
+      img.onload = () => { if (story?.seq !== seq) return; media.classList.remove('wait'); media.classList.toggle('fit', img.naturalWidth / img.naturalHeight > 0.7); media.prepend(img); s.ready = true; stSndGo(seq); };
       img.onerror = () => { if (story?.seq === seq) { media.classList.add('fail'); s.ready = true; } };
       img.src = src;
     }
+  });
+  if (s.hasSnd) storySnd(it).then(u => {
+    if (!story || story.seq !== seq || !u) return;
+    s.sndSrc = u; s.aud.src = u;
+    s.aud.onloadedmetadata = () => { if (story?.seq === seq && !isVid && isFinite(s.aud.duration) && s.aud.duration > 0) s.dur = Math.max(s.dur, Math.min(SOUND_MS, s.aud.duration * 1000)); };
+    stSndGo(seq);
   });
   // la suivante est préparée pendant qu'on regarde celle-ci
   const nx = g.items[s.ii + 1] || s.G[s.gi + 1]?.items[0];
   if (nx && !nx.mine && !/^video\//.test(nx.mt || '')) storySrc(nx).then(u => { if (u) new Image().src = u; });
 }
-function muteUI() { const b = $('[data-sx=mute]', story?.el); if (b) { b.innerHTML = icon(story.vid.muted ? 'mute' : 'volume'); b.setAttribute('aria-pressed', String(!story.vid.muted)); } }
+function muteUI() { const b = $('[data-sx=mute]', story?.el); if (b) { b.innerHTML = icon(story.muted ? 'mute' : 'volume'); b.setAttribute('aria-pressed', String(!story.muted)); } }
 function stNext() {
   const s = story; if (!s) return;
   if (s.ii < s.G[s.gi].items.length - 1) { s.ii++; stShow(0); } else stGroup(1);
@@ -1286,7 +1448,7 @@ function stPrev() {
   const s = story; if (!s) return;
   if (s.ii > 0) { s.ii--; stShow(0); }
   else if (s.gi > 0) stGroup(-1);
-  else { s.elapsed = 0; if (s.isVid) s.vid.currentTime = 0; }
+  else { s.elapsed = 0; if (s.isVid) s.vid.currentTime = 0; if (s.sndSrc) s.aud.currentTime = 0; }
 }
 function stGroup(d) {
   const s = story; if (!s) return;
@@ -1301,7 +1463,9 @@ function closeStory(now) {
   const s = story; if (!s) return;
   story = null;
   cancelAnimationFrame(s.raf); clearInterval(s.comT); s.vid.pause(); s.vid.removeAttribute('src');
+  s.aud.pause(); s.aud.removeAttribute('src');
   document.removeEventListener('visibilitychange', stVis);
+  feedSound();
   if (s.paused.has('speak')) speaker.stop();
   const key = s.G[s.gi]?.key, bub = key && $(`.stories [data-g="${CSS.escape(key)}"]`);
   let gone = false;
@@ -1358,7 +1522,15 @@ function bindStoryGestures(el) {
     if (k === 'close') return closeStory();
     if (k === 'next') return stNext();
     if (k === 'prev') return stPrev();
-    if (k === 'mute') { s.vid.muted = !s.vid.muted; S.set.stMute = s.vid.muted; save(); return muteUI(); }
+    if (k === 'mute') {
+      s.muted = !s.muted; S.set.stMute = s.muted; save();
+      s.vid.muted = s.muted || s.hasSnd; s.aud.muted = s.muted;
+      if (!s.muted && !s.paused.size) { // pendant le toucher : le son est permis partout
+        if (s.isVid && !s.hasSnd) s.vid.play().catch(() => {});
+        if (s.sndSrc && s.ready && !s.aud.ended) s.aud.play().catch(() => {});
+      }
+      return muteUI();
+    }
     if (k === 'add') { closeStory(true); return storyAdd(); }
     if (k === 'emo') { buzz(10); return stReply('', b.dataset.e); }
     if (k === 'like') {
@@ -1402,7 +1574,7 @@ function bindStoryGestures(el) {
       if (!await ask(t('sy.delQ'), t('feed.delete'))) return stPause('sheet', false);
       stPause('sheet', false);
       const mine = (S.stories || []).find(x => x.id === it.id);
-      if (mine) { if (boardOn) board.dropStory(mine.id, mine.n || 1); idb.delMedia(mine.mid).catch(() => {}); S.stories = S.stories.filter(x => x.id !== it.id); save(); }
+      if (mine) { if (boardOn) board.dropStory(mine.id, mine.n || 1, undefined, mine.an || 0); idb.delMedia(mine.mid).catch(() => {}); if (mine.sid) idb.delMedia(mine.sid).catch(() => {}); S.stories = S.stories.filter(x => x.id !== it.id); save(); }
       g.items.splice(s.ii, 1);
       if (!g.items.length) { s.G.splice(s.gi, 1); return closeStory(); }
       s.ii = Math.min(s.ii, g.items.length - 1); return stShow(0);
@@ -4074,7 +4246,7 @@ const ACT = {
     if (!await ask(t('st.resetQ'), t('g.yes'))) return;
     // mes publications partent aussi de l'espace partagé
     for (const p of MY) if (!p.local) board.drop(p.id, chunksOf(mediaSize(p)));
-    for (const st of S.stories || []) board.dropStory(st.id, st.n || 1);
+    for (const st of S.stories || []) board.dropStory(st.id, st.n || 1, undefined, st.an || 0);
     board.forget();
     await sleep(800);
     try { localStorage.clear(); await idb.clear(); } catch { /* rien */ }
@@ -4127,7 +4299,14 @@ const ACT = {
     translate(m.text, m.lang || person(u).lang, S.me.lang).then(out => speaker.say(out, S.me.lang, u, { cloud: PHONE }), () => toast(t('rm.trFail')));
   },
   viewimg: el => viewImage(el.dataset.mid),
-  vsound: el => { const v = el.parentElement.querySelector('video'); if (!v) return; v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); el.innerHTML = icon(v.muted ? 'mute' : 'volume'); },
+  vsound: el => {
+    const v = el.parentElement.querySelector('video'); if (!v) return;
+    if (!v.hasAttribute('data-snd')) { v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); el.innerHTML = icon(v.muted ? 'mute' : 'volume'); return; }
+    // vidéo du fil avec son vrai son : celle qu'on entend → silence pour tout le fil ; une autre → elle prend le son
+    if (!v.muted) S.set.feedMute = true;
+    else { S.set.feedMute = false; SNDPREF = v; v.muted = false; v.play().catch(() => {}); } // pendant le toucher : permis partout
+    save(); feedSound();
+  },
   usermenu: el => userMenu(el.dataset.u),
   unblock: el => { unblockUser(el.dataset.u); render(); },
   // caméra à effets (et effets pendant un appel)
