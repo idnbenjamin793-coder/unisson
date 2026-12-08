@@ -171,6 +171,10 @@ npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : v
                    # Le test utilise un espace partagé à lui (rien n'arrive chez les vrais utilisateurs).
 ```
 
+## Documentation technique
+
+`docs/AUDIT.md` (état et priorités), `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/DEPENDENCIES.md` (licences, ce qui est à nous), `docs/BENCHMARKS.md` (latences mesurées ; `npm run bench:browser` pour les refaire).
+
 ## Limites de cette version
 
 - Les publications, j'aime et commentaires sont **partagés entre vrais comptes**, mais sur des relais publics gratuits, sans garantie : ils peuvent oublier des messages (l'appareil republie alors les siens à sa prochaine connexion) ou limiter le volume. Avant un vrai lancement, il faut un serveur à nous (stockage des photos, comptes, modération). Les stories et une partie des comptes du fil restent des **démos**.

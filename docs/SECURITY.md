@@ -1,0 +1,88 @@
+# Sécurité : état réel (8 décembre 2026)
+
+Ce document dit ce qui est protégé, ce qui ne l'est pas, et ce qui a changé. Il ne remplace pas un audit externe.
+
+## Ce qui est protégé
+
+| Donnée | Protection | Qui peut lire |
+|---|---|---|
+| Messages d'un salon / appel privé | AES-GCM, clé = SHA-256 du code du salon | les personnes qui ont le code (voir faiblesse n° 1) |
+| Messages privés entre comptes | chiffrés **deux fois** : clé de l'espace + clé ECDH P-256 propre aux deux comptes | les deux comptes seulement |
+| Stories « amis proches » | clé aléatoire par story, remise à chaque ami choisi via ECDH | les amis choisis |
+| Fil public, profils | AES-GCM avec une clé tirée du nom de l'espace (« monde ») | **tout le monde** : c'est un fil public, le chiffrement empêche seulement la lecture par les relais |
+| Clé secrète ECDH de l'appareil | **depuis cette version** : CryptoKey non exportable dans IndexedDB | personne ne peut en lire les octets, même un script sur la page |
+| Photos OCR, vidéos transcrites | traitées sur l'appareil (Tesseract, Whisper) | rien ne sort |
+
+Tout message reçu est validé champ par champ (`cleanMsg`, `cleanPost`…) : longueurs, formats, types de fichiers.
+Clés publiques des autres : épinglées à la première rencontre (TOFU) ; un changement de clé est refusé.
+
+## Ce qui a changé dans cette version
+
+1. **Clé secrète non exportable.** Avant : la clé ECDH (JWK) en clair dans `localStorage["mc.dh"]`, lisible par n'importe
+   quel script de la page (extension, faille XSS). Maintenant : rangée comme `CryptoKey` non exportable dans une base
+   IndexedDB à part (`unisson-keys`). L'ancienne clé est reprise (même identité, les épingles des autres restent valables),
+   puis effacée de localStorage. Sans IndexedDB : comportement d'avant. Testé (Node) et vérifié dans Edge.
+   *Limite* : un script malveillant sur la page peut toujours **utiliser** la clé tant que la page est ouverte ; il ne peut
+   plus la **copier** pour s'en servir ailleurs, plus tard.
+2. **Versions épinglées** : tesseract.js-core (`@6` → `6.1.2`), modèle Whisper (révision fixe). Une mise à jour chez eux
+   ne change plus notre application sans qu'on le décide.
+3. **Comptes de démonstration marqués « Démo »** partout (publications, profils, stories).
+
+## Faiblesses connues, par ordre de priorité
+
+### 1. Codes de salons privés trop courts pour des relais publics — priorité haute
+
+- Code : 9 caractères parmi 31 → environ 2,6 × 10¹³ possibilités (≈ 45 bits).
+- Le sujet MQTT et la clé sont des SHA-256 simples du code, sans sel ni dérivation lente.
+- Les relais publics laissent s'abonner à tous les sujets (`unisson/v1/#`) : un attaquant peut collecter les sujets,
+  puis essayer tous les codes hors ligne. **Estimation (non mesurée)** : de l'ordre de quelques dizaines de minutes sur une
+  carte graphique grand public pour tout l'espace des codes.
+- Conséquence : la confidentialité d'un salon privé est faible face à un attaquant motivé. Les **messages privés entre
+  comptes** et les **stories amis proches** ne sont pas concernés (ECDH).
+- Correction proposée (change le protocole → à décider) : codes plus longs (≥ 16 caractères dans le lien, ≥ 80 bits),
+  et dérivation lente (PBKDF2 ou Argon2) pour la clé. Les anciens liens devront rester lisibles pendant la transition.
+
+### 2. Le texte part en clair chez les services de traduction
+
+Chiffrer de bout en bout puis envoyer la phrase en clair à Google pour la traduire : les deux sont vrais en même temps.
+Google (et MyMemory en secours) voient le texte de toutes les phrases traduites. Seule la traduction intégrée de Chrome
+reste sur l'appareil. À dire clairement aux utilisateurs (politique de confidentialité) ; à long terme : traduction sur
+l'appareil quand c'est possible, ou un serveur à nous avec engagement de non-conservation.
+
+### 3. N'importe qui peut effacer du contenu retenu
+
+Un message « retenu » s'efface en publiant un contenu vide sur son sujet. Les sujets du fil public se calculent depuis
+le nom de l'espace : n'importe qui peut effacer les publications des autres (pas les lire si elles sont privées).
+L'appareil de l'auteur republie ses publications à sa connexion suivante, ce qui limite les dégâts sans les empêcher.
+Correction : un serveur à nous (ou des relais avec contrôle d'accès par compte).
+
+### 4. Pas de vrais comptes
+
+Pas de mot de passe ni de vérification : un compte = une paire de clés sur l'appareil. Perdre l'appareil (ou effacer le
+navigateur) = perdre le compte. Les noms d'utilisateur ne sont pas réservés (sauf ceux des démos). Âge déclaratif.
+
+### 5. Relais publics de démonstration
+
+EMQX, HiveMQ et shiftr.io voient les métadonnées (sujets, heures, adresses IP), peuvent limiter ou couper le service,
+et n'offrent aucune garantie. Les contenus restent chiffrés.
+
+### 6. Modération
+
+Les signalements restent sur l'appareil : personne ne les reçoit. Le blocage marche. Avant un lancement public
+(surtout la Rencontre, vidéo au hasard) : serveur de modération indispensable.
+
+### 7. Dépendances chargées depuis des CDN sans contrôle d'intégrité
+
+Voir `DEPENDENCIES.md`. Versions épinglées, mais la confiance repose sur jsDelivr / Hugging Face.
+
+## Ce qui demande un budget (non fait, volontairement)
+
+| Besoin | Pourquoi | Coût |
+|---|---|---|
+| Relais temps réel à nous | faiblesses 3, 5 ; contrôle d'accès | serveur + exploitation |
+| Comptes (authentification) | faiblesse 4 | serveur ou service tiers |
+| API de traduction officielle via un serveur à nous | faiblesse 2 + dépendance non officielle | facturé au caractère (tarifs à vérifier selon le fournisseur) |
+| Serveur de modération | faiblesse 6 | serveur + personnes |
+| Relais TURN | appels sur réseaux fermés | facturé au trafic |
+
+Aucun de ces chiffres n'est estimé ici : il faut les devis réels des fournisseurs.

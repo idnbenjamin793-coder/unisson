@@ -1,0 +1,97 @@
+# Architecture
+
+## Aujourd'hui : une application web sans serveur
+
+Une PWA en JavaScript sans framework, servie en fichiers statiques (GitHub Pages). Tout tourne sur l'appareil ; le réseau
+sert à trois choses : relayer des messages chiffrés (MQTT public), traduire (Google, non officiel), télécharger des outils
+(jsDelivr).
+
+```
+ Téléphone A                                   Relais MQTT publics (x3)                Téléphone B
+ ───────────                                   ────────────────────────                ───────────
+ micro → reconnaissance vocale (navigateur)
+       → phrase finie (0,6 s stable)
+       → chiffrement AES-GCM ───────────────►  EMQX / HiveMQ / shiftr  ──────────────► déchiffrement
+                                               (le premier arrivé gagne)               → traduction (Google → MyMemory → Chrome)
+                                                                                       → voix (système, ou Google en ligne)
+```
+
+Mesuré (voir `BENCHMARKS.md`) : envoi → le son démarre chez B = **755 ms** (médiane), **1,24 s** (p95), plus le temps de la
+reconnaissance vocale chez A.
+
+### Modules (`js/`)
+
+| Module | Rôle | Dépend de |
+|---|---|---|
+| `app.js` (4 400 lignes) | écrans, état, assemblage de tout le reste | tous |
+| `voice.js` | langues, **traduction**, lecture à voix haute (`Speaker`), micro (`Listener`) | `idioms.js` |
+| `idioms.js` | expressions remplacées par leur sens avant traduction | — |
+| `net.js` | client MQTT, `Bus` (3 relais), `Room` (salon chiffré), validation des messages | — |
+| `board.js` | fil, stories, messages privés, amis proches (messages retenus + ECDH) | `net.js` |
+| `rtc.js` | appels vidéo WebRTC en maillage | — |
+| `timbre.js` | voix ressemblante (hauteur, débit) | — |
+| `media.js` | IndexedDB (publications, médias, clés), enregistrement, compression | — |
+| `stt.js` + `stt.worker.js` | Whisper sur l'appareil (vidéos) | transformers.js (CDN) |
+| `ocr.js` + `ocr.worker.js` | lecture de texte sur photo | tesseract.js (CDN) |
+| `fx.js` | effets caméra | MediaPipe (CDN) |
+| `match.js` | la Rencontre (appariement au hasard) | `net.js` |
+| `metrics.js` | mesures de latence (désactivées par défaut) | — |
+| `i18n.js` + `i18n/*.json` | interface en 73 langues (français et anglais dans `i18n.js`, 71 fichiers) | — |
+
+## Le service de traduction : contrat
+
+La traduction est déjà isolée derrière une seule fonction ; le reste de l'application n'appelle que celle-ci.
+Pas de déplacement de code dans cette version : le découpage actuel suffit pour brancher un autre service, et déplacer
+600 lignes sans bénéfice mesurable ajouterait du risque.
+
+### Ce que l'application appelle
+
+```js
+translate(text, from, to, { keep = true, info } = {}) → Promise<string>
+```
+
+- `text` : une phrase (≤ 1 200 caractères dans un salon). `from`, `to` : codes de l'application (`fr-FR`, `he-IL`…).
+- Même langue (après `tlOf`) → rend le texte tel quel, sans réseau.
+- Cache : mémoire du processus puis `localStorage["un.tx2"]` (≤ 800 entrées). `keep: false` = ne pas garder
+  (phrase pas finie, traduite pendant qu'on parle).
+- Expressions toutes faites remplacées avant envoi (`plain()`, `idioms.js`).
+- Rejette (`Error('translate')`) si tous les services échouent : l'écran affiche alors l'original.
+- `info.via` (facultatif) : quel service a répondu (`viaGoogle`, `viaGoogle5`, `viaMyMemory`, `viaChrome`, `mem`, `disk`).
+
+### Ce qu'un service doit fournir
+
+```js
+async function viaQuelqueChose(q, s, t) → string | null   // s, t : codes courts (fr, en, iw, zh-CN…)
+```
+
+- Rend la traduction, ou `null` / une exception pour passer au suivant.
+- Ordre d'essai : `translators` dans `voice.js` (`[viaGoogleRelay, viaMyMemory, viaChrome]`).
+- Délai : chaque service se coupe lui-même (8 s). Le relais Google lance la 2e adresse si la 1re n'a pas répondu en 0,9 s.
+
+### Brancher une API payante plus tard (sans toucher au reste)
+
+1. Un petit serveur à nous expose `POST /translate { q, s, t } → { text }` (il garde la clé de l'API, limite le débit par
+   utilisateur, ne conserve pas les textes).
+2. Dans `voice.js`, une fonction `viaServer(q, s, t)` en tête de `translators`.
+3. `npm run bench:browser` avant / après pour comparer (ajouter `viaServer` à `tools/bench-core.mjs`).
+
+Les services gratuits actuels restent en secours.
+
+## Mesurer
+
+- `npm run bench:browser` : banc reproductible (voir `BENCHMARKS.md`).
+- `unMetrics.on()` dans la console : mesures des vraies conversations sur l'appareil, rien n'est envoyé.
+
+## Vers une version « lancement » (demande un budget — non commencé)
+
+Par ordre, chaque étape étant utile seule :
+
+1. **Relais temps réel à nous** (MQTT ou WebSocket) avec contrôle d'accès : supprime les faiblesses 3 et 5 de `SECURITY.md`.
+2. **Comptes** (authentification) et réservation des noms.
+3. **Traduction via notre serveur** (contrat ci-dessus) avec une API officielle ; les adresses Google non officielles
+   passent en secours ou disparaissent.
+4. **Modération** : réception des signalements, bannissement.
+5. **TURN**, puis **serveur vidéo (SFU)** pour les appels à plus de 6.
+
+Ces étapes ne sont pas commencées : il faut des comptes chez des fournisseurs et un budget, décisions qui ne sont pas
+techniques.
