@@ -2,18 +2,18 @@
 
 // vf : la voix de la personne (hauteur en Hz, syllabes par seconde) : ses phrases traduites sont lues avec une voix qui lui ressemble
 export const PEOPLE = {
-  'jake.nyc': { name: 'Jake Miller', lang: 'en-US', city: 'New York', color: '#2B3DF5', followers: 2481, bio: 'Basketball, pizza and long walks across bridges.', vf: { f0: 118, sr: 5.0 } },
-  'yuki_tokyo': { name: 'Yuki Tanaka', lang: 'ja-JP', city: '東京', color: '#E0457B', followers: 5120, bio: '写真とラーメンが好きです。', vf: { f0: 228, sr: 5.0 } },
-  'carlos.mx': { name: 'Carlos Hernández', lang: 'es-MX', city: 'Ciudad de México', color: '#12A150', followers: 1893, bio: 'Música en vivo, tacos y fútbol.', vf: { f0: 112, sr: 5.2 } },
-  'amira.cairo': { name: 'Amira Hassan', lang: 'ar-EG', city: 'القاهرة', color: '#C47A00', followers: 3304, bio: 'مصورة وعاشقة للصحراء.', vf: { f0: 205, sr: 4.3 } },
-  'noa.tlv': { name: 'Noa Levi', lang: 'he-IL', city: 'תל אביב', color: '#0094C6', followers: 2760, bio: 'ים, קפה ומוזיקה.', vf: { f0: 214, sr: 4.8 } },
-  'lena.berlin': { name: 'Lena Schmidt', lang: 'de-DE', city: 'Berlin', color: '#7A5AF8', followers: 1422, bio: 'Grafikdesignerin. Kaffee ist mein Treibstoff.', vf: { f0: 198, sr: 4.2 } },
-  'priya.mumbai': { name: 'Priya Sharma', lang: 'hi-IN', city: 'मुंबई', color: '#F0523C', followers: 6018, bio: 'यात्रा, चाय और अच्छी बातें।', vf: { f0: 232, sr: 4.6 } },
-  'wei.shanghai': { name: 'Chen Wei', lang: 'zh-CN', city: '上海', color: '#D12B2B', followers: 4210, bio: '喜欢旅行和美食。', vf: { f0: 126, sr: 4.0 } },
-  'ana.rio': { name: 'Ana Souza', lang: 'pt-BR', city: 'Rio de Janeiro', color: '#00A88F', followers: 3877, bio: 'Praia, samba e pôr do sol.', vf: { f0: 210, sr: 5.0 } },
-  'giulia.roma': { name: 'Giulia Rossi', lang: 'it-IT', city: 'Roma', color: '#B5367F', followers: 2205, bio: 'Cucina della nonna e caffè in piazza.', vf: { f0: 222, sr: 5.1 } },
-  'minjun.seoul': { name: 'Kim Min-jun', lang: 'ko-KR', city: '서울', color: '#3F7DE0', followers: 2950, bio: '기타, 카페, 그리고 음악.', vf: { f0: 114, sr: 4.4 } },
-  'camille.lyon': { name: 'Camille Martin', lang: 'fr-FR', city: 'Lyon', color: '#E06A1B', followers: 1734, bio: 'Châteaux, marchés et bonnes adresses.', vf: { f0: 204, sr: 4.7 } },
+  'jake.nyc': { name: 'Jake Miller', lang: 'en-US', city: 'New York', color: '#46589F', followers: 2481, bio: 'Basketball, pizza and long walks across bridges.', vf: { f0: 118, sr: 5.0 } },
+  'yuki_tokyo': { name: 'Yuki Tanaka', lang: 'ja-JP', city: '東京', color: '#92516F', followers: 5120, bio: '写真とラーメンが好きです。', vf: { f0: 228, sr: 5.0 } },
+  'carlos.mx': { name: 'Carlos Hernández', lang: 'es-MX', city: 'Ciudad de México', color: '#3D7A63', followers: 1893, bio: 'Música en vivo, tacos y fútbol.', vf: { f0: 112, sr: 5.2 } },
+  'amira.cairo': { name: 'Amira Hassan', lang: 'ar-EG', city: 'القاهرة', color: '#8C6A3E', followers: 3304, bio: 'مصورة وعاشقة للصحراء.', vf: { f0: 205, sr: 4.3 } },
+  'noa.tlv': { name: 'Noa Levi', lang: 'he-IL', city: 'תל אביב', color: '#356F8C', followers: 2760, bio: 'ים, קפה ומוזיקה.', vf: { f0: 214, sr: 4.8 } },
+  'lena.berlin': { name: 'Lena Schmidt', lang: 'de-DE', city: 'Berlin', color: '#675697', followers: 1422, bio: 'Grafikdesignerin. Kaffee ist mein Treibstoff.', vf: { f0: 198, sr: 4.2 } },
+  'priya.mumbai': { name: 'Priya Sharma', lang: 'hi-IN', city: 'मुंबई', color: '#9A5A52', followers: 6018, bio: 'यात्रा, चाय और अच्छी बातें।', vf: { f0: 232, sr: 4.6 } },
+  'wei.shanghai': { name: 'Chen Wei', lang: 'zh-CN', city: '上海', color: '#8A4550', followers: 4210, bio: '喜欢旅行和美食。', vf: { f0: 126, sr: 4.0 } },
+  'ana.rio': { name: 'Ana Souza', lang: 'pt-BR', city: 'Rio de Janeiro', color: '#27766F', followers: 3877, bio: 'Praia, samba e pôr do sol.', vf: { f0: 210, sr: 5.0 } },
+  'giulia.roma': { name: 'Giulia Rossi', lang: 'it-IT', city: 'Roma', color: '#7F4A7D', followers: 2205, bio: 'Cucina della nonna e caffè in piazza.', vf: { f0: 222, sr: 5.1 } },
+  'minjun.seoul': { name: 'Kim Min-jun', lang: 'ko-KR', city: '서울', color: '#4A6C9E', followers: 2950, bio: '기타, 카페, 그리고 음악.', vf: { f0: 114, sr: 4.4 } },
+  'camille.lyon': { name: 'Camille Martin', lang: 'fr-FR', city: 'Lyon', color: '#98683F', followers: 1734, bio: 'Châteaux, marchés et bonnes adresses.', vf: { f0: 204, sr: 4.7 } },
 };
 
 const H = 3600e3;
@@ -74,12 +74,12 @@ export const EXPLORE = [15, 29, 46, 54, 58, 74, 78, 84, 133, 152, 164, 182, 193,
 
 export const PUBLIC_ROOMS = [
   { id: 'pub-cafe', key: 'lv.r.cafe', hue: '#FF4A1C' },
-  { id: 'pub-langues', key: 'lv.r.langues', hue: '#2B3DF5' },
-  { id: 'pub-voyage', key: 'lv.r.voyage', hue: '#00A88F' },
-  { id: 'pub-foot', key: 'lv.r.foot', hue: '#12A150' },
-  { id: 'pub-cuisine', key: 'lv.r.cuisine', hue: '#E0457B' },
-  { id: 'pub-musique', key: 'lv.r.musique', hue: '#7A5AF8' },
-  { id: 'pub-tech', key: 'lv.r.tech', hue: '#0094C6' },
+  { id: 'pub-langues', key: 'lv.r.langues', hue: '#46589F' },
+  { id: 'pub-voyage', key: 'lv.r.voyage', hue: '#27766F' },
+  { id: 'pub-foot', key: 'lv.r.foot', hue: '#3D7A63' },
+  { id: 'pub-cuisine', key: 'lv.r.cuisine', hue: '#92516F' },
+  { id: 'pub-musique', key: 'lv.r.musique', hue: '#675697' },
+  { id: 'pub-tech', key: 'lv.r.tech', hue: '#356F8C' },
 ];
 
 // Ce que disent les personnes simulées (démo du Direct et réponses aux messages).

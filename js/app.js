@@ -92,7 +92,7 @@ const GREET = {
   ru: 'Привет, как дела?', tr: 'Merhaba, nasılsın?', nl: 'Hoi, hoe gaat het?', pl: 'Cześć, jak się masz?', uk: 'Привіт, як справи?',
 };
 const greet = code => GREET[LANG[code]?.base] || null;
-const COLORS = ['#B9502C', '#3B4796', '#2F7A66', '#9A3B5A', '#6A5A9C', '#A7792B'];
+const COLORS = ['#3F50A8', '#1F6F72', '#6D5490', '#8E4C6B', '#3C6A94', '#8C6A3E'];
 
 /* ---------- État (sur l'appareil) ---------- */
 const KEY = 'un.v1';
@@ -2040,7 +2040,7 @@ function callNo(user, code) {
 function ringShow(user, code, video) {
   ringStop();
   const p = person(user), el = document.createElement('div');
-  el.className = 'ring'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', t(video ? 'cl.inVideo' : 'cl.inAudio'));
+  el.className = 'ringov'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', t(video ? 'cl.inVideo' : 'cl.inAudio'));
   el.innerHTML = `<div class="ringc"><span class="ringav">${avatar(p, 104)}</span><b dir="auto">${esc(p.name)}</b><small>${esc(t(video ? 'cl.inVideo' : 'cl.inAudio'))}</small>
     <div class="ringb"><button class="rno" data-act="ringno"><span>${icon('hangup')}</span>${esc(t('cl.decline'))}</button><button class="ryes" data-act="ringyes"><span>${icon(video ? 'video' : 'phone')}</span>${esc(t('cl.answer'))}</button></div></div>`;
   layer.append(el); requestAnimationFrame(() => el.classList.add('in'));
@@ -2349,7 +2349,7 @@ function faceScreen() {
   FF.langs ||= [S.faceOther || (tlOf(S.me.lang) === 'en' ? 'es-ES' : 'en-US'), S.me.lang];
   const half = s => {
     const l = FF.langs[s];
-    return `<section class="ffh ${s ? 'bot' : 'top'}" data-side="${s}" lang="${esc(l)}">
+    return `<section class="ffh ${s ? 'bot' : 'fftop'}" data-side="${s}" lang="${esc(l)}">
       <button class="chip ffl" data-act="fflang" data-side="${s}">${icon('globe')} ${esc(LANG[l]?.name || l)}</button>
       <div class="ffout" id="ffo${s}" dir="auto" aria-live="polite">${esc(FF.out[s] || '')}</div>
       <p class="ffsaid" id="ffs${s}" dir="auto">${esc(FF.part[s] || FF.said[s] || '')}</p>

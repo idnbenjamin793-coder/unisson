@@ -176,6 +176,10 @@ async function onboard(page, name, langCode, query) {
     await click(A, '.st[data-act=story]:not(.mine)'); await A.waitForSelector('.story header b', { timeout: 8000 }); await sleep(1500); await shot(A, '06-story');
     ok(!!await A.$('.story .bars i'), 'story d’un compte de démo : elle s’ouvre, avec sa barre de progression');
     await A.keyboard.press('Escape'); await A.waitForFunction(() => !document.querySelector('.story'), { timeout: 5000 }).catch(() => {});
+    // le profil de quelqu'un qui a une story : sa photo est là, et rien ne recouvre l'écran
+    await A.goto(URL0 + '#u/yuki_tokyo'); await A.waitForSelector('.prof .av.ring'); await sleep(1200);
+    ok(await A.evaluate(() => { const av = document.querySelector('.prof .av.ring'), r = av.getBoundingClientRect(), back = document.querySelector('.top [data-act=back]').getBoundingClientRect(); return r.width < 200 && getComputedStyle(av).opacity === '1' && !!document.elementFromPoint(back.x + back.width / 2, back.y + back.height / 2)?.closest('[data-act=back]'); }), 'profil avec story : photo visible, boutons touchables');
+    await A.goto(URL0 + '#home'); await A.waitForSelector('.post');
     // explorer, profil, réglages
     await A.goto(URL0 + '#explore'); await A.waitForSelector('.grid.ex'); await sleep(800); await shot(A, '07-explorer');
     await A.$eval('.lfil [data-l=ja]', e => e.click());
@@ -618,9 +622,9 @@ async function onboard(page, name, langCode, query) {
     ok(!!await until(B, () => document.querySelector('.dm.them.del'), 20000), 'Benjamin l’efface : effacé chez Jake aussi');
     await until(A, () => !document.querySelector('.sheet-wrap'), 3000);
     await A.$eval('[data-act=dmcall][data-v="0"]', e => e.click());
-    ok(!!await until(B, () => document.querySelector('.ring.in'), 20000), 'Benjamin appelle : chez Jake, ça sonne');
+    ok(!!await until(B, () => document.querySelector('.ringov.in'), 20000), 'Benjamin appelle : chez Jake, ça sonne');
     await shot(B, '17e-sonnerie');
-    await B.$eval('.ring [data-act=ringyes]', e => e.click());
+    await B.$eval('.ringov [data-act=ringyes]', e => e.click());
     ok(!!await until(A, () => document.querySelector('.callv') && /Jake/.test(document.querySelector('main')?.innerText || ''), 25000), 'Jake répond : ils sont en appel');
     await B.evaluate(() => history.back()); await A.evaluate(() => history.back()); await sleep(1500);
     await A.goto(URL0 + '#msgs'); await A.$eval('[data-act=newgrp]', e => e.click());
