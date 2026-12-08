@@ -210,3 +210,18 @@ test('une voix du système qui rate une fois n’est pas abandonnée ; deux fois
     assert.equal(played.length, 0); assert.equal(sp2.mutes, 0);
   } finally { globalThis.speechSynthesis = real; cloudOk = true; }
 });
+
+test('mesure : le lecteur signale une seule fois le vrai début du son (voix du système ou en ligne)', async () => {
+  const sp = new Speaker();
+  let n = 0;
+  cloudOk = true;
+  await sp.say('Une phrase. Puis une autre.', 'fr-FR', 'm1', { cloud: true, onstart: () => n++ });
+  assert.equal(n, 1, 'en ligne : une fois, même en plusieurs morceaux');
+  n = 0;
+  await sp.say('Encore une.', 'fr-FR', 'm1', { onstart: () => n++ });
+  assert.equal(n, 1, 'voix du système : une fois');
+  n = 0; cloudOk = false;
+  await sp.say('Sans réseau.', 'fr-FR', 'm1', { cloud: true, onstart: () => n++ });
+  assert.equal(n, 1, 'en ligne refusée, la voix du système démarre : une fois');
+  cloudOk = true;
+});

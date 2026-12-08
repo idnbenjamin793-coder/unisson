@@ -195,6 +195,7 @@ const viaGoogle5 = async (q, s, t) => (await viaGoogle5Many([q], s, t))[0];
 // et la plus rapide gagne. Une adresse qui répond « trop de demandes » est mise de côté 2 minutes.
 const GOOGLE = [viaGoogle, viaGoogle5];
 const cool = new Map();
+let relayWon = ''; // quelle adresse Google a répondu la dernière (pour les mesures)
 function viaGoogleRelay(q, s, t) {
   const ok = GOOGLE.filter(f => !((cool.get(f) || 0) > Date.now()));
   const list = ok.length ? ok : GOOGLE;
@@ -206,7 +207,7 @@ function viaGoogleRelay(q, s, t) {
       clearTimeout(timer); timer = setTimeout(next, 900);
       f(q, s, t).then(r => {
         if (!r || !r.trim()) throw new Error('vide');
-        if (!done) { done = true; clearTimeout(timer); resolve(r); }
+        if (!done) { done = true; relayWon = f.name; clearTimeout(timer); resolve(r); }
       }).catch(e => {
         // 429/403 = trop de demandes. Dans un navigateur, ce refus arrive souvent comme « Failed to fetch »
         // (pas d'en-tête CORS sur la réponse d'erreur) : on met aussi cette adresse de côté un moment.
@@ -237,21 +238,27 @@ async function viaChrome(q, s, t) {
   return chromeTr.get(k).translate(q);
 }
 export const translators = [viaGoogleRelay, viaMyMemory, viaChrome];
+// Chaque service seul : pour les mesures (tools/bench.mjs), pas pour l'application
+export const providers = { viaGoogle, viaGoogle5, viaMyMemory, viaChrome };
 
 // keep: false = ne pas garder la traduction (une phrase pas finie, traduite pendant qu'on parle)
-export function translate(text, from, to, { keep = true } = {}) {
+// info : objet facultatif, rempli avec le service qui a répondu (via) — pour les mesures de latence
+export function translate(text, from, to, { keep = true, info } = {}) {
   text = String(text || '').trim();
   const s = tlOf(from), t = tlOf(to);
   if (!text || s === t) return Promise.resolve(text);
   const k = s + '>' + t + ':' + text;
-  if (mem.has(k)) return mem.get(k);
-  if (disk[k]) return Promise.resolve(disk[k]);
+  if (mem.has(k)) { if (info) info.via = 'mem'; return mem.get(k); }
+  if (disk[k]) { if (info) info.via = 'disk'; return Promise.resolve(disk[k]); }
   lastCall = Date.now();
   // les expressions toutes faites sont d'abord remplacées par leur sens (voir idioms.js)
   const q = plain(text, from);
   const p = (async () => {
     for (const f of translators) {
-      try { const r = await f(q, s, t); if (r && r.trim()) return r.trim(); } catch { /* service suivant */ }
+      try {
+        const r = await f(q, s, t);
+        if (r && r.trim()) { if (info) info.via = f === viaGoogleRelay ? relayWon : f.name; return r.trim(); }
+      } catch { /* service suivant */ }
     }
     throw new Error('translate');
   })();
@@ -351,8 +358,9 @@ export class Speaker {
   }
   // cloud : la voix en ligne d'abord (sur téléphone, la voix du système peut se taire : bouton silence de
   // l'iPhone, vidéo qui joue, moteur Android trop lent) ; celle du système reste en secours
-  say(text, lang, key, { cloud = false } = {}) {
-    return new Promise(res => { this.q.push({ text, lang, key, cloud, res }); this._next(); });
+  // onstart : appelé une fois, quand le son démarre vraiment (mesure de latence)
+  say(text, lang, key, { cloud = false, onstart } = {}) {
+    return new Promise(res => { this.q.push({ text, lang, key, cloud, res, onstart }); this._next(); });
   }
   get pending() { return this.busy || this.q.length > 0; }
   stop() {
@@ -379,8 +387,10 @@ export class Speaker {
     // sans profil : même voix pour deux personnes ? une hauteur différente pour les distinguer
     return { v, vf, pitch: sh ? sh.pitch : 0.92 + (hash(key) % 4) * 0.05, rk: sh ? sh.rate : 1, shift: cloudShift(vf) };
   }
-  async _speak({ text, lang, key, cloud }) {
+  async _speak({ text, lang, key, cloud, onstart }) {
     const k = this.tune(lang, key), v = k.v, g = this.gen;
+    let fired = false;
+    k.onstart = () => { if (!fired) { fired = true; try { onstart?.(); } catch { /* rien */ } } };
     for (const c of chunks(text, 180)) {
       if (g !== this.gen) return;
       if (v && !this.preferCloud && !cloud) {
@@ -388,12 +398,12 @@ export class Speaker {
       } else if (await this._cloud(c, lang, k) === 'fail' && g === this.gen) {
         // pas de voix en ligne : celle du système, même si elle a paru muette une fois
         const w = v || this.voiceFor(lang, key, k.vf);
-        if (w) await this._utter(c, w, lang, w === v ? k : this.tune(lang, key, w));
+        if (w) await this._utter(c, w, lang, w === v ? k : { ...this.tune(lang, key, w), onstart: k.onstart });
       }
     }
   }
   // rend 'mute' si la voix du système n'a jamais démarré (certains téléphones) : on passe alors à la voix en ligne
-  _utter(text, voice, lang, { pitch = 1, rk = 1 } = {}) {
+  _utter(text, voice, lang, { pitch = 1, rk = 1, onstart } = {}) {
     return new Promise(res => {
       const u = new SpeechSynthesisUtterance(text);
       u.voice = voice; u.lang = voice.lang || lang; u.rate = Math.min(2, this.rate * rk); u.pitch = pitch;
@@ -412,7 +422,7 @@ export class Speaker {
         end('mute');
       }, this.warm ? 2500 : 4000);
       this._abort = end;
-      u.onstart = () => { started = true; this.warm = true; this.mutes = 0; };
+      u.onstart = () => { started = true; this.warm = true; this.mutes = 0; onstart?.(); };
       u.onend = () => end();
       // une erreur avant d'avoir parlé (voix indisponible…) : on passe à la voix en ligne ; arrêtée par nous : rien
       u.onerror = e => end(!started && !/cancel|interrupt/i.test(e?.error || '') ? 'mute' : undefined);
@@ -421,7 +431,7 @@ export class Speaker {
   }
   // rend 'fail' si le son en ligne n'a pas pu être joué (hors ligne, refusé)
   // une seule voix par langue : pour une voix grave, on la ralentit sans garder la hauteur (elle devient plus grave)
-  _cloud(text, lang, { rk = 1, shift = 1 } = {}) {
+  _cloud(text, lang, { rk = 1, shift = 1, onstart } = {}) {
     return new Promise(res => {
       const a = this.audio || (this.audio = new Audio());
       let done = false, played = false;
@@ -429,7 +439,7 @@ export class Speaker {
       // jamais commencé (réseau trop lent, son refusé) : comme un échec, la voix du système prend le relais
       const t = setTimeout(() => { if (!played) try { a.pause(); } catch { /* rien */ } end(played ? undefined : 'fail'); }, 5000 + text.length * 120);
       this._abort = end;
-      a.onplaying = () => { played = true; };
+      a.onplaying = () => { played = true; onstart?.(); };
       a.onended = () => end(); a.onerror = () => end('fail');
       a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tlOf(lang))}&q=${encodeURIComponent(text)}`;
       const keep = shift === 1;

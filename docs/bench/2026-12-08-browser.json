@@ -1,0 +1,255 @@
+{
+ "date": "2026-12-08T01:00:38.771Z",
+ "quick": false,
+ "rep": 3,
+ "translate": {
+  "viaGoogle": {
+   "n": 30,
+   "p50": 112,
+   "p95": 143,
+   "min": 78,
+   "max": 168,
+   "fail": 0,
+   "errs": {}
+  },
+  "viaGoogle5": {
+   "n": 30,
+   "p50": 101,
+   "p95": 174,
+   "min": 76,
+   "max": 181,
+   "fail": 0,
+   "errs": {}
+  },
+  "viaMyMemory": {
+   "n": 30,
+   "p50": 710,
+   "p95": 1063,
+   "min": 413,
+   "max": 1201,
+   "fail": 0,
+   "errs": {}
+  },
+  "app": {
+   "n": 30,
+   "p50": 106,
+   "p95": 210,
+   "min": 78,
+   "max": 220,
+   "fail": 0
+  },
+  "cached": 0
+ },
+ "tts": {
+  "fr": {
+   "ttfb": {
+    "n": 3,
+    "p50": 281,
+    "p95": 448,
+    "min": 173,
+    "max": 448
+   },
+   "full": {
+    "n": 3,
+    "p50": 282,
+    "p95": 449,
+    "min": 173,
+    "max": 449
+   },
+   "kb": null,
+   "fail": 0
+  },
+  "en": {
+   "ttfb": {
+    "n": 3,
+    "p50": 135,
+    "p95": 140,
+    "min": 130,
+    "max": 140
+   },
+   "full": {
+    "n": 3,
+    "p50": 135,
+    "p95": 140,
+    "min": 130,
+    "max": 140
+   },
+   "kb": null,
+   "fail": 0
+  },
+  "iw": {
+   "ttfb": {
+    "n": 3,
+    "p50": 199,
+    "p95": 212,
+    "min": 194,
+    "max": 212
+   },
+   "full": {
+    "n": 3,
+    "p50": 199,
+    "p95": 212,
+    "min": 194,
+    "max": 212
+   },
+   "kb": null,
+   "fail": 0
+  },
+  "es": {
+   "ttfb": {
+    "n": 3,
+    "p50": 140,
+    "p95": 191,
+    "min": 139,
+    "max": 191
+   },
+   "full": {
+    "n": 3,
+    "p50": 140,
+    "p95": 191,
+    "min": 139,
+    "max": 191
+   },
+   "kb": null,
+   "fail": 0
+  }
+ },
+ "mqtt": {
+  "broker.emqx.io:8084": {
+   "connect": 1382,
+   "rtt": {
+    "n": 20,
+    "p50": 204,
+    "p95": 212,
+    "min": 203,
+    "max": 212
+   },
+   "lost": 0,
+   "why": "ok"
+  },
+  "broker.hivemq.com:8884": {
+   "connect": 2933,
+   "rtt": {
+    "n": 20,
+    "p50": 64,
+    "p95": 79,
+    "min": 63,
+    "max": 79
+   },
+   "lost": 0,
+   "why": "ok"
+  },
+  "public.cloud.shiftr.io": {
+   "connect": 1425,
+   "rtt": {
+    "n": 20,
+    "p50": 70,
+    "p95": 72,
+    "min": 67,
+    "max": 72
+   },
+   "lost": 0,
+   "why": "ok"
+  }
+ },
+ "pipeline": {
+  "rows": [
+   {
+    "pair": "fr>en",
+    "recv": 70,
+    "tx": 226,
+    "voice": 484,
+    "end": 2975,
+    "via": "viaGoogle"
+   },
+   {
+    "pair": "en>fr",
+    "recv": 70,
+    "tx": 161,
+    "voice": 401,
+    "end": 3139,
+    "via": "viaGoogle"
+   },
+   {
+    "pair": "fr>he",
+    "recv": 66,
+    "tx": 152,
+    "voice": 410,
+    "end": 3131,
+    "via": "viaGoogle"
+   },
+   {
+    "pair": "he>fr",
+    "recv": 66,
+    "tx": 1072,
+    "voice": 1244,
+    "end": 3465,
+    "via": "viaGoogle"
+   },
+   {
+    "pair": "en>es",
+    "recv": 68,
+    "tx": 448,
+    "voice": 662,
+    "end": 4215,
+    "via": "viaGoogle"
+   },
+   {
+    "pair": "es>en",
+    "recv": 64,
+    "tx": 551,
+    "voice": 755,
+    "end": 2301,
+    "via": "viaGoogle"
+   },
+   {
+    "pair": "en>he",
+    "recv": 64,
+    "tx": 940,
+    "voice": 1199,
+    "end": 4739,
+    "via": "viaGoogle"
+   },
+   {
+    "pair": "fr>es",
+    "recv": 78,
+    "tx": 534,
+    "voice": 783,
+    "end": 3675,
+    "via": "viaGoogle"
+   }
+  ],
+  "sent→recv": {
+   "n": 8,
+   "p50": 68,
+   "p95": 78,
+   "min": 64,
+   "max": 78
+  },
+  "recv→tx": {
+   "n": 8,
+   "p50": 456,
+   "p95": 1006,
+   "min": 86,
+   "max": 1006
+  },
+  "tx→voice": {
+   "n": 8,
+   "p50": 249,
+   "p95": 259,
+   "min": 172,
+   "max": 259
+  },
+  "sent→voice": {
+   "n": 8,
+   "p50": 755,
+   "p95": 1244,
+   "min": 401,
+   "max": 1244
+  },
+  "fail": 0
+ },
+ "where": "browser",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+ "os": "win32 10.0.26200"
+}

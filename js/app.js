@@ -10,6 +10,9 @@ import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, ne
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
+import * as M from './metrics.js';
+// Console : unMetrics.on() puis parler/écouter ; unMetrics.summary() (médiane, p95) ; unMetrics.dump() (export JSON)
+globalThis.unMetrics = { on: () => M.setOn(true), off: () => M.setOn(false), summary: () => M.summary(), dump: M.dump, clear: M.clear };
 
 /* ---------- Outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -2952,10 +2955,10 @@ function enterRoom(kind, id) {
   if (canListen) {
     R.listener = new Listener({
       lang: S.me.lang,
-      onPartial: txt => { if (!R) return; if (txt) heardR(); R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
+      onPartial: txt => { if (!R) return; if (txt) { heardR(); R.mxFirst ||= M.stamp(); } else R.mxFirst = 0; R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
       // phrase posée : les autres commencent déjà à la traduire
       onSteady: txt => { if (R) sendPart(txt, true); },
-      onFinal: txt => { if (!R) return; heardR(); R.myPart = ''; R.myPartAt = 0; capsUI(); sendPart(''); if (!isEcho(txt)) sayMine(txt, false); },
+      onFinal: txt => { if (!R) return; heardR(); R.myPart = ''; R.myPartAt = 0; capsUI(); sendPart(''); const f = R.mxFirst; R.mxFirst = 0; if (!isEcho(txt)) sayMine(txt, false, f); },
       onState: () => micUI(),
       persist: true,
       onError: code => {
@@ -3018,9 +3021,11 @@ function sys(text) { const m = { kind: 'sys', id: rid(), text }; R.msgs.push(m);
 function onSay(p, msg) {
   R.partials.delete(p.id); capsUI();
   const m = { kind: 'say', id: msg.id, mine: false, p: { id: p.id, name: p.name, color: p.color, av: p.av, lang: p.lang }, text: msg.text, lang: msg.lang };
+  M.mark(msg.id, 'recv', { side: 'room-in', from: msg.lang, to: S.me.lang, len: msg.text.length });
   R.msgs.push(m); appendMsg(m);
-  const trp = sameLang(msg.lang, S.me.lang) ? Promise.resolve(msg.text) : translate(msg.text, msg.lang, S.me.lang);
-  trp.then(out => { m.tr = out; updateMsg(m); }, () => { m.tr = null; m.fail = true; updateMsg(m); });
+  const info = {};
+  const trp = sameLang(msg.lang, S.me.lang) ? Promise.resolve(msg.text) : translate(msg.text, msg.lang, S.me.lang, { info });
+  trp.then(out => { M.mark(msg.id, 'tx', { via: info.via || 'same' }); if (!S.set.voice) M.finish(msg.id); m.tr = out; updateMsg(m); }, () => { M.finish(msg.id, 'txfail'); m.tr = null; m.fail = true; updateMsg(m); });
   if (S.set.voice) {
     R.queue++;
     const r = R;
@@ -3038,7 +3043,9 @@ async function speakMsg(m, text) {
   m.speaking = true; r.talking.add(m.p.id); updateMsg(m); peopleUI();
   // du retard à rattraper ? la voix accélère un peu
   speaker.rate = Math.min(2, S.set.rate * (r.queue > 2 ? 1.25 : r.queue > 1 ? 1.12 : 1));
-  await speaker.say(text, S.me.lang, m.p.id);
+  M.mark(m.id, 'say');
+  await speaker.say(text, S.me.lang, m.p.id, { onstart: () => M.mark(m.id, 'voice') });
+  M.finish(m.id, 'end');
   r.lastSpoken = { text, at: Date.now() };
   m.speaking = false; r.talking.delete(m.p.id);
   if (r.ended) return;
@@ -3071,11 +3078,15 @@ function typePart(v) {
   if (txt) R.typeIdle = setTimeout(() => { if (R?.myType) { R.partLast = null; sendPart('', false, true); } }, 10e3);
   sendPart(txt, false, true);
 }
-function sayMine(text, typed) {
+// first : l'instant du premier mot entendu (mesures de latence, voir metrics.js)
+function sayMine(text, typed, first) {
   text = typed ? text.trim() : polish(text, S.me.lang); if (!text || !R) return;
   const m = { kind: 'say', id: rid(), mine: true, text, lang: S.me.lang, others: [] };
+  if (first) M.mark(m.id, 'first', { side: 'room-out', lang: S.me.lang, len: text.length }, first);
+  M.mark(m.id, 'commit', { side: 'room-out', typed: typed ? 1 : undefined });
   R.msgs.push(m); appendMsg(m);
   R.room.send({ t: 'say', id: m.id, lang: S.me.lang, text, typed: typed || undefined });
+  M.finish(m.id, 'sent');
   const langs = [], seen = new Set([tlOf(S.me.lang)]);
   for (const p of R.room.people.values()) if (!seen.has(tlOf(p.lang))) { seen.add(tlOf(p.lang)); langs.push(p.lang); }
   for (const l of langs.slice(0, 3)) translate(text, S.me.lang, l).then(out => { m.others.push({ lang: l, text: out }); updateMsg(m); }, () => {});
@@ -3480,7 +3491,7 @@ function callListen(c) {
       if (CALL !== c || c.listener !== L) return;
       const now = Date.now();
       if (txt && c.srErr) { c.srErr = ''; $('.cerr')?.remove(); } // elle marche à nouveau
-      if (txt) { c.srAt = now; if (!c.uttFrom) { c.uttFrom = now; c.uttTicks = c.uttLoud = 0; } } else c.uttFrom = 0;
+      if (txt) { c.srAt = now; c.mxFirst ||= M.stamp(); if (!c.uttFrom) { c.uttFrom = now; c.uttTicks = c.uttLoud = 0; } } else c.uttFrom = c.mxFirst = 0;
       c.myPart = txt; c.myPartAt = txt ? now : 0; subsUI();
       if (!overTalk(c)) callPart(c, txt);
     },
@@ -3489,7 +3500,8 @@ function callListen(c) {
       if (CALL !== c || c.listener !== L) return;
       const now = Date.now(), echo = heardOver(c, c.uttFrom || now, now) || isEcho(txt, c.lastSpoken);
       c.srAt = now; c.uttFrom = 0; c.myPart = ''; c.myPartAt = 0; callPart(c, '');
-      if (!echo) callSay(c, txt, false);
+      const f = c.mxFirst; c.mxFirst = 0;
+      if (!echo) callSay(c, txt, false, f);
       subsUI();
     },
     onState: st => { if (st === 'listening') c.srSince = Date.now(); },
@@ -3594,25 +3606,31 @@ function callType(v) {
   callPart(c, txt, false, true);
 }
 function pushLine(c, l) { c.lines.push(l); if (c.lines.length > 40) c.lines.splice(0, 10); subsUI(); }
-function callSay(c, text, typed) {
+function callSay(c, text, typed, first) {
   text = typed ? text.trim() : polish(text, S.me.lang); if (!text || !c.room) return;
   // sous ma phrase : sa traduction dans la langue d'une des autres personnes
   const tl = mates(c).map(m => m.p.lang).find(l => !sameLang(l, S.me.lang));
   const line = { id: rid(), me: true, text, lang: S.me.lang, tl };
+  if (first) M.mark(line.id, 'first', { side: 'call-out', lang: S.me.lang, len: text.length }, first);
+  M.mark(line.id, 'commit', { side: 'call-out', typed: typed ? 1 : undefined });
   pushLine(c, line);
   c.room.send({ t: 'say', id: line.id, lang: S.me.lang, text, typed: typed || undefined });
+  M.finish(line.id, 'sent');
   if (tl) translate(text, S.me.lang, tl).then(out => { line.tr = out; subsUI(); }, () => {});
 }
 function callHear(c, mm, msg) {
   mm.partial = '';
   const same = sameLang(msg.lang, S.me.lang);
   const line = { id: msg.id, me: false, from: mm.p.id, text: msg.text, lang: msg.lang, tr: same ? msg.text : undefined };
+  M.mark(msg.id, 'recv', { side: 'call-in', from: msg.lang, to: S.me.lang, len: msg.text.length });
   pushLine(c, line);
-  const trp = same ? Promise.resolve(msg.text) : translate(msg.text, msg.lang, S.me.lang);
-  trp.then(out => { line.tr = out; subsUI(); }, () => { line.fail = true; subsUI(); });
+  const info = {};
+  const trp = same ? Promise.resolve(msg.text) : translate(msg.text, msg.lang, S.me.lang, { info });
+  const spoken = S.set.voice && (c.demo || msg.typed || !same || mm.tts);
+  trp.then(out => { M.mark(msg.id, 'tx', { via: info.via || 'same' }); if (!spoken) M.finish(msg.id); line.tr = out; subsUI(); }, () => { M.finish(msg.id, 'txfail'); line.fail = true; subsUI(); });
   // même langue : on entend déjà la vraie voix ; sinon (ou démo, message écrit, ou téléphone dont la vraie
   // voix ne passe pas) on lit la traduction
-  if (S.set.voice && (c.demo || msg.typed || !same || mm.tts)) {
+  if (spoken) {
     c.queue++;
     c.chain = c.chain.then(() => trp).then(out => dub(c, line, out), () => {}).finally(() => { c.queue--; });
   }
@@ -3627,7 +3645,9 @@ async function dub(c, line, text) {
   $$('#remote video').forEach(v => { v.volume = 0.2; });
   line.speaking = true; subsUI();
   speaker.rate = Math.min(2, S.set.rate * (c.queue > 2 ? 1.25 : c.queue > 1 ? 1.12 : 1));
-  await speaker.say(text, S.me.lang, line.from || 'p');
+  M.mark(line.id, 'say');
+  await speaker.say(text, S.me.lang, line.from || 'p', { onstart: () => M.mark(line.id, 'voice') });
+  M.finish(line.id, 'end');
   c.lastSpoken = { text, at: Date.now() };
   line.speaking = false;
   if (CALL !== c) return;

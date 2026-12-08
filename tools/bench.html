@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8">
+<!-- comme index.html : sans cela, Google refuse la voix en ligne (vérifié : erreur 4 sur 12 essais) -->
+<meta name="referrer" content="no-referrer"><title>Multichat — banc de mesure</title>
+<style>body{font:14px system-ui;margin:24px;max-width:760px}pre{background:#f4f4f4;padding:12px;white-space:pre-wrap}</style></head>
+<body>
+<h1>Banc de mesure</h1>
+<p>Mesure, depuis ce navigateur et ce réseau : la traduction (chaque service, puis le chemin réel de l'application),
+la voix en ligne et les relais MQTT. Rien n'est envoyé ailleurs qu'aux services mesurés. Ajouter <code>?quick</code> pour un passage court.</p>
+<button id="go">Lancer</button>
+<pre id="out"></pre>
+<script type="module">
+import { run } from './bench-core.mjs';
+const out = document.getElementById('out');
+const log = s => { out.textContent += s + '\n'; };
+// voix en ligne : un élément audio (comme l'application) ; premières données puis son entier chargé
+const tts = (tl, q) => new Promise(res => {
+  const a = new Audio(), t = performance.now(); let first = 0;
+  const done = r => { clearTimeout(to); a.onloadeddata = a.oncanplaythrough = a.onerror = null; a.removeAttribute('src'); res(r); };
+  const to = setTimeout(() => { (window.ttsErr ||= []).push('timeout'); done(null); }, 8000);
+  a.preload = 'auto';
+  a.onloadeddata = () => { first ||= performance.now() - t; };
+  a.oncanplaythrough = () => done({ ttfb: first || performance.now() - t, full: performance.now() - t });
+  a.onerror = () => { (window.ttsErr ||= []).push(a.error?.code + ' ' + (a.error?.message || '')); done(null); };
+  a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(q)}`;
+  a.load();
+});
+async function go() {
+  document.getElementById('go').disabled = true;
+  const res = await run({ quick: location.search.includes('quick'), logger: log, tts, pipeline: true });
+  res.where = 'browser'; res.ua = navigator.userAgent; if (window.ttsErr) res.ttsErr = [...new Set(window.ttsErr)];
+  log('\n' + JSON.stringify(res, null, 1));
+  // lancé par tools/bench-browser.mjs : on rend le résultat au petit serveur local
+  if (location.hash === '#auto') fetch('/bench-result', { method: 'POST', body: JSON.stringify(res) }).catch(() => {});
+}
+document.getElementById('go').onclick = go;
+if (location.hash === '#auto') go();
+</script>
+</body>
+</html>

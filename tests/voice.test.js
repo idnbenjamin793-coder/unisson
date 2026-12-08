@@ -193,3 +193,46 @@ test('traduction : si la 1re adresse Google refuse ou tarde, la 2e prend le rela
     assert.ok(calls.every(u => u.includes('clients5')), 'pas de nouvel essai sur l’adresse bloquée');
   } finally { globalThis.fetch = real; }
 });
+
+test('mesure : la traduction dit quel service a répondu (ou la mémoire)', async () => {
+  const real = globalThis.fetch;
+  try {
+    globalThis.fetch = async url => {
+      url = String(url);
+      if (url.includes('clients5.google.com')) return { ok: true, status: 200, json: async () => ['Measured'] };
+      return { ok: false, status: 429, json: async () => ({}) };
+    };
+    const a = {};
+    assert.equal(await translate('Bonjour mesure', 'fr-FR', 'en-US', { info: a }), 'Measured');
+    assert.equal(a.via, 'viaGoogle5');
+    const b = {};
+    await translate('Bonjour mesure', 'fr-FR', 'en-US', { info: b });
+    assert.ok(['mem', 'disk'].includes(b.via), b.via);
+  } finally { globalThis.fetch = real; }
+});
+
+test('mesures de latence : rien sans accord, puis médiane et p95 par étape', async () => {
+  const M = await import('../js/metrics.js');
+  M.mark('x0', 'recv'); M.finish('x0', 'tx');
+  assert.deepEqual(M.summary(), {}, 'désactivé : rien n’est noté');
+  M.setOn(true);
+  try {
+    for (let i = 0; i < 10; i++) {
+      const t = M.stamp();
+      M.mark('r' + i, 'recv', { via: 'viaGoogle' }, t);
+      M.mark('r' + i, 'tx', null, t + 100 + i * 10);
+      M.mark('r' + i, 'tx', null, t + 9999); // une étape n'est notée qu'une fois
+      M.mark('r' + i, 'voice', null, t + 300 + i * 10);
+      M.finish('r' + i);
+    }
+    const s = M.summary();
+    assert.equal(s['recv→tx'].n, 10);
+    assert.equal(s['recv→tx'].p50, 150);
+    assert.equal(s['recv→tx'].p95, 190);
+    assert.equal(s['recv→voice'].max, 390);
+    assert.equal(s.via.viaGoogle, 10);
+    assert.equal(JSON.parse(M.dump()).length, 10);
+    M.clear();
+    assert.deepEqual(M.summary(), {});
+  } finally { M.setOn(false); }
+});
