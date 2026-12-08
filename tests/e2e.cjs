@@ -96,7 +96,7 @@ async function newPage(browser, langs, name) {
 const shot = (page, n) => page.screenshot({ path: path.join(OUT, n + '.png') });
 const click = async (page, sel) => { await page.waitForSelector(sel, { timeout: 8000 }); await page.click(sel); };
 async function onboard(page, name, langCode, query) {
-  await click(page, '[data-act=ob-next]');
+  await click(page, 'form[data-form=ob] [data-act=ob-lang]'); // l'inscription d'abord ; la langue s'y change
   await page.waitForSelector('#lq');
   await page.type('#lq', query);
   await click(page, `.lrow[data-code="${langCode}"]`);
@@ -117,9 +117,10 @@ async function onboard(page, name, langCode, query) {
     console.log('Parcours complet (français)');
     const A = await newPage(browser, ['fr-FR', 'fr'], 'A');
     await A.goto(URL0, { waitUntil: 'networkidle0' });
-    await A.waitForSelector('.ob0');
-    await sleep(600); await shot(A, '01-accueil');
-    await click(A, '[data-act=ob-next]');
+    await A.waitForSelector('form[data-form=ob]'); // un nouvel arrivant arrive directement sur l'inscription
+    ok(!await A.$('.ob0'), 'nouvel arrivant : directement l’inscription');
+    await sleep(2600); await shot(A, '01-inscription');
+    await click(A, '[data-act=ob-lang]');
     await A.waitForSelector('#lq'); await shot(A, '02-langue');
     ok(await A.$eval('.lrow.on', e => e.dataset.code) === 'fr-FR', 'langue devinée : français');
     ok((await A.$$('.lrow')).length >= 80, 'plus de 80 langues proposées');
@@ -381,7 +382,7 @@ async function onboard(page, name, langCode, query) {
     await A.goto(URL0 + '#room/' + code); await click(A, '[data-act=enter]'); await A.waitForSelector('#wait');
     const B = await newPage(browser, ['en-US', 'en'], 'B');
     await B.goto(URL0 + '#room/' + code, { waitUntil: 'networkidle0' });
-    await B.waitForSelector('.ob0 .invite'); await shot(B, '15-invite');
+    await B.waitForSelector('.ob2 .invite'); await shot(B, '15-invite');
     ok(true, 'la personne invitée voit « on t’attend dans un salon »');
     await onboard(B, 'Jake', 'en-US', 'english');
     await B.waitForSelector('[data-act=enter]');
@@ -848,7 +849,7 @@ async function onboard(page, name, langCode, query) {
     try {
       const V = await newPage(browser2, ['fr-FR', 'fr'], 'V');
       await V.goto(URL0, { waitUntil: 'networkidle0' });
-      await V.waitForSelector('.ob0');
+      await V.waitForSelector('form[data-form=ob]');
       await onboard(V, 'Victor', 'fr-FR', 'fran');
       await V.waitForSelector('.post');
       await V.evaluate(() => { location.hash = '#live'; });
@@ -882,7 +883,7 @@ async function onboard(page, name, langCode, query) {
       await V.goto(URL0 + '#room/' + code2); await click(V, '[data-act=enter]'); await V.waitForSelector('#wait');
       const W = await newPage(browser2, ['en-US', 'en'], 'W');
       await W.goto(URL0 + '#room/' + code2, { waitUntil: 'networkidle0' });
-      await W.waitForSelector('.ob0 .invite');
+      await W.waitForSelector('.ob2 .invite');
       await onboard(W, 'Wendy', 'en-US', 'english');
       await W.waitForSelector('[data-act=enter]'); await W.click('[data-act=enter]');
       await V.waitForFunction(() => document.querySelectorAll('#people .pp').length === 2, { timeout: 15000 });
@@ -908,7 +909,7 @@ async function onboard(page, name, langCode, query) {
     await O1.evaluate(() => new Promise(res => { const r = indexedDB.open('unisson', 1); r.onupgradeneeded = () => r.result.createObjectStore('posts', { keyPath: 'id' }); r.onsuccess = () => { window.__keep = r.result; res(); }; }));
     const O2 = await ctxO.newPage();
     await O2.goto(URL0);
-    const started = await O2.waitForSelector('.ob0', { timeout: 6000 }).then(() => true, () => false);
+    const started = await O2.waitForSelector('form[data-form=ob]', { timeout: 6000 }).then(() => true, () => false);
     ok(started, 'l’appli démarre même si une ancienne version est encore ouverte (appli installée, autre onglet)');
     await ctxO.close();
 
@@ -916,8 +917,8 @@ async function onboard(page, name, langCode, query) {
     console.log('Interface traduite automatiquement');
     const C = await newPage(browser, ['ja-JP', 'ja'], 'C');
     await C.goto(URL0, { waitUntil: 'networkidle0' });
-    await C.waitForFunction(() => /[\u3040-\u30ff\u4e00-\u9fff]/.test(document.querySelector('.ob0 h1')?.textContent || ''), { timeout: 15000 }).catch(() => {});
-    ok(/[\u3040-\u30ff\u4e00-\u9fff]/.test(await C.$eval('.ob0 h1', e => e.textContent)), 'accueil en japonais : « ' + await C.$eval('.ob0 h1', e => e.textContent) + ' »');
+    await C.waitForFunction(() => /[\u3040-\u30ff\u4e00-\u9fff]/.test(document.querySelector('.ob2 h1')?.textContent || ''), { timeout: 15000 }).catch(() => {});
+    ok(/[\u3040-\u30ff\u4e00-\u9fff]/.test(await C.$eval('.ob2 h1', e => e.textContent)), 'inscription en japonais : « ' + await C.$eval('.ob2 h1', e => e.textContent) + ' »');
     await shot(C, '18-japonais');
     const D = await newPage(browser, ['he-IL', 'he'], 'D');
     await D.goto(URL0, { waitUntil: 'networkidle0' });

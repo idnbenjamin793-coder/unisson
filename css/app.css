@@ -1360,3 +1360,13 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 .story.pub.typing .scap { bottom: calc(var(--kb, 0px) + 140px); }
 .story.typing .scoms { bottom: calc(var(--kb, 0px) + 200px + env(safe-area-inset-bottom)); }
 .story.pub.typing .scoms { bottom: calc(var(--kb, 0px) + 140px + env(safe-area-inset-bottom)); }
+
+/* Inscription : la première page d'un nouvel arrivant ; la langue (devinée) se change d'un toucher */
+.ob2 .obtop { display: flex; padding-top: max(18px, env(safe-area-inset-top)); }
+.ob2 .obtop .wm { font-size: 26px; }
+.ob2 .invite { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.oblang { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; cursor: pointer; font: inherit; color: var(--ink); }
+.oblang span { flex: 1; font-weight: 600; }
+.oblang::after { content: ""; width: 8px; height: 8px; border: solid var(--mut); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+[dir=rtl] .oblang::after { transform: rotate(-135deg); }
+.oblang .i { width: 20px; height: 20px; color: var(--mut); }

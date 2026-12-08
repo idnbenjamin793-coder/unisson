@@ -594,7 +594,7 @@ function render() {
 }
 
 /* ---------- Accueil (premier lancement) ---------- */
-const OB = { step: 0, lang: guessLang(), name: '', user: '', av: '', avSmall: '', color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+const OB = { step: 2, lang: guessLang(), name: '', user: '', av: '', avSmall: '', color: COLORS[Math.floor(Math.random() * COLORS.length)] };
 function onboarding() {
   app.className = 'ob';
   const other = OB.lang.startsWith('en') ? 'fr-FR' : 'en-US', otherName = other === 'fr-FR' ? 'Camille' : 'Jake';
@@ -612,9 +612,9 @@ function onboarding() {
       <button class="btn big" data-act="ob-next">${esc(t('ob.start'))}</button>
     </section>`;
     hydrate(app);
-  } else if (OB.step === 1) {
+  } else if (OB.step === 1) { // la liste des langues, ouverte depuis le formulaire d'inscription
     app.innerHTML = `<section class="ob1">
-      <header class="top"><button class="ib" data-act="ob-prev" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button></header>
+      <header class="top"><button class="ib" data-act="ob-next" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button></header>
       <h1>${esc(t('ob.lang'))}</h1><p class="sub">${esc(t('ob.langHint'))}</p>
       <input class="field" id="lq" type="search" placeholder="${esc(t('ob.search'))}" aria-label="${esc(t('ob.search'))}">
       <div class="llist" id="ll">${langList(OB.lang)}</div>
@@ -629,10 +629,13 @@ function onboarding() {
       const q2 = $('#lq'); q2.value = qv; $('#ll').innerHTML = langList(OB.lang, qv); $('#ll').scrollTop = y;
     });
   } else {
+    // nouvel arrivant : directement l'inscription (la langue devinée, modifiable), puis l'accueil
     app.innerHTML = `<section class="ob2">
-      <header class="top"><button class="ib" data-act="ob-prev" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button></header>
+      <header class="obtop"><div class="brand">${WM}</div></header>
+      ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       <h1>${esc(t('ob.you'))}</h1>
       <form data-form="ob" class="stack">
+        <div class="lbl">${esc(t('ob.lang'))}<button type="button" class="field oblang" data-act="ob-lang">${icon('globe')} <span dir="auto">${esc(LANG[OB.lang].name)}</span></button></div>
         <label class="avpick">${avatar({ name: OB.name || '?', color: OB.color, av: OB.av }, 96)}<span>${esc(t('ob.photo'))}</span><input type="file" accept="image/*" data-pick="ob" hidden></label>
         <div class="swatches">${COLORS.map(c => `<button type="button" class="sw ${c === OB.color ? 'on' : ''}" style="--c:${c}" data-act="ob-color" data-c="${c}" aria-label="${c}"></button>`).join('')}</div>
         <label class="lbl">${esc(t('ob.name'))}<input class="field" name="name" maxlength="30" required autocomplete="given-name" value="${esc(OB.name)}" dir="auto"></label>
@@ -4149,11 +4152,11 @@ const ACT = {
   'close-sheet': () => closeSheet(),
   back: () => { if (trail.length > 1) history.back(); else location.hash = R || /^#(room|demo)/.test(location.hash) ? '#live' : '#home'; },
   'ob-next': () => {
-    if (OB.step === 0) { OB.step = 1; applyLang(OB.lang); }
-    else OB.step = 2;
+    OB.step = 2; applyLang(OB.lang);
     onboarding();
   },
-  'ob-prev': () => { OB.step--; onboarding(); },
+  'ob-prev': () => { OB.step = 2; onboarding(); },
+  'ob-lang': () => { const f = $('form[data-form=ob]'); if (f) { OB.name = f.name.value; OB.user = f.user.value; } OB.step = 1; onboarding(); scrollTo(0, 0); },
   'ob-color': el => { OB.color = el.dataset.c; const f = $('form[data-form=ob]'); OB.name = f.name.value; OB.user = f.user.value; onboarding(); },
   'ed-color': el => { EDIT.color = el.dataset.c; keepEdit(); editProfile(); },
   'ed-lang': () => langSheet(EDIT.lang, code => { EDIT.lang = code; keepEdit(); editProfile(); }),
@@ -4553,6 +4556,9 @@ async function loadMine(wait) {
     if (back) trail.pop(); else trail.push(h);
     go(back ? 'back' : navKind(prev, h), back ? SCROLLS.get(h) || 0 : 0, prev, h);
   });
+  // déjà inscrit : en arrivant sur le site, toujours l'accueil (sauf un lien partagé : salon, appel, publication ;
+  // et un simple « actualiser » garde la page où l'on était)
+  if (S.me && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload' && !/^#(room|demo|vc|post)\/./.test(location.hash) && !/^#?(home)?$/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search + '#home'); trail[0] = '#home'; }
   render();
   if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); }); }, 1200);
   for (const [k, o] of Object.entries(S.dmOps)) if (Date.now() - o.ts > (DM_DAYS + 1) * 864e5) delete S.dmOps[k];

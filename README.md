@@ -7,6 +7,12 @@ Réseau social de photos où chacun parle sa langue. Les deux « plus » :
 
 Plus de 80 langues et variantes.
 
+## Arriver sur le site
+
+- **Nouvel arrivant** : directement le formulaire d'inscription (prénom, nom d'utilisateur, photo, couleur). La langue est devinée d'après le navigateur et se change d'un toucher sur le formulaire (liste des langues, puis retour au formulaire, rien de perdu). Une fois inscrit : directement l'accueil (ou le salon / la publication du lien d'invitation).
+- **Déjà inscrit** : en arrivant sur le site, toujours l'accueil, quelle que soit la dernière page ouverte. Exceptions : un lien partagé (salon, appel, publication) s'ouvre tel quel, et « actualiser » garde la page où l'on était.
+- Il n'y a pas de mot de passe : le compte vit sur l'appareil (stockage du navigateur). Un autre navigateur ou téléphone = une nouvelle inscription.
+
 ## Le fil
 
 - **Partagé entre vrais comptes** (`js/board.js`) : ce que je publie, aime ou commente est vu par les autres comptes Multichat, en direct.
