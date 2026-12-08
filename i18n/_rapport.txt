@@ -1,81 +1,277 @@
-af: 483/483
-am: 483/483
-ar: 483/483
-az: 483/483
-bg: 482/483
+af: 523/523
+am: 492/523
+   cf.mineX (variable perdue) : 
+   cf.theirsX (variable perdue) : 
+   cf.new (variable perdue) : 
+   cf.newX (variable perdue) : 
+   cf.change (variable perdue) : 
+   cf.next (variable perdue) : 
+   cf.share (variable perdue) : 
+   cf.only (variable perdue) : 
+   cf.everyone (variable perdue) : 
+   cf.count (variable perdue) : 
+   cf.pick (variable perdue) : 
+   sc.like (variable perdue) : 
+   sc.liked (variable perdue) : 
+   sc.write (variable perdue) : 
+   sc.sent (variable perdue) : 
+   sc.del (variable perdue) : 
+   sc.delQ (variable perdue) : 
+   mic.title (variable perdue) : 
+   mic.ask (variable perdue) : 
+   mic.yes (variable perdue) : 
+   mic.no (variable perdue) : 
+   mic.how (variable perdue) : 
+   mic.ios (variable perdue) : 
+   mic.word (variable perdue) : 
+   mic.iosApp (variable perdue) : 
+   mic.andApp (variable perdue) : 
+   mic.pc (variable perdue) : 
+   mic.again (variable perdue) : 
+   mic.reload (variable perdue) : 
+   mic.ok (variable perdue) : 
+   mic.still (variable perdue) : 
+ar: 523/523
+az: 523/523
+bg: 522/523
    lv.r.tech (anglais resté) : Tech and AI (име на стая за чат)
-bn: 483/483
-bs: 483/483
-ca: 483/483
-cs: 483/483
-da: 483/483
-de: 482/483
+bn: 523/523
+bs: 523/523
+ca: 523/523
+cs: 523/523
+da: 523/523
+de: 522/523
    rp.details (pas traduit) : Details (optional)
-el: 482/483
+el: 522/523
    lv.r.cafe (anglais resté) : World café (όνομα ενός chat room)
-es: 483/483
-et: 483/483
-eu: 483/483
-fa: 482/483
+es: 483/523
+   cf.title (variable perdue) : 
+   cf.edit (variable perdue) : 
+   cf.done (variable perdue) : 
+   cf.search (variable perdue) : 
+   cf.hint (variable perdue) : 
+   cf.none (variable perdue) : 
+   cf.sent (variable perdue) : 
+   cf.mineX (variable perdue) : 
+   cf.theirsX (variable perdue) : 
+   cf.new (variable perdue) : 
+   cf.newX (variable perdue) : 
+   cf.gallery (variable perdue) : 
+   cf.change (variable perdue) : 
+   cf.next (variable perdue) : 
+   cf.share (variable perdue) : 
+   cf.only (variable perdue) : 
+   cf.everyone (variable perdue) : 
+   cf.count (variable perdue) : 
+   cf.pick (variable perdue) : 
+   sc.like (variable perdue) : 
+   sc.liked (variable perdue) : 
+   sc.write (variable perdue) : 
+   sc.sent (variable perdue) : 
+   sc.del (variable perdue) : 
+   sc.delQ (variable perdue) : 
+   mic.title (variable perdue) : 
+   mic.ask (variable perdue) : 
+   mic.yes (variable perdue) : 
+   mic.no (variable perdue) : 
+   mic.how (variable perdue) : 
+   mic.ios (variable perdue) : 
+   mic.word (variable perdue) : 
+   mic.iosApp (variable perdue) : 
+   mic.and (variable perdue) : 
+   mic.andApp (variable perdue) : 
+   mic.pc (variable perdue) : 
+   mic.again (variable perdue) : 
+   mic.reload (variable perdue) : 
+   mic.ok (variable perdue) : 
+   mic.still (variable perdue) : 
+et: 523/523
+eu: 523/523
+fa: 522/523
    wd.empty (anglais resté) : هنوز حرفی نیست پیامی را که دریافت کرده‌اید فشار داده و نگه دارید، سپس "Learn the words" را فشار دهید.
-fi: 483/483
-gl: 483/483
-gu: 483/483
-hi: 483/483
-hr: 483/483
-hu: 483/483
-hy: 483/483
-id: 483/483
-is: 483/483
-it: 483/483
+fi: 523/523
+gl: 523/523
+gu: 523/523
+hi: 523/523
+hr: 523/523
+hu: 523/523
+hy: 523/523
+id: 523/523
+is: 523/523
+it: 523/523
 iw: 483/483
-ja: 483/483
-jw: 483/483
-ka: 483/483
-kk: 483/483
-km: 483/483
-kn: 483/483
-ko: 482/483
+ja: 523/523
+jw: 518/523
+   mic.ios (variable perdue) : 
+   mic.iosApp (variable perdue) : 
+   mic.and (variable perdue) : 
+   mic.andApp (variable perdue) : 
+   mic.pc (variable perdue) : 
+ka: 523/523
+kk: 523/523
+km: 523/523
+kn: 523/523
+ko: 522/523
    lv.r.tech (anglais resté) : Tech and AI (대화방 이름)
-lo: 483/483
-lt: 483/483
-lv: 483/483
-mk: 483/483
-ml: 483/483
-mn: 482/483
+lo: 523/523
+lt: 523/523
+lv: 483/523
+   cf.title (variable perdue) : 
+   cf.edit (variable perdue) : 
+   cf.done (variable perdue) : 
+   cf.search (variable perdue) : 
+   cf.hint (variable perdue) : 
+   cf.none (variable perdue) : 
+   cf.sent (variable perdue) : 
+   cf.mineX (variable perdue) : 
+   cf.theirsX (variable perdue) : 
+   cf.new (variable perdue) : 
+   cf.newX (variable perdue) : 
+   cf.gallery (variable perdue) : 
+   cf.change (variable perdue) : 
+   cf.next (variable perdue) : 
+   cf.share (variable perdue) : 
+   cf.only (variable perdue) : 
+   cf.everyone (variable perdue) : 
+   cf.count (variable perdue) : 
+   cf.pick (variable perdue) : 
+   sc.like (variable perdue) : 
+   sc.liked (variable perdue) : 
+   sc.write (variable perdue) : 
+   sc.sent (variable perdue) : 
+   sc.del (variable perdue) : 
+   sc.delQ (variable perdue) : 
+   mic.title (variable perdue) : 
+   mic.ask (variable perdue) : 
+   mic.yes (variable perdue) : 
+   mic.no (variable perdue) : 
+   mic.how (variable perdue) : 
+   mic.ios (variable perdue) : 
+   mic.word (variable perdue) : 
+   mic.iosApp (variable perdue) : 
+   mic.and (variable perdue) : 
+   mic.andApp (variable perdue) : 
+   mic.pc (variable perdue) : 
+   mic.again (variable perdue) : 
+   mic.reload (variable perdue) : 
+   mic.ok (variable perdue) : 
+   mic.still (variable perdue) : 
+mk: 523/523
+ml: 523/523
+mn: 522/523
    rp.alsoBlock (variable perdue) : Мөн {0-г блоклох
-mr: 483/483
-ms: 483/483
-my: 482/483
+mr: 523/523
+ms: 523/523
+my: 522/523
    lv.r.cafe (anglais resté) : World café (စကားပြောခန်းအမည်)
-ne: 482/483
+ne: 522/523
    sk.miss (anglais resté) : I miss you
-nl: 483/483
-no: 483/483
-pa: 483/483
-pl: 483/483
-pt: 483/483
-ro: 483/483
-ru: 483/483
-si: 483/483
-sk: 483/483
-sl: 483/483
-sq: 483/483
-sr: 483/483
-su: 483/483
-sv: 483/483
-sw: 483/483
-ta: 483/483
-te: 483/483
-th: 483/483
-tl: 483/483
-tr: 483/483
-uk: 481/483
+nl: 523/523
+no: 523/523
+pa: 523/523
+pl: 523/523
+pt: 523/523
+ro: 523/523
+ru: 523/523
+si: 523/523
+sk: 523/523
+sl: 523/523
+sq: 523/523
+sr: 523/523
+su: 523/523
+sv: 523/523
+sw: 523/523
+ta: 523/523
+te: 483/523
+   cf.title (variable perdue) : 
+   cf.edit (variable perdue) : 
+   cf.done (variable perdue) : 
+   cf.search (variable perdue) : 
+   cf.hint (variable perdue) : 
+   cf.none (variable perdue) : 
+   cf.sent (variable perdue) : 
+   cf.mineX (variable perdue) : 
+   cf.theirsX (variable perdue) : 
+   cf.new (variable perdue) : 
+   cf.newX (variable perdue) : 
+   cf.gallery (variable perdue) : 
+   cf.change (variable perdue) : 
+   cf.next (variable perdue) : 
+   cf.share (variable perdue) : 
+   cf.only (variable perdue) : 
+   cf.everyone (variable perdue) : 
+   cf.count (variable perdue) : 
+   cf.pick (variable perdue) : 
+   sc.like (variable perdue) : 
+   sc.liked (variable perdue) : 
+   sc.write (variable perdue) : 
+   sc.sent (variable perdue) : 
+   sc.del (variable perdue) : 
+   sc.delQ (variable perdue) : 
+   mic.title (variable perdue) : 
+   mic.ask (variable perdue) : 
+   mic.yes (variable perdue) : 
+   mic.no (variable perdue) : 
+   mic.how (variable perdue) : 
+   mic.ios (variable perdue) : 
+   mic.word (variable perdue) : 
+   mic.iosApp (variable perdue) : 
+   mic.and (variable perdue) : 
+   mic.andApp (variable perdue) : 
+   mic.pc (variable perdue) : 
+   mic.again (variable perdue) : 
+   mic.reload (variable perdue) : 
+   mic.ok (variable perdue) : 
+   mic.still (variable perdue) : 
+th: 483/523
+   cf.title (variable perdue) : 
+   cf.edit (variable perdue) : 
+   cf.done (variable perdue) : 
+   cf.search (variable perdue) : 
+   cf.hint (variable perdue) : 
+   cf.none (variable perdue) : 
+   cf.sent (variable perdue) : 
+   cf.mineX (variable perdue) : 
+   cf.theirsX (variable perdue) : 
+   cf.new (variable perdue) : 
+   cf.newX (variable perdue) : 
+   cf.gallery (variable perdue) : 
+   cf.change (variable perdue) : 
+   cf.next (variable perdue) : 
+   cf.share (variable perdue) : 
+   cf.only (variable perdue) : 
+   cf.everyone (variable perdue) : 
+   cf.count (variable perdue) : 
+   cf.pick (variable perdue) : 
+   sc.like (variable perdue) : 
+   sc.liked (variable perdue) : 
+   sc.write (variable perdue) : 
+   sc.sent (variable perdue) : 
+   sc.del (variable perdue) : 
+   sc.delQ (variable perdue) : 
+   mic.title (variable perdue) : 
+   mic.ask (variable perdue) : 
+   mic.yes (variable perdue) : 
+   mic.no (variable perdue) : 
+   mic.how (variable perdue) : 
+   mic.ios (variable perdue) : 
+   mic.word (variable perdue) : 
+   mic.iosApp (variable perdue) : 
+   mic.and (variable perdue) : 
+   mic.andApp (variable perdue) : 
+   mic.pc (variable perdue) : 
+   mic.again (variable perdue) : 
+   mic.reload (variable perdue) : 
+   mic.ok (variable perdue) : 
+   mic.still (variable perdue) : 
+tl: 523/523
+tr: 523/523
+uk: 521/523
    lv.r.cafe (anglais resté) : World café (назва чату)
    lv.r.tech (anglais resté) : Tech and AI (назва чату)
-ur: 483/483
-uz: 483/483
-vi: 483/483
-zh-CN: 483/483
-zh-TW: 483/483
-zu: 483/483
+ur: 523/523
+uz: 523/523
+vi: 523/523
+zh-CN: 523/523
+zh-TW: 523/523
+zu: 523/523

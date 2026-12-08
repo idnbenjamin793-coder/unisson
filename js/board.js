@@ -226,6 +226,7 @@ export class Board {
       this.profile().catch(() => {});
     }
     this.tick = setInterval(() => this._watch(), 1500);
+    this.tick.unref?.(); // sous Node (tests) : ne retient pas le programme ; sans effet dans le navigateur
     return this;
   }
   close() { this.offs?.forEach(f => f()); this.follows.forEach(f => f()); this.follows.clear(); this.viewSubs.forEach(f => f()); this.viewSubs.clear(); this.stSubs.forEach(f => f()); this.stSubs.clear(); for (const g of this.groups.values()) g.off?.(); this.groups.clear(); clearInterval(this.tick); }
