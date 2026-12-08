@@ -1591,8 +1591,8 @@ function bindStoryGestures(el) {
     stReply(v);
   });
 }
-/* ----- Commentaires d'une story : en petit, en bas à droite ; plusieurs : chacun 1 seconde, puis le suivant ----- */
-const SC_MS = 1000;
+/* ----- Commentaires d'une story : en petit, en bas à droite ; plusieurs : chacun 2 secondes, puis le suivant ----- */
+const SC_MS = 2000;
 function stComList(it) {
   if (!it || it.demo) return [];
   return [...(board.stComs.get(it.id)?.values() || [])].filter(c => !isBlocked(c.by)).sort((a, b) => a.ts - b.ts);
