@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -538,4 +538,8 @@
 "snd.bad":"Þetta hljóð er ekki hægt að spila.",
 "snd.big":"Þessi skrá er of stór.",
 "snd.cut":"Aðeins fyrstu 30 sekúndunum er haldið.",
-"feed.mute":"Slökktu á hljóðinu"}
+"feed.mute":"Slökktu á hljóðinu",
+"sc.priv":"Einkamál",
+"sc.all":"Allir",
+"sc.allCf":"Nánir vinir",
+"sc.who":"Hver mun sjá svarið þitt"}

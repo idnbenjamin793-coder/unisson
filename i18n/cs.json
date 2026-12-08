@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -538,4 +538,8 @@
 "snd.bad":"Tento zvuk nelze přehrát.",
 "snd.big":"Tento soubor je příliš velký.",
 "snd.cut":"Zachovává se pouze prvních 30 sekund.",
-"feed.mute":"Vypnout zvuk"}
+"feed.mute":"Vypnout zvuk",
+"sc.priv":"Soukromé",
+"sc.all":"Všichni",
+"sc.allCf":"Blízcí přátelé",
+"sc.who":"Kdo uvidí vaši odpověď"}

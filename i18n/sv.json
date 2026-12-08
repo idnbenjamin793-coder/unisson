@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -538,4 +538,8 @@
 "snd.bad":"Det här ljudet kan inte spelas.",
 "snd.big":"Den här filen är för stor.",
 "snd.cut":"Endast de första 30 sekunderna hålls.",
-"feed.mute":"Stäng av ljudet"}
+"feed.mute":"Stäng av ljudet",
+"sc.priv":"Privat",
+"sc.all":"Alla",
+"sc.allCf":"Nära vänner",
+"sc.who":"Vem kommer att se ditt svar"}

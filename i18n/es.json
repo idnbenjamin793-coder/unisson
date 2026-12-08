@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -498,4 +498,8 @@
 "snd.bad":"Este sonido no se puede reproducir.",
 "snd.big":"Este archivo es demasiado grande.",
 "snd.cut":"Sólo se conservan los primeros 30 segundos.",
-"feed.mute":"Apaga el sonido"}
+"feed.mute":"Apaga el sonido",
+"sc.priv":"Privado",
+"sc.all":"Todos",
+"sc.allCf":"Amigos cercanos",
+"sc.who":"¿Quién verá tu respuesta?"}

@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -538,4 +538,8 @@
 "snd.bad":"Ezt a hangot nem lehet lejátszani.",
 "snd.big":"Ez a fájl túl nagy.",
 "snd.cut":"Csak az első 30 másodperc marad meg.",
-"feed.mute":"Kapcsolja ki a hangot"}
+"feed.mute":"Kapcsolja ki a hangot",
+"sc.priv":"Privát",
+"sc.all":"Mindenki",
+"sc.allCf":"Közeli barátok",
+"sc.who":"Ki fogja látni a válaszát"}

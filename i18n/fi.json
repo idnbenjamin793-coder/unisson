@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -538,4 +538,8 @@
 "snd.bad":"Tätä ääntä ei voi toistaa.",
 "snd.big":"Tämä tiedosto on liian suuri.",
 "snd.cut":"Vain ensimmäiset 30 sekuntia säilytetään.",
-"feed.mute":"Sammuta ääni"}
+"feed.mute":"Sammuta ääni",
+"sc.priv":"Yksityinen",
+"sc.all":"Kaikki",
+"sc.allCf":"Läheiset ystävät",
+"sc.who":"Kuka näkee vastauksesi"}

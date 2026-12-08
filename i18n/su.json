@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -538,4 +538,8 @@
 "snd.bad":"Ieu sora teu bisa diputer.",
 "snd.big":"File ieu badag teuing.",
 "snd.cut":"Ngan 30 detik kahiji disimpen.",
-"feed.mute":"Pareuman sora"}
+"feed.mute":"Pareuman sora",
+"sc.priv":"Pribadi",
+"sc.all":"Sadayana",
+"sc.allCf":"Babaturan deukeut",
+"sc.who":"Saha anu bakal ningali balesan anjeun"}

@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -498,4 +498,8 @@
 "snd.bad":"Šo skaņu nevar atskaņot.",
 "snd.big":"Šis fails ir pārāk liels.",
 "snd.cut":"Tiek saglabātas tikai pirmās 30 sekundes.",
-"feed.mute":"Izslēgt skaņu"}
+"feed.mute":"Izslēgt skaņu",
+"sc.priv":"Privāts",
+"sc.all":"Ikviens",
+"sc.allCf":"Tuvi draugi",
+"sc.who":"Kurš redzēs jūsu atbildi"}

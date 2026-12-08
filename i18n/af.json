@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -538,4 +538,8 @@
 "snd.bad":"Hierdie klank kan nie gespeel word nie.",
 "snd.big":"Hierdie lêer is te groot.",
 "snd.cut":"Slegs die eerste 30 sekondes word gehou.",
-"feed.mute":"Skakel die klank af"}
+"feed.mute":"Skakel die klank af",
+"sc.priv":"Privaat",
+"sc.all":"Almal",
+"sc.allCf":"Goeie vriende",
+"sc.who":"Wie sal jou antwoord sien"}

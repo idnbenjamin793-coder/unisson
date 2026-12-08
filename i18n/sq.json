@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -538,4 +538,8 @@
 "snd.bad":"Ky tingull nuk mund të luhet.",
 "snd.big":"Ky skedar është shumë i madh.",
 "snd.cut":"Ruhen vetëm 30 sekondat e para.",
-"feed.mute":"Fik tingullin"}
+"feed.mute":"Fik tingullin",
+"sc.priv":"Privat",
+"sc.all":"Të gjithë",
+"sc.allCf":"Shokët e ngushtë",
+"sc.who":"Kush do ta shohë përgjigjen tuaj"}

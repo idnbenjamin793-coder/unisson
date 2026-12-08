@@ -1387,6 +1387,7 @@ function stShow(dir) {
     ? `<button class="sviews" data-sx="views">${icon('users')} <span>${esc(t('sy.views', { n: fmtN(views) }))}</span>${stLikesChip(it.id)}</button><span class="sp"></span><button class="ib" data-sx="add" aria-label="${esc(t('sy.add'))}" title="${esc(t('sy.add'))}">${icon('add')}</button>`
     : `${g.live ? `<a class="btn golive" href="#demo/${esc(g.by)}">${icon('waves')} ${esc(t('feed.liveNow', { name: a.name.split(' ')[0] }))}</a>` : ''}
        <div class="sreact" aria-label="${esc(t('sk.title'))}">${['❤️', '😂', '😮', '😢', '👏', '🔥'].map(e => `<button type="button" data-sx="emo" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
+       ${it.demo ? '' : `<div class="smode" role="group" aria-label="${esc(t('sc.who'))}"><button type="button" data-sx="mode" data-m="dm" aria-pressed="true">${icon('lock')} ${esc(t('sc.priv'))}</button><button type="button" data-sx="mode" data-m="pub" aria-pressed="false">${icon('users')} ${esc(t(it.cf ? 'sc.allCf' : 'sc.all'))}</button></div>`}
        <form class="sreply" data-form="sreply" data-dm="${esc(dm)}"><input name="r" maxlength="500" autocomplete="off" dir="auto" placeholder="${esc(dm)}" aria-label="${esc(dm)}"><button class="ib" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>
        <button type="button" class="ib slike${liked ? ' on' : ''}" data-sx="like" aria-pressed="${liked}" aria-label="${esc(t('sc.like'))}" title="${esc(t('sc.like'))}">${icon('heart')}</button>
        ${it.demo ? '' : `<button type="button" class="ib scom" data-sx="com" aria-pressed="false" aria-label="${esc(t('sc.write'))}" title="${esc(t('sc.write'))}">${icon('chat')}</button>`}`;
@@ -1513,8 +1514,13 @@ function bindStoryGestures(el) {
   el.addEventListener('contextmenu', e => e.preventDefault());
   // le clavier qui s'ouvre ne doit pas faire glisser la story hors de l'écran
   el.addEventListener('scroll', e => { if (e.target !== document && e.target.scrollTop) e.target.scrollTop = 0; }, true);
-  el.addEventListener('focusin', e => { if (e.target.matches('input')) { stPause('input', true); el.classList.add('typing'); } });
-  el.addEventListener('focusout', e => { if (e.target.matches('input')) setTimeout(() => { if (!el.contains(document.activeElement)) { stPause('input', false); el.classList.remove('typing'); } }, 120); });
+  // en écrivant, la story reste visible, en entier, au-dessus du clavier (--kb : la hauteur du clavier)
+  const vv = window.visualViewport;
+  const kb = () => el.style.setProperty('--kb', (vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0) + 'px');
+  el.addEventListener('focusin', e => { if (e.target.matches('input')) { stPause('input', true); el.classList.add('typing'); kb(); vv?.addEventListener('resize', kb); } });
+  el.addEventListener('focusout', e => { if (e.target.matches('input')) setTimeout(() => { if (!el.contains(document.activeElement) || !document.activeElement?.matches('input, [data-sx=mode], [data-sx=emo]')) { stPause('input', false); el.classList.remove('typing'); vv?.removeEventListener('resize', kb); el.style.removeProperty('--kb'); } }, 120); });
+  // « En privé » / « Pour tous » : on choisit sans fermer le clavier
+  el.addEventListener('mousedown', e => { if (e.target.closest('[data-sx=mode]')) e.preventDefault(); });
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-sx]'); if (!b || !story) return;
     const k = b.dataset.sx, s = story, g = s.G[s.gi], it = g.items[s.ii];
@@ -1542,12 +1548,8 @@ function bindStoryGestures(el) {
       if (!it.demo) openBoard().then(() => board.storyLike(it.id, on)).catch(() => {});
       return;
     }
-    if (k === 'com') { // le champ du bas : message privé <-> commentaire que tous voient
-      const f = $('.sreply', s.el), pub = !s.el.classList.contains('pub');
-      s.el.classList.toggle('pub', pub); b.setAttribute('aria-pressed', String(pub));
-      f.r.placeholder = pub ? t('sc.write') : f.dataset.dm; f.r.setAttribute('aria-label', f.r.placeholder);
-      return f.r.focus();
-    }
+    if (k === 'com') return stMode(!s.el.classList.contains('pub')); // le champ du bas : message privé <-> commentaire que tous voient
+    if (k === 'mode') return stMode(b.dataset.m === 'pub');
     if (k === 'cdel') {
       const c = board.stComs.get(it.id)?.get(b.dataset.c); if (!c) return;
       stPause('sheet', true);
@@ -1582,8 +1584,9 @@ function bindStoryGestures(el) {
   });
   el.addEventListener('submit', e => {
     e.preventDefault();
+    // le clavier reste ouvert et la story reste là : on peut répondre en privé, puis commenter pour tous
     const f = e.target, v = f.r.value.trim(); if (!v) return;
-    f.r.value = ''; f.r.blur();
+    f.r.value = ''; f.r.focus();
     if (el.classList.contains('pub')) return stComment(v);
     stReply(v);
   });
@@ -1616,9 +1619,17 @@ async function stComment(text) {
   board.storyComment(c).catch(() => {});
   if (story !== s) return;
   s.ci = Math.max(0, stComList(it).findIndex(x => x.id === c.id)); stComDraw();
-  s.el.classList.remove('pub'); const b = $('[data-sx=com]', s.el); if (b) b.setAttribute('aria-pressed', 'false');
-  const f = $('.sreply', s.el); if (f) { f.r.placeholder = f.dataset.dm; f.r.setAttribute('aria-label', f.dataset.dm); }
   toast(t('sc.sent'));
+}
+// à qui va ce que j'écris sous une story : à son auteur seul (message privé), ou à tous ceux qui la voient
+function stMode(pub) {
+  const s = story; if (!s) return;
+  const f = $('.sreply', s.el); if (!f) return;
+  s.el.classList.toggle('pub', pub);
+  $('[data-sx=com]', s.el)?.setAttribute('aria-pressed', String(pub));
+  for (const x of $$('[data-sx=mode]', s.el)) x.setAttribute('aria-pressed', String((x.dataset.m === 'pub') === pub));
+  f.r.placeholder = pub ? t('sc.write') : f.dataset.dm; f.r.setAttribute('aria-label', f.r.placeholder);
+  f.r.focus();
 }
 // sur ma story : combien l'ont aimée
 function stLikesChip(id) { const n = board.stLikes.get(id)?.size || 0; return n ? ` <span class="slk">${icon('heart')} ${esc(fmtN(n))}</span>` : ''; }

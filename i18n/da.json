@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -538,4 +538,8 @@
 "snd.bad":"Denne lyd kan ikke afspilles.",
 "snd.big":"Denne fil er for stor.",
 "snd.cut":"Kun de første 30 sekunder holdes.",
-"feed.mute":"Sluk for lyden"}
+"feed.mute":"Sluk for lyden",
+"sc.priv":"Privat",
+"sc.all":"Alle læse",
+"sc.allCf":"Nære venner",
+"sc.who":"Hvem vil se dit svar"}

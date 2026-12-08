@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -538,4 +538,7 @@
 "snd.bad":"Bunyi ini tidak boleh dimainkan.",
 "snd.big":"Fail ini terlalu besar.",
 "snd.cut":"Hanya 30 saat pertama disimpan.",
-"feed.mute":"Matikan bunyi"}
+"feed.mute":"Matikan bunyi",
+"sc.who":"Siapa yang akan melihat balasan anda",
+"sc.priv":"Peribadi",
+"sc.allCf":"Rakan rapat"}

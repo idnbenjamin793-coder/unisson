@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -538,4 +538,8 @@
 "snd.bad":"Acest sunet nu poate fi redat.",
 "snd.big":"Acest fișier este prea mare.",
 "snd.cut":"Se păstrează doar primele 30 de secunde.",
-"feed.mute":"Opriți sunetul"}
+"feed.mute":"Opriți sunetul",
+"sc.priv":"Privat",
+"sc.all":"Toată lumea",
+"sc.allCf":"Prieteni apropiați",
+"sc.who":"Cine va vedea răspunsul tău"}

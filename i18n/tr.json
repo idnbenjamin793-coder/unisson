@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -538,4 +538,8 @@
 "snd.bad":"Bu ses çalınamıyor.",
 "snd.big":"Bu dosya çok büyük.",
 "snd.cut":"Yalnızca ilk 30 saniye tutulur.",
-"feed.mute":"Sesi kapat"}
+"feed.mute":"Sesi kapat",
+"sc.priv":"Özel",
+"sc.all":"Herkes",
+"sc.allCf":"Yakın arkadaşlar",
+"sc.who":"Yanıtınızı kimler görecek?"}

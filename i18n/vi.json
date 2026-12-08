@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -538,4 +538,8 @@
 "snd.bad":"Không thể phát âm thanh này.",
 "snd.big":"Tệp này quá lớn.",
 "snd.cut":"Chỉ 30 giây đầu tiên được giữ lại.",
-"feed.mute":"Tắt âm thanh"}
+"feed.mute":"Tắt âm thanh",
+"sc.priv":"Riêng tư",
+"sc.all":"Mọi người",
+"sc.allCf":"Bạn thân",
+"sc.who":"Ai sẽ thấy câu trả lời của bạn"}

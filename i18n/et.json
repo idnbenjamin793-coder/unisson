@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -538,4 +538,8 @@
 "snd.bad":"Seda heli ei saa esitada.",
 "snd.big":"See fail on liiga suur.",
 "snd.cut":"Säilitatakse ainult esimesed 30 sekundit.",
-"feed.mute":"Lülitage heli välja"}
+"feed.mute":"Lülitage heli välja",
+"sc.priv":"Privaatne",
+"sc.all":"Kõik",
+"sc.allCf":"Lähedased sõbrad",
+"sc.who":"Kes teie vastust näeb"}

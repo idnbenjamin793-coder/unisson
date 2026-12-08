@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -538,4 +538,8 @@
 "snd.bad":"Sauti hii haiwezi kuchezwa.",
 "snd.big":"Faili hii ni kubwa sana.",
 "snd.cut":"Sekunde 30 tu za kwanza huhifadhiwa.",
-"feed.mute":"Zima sauti"}
+"feed.mute":"Zima sauti",
+"sc.priv":"Faragha",
+"sc.all":"Kila mtu",
+"sc.allCf":"Marafiki wa karibu",
+"sc.who":"Nani ataona jibu lako"}

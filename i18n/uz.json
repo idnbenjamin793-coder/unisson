@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -538,4 +538,8 @@
 "snd.bad":"Bu tovushni ijro etib bo‘lmaydi.",
 "snd.big":"Bu fayl juda katta.",
 "snd.cut":"Faqat dastlabki 30 soniya saqlanadi.",
-"feed.mute":"Ovozni o'chiring"}
+"feed.mute":"Ovozni o'chiring",
+"sc.priv":"Shaxsiy",
+"sc.all":"Hamma",
+"sc.allCf":"Yaqin do'stlar",
+"sc.who":"Sizning javobingizni kim ko'radi"}

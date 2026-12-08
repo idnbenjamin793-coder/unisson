@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -538,4 +538,8 @@
 "snd.bad":"Suara ini tidak dapat diputar.",
 "snd.big":"File ini terlalu besar.",
 "snd.cut":"Hanya 30 detik pertama yang disimpan.",
-"feed.mute":"Matikan suara"}
+"feed.mute":"Matikan suara",
+"sc.priv":"Pribadi",
+"sc.all":"Semua orang",
+"sc.allCf":"Teman dekat",
+"sc.who":"Siapa yang akan melihat balasan Anda"}

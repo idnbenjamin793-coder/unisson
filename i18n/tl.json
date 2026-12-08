@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -538,4 +538,8 @@
 "snd.bad":"Ang tunog na ito ay hindi maaaring i-play.",
 "snd.big":"Masyadong malaki ang file na ito.",
 "snd.cut":"Ang unang 30 segundo lamang ang pinananatili.",
-"feed.mute":"I-off ang tunog"}
+"feed.mute":"I-off ang tunog",
+"sc.priv":"Pribado",
+"sc.all":"Lahat ng tao",
+"sc.allCf":"Mga malalapit na kaibigan",
+"sc.who":"Sino ang makakakita ng iyong tugon"}

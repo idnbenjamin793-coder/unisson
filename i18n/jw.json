@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -533,4 +533,8 @@
 "snd.bad":"Swara iki ora bisa diputer.",
 "snd.big":"Berkas iki gedhe banget.",
 "snd.cut":"Mung 30 detik pisanan sing disimpen.",
-"feed.mute":"Pateni swara"}
+"feed.mute":"Pateni swara",
+"sc.priv":"Pribadi",
+"sc.all":"Kabeh wong",
+"sc.allCf":"Kanca raket",
+"sc.who":"Sapa sing bakal weruh balesan sampeyan"}

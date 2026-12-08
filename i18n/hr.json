@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Govori svojim jezikom. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i razgovarajte naglas s cijelim svijetom: svatko govori svojim jezikom i čuje druge na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -538,4 +538,8 @@
 "snd.bad":"Ovaj zvuk se ne može reproducirati.",
 "snd.big":"Ova datoteka je prevelika.",
 "snd.cut":"Zadržava se samo prvih 30 sekundi.",
-"feed.mute":"Isključi zvuk"}
+"feed.mute":"Isključi zvuk",
+"sc.priv":"Privatno",
+"sc.all":"Svi",
+"sc.allCf":"Bliski prijatelji",
+"sc.who":"Tko će vidjeti vaš odgovor"}

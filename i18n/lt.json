@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -538,4 +538,8 @@
 "snd.bad":"Šio garso negalima leisti.",
 "snd.big":"Šis failas per didelis.",
 "snd.cut":"Išsaugomos tik pirmosios 30 sekundžių.",
-"feed.mute":"Išjungti garsą"}
+"feed.mute":"Išjungti garsą",
+"sc.priv":"Privatus",
+"sc.all":"Visi",
+"sc.allCf":"Artimi draugai",
+"sc.who":"Kas matys jūsų atsakymą"}

@@ -371,7 +371,7 @@ time { color: var(--mut); font-size: 12px; }
 .sheet .cfl { display: grid; gap: 2px; margin-bottom: 14px; }
 .cfrow { display: flex; align-items: center; gap: 12px; padding: 8px 4px; cursor: pointer; border-radius: 10px; }
 .cfrow[hidden] { display: none; }
-.cfrow > span { flex: 1; min-width: 0; display: grid; }
+.cfrow > span:not(.av) { flex: 1; min-width: 0; display: grid; }
 .cfrow b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cfrow small { color: var(--mut); }
 .cfrow input { position: absolute; opacity: 0; pointer-events: none; }
@@ -566,9 +566,9 @@ label.btn input { display: none; }
 .dm.me p { background: var(--o); color: #fff; }
 .dm small { color: var(--mut); font-size: 12px; display: flex; gap: 5px; align-items: center; padding: 0 6px; }
 .dm small .i { width: 14px; height: 14px; }
-.typing { align-self: flex-start; background: var(--bg2); border-radius: 20px; padding: 13px 14px; display: flex; gap: 4px; }
-.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--mut); animation: blink 1s infinite; }
-.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+.dms .typing { align-self: flex-start; background: var(--bg2); border-radius: 20px; padding: 13px 14px; display: flex; gap: 4px; }
+.dms .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--mut); animation: blink 1s infinite; }
+.dms .typing i:nth-child(2) { animation-delay: .15s; } .dms .typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes blink { 50% { opacity: .25; } }
 .dmf { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 66%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 
@@ -1343,3 +1343,20 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 @media (prefers-reduced-motion: reduce) { .sndpulse { animation: none; } }
 /* vidéo du fil qui parle : la barre de traduction laisse la place au bouton du son */
 .pimg:has(.vsound) .talkbar { max-width: calc(100% - 66px); }
+
+/* Répondre à une story : « En privé » ou « Pour tous », et la story reste visible, en entier, au-dessus du clavier */
+.smode { display: none; flex-basis: 100%; gap: 8px; justify-content: center; }
+.story.typing .smode { display: flex; }
+.smode button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1.5px solid rgba(255, 255, 255, .55); border-radius: 99px; background: rgba(0, 0, 0, .35); color: #fff; font: 650 13.5px var(--f); cursor: pointer; }
+.smode button .i { width: 16px; height: 16px; }
+.smode button[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
+.story .sfoot { transition: bottom .2s var(--ease); }
+.story.typing .sfoot { bottom: var(--kb, 0px); }
+.story.typing .smedia { bottom: calc(var(--kb, 0px) + 190px); top: calc(44px + env(safe-area-inset-top)); transition: top .25s var(--ease), bottom .25s var(--ease); }
+.story.pub.typing .smedia { bottom: calc(var(--kb, 0px) + 130px); }
+.story.typing .smedia > img, .story.typing .smedia > video { object-fit: contain; }
+.story.typing .sbox::after { height: calc(var(--kb, 0px) + 220px); }
+.story.typing .scap { bottom: calc(var(--kb, 0px) + 200px); }
+.story.pub.typing .scap { bottom: calc(var(--kb, 0px) + 140px); }
+.story.typing .scoms { bottom: calc(var(--kb, 0px) + 200px + env(safe-area-inset-bottom)); }
+.story.pub.typing .scoms { bottom: calc(var(--kb, 0px) + 140px + env(safe-area-inset-bottom)); }

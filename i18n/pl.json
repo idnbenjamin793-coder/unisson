@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -538,4 +538,8 @@
 "snd.bad":"Tego dźwięku nie można odtworzyć.",
 "snd.big":"Ten plik jest za duży.",
 "snd.cut":"Zachowane zostanie tylko pierwsze 30 sekund.",
-"feed.mute":"Wyłącz dźwięk"}
+"feed.mute":"Wyłącz dźwięk",
+"sc.priv":"Prywatne",
+"sc.all":"Wszyscy",
+"sc.allCf":"Bliscy przyjaciele",
+"sc.who":"Kto zobaczy Twoją odpowiedź"}

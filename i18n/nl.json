@@ -1,4 +1,4 @@
-{"_v":"20261208T1059-540",
+{"_v":"20261208T1119-544",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -538,4 +538,8 @@
 "snd.bad":"Dit geluid kan niet worden afgespeeld.",
 "snd.big":"Dit bestand is te groot.",
 "snd.cut":"Alleen de eerste 30 seconden worden bewaard.",
-"feed.mute":"Zet het geluid uit"}
+"feed.mute":"Zet het geluid uit",
+"sc.priv":"Privé",
+"sc.all":"Iedereen",
+"sc.allCf":"Goede vrienden",
+"sc.who":"Wie ziet uw antwoord?"}
