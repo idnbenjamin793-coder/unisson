@@ -1,4 +1,4 @@
-# Sécurité : état réel (8 décembre 2026)
+# Sécurité : état réel (9 décembre 2026)
 
 Ce document dit ce qui est protégé, ce qui ne l'est pas, et ce qui a changé. Il ne remplace pas un audit externe.
 
@@ -6,7 +6,8 @@ Ce document dit ce qui est protégé, ce qui ne l'est pas, et ce qui a changé. 
 
 | Donnée | Protection | Qui peut lire |
 |---|---|---|
-| Messages d'un salon / appel privé | AES-GCM, clé = SHA-256 du code du salon | les personnes qui ont le code (voir faiblesse n° 1) |
+| Messages d'un salon / appel privé (créé depuis cette version) | AES-GCM, clé = SHA-256 d'une clé aléatoire de 26 caractères (≈ 128 bits), **jamais dans le lien ni dans le code** ; remise par la créatrice, en message privé ECDH, à chaque personne qu'elle accepte | les personnes acceptées |
+| Messages d'un ancien salon (code de 9 caractères) | comme avant : clé = SHA-256 du code | les personnes qui ont le code (voir faiblesse n° 1) |
 | Messages privés entre comptes | chiffrés **deux fois** : clé de l'espace + clé ECDH P-256 propre aux deux comptes | les deux comptes seulement |
 | Stories « amis proches » | clé aléatoire par story, remise à chaque ami choisi via ECDH | les amis choisis |
 | Fil public, profils | AES-GCM avec une clé tirée du nom de l'espace (« monde ») | **tout le monde** : c'est un fil public, le chiffrement empêche seulement la lecture par les relais |
@@ -30,8 +31,33 @@ Clés publiques des autres : épinglées à la première rencontre (TOFU) ; un c
 
 ## Faiblesses connues, par ordre de priorité
 
-### 1. Codes de salons privés trop courts pour des relais publics — priorité haute
+### 1. Codes de salons privés trop courts pour des relais publics — corrigé pour les nouveaux salons (9 décembre 2026)
 
+**Ce qui a changé** (`js/door.js`). Un salon ou un appel vidéo privé créé maintenant a deux choses distinctes :
+- un **code de 6 caractères** (ex. `K7M-2X9`), dans le lien d'invitation. Il ne sert qu'à **frapper à la porte** ;
+- une **clé de 26 caractères** (≈ 128 bits) tirée au hasard, qui chiffre le salon. Elle n'est ni dans le lien ni dans le code.
+
+Qui ouvre le lien voit « Demander à entrer ». La demande (son identifiant de compte) arrive chez la créatrice, avec le nom et
+la photo pris dans **la fiche du compte** (clé épinglée), pas dans la demande : on ne peut pas se faire passer pour quelqu'un.
+Si elle accepte, la clé part **en message privé ECDH vers ce compte-là** : même si un autre a deviné le code et envoyé une
+demande au nom de quelqu'un, seul le vrai compte peut lire la clé. Le visiteur n'accepte une clé que pour une porte à laquelle
+il a frappé dans les dernières 24 h. Anti-inondation : une demande à la fois par compte, 3 à l'écran au plus, 12 nouvelles
+demandes par minute et par salon au plus ; après un refus, le même compte ne peut redemander qu'une minute plus tard.
+
+**Limites, dites honnêtement :**
+- Le code (31⁶ ≈ 9 × 10⁸) **se devine** : quelqu'un de motivé peut trouver les portes actives et voir **qui frappe**
+  (identifiant et nom d'utilisateur), ou frapper lui-même. Il n'entre que si la créatrice l'accepte.
+- Il peut aussi répondre « refusé » à la place de la créatrice (gêne, pas d'accès), ou envoyer à un visiteur la clé d'un
+  **autre** salon (le visiteur voit alors « X t'a laissé·e entrer » avec le nom de X).
+- **Seule la créatrice** peut accepter, et seulement si l'appli est ouverte chez elle (pas de serveur pour garder les
+  demandes). Une personne acceptée garde la clé sur son appareil et peut revenir sans redemander.
+- **Anciens salons** (codes de 9 caractères) : leurs liens marchent comme avant, donc avec la faiblesse ci-dessous. Taper
+  à la main un code d'une autre longueur que 6 ouvre aussi un salon de l'ancien type. Les boutons « Créer » ne font plus que
+  des salons à porte. Couper les anciens salons est une décision à prendre (les vieux liens ne marcheraient plus).
+- Les appels lancés depuis une conversation (code de 12 caractères, envoyé en message privé ECDH) et la Rencontre au hasard
+  ne changent pas.
+
+**La faiblesse d'avant, qui reste pour les anciens salons :**
 - Code : 9 caractères parmi 31 → environ 2,6 × 10¹³ possibilités (≈ 45 bits).
 - Le sujet MQTT et la clé sont des SHA-256 simples du code, sans sel ni dérivation lente.
 - Les relais publics laissent s'abonner à tous les sujets (`unisson/v1/#`) : un attaquant peut collecter les sujets,
@@ -39,8 +65,7 @@ Clés publiques des autres : épinglées à la première rencontre (TOFU) ; un c
   carte graphique grand public pour tout l'espace des codes.
 - Conséquence : la confidentialité d'un salon privé est faible face à un attaquant motivé. Les **messages privés entre
   comptes** et les **stories amis proches** ne sont pas concernés (ECDH).
-- Correction proposée (change le protocole → à décider) : codes plus longs (≥ 16 caractères dans le lien, ≥ 80 bits),
-  et dérivation lente (PBKDF2 ou Argon2) pour la clé. Les anciens liens devront rester lisibles pendant la transition.
+
 
 ### 2. Le texte part en clair chez les services de traduction
 

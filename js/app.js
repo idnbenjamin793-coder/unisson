@@ -6,6 +6,7 @@ import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, T
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
+import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate } from './door.js';
 import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
@@ -107,7 +108,7 @@ const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, 
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, taste: null, seenP: {}, poll: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -2863,6 +2864,7 @@ function dmIn(m) {
   if (m.kind === 'callno') return callNo(m.by, m.code);
   if (m.kind === 'edit' || m.kind === 'del') return dmOp(m.by, m);
   if (m.kind === 'grp') return groupInvite(m);
+  if (m.kind === 'room') return roomGrant(m);
   const l = S.threads[m.by] ||= [];
   if (l.some(x => x.id === m.id)) return;
   const e = { id: m.id, me: false, from: m.from, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
@@ -3156,7 +3158,7 @@ const demoBuddy = () => S.me.lang.startsWith('en') ? 'camille.lyon' : 'jake.nyc'
 function liveHub() {
   bus.start();
   const buddy = person(demoBuddy());
-  const fmt = c => c.match(/.{1,3}/g).join('-');
+  const fmt = fmtCode;
   shell({
     cls: 'livev',
     head: `<header class="top night"><h1 class="tt">${esc(t('lv.title'))}</h1><span class="sp"></span><span class="net" id="net"></span></header>`,
@@ -3195,8 +3197,116 @@ let R = null;
 const roomTitle = (kind, id) => {
   if (kind === 'demo') return person(id).name;
   const pub = PUBLIC_ROOMS.find(r => normRoom(r.id) === normRoom(id));
-  return pub ? t(pub.key) : t('rm.private') + ' · ' + normRoom(id).match(/.{1,3}/g).join('-');
+  return pub ? t(pub.key) : t('rm.private') + ' · ' + fmtCode(normRoom(id));
 };
+const fmtCode = c => isDoor(c) ? fmtDoor(c) : c.match(/.{1,3}/g).join('-');
+
+/* ---------- Salons privés : un code de 6 caractères pour frapper, et l'accord de qui a créé le salon (js/door.js) ---------- */
+// La vraie clé d'un salon privé n'est jamais dans le lien : son créateur l'envoie en message privé chiffré à chaque
+// personne qu'il accepte. Les anciens codes (9 caractères) et les salons publics marchent comme avant : le code est la clé.
+const isPub = id => PUBLIC_ROOMS.some(r => normRoom(r.id) === normRoom(id));
+const roomSecret = id => { const c = normRoom(id); return isPub(c) || !isDoor(c) ? c : S.rooms[c]?.k || null; };
+function newPrivate(video) {
+  let code; do code = newDoor(); while (S.rooms[code]);
+  S.rooms[code] = { k: newRoomKey(), mine: true, v: video ? 1 : 0, ts: Date.now() }; save();
+  gateWatch(code);
+  return code;
+}
+// Côté créateur : j'écoute à la porte de mes salons tant que l'appli est ouverte
+const GATE = new Gate(), DOORS = new Map(), ASKS = new Map();
+function gatesOn() { for (const [c, r] of Object.entries(S.rooms)) if (r.mine) gateWatch(c); }
+function gateWatch(code) {
+  if (DOORS.has(code)) return;
+  const d = new Door(bus, code, m => { if (m.t === 'knock') knockIn(code, m); });
+  DOORS.set(code, d); d.open().catch(() => {});
+}
+function knockIn(code, m) {
+  if (!S.rooms[code]?.mine || m.uid === S.me.id || !boardOn) return;
+  // le nom et la photo viennent de sa fiche (signée par sa clé), pas de la demande : on ne peut pas se faire passer pour un autre.
+  // Fiche pas encore arrivée : on ignore, il refrappe toutes les 4 s.
+  const p = board.people.get(m.uid);
+  if (!p || p.by !== m.user || isBlocked(p.by) || PEOPLE[p.by]) return;
+  if (!GATE.admit(code, m)) return;
+  seeProfile(p);
+  let box = $('#asks', layer);
+  if (!box) { box = document.createElement('div'); box.id = 'asks'; layer.append(box); }
+  const k = code + ':' + m.uid, el = document.createElement('div');
+  el.className = 'knockc'; el.dataset.k = k; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', p.name + ' · ' + t('dr.asks', { code: fmtDoor(code) }));
+  el.innerHTML = `${avatar({ name: p.name, color: p.color, av: p.av }, 44)}<span class="kct"><b dir="auto">${esc(p.name)}</b> <small dir="ltr">@${esc(p.by)}</small><small>${esc(t('dr.asks', { code: fmtDoor(code) }))}</small></span>`
+    + `<span class="kcb"><button class="btn soft sm" data-act="knockno">${esc(t('dr.no'))}</button><button class="btn sm" data-act="knockyes">${esc(t('dr.yes'))}</button></span>`;
+  box.append(el); requestAnimationFrame(() => el.classList.add('in'));
+  ASKS.set(k, { el, code, m, p, t: setTimeout(() => askDrop(k), 180e3) });
+  buzz(200);
+}
+function askDrop(k) {
+  const a = ASKS.get(k); if (!a) return null;
+  ASKS.delete(k); clearTimeout(a.t); GATE.close(a.code, a.m.uid);
+  a.el.classList.remove('in'); setTimeout(() => a.el.remove(), 300);
+  return a;
+}
+async function knockAnswer(el, yes) {
+  const a = askDrop(el.closest('.knockc')?.dataset.k); if (!a) return;
+  const r = S.rooms[a.code], d = DOORS.get(a.code); if (!r) return;
+  if (!yes) return d?.send({ t: 'no', id: rid(), to: a.m.id });
+  const sent = await board.dm({ uid: a.p.uid, pub: a.p.pub }, { id: 'x' + rid(), ts: Date.now(), lang: S.me.lang, kind: 'room', code: a.code, key: r.k, video: !!r.v }).catch(() => false);
+  if (sent) d?.send({ t: 'ok', id: rid(), to: a.m.id });
+  toast(sent ? t('dr.let', { name: a.p.name }) : t('dr.fail'));
+}
+// Côté visiteur : frapper, attendre la réponse ; la clé arrive en message privé
+let KNOCK = null;
+function knockScreen(kind, code) {
+  bus.start(); openBoard();
+  const k = KNOCK?.code === code ? KNOCK : null, st = k?.st || '';
+  const msg = { no: ['warn', 'dr.refused'], late: ['warn', 'dr.late'], fail: ['warn', 'dr.noNet'] }[st];
+  shell({
+    cls: 'roomv', nav: false,
+    head: `<header class="top night"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button><h1 class="tt">${esc(t('rm.private'))}</h1></header>`,
+    body: `<section class="prejoin knock">
+      <span class="kdoor">${icon('lock')}</span>
+      <b class="code" dir="ltr">${esc(fmtDoor(code))}</b>
+      <p>${esc(t('dr.locked'))}</p>
+      ${st === 'wait' || st === 'okk'
+        ? `<p class="kwait" role="status"><span class="kspin" aria-hidden="true"></span>${esc(t(st === 'okk' ? 'dr.okk' : 'dr.waiting'))}</p><button class="btn soft" data-act="knockstop">${esc(t('g.cancel'))}</button>`
+        : `${msg ? `<p class="${msg[0]}" role="status">${esc(t(msg[1]))}</p>` : ''}<button class="btn big" data-act="knock" data-kind="${kind}" data-code="${esc(code)}">${icon('users')} ${esc(t('dr.ask'))}</button>`}
+      <p class="hint">${esc(t('dr.how'))}</p>
+    </section>`,
+  });
+}
+const knockHere = code => location.hash === '#room/' + code || location.hash === '#vc/' + code;
+function knockEnd(k, st) { clearInterval(k.iv); clearTimeout(k.to); k.door?.close(); if (st) k.st = st; if (KNOCK === k && knockHere(k.code)) render(); }
+function knockStop() { const k = KNOCK; KNOCK = null; if (k) { knockEnd(k); if (knockHere(k.code)) render(); } }
+async function knockGo(kind, code) {
+  if (KNOCK) knockEnd(KNOCK);
+  const k = KNOCK = { kind, code, id: rid(), st: 'wait', n: 0 };
+  S.asked[code] = Date.now(); save();
+  render();
+  await openBoard();
+  if (KNOCK !== k) return;
+  if (!boardOn) return knockEnd(k, 'fail');
+  k.door = new Door(bus, code, m => {
+    if (KNOCK !== k || m.to !== k.id || k.st !== 'wait') return;
+    if (m.t === 'no') return knockEnd(k, 'no');
+    // accepté : la clé arrive par message privé ; sans elle au bout d'une minute, on le dit
+    clearInterval(k.iv); k.st = 'okk'; k.to = setTimeout(() => knockEnd(k, 'late'), 60e3);
+    if (knockHere(code)) render();
+  });
+  await k.door.open();
+  // on refrappe toutes les 4 s pendant 3 minutes : le créateur vient peut-être d'ouvrir l'appli
+  const send = () => { if (KNOCK !== k || k.st !== 'wait') return; if (++k.n > 45) return knockEnd(k, 'late'); k.door.send({ t: 'knock', id: k.id, uid: S.me.id, user: S.me.user }); };
+  send(); k.iv = setInterval(send, 4000);
+}
+// La clé d'un salon arrive : seulement si j'ai frappé à cette porte (dans les dernières 24 h)
+function roomGrant(m) {
+  const code = m.code;
+  if (!S.asked[code] || Date.now() - S.asked[code] > 864e5 || S.rooms[code]?.mine) return;
+  delete S.asked[code];
+  S.rooms[code] = { k: m.key, v: m.video ? 1 : 0, ts: Date.now(), by: m.by };
+  save();
+  const k = KNOCK?.code === code ? KNOCK : null;
+  if (k) { KNOCK = null; knockEnd(k); }
+  toast(t('dr.in', { name: m.name || m.by, code: fmtDoor(code) }));
+  if (k || knockHere(code)) { const h = (m.video ? '#vc/' : '#room/') + code; if (location.hash === h) render(); else location.hash = h; }
+}
 const roomMe = () => ({ id: S.me.id, name: S.me.name, user: S.me.user, lang: S.me.lang, color: S.me.color, avSmall: S.me.avSmall || '', vf: myVf() });
 
 class DemoRoom {
@@ -3236,9 +3346,14 @@ class DemoRoom {
 function roomScreen(kind, id) {
   const key = kind === 'demo' ? 'demo:' + id : 'room:' + normRoom(id);
   if (R && R.key === key) return drawRoom();
+  if (kind === 'room' && isDoor(normRoom(id)) && !isPub(id)) {
+    const c = normRoom(id);
+    if (!roomSecret(c)) return knockScreen('room', c);
+    if (S.rooms[c].v) { location.hash = '#vc/' + c; return; } // ce code est celui d'un appel vidéo
+  }
   // Écran d'entrée : il faut un clic pour allumer le micro et le son.
   bus.start();
-  const watch = kind === 'room' ? new Room(bus, id, { id: S.me.id }, { silent: true, validLang }) : null;
+  const watch = kind === 'room' ? new Room(bus, roomSecret(id), { id: S.me.id }, { silent: true, validLang }) : null;
   watch?.join();
   const demo = kind === 'demo' ? person(id) : null;
   const who = () => {
@@ -3264,12 +3379,13 @@ function roomScreen(kind, id) {
 }
 
 function enterRoom(kind, id) {
+  if (kind === 'room' && !roomSecret(id)) return render();
   cleanup.forEach(f => f()); cleanup = [];
   speaker.unlock(); speaker.rate = S.set.rate;
   const key = kind === 'demo' ? 'demo:' + id : 'room:' + normRoom(id);
   R = { key, kind, id: kind === 'demo' ? id : normRoom(id), msgs: [], partials: new Map(), talking: new Set(), chain: Promise.resolve(), queue: 0, micOn: false, holding: false, myPart: '', myPartAt: 0, err: '', kbd: !canListen };
   const onEvent = (k, p, m, x) => roomEvent(k, p, m, x);
-  R.room = kind === 'demo' ? new DemoRoom(id, { onEvent }) : new Room(bus, id, roomMe(), { onEvent, validLang });
+  R.room = kind === 'demo' ? new DemoRoom(id, { onEvent }) : new Room(bus, roomSecret(id), roomMe(), { onEvent, validLang });
   for (const b of Object.keys(S.blocked)) R.room.muted.add(b);
   R.room.join();
   warm(S.me.lang);
@@ -3517,7 +3633,7 @@ function drawRoom() {
       ${R.err ? `<p class="rerr">${esc(R.err)} <button class="ib sm" data-act="dismiss" aria-label="${esc(t('g.close'))}">${icon('close')}</button></p>` : ''}
       <div class="talk" id="talk" aria-live="polite">
         ${demo ? `<p class="sys">${esc(t('rm.demoNote', { name: person(R.id).name.split(' ')[0] }))}</p>` : ''}
-        <div class="wait" id="wait" hidden><p>${esc(t('rm.waiting'))}</p>${pub ? '' : `<b class="code">${esc(code.match(/.{1,3}/g).join('-'))}</b>`}<div class="btns"><button class="btn" data-act="invite">${icon('share')} ${esc(t('rm.invite'))}</button></div></div>
+        <div class="wait" id="wait" hidden><p>${esc(t('rm.waiting'))}</p>${pub ? '' : `<b class="code" dir="ltr">${esc(fmtCode(code))}</b>`}${S.rooms[code]?.mine ? `<p class="hint">${esc(t('dr.mine'))}</p>` : ''}<div class="btns"><button class="btn" data-act="invite">${icon('share')} ${esc(t('rm.invite'))}</button></div></div>
         ${R.msgs.map(msgHTML).join('')}
       </div>
       <div class="caps" id="caps"></div>
@@ -3985,12 +4101,16 @@ function callScreen(kind, id) {
   if (CALL?.key === key) return drawCall();
   if (kind === 'vc' && AUTOCALL?.code === normRoom(id)) { const a = AUTOCALL; AUTOCALL = null; return startCall('vc', id, a); }
   const p = kind === 'demo' ? person(id) : null, code = normRoom(id);
+  if (kind === 'vc' && isDoor(code)) {
+    if (!roomSecret(code)) return knockScreen('vc', code);
+    if (!S.rooms[code].v) { location.hash = '#room/' + code; return; }
+  }
   shell({
     cls: 'roomv callpre', nav: false,
     head: `<header class="top night"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button><h1 class="tt">${esc(p ? t('call.with', { name: p.name.split(' ')[0] }) : t('call.private'))}</h1></header>`,
     body: `<section class="prejoin">
       ${p ? `<div class="who-list"><span class="who">${avatar(p, 64)}<b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span></span></div><p class="hint">${esc(t('call.demoNote', { name: p.name.split(' ')[0] }))}</p>`
-        : `<p>${esc(t('call.privHint'))}</p><b class="code">${esc(code.match(/.{1,3}/g).join('-'))}</b>`}
+        : `<p>${esc(t('call.privHint'))}</p><b class="code" dir="ltr">${esc(fmtCode(code))}</b>${S.rooms[code]?.mine ? `<p class="hint">${esc(t('dr.mine'))}</p>` : ''}`}
       <div class="me-card">${avatar(meP(), 64)}<b>${esc(S.me.name)}</b><button class="chip" data-act="mylang">${icon('globe')} ${esc(LANG[S.me.lang].name)}</button></div>
       <p>${esc(t('rm.ready', { lang: ll(S.me.lang, true) }))}</p>
       ${canCall ? '' : `<p class="warn">${esc(t('mt.noCall'))}</p>`}
@@ -4015,7 +4135,8 @@ async function startCall(kind, id, opts = {}) {
   }
   localUI(); barUI(); if (c.err) drawCall();
   startMeter(c);
-  if (kind === 'demo') startDemo(c, id); else joinCallRoom(c, id);
+  if (kind === 'demo') startDemo(c, id);
+  else { const s = roomSecret(id); if (s) joinCallRoom(c, s); else { endCall(); render(); } }
 }
 function endCall(keepHall = false) {
   const c = CALL; if (!c) return;
@@ -4438,7 +4559,11 @@ const ACT = {
     try { await keyDb.clear(); } catch { /* rien */ } // nouvelle identité : la clé des messages privés part aussi
     location.hash = ''; location.reload();
   },
-  newroom: () => { location.hash = '#room/' + newCode(); },
+  newroom: () => { location.hash = '#room/' + newPrivate(false); },
+  knock: el => knockGo(el.dataset.kind, el.dataset.code),
+  knockstop: () => knockStop(),
+  knockyes: el => knockAnswer(el, true),
+  knockno: el => knockAnswer(el, false),
   newposts: () => { $('.newposts')?.remove(); render(); },
   pjmode: el => { S.set.mode = el.dataset.v; save(); render(); },
   enter: el => enterRoom(el.dataset.kind, el.dataset.id),
@@ -4522,7 +4647,7 @@ const ACT = {
   autogo: () => autoSaid(),
   autostop: () => autoStop(),
   // appels vidéo
-  newvc: () => { location.hash = '#vc/' + newCode(); },
+  newvc: () => { location.hash = '#vc/' + newPrivate(true); },
   meetgo: () => {
     if (!S.meetOk) { if (!$('#m18')?.checked) return; S.meetOk = Date.now(); save(); }
     startMeet();
@@ -4583,10 +4708,6 @@ function keepEdit() {
   EDIT.name = f.name.value; EDIT.user = f.user.value; EDIT.bio = f.bio.value;
   queueMicrotask(() => { const g = $('form[data-form=edit]'); if (!g) return; g.name.value = EDIT.name; g.user.value = EDIT.user; g.bio.value = EDIT.bio; });
 }
-function newCode() {
-  const A = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(9));
-  return [...r].map(x => A[x % A.length]).join('');
-}
 
 const FORMS = {
   gmsg: f => { const text = f.m.value.trim(), gid = f.dataset.g; if (!text || !S.groups[gid]) return; f.m.value = ''; gPush(gid, { text }); groupChat(gid); $('form[data-form=gmsg] input')?.focus(); },
@@ -4633,7 +4754,7 @@ const FORMS = {
   code: f => {
     const code = normRoom(f.code.value);
     if (code.length < 4) { f.code.focus(); return; }
-    location.hash = '#room/' + code;
+    location.hash = (S.rooms[code]?.v ? '#vc/' : '#room/') + code;
   },
   say: f => { const v = f.t.value; f.t.value = ''; if (R?.myType) typePart(''); sayMine(v, true); f.t.focus(); },
 };
@@ -4731,7 +4852,7 @@ async function loadMine(wait) {
   // et un simple « actualiser » garde la page où l'on était)
   if (S.me && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload' && !/^#(room|demo|vc|post)\/./.test(location.hash) && !/^#?(home)?$/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search + '#home'); trail[0] = '#home'; }
   render();
-  if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); }); }, 1200);
+  if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); }); gatesOn(); }, 1200);
   for (const [k, o] of Object.entries(S.dmOps)) if (Date.now() - o.ts > (DM_DAYS + 1) * 864e5) delete S.dmOps[k];
   setInterval(purgeStories, 60e3); // une story vit 24 heures
   myVoice();

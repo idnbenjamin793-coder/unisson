@@ -124,7 +124,8 @@ export function cleanProfile(m, { validLang = () => true, reserved = () => false
 }
 // call : « je t'appelle » (code de l'appel) ; callno : appel refusé ou annulé ; edit / del : je corrige ou j'efface
 // un de mes messages (ref) ; grp : je t'ajoute à un groupe (sa clé n'est lisible que par toi)
-const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp']);
+const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room']);
+const RDOOR = /^[a-z0-9]{6}$/, RKEY = /^[a-z2-9]{26}$/; // salon privé : son code (la porte) et sa vraie clé (js/door.js)
 const CALLC = /^[a-z0-9]{6,40}$/, GID = /^g[\w-]{4,40}$/, GKEY = /^[A-Za-z0-9+/]{43}=$/;
 export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members'];
 export function cleanMembers(l) {
@@ -151,6 +152,10 @@ export function cleanDmBody(b) {
     const members = cleanMembers(b.members), gname = str(b.gname, 60).trim();
     if (!GID.test(b.gid || '') || !GKEY.test(b.key || '') || !members || !gname) return null;
     Object.assign(o, { gid: b.gid, key: b.key, gname, members });
+  }
+  if (kind === 'room') { // la personne qui a créé le salon m'a accepté·e : voici sa clé
+    if (!RDOOR.test(b.code || '') || !RKEY.test(b.key || '')) return null;
+    Object.assign(o, { code: b.code, key: b.key, video: b.video === true });
   }
   if (kind === 'sticker') {
     if (typeof b.sticker === 'string' && /^[\w-]{1,20}$/.test(b.sticker)) o.sticker = b.sticker;

@@ -1386,3 +1386,20 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 .poll .plt .i { flex: none; width: 18px; height: 18px; color: var(--b); margin-top: 1px; }
 .poll .plc { justify-self: start; background: none; border: 0; padding: 0; color: var(--b); font: 600 13.5px var(--f); text-decoration: underline; cursor: pointer; }
 .poll.done { gap: 6px; padding-block: 10px; }
+
+/* Salon privé : frapper à la porte (visiteur) et la demande qui s'affiche chez le créateur */
+.prejoin.knock .kdoor { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--o) 22%, transparent); color: var(--paper, #fff); }
+.prejoin.knock .kdoor svg { width: 32px; height: 32px; }
+.prejoin.knock .code { font-size: 28px; letter-spacing: .12em; }
+.prejoin .kwait { display: flex; align-items: center; gap: 10px; }
+.kspin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: spin .9s linear infinite; }
+#asks { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(94vw, 460px); display: grid; gap: 8px; z-index: 390; pointer-events: none; }
+.knockc { pointer-events: auto; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 18px; background: #FFFFFF; color: #131A2E; border: 1px solid rgba(19, 26, 46, .12); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(-14px); transition: opacity .3s, transform .4s var(--spring, ease); }
+.knockc.in { opacity: 1; transform: none; }
+.knockc .kct { display: grid; min-width: 0; }
+.knockc .kct small { opacity: .75; overflow-wrap: anywhere; }
+.knockc .kcb { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.knockc .kcb .btn { min-width: 96px; }
+.knockc .kcb .btn.soft { background: #E7EAF6; color: #131A2E; }
+.knockc .kcb .btn:not(.soft) { background: #2B3DF5; color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .knockc { transition: none; } .kspin { animation-duration: 3s; } }

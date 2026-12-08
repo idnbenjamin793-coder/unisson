@@ -38,6 +38,7 @@ reconnaissance vocale chez A.
 | `ocr.js` + `ocr.worker.js` | lecture de texte sur photo | tesseract.js (CDN) |
 | `fx.js` | effets caméra | MediaPipe (CDN) |
 | `match.js` | la Rencontre (appariement au hasard) | `net.js` |
+| `door.js` | salons privés : code de 6 caractères pour frapper, vraie clé à part, envoyée en message privé à qui est accepté | `net.js` |
 | `metrics.js` | mesures de latence (désactivées par défaut) | — |
 | `i18n.js` + `i18n/*.json` | interface en 73 langues (français et anglais dans `i18n.js`, 71 fichiers) | — |
 

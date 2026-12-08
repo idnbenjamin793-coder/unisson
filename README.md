@@ -146,7 +146,8 @@ Ce qui rend le Direct rapide et juste :
 - Mode **mains libres** : le micro se met en pause pendant que la traduction parle, pour ne pas s'entendre soi-même.
 - Mode **appuyer pour parler** : pratique sans écouteurs ou dans le bruit.
 - On peut aussi écrire : le message est traduit et lu à voix haute chez les autres.
-- Salons privés (lien ou code), salons ouverts à tous, démo seul avec une personne simulée.
+- Salons privés, salons ouverts à tous, démo seul avec une personne simulée.
+- **Salon ou appel vidéo privé : code de 6 caractères + accord de la créatrice** (`js/door.js`). Le code (ex. `K7M-2X9`) ne sert qu’à frapper : la personne qui ouvre le lien touche « Demander à entrer », la créatrice voit son nom et accepte ou refuse. Acceptée, elle reçoit la vraie clé du salon (26 caractères, jamais dans le lien) en message privé chiffré pour elle seule. La créatrice doit avoir l’appli ouverte pour répondre. Les anciens liens (codes de 9 caractères) marchent comme avant. Détails et limites : [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Lancer en local
 
