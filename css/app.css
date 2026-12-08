@@ -1371,9 +1371,18 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 [dir=rtl] .oblang::after { transform: rotate(-135deg); }
 .oblang .i { width: 20px; height: 20px; color: var(--mut); }
 
-/* Story « abonnés » : qui la verra ; « Pourquoi je vois ça » */
+/* Story « abonnés » : qui la verra */
 .stc .fohint { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; color: rgba(255, 255, 255, .8); font-size: 13px; }
 .stc .fohint .i { width: 16px; height: 16px; }
-.why { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; gap: 12px; }
-.why li { display: flex; align-items: flex-start; gap: 12px; line-height: 1.35; }
-.why li .i { flex: none; width: 22px; height: 22px; color: var(--b); }
+
+/* Sondage de la première semaine, entre deux publications du fil */
+.poll { margin: 6px 14px 22px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--b) 8%, var(--bg)); border: 1px solid color-mix(in srgb, var(--b) 22%, transparent); display: grid; gap: 10px; animation: smin .3s var(--ease); }
+.poll .pltag { display: flex; align-items: center; gap: 6px; color: var(--mut); font: 650 12px var(--f); text-transform: uppercase; letter-spacing: .04em; }
+.poll .pltag .i { width: 14px; height: 14px; }
+.poll .plq { margin: 0; font: 400 21px/1.2 var(--d); }
+.poll .plb { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.poll .plb .btn { justify-content: center; }
+.poll .plt { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.35; }
+.poll .plt .i { flex: none; width: 18px; height: 18px; color: var(--b); margin-top: 1px; }
+.poll .plc { justify-self: start; background: none; border: 0; padding: 0; color: var(--b); font: 600 13.5px var(--f); text-decoration: underline; cursor: pointer; }
+.poll.done { gap: 6px; padding-block: 10px; }

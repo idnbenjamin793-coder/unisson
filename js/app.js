@@ -10,7 +10,7 @@ import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MA
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
-import { decodeEmb, topicsOf, newTaste, learn, rank, dwell, trust, W as TW } from './taste.js';
+import { decodeEmb, topicsOf, newTaste, learn, rank, dwell, W as TW } from './taste.js';
 import { TOPICS, DEMO_EMB } from './topics.js';
 import { seePost, canSee, saveData } from './see.js';
 import * as M from './metrics.js';
@@ -107,7 +107,7 @@ const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, 
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, taste: null, seenP: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, taste: null, seenP: {}, poll: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -849,7 +849,7 @@ function postHTML(p, solo = false) {
   const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${esc(t('feed.listen'))}</span></button>` : '';
   return `<article class="post${solo ? ' solo' : ''}${justLiked === p.id ? ' justliked' : ''}" id="post-${id}">
     <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36)}<span><b dir="auto">${esc(a.name || p.by)}</b><small dir="auto">${demoTag(p.by)}${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a>
-      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : `<button class="ib sm" data-act="why" data-id="${id}" aria-label="${esc(t('why.more'))}" title="${esc(t('why.more'))}">${icon('more')}</button>`}</div></header>
+      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div></header>
     <div class="pfr">
       <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
     </div>
@@ -883,17 +883,41 @@ const likesOf = p => (p.likes || 0) + board.likeCount(p.id) + (S.likes[p.id] ? 1
 const fondLikes = (p, F) => [...(board.likes.get(p.id)?.values() || [])].filter(u => u && u !== S.me.user && F.has(u));
 const SEED = Math.random();
 const jitter = p => { let h = 2166136261; for (const ch of String(p.id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return ((h >>> 0) / 4294967296 + SEED) % 1; };
-let WHY = new Map(), FOND = new Set();
+let FOND = new Set();
+// mes réponses au sondage de la première semaine : une empreinte et un poids (+2 oui, -2 non), et son sujet
+const pollVotes = () => Object.entries(S.poll || {}).map(([id, v]) => { const p = findPost(id), e = p && embOf(p); return e ? { e, w: v * TW.poll, t: topicOf(p) } : null; }).filter(Boolean);
 function feedOrder(posts) {
-  WHY = new Map();
   if (S.set.feed === 'new') return posts; // « plus récentes d'abord » : sans personnalisation
   FOND = fondOf();
-  const ctx = { taste: S.taste, now: Date.now(), emb: embOf, likes: likesOf, friends: p => fondLikes(p, FOND).length, followed: p => !!S.follows[p.by], mine: p => !!p.mine, seen: p => S.likes[p.id] ? 9e3 : S.seenP[p.id] || 0, rand: jitter, topic: topicOf };
+  const ctx = { taste: S.taste, votes: pollVotes(), now: Date.now(), emb: embOf, likes: likesOf, friends: p => fondLikes(p, FOND).length, followed: p => !!S.follows[p.by], mine: p => !!p.mine, seen: p => S.likes[p.id] ? 9e3 : S.seenP[p.id] || 0, rand: jitter, topic: topicOf };
   // les vraies publications d'abord (rangées entre elles), puis les démos : leurs « j'aime » sont inventés et
   // passeraient toujours devant ceux des vrais comptes
   const real = rank(posts.filter(p => p.mine || p.net), ctx), demo = rank(posts.filter(p => !p.mine && !p.net), ctx);
-  WHY = new Map([...real.why, ...demo.why]);
   return [...real.list, ...demo.list];
+}
+/* ----- Sondage de la première semaine : toutes les 20 publications, « Cette vidéo t'a intéressé·e ? » sur celle
+         qu'on vient de passer. La réponse compte dans le fil (js/taste.js : W.poll) et reste sur l'appareil. ----- */
+const POLL_EVERY = 20, POLL_DAYS = 7;
+const pollOn = () => !!S.me?.since && Date.now() - S.me.since < POLL_DAYS * 864e5 && S.set.feed !== 'new';
+// la publication du sondage : celle juste au-dessus, ou la plus proche avant elle qu'on peut analyser (pas la mienne)
+function pollTarget(list, i) {
+  for (let j = i; j > i - POLL_EVERY && j >= 0; j--) { const p = list[j]; if (!p.mine && embOf(p)) return p; }
+  return null;
+}
+function pollHTML(p) {
+  const v = S.poll?.[p.id], id = esc(p.id);
+  const body = !v
+    ? `<p class="plq">${esc(t('pl.ask'))}</p><div class="plb"><button class="btn" data-act="poll" data-id="${id}" data-v="1">${icon('heart')} ${esc(t('pl.yes'))}</button><button class="btn soft" data-act="poll" data-id="${id}" data-v="-1">${icon('close')} ${esc(t('pl.no'))}</button></div>`
+    : `<p class="plt">${icon('check')} ${esc(t(v > 0 ? 'pl.thxYes' : 'pl.thxNo'))}</p><button class="plc" data-act="poll" data-id="${id}" data-v="0">${esc(t('pl.change'))}</button>`;
+  return `<aside class="poll${v ? ' done' : ''}" data-poll="${id}" aria-live="polite"><small class="pltag">${icon('sparkle')} ${esc(t('pl.tag'))}</small>${body}</aside>`;
+}
+function feedHTML(list) {
+  const on = pollOn();
+  return list.map((p, i) => {
+    let h = postHTML(p);
+    if (on && (i + 1) % POLL_EVERY === 0 && i + 1 < list.length) { const q = pollTarget(list, i); if (q) h += pollHTML(q); }
+    return h;
+  }).join('');
 }
 let tasteT = 0;
 function learnFrom(p, w) {
@@ -924,26 +948,6 @@ function dwellEnd(id, ms, el) {
 }
 function dwellAll() { const now = performance.now(); for (const [id, t0] of [...DWELL]) dwellEnd(id, now - t0, $('#post-' + CSS.escape(id))); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) dwellAll(); });
-// pourquoi cette publication est là
-function whySheet(id) {
-  const p = findPost(id); if (!p) return;
-  const w = WHY.get(p), e = embOf(p), rows = [];
-  const tp = e ? topicsOf(e, TOPICS_E) : [];
-  if (tp.length) rows.push(['sparkle', t('why.shows', { list: tp.map(x => t('tp.' + x.k)).join(', ') })]);
-  if (S.set.feed === 'new') rows.push(['grid', t('why.newest')]);
-  else if (w) {
-    if (trust(S.taste) < 0.2) rows.push(['users', t('why.newbie')]);
-    if (w.parts.taste >= 0.25) rows.push(['heart', t('why.taste')]);
-    if (w.parts.pop >= 0.25) rows.push(['star', t('why.pop')]);
-    const f = fondLikes(p, FOND); if (f.length) rows.push(['heart', t('why.friends', { names: f.slice(0, 3).map(u => person(u).name.split(' ')[0]).join(', ') })]);
-    if (w.parts.follow) rows.push(['users', t('why.follow', { name: person(p.by).name.split(' ')[0] })]);
-    if (w.parts.fresh) rows.push(['sparkle', t('why.fresh')]);
-    if (w.parts.seen < 0) rows.push(['check', t('why.seen')]);
-  }
-  if (!e) rows.push(['search', t('why.noEmb')]);
-  sheet(`<h3>${esc(t('why.title'))}</h3><ul class="why">${rows.map(([ic, s]) => `<li>${icon(ic)}<span>${esc(s)}</span></li>`).join('')}</ul>
-    <p class="hint">${icon('lock')} ${esc(t('why.private'))}</p><a class="btn soft" href="#settings">${esc(t('st.feed'))}</a>`);
-}
 // mes abonnés (avec leur clé publique) : ceux pour qui part ma story « abonnés »
 function fansTo() {
   const out = [];
@@ -972,7 +976,7 @@ function feed() {
     head: `<header class="top home"><button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
       <span class="mast">${WM}<small>${esc(today())}</small></span>
       <a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('chat')}</a></header>`,
-    body: storiesBar() + composer() + duoCard() + posts.map(postHTML).join('') + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
+    body: storiesBar() + composer() + duoCard() + feedHTML(posts) + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
     cls: 'feedv',
   });
   if (DWIO) { for (const el of $$('.post', app)) DWIO.observe(el); cleanup.push(() => { dwellAll(); DWIO.disconnect(); }); }
@@ -4363,10 +4367,22 @@ const ACT = {
     toast(t(on ? 'fo.followed' : 'fo.unfollowed', { name: person(u).name.split(' ')[0] }));
     render();
   },
-  why: el => whySheet(el.dataset.id),
+  // sondage : oui / non → merci, et la publication suivante ; « Changer mon vote » → de nouveau la question
+  poll: el => {
+    const id = el.dataset.id, v = +el.dataset.v, card = el.closest('.poll');
+    S.poll ||= {};
+    if (v) S.poll[id] = v; else delete S.poll[id];
+    save();
+    if (!card) return;
+    const p = findPost(id); if (!p) return;
+    const nc = document.createRange().createContextualFragment(pollHTML(p)).firstElementChild;
+    card.replaceWith(nc);
+    if (v) { let n = nc.nextElementSibling; while (n && !n.classList.contains('post')) n = n.nextElementSibling; (n || nc).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+    else $('[data-v="1"]', nc)?.focus();
+  },
   tastereset: async () => {
     if (!await ask(t('st.tasteQ'), t('g.yes'))) return;
-    S.taste = newTaste(); S.seenP = {}; DWOK.clear(); DWSKIP.clear(); save();
+    S.taste = newTaste(); S.seenP = {}; S.poll = {}; DWOK.clear(); DWSKIP.clear(); save();
     closeSheet(); toast(t('st.tasteDone'));
     if (location.hash === '#settings') render();
   },
@@ -4581,7 +4597,7 @@ const FORMS = {
     const name = f.name.value.trim(), user = f.user.value.trim().toLowerCase();
     if (!name) return f.reportValidity();
     if (!/^[a-z0-9._]{3,24}$/.test(user) || PEOPLE[user]) return userBad(f, PEOPLE[user] ? 'ob.userTaken' : 'ob.userBad');
-    S.me = { id: rid() + rid(), name, user, lang: OB.lang, color: OB.color, av: OB.av, avSmall: OB.avSmall, bio: '' };
+    S.me = { id: rid() + rid(), name, user, lang: OB.lang, color: OB.color, av: OB.av, avSmall: OB.avSmall, bio: '', since: Date.now() }; // since : la première semaine (sondage)
     save(); applyLang(S.me.lang); bus.start(); openBoard();
     const go = pendingRoom || '#home'; pendingRoom = null;
     if (location.hash === go) render(); else location.hash = go;

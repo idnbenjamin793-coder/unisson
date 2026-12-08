@@ -86,3 +86,17 @@ test('les sujets des publications de démo (vrai modèle CLIP) ont du sens', () 
   assert.ok(Math.abs(t.reduce((s, x) => s + x.p, 0) - 1) < 1 && t.length <= 3);
   assert.ok(dot(mean([decodeEmb(DEMO_EMB.p43), decodeEmb(DEMO_EMB.p43)]), decodeEmb(DEMO_EMB.p43)) > 0.999);
 });
+
+test('sondage de la première semaine : « oui » fait remonter ce style, « non » fait descendre son sujet', () => {
+  const posts = [mk('cuisine', 1, 100), mk('cuisine2', 1, 100), mk('sport', 2, 100), mk('sport2', 2, 100), mk('chat', 3, 100)];
+  assert.equal(W.poll, 2); assert.ok(W.poll < W.like);
+  const base = ctxOf(posts);
+  // aucun vote : la popularité (égale ici) décide
+  const yes = rank(posts, { ...base, votes: [{ e: near(1), w: W.poll, t: 't1' }] });
+  assert.deepEqual(yes.list.slice(0, 2).map(p => p.id).sort(), ['cuisine', 'cuisine2']);
+  const no = rank(posts, { ...base, votes: [{ e: near(2), w: -W.poll, t: 't2' }] });
+  assert.deepEqual(no.list.slice(-2).map(p => p.id).sort(), ['sport', 'sport2'], 'le sport, refusé, part en bas : ' + no.list.map(p => p.id));
+  assert.ok(no.why.get(posts[2]).parts.poll < 0);
+  // les votes comptent dans la confiance en mon goût
+  assert.ok(trust(newTaste(), [{ w: 2 }, { w: -2 }]) > trust(newTaste()));
+});

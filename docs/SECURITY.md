@@ -69,7 +69,7 @@ l'appareil quand c'est possible, ou un serveur à nous avec engagement de non-co
   « j'aime » corrigent vite. Le nombre de « j'aime » (popularité) peut être gonflé par de faux comptes : sans serveur, pas
   de parade. Aucun trait sensible (religion, santé, opinions…) n'est déduit : seulement 28 sujets visuels.
 - **Réglages → Fil d'accueil** : « Plus récentes d'abord » (sans personnalisation), désactiver l'analyse, effacer ce que
-  le fil a appris. « Pourquoi je vois ça » sur chaque publication.
+  le fil a appris (y compris les réponses au sondage de la première semaine, gardées sur l'appareil).
 
 ### 3. N'importe qui peut effacer du contenu retenu
 

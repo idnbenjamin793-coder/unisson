@@ -7,11 +7,13 @@
 //   - je reste longtemps dessus (vidéo regardée) ......... +1 à +1,5
 //   - je la passe tout de suite ......................... -0,3
 //   - une personne que j'apprécie l'aime ................ +1 (moins que mon propre « j'aime »)
+//   - sondage de la première semaine « Cette vidéo t'a intéressé·e ? » : oui +2, non -2, et « non » fait aussi
+//     descendre nettement les publications du même sujet (ctx.votes : [{ e, w, t }])
 // Score d'une publication = popularité (surtout au début, quand on ne sait encore rien de moi)
 //                         + ressemblance avec mon goût (de plus en plus, à mesure que j'agis)
 //                         + aimée par des personnes que j'apprécie, compte suivi, nouveauté ; − déjà vue.
 export const DIM = 512;
-export const W = { like: 3, friend: 1, watch: 1, full: 1.5, skip: -0.3 };
+export const W = { like: 3, friend: 1, watch: 1, full: 1.5, skip: -0.3, poll: 2 };
 const EMB = /^[A-Za-z0-9+/]{683}=$/; // 512 octets en base64
 
 export function decodeEmb(s) {
@@ -62,7 +64,7 @@ export function learn(t, emb, w) {
   return t;
 }
 // combien je compte sur mon goût plutôt que sur la popularité : 0 au début, 0,8 au plus
-export const trust = t => Math.min(0.8, (t?.w || 0) / 25);
+export const trust = (t, votes = []) => Math.min(0.8, ((t?.w || 0) + votes.reduce((s, x) => s + Math.abs(x.w), 0)) / 25);
 
 // ctx : { taste, now, emb(p) → Float32Array|null, likes(p) → nombre, friends(p) → nombre de personnes que
 //         j'apprécie qui l'aiment, followed(p), mine(p), seen(p) → ms déjà passées dessus, rand() }
@@ -71,7 +73,7 @@ export function score(p, ctx, sims) {
   const pop = Math.log1p(Math.max(0, ctx.likes(p))) / Math.log1p(Math.max(1, ctx.maxLikes)) * (0.6 + 0.4 * 0.5 ** (ageH / 72));
   const s = sims.get(p);
   const like = s == null ? 0.5 : sims.hi > sims.lo ? (s - sims.lo) / (sims.hi - sims.lo) : 0.5;
-  const b = trust(ctx.taste), f = ctx.friends(p);
+  const b = trust(ctx.taste, ctx.votes), f = ctx.friends(p), tp = ctx.topic?.(p);
   const parts = {
     pop: (1 - b) * pop,
     taste: b * like,
@@ -79,6 +81,7 @@ export function score(p, ctx, sims) {
     follow: ctx.followed(p) ? 0.12 : 0,
     fresh: ageH < 6 ? 0.1 * (1 - ageH / 6) : 0,
     seen: ctx.seen(p) > 4000 ? -0.3 : ctx.seen(p) > 0 ? -0.1 : 0,
+    poll: tp && ctx.votes?.some(x => x.w < 0 && x.t === tp) ? -0.4 : 0, // « pas ce style-là »
   };
   let total = 0; for (const k in parts) total += parts[k];
   return { total: total + 0.04 * ctx.rand(p), parts, like: s };
@@ -112,6 +115,7 @@ export function rank(posts, ctx) {
 function tasteVec(posts, ctx) {
   const v = new Float32Array(DIM); let any = false;
   if (ctx.taste?.w) { for (let i = 0; i < DIM; i++) v[i] = ctx.taste.v[i]; any = true; }
+  for (const x of ctx.votes || []) { for (let i = 0; i < DIM; i++) v[i] += x.w * x.e[i]; any = true; }
   for (const p of posts) {
     const f = ctx.friends(p), e = f && ctx.emb(p);
     if (!e) continue;
