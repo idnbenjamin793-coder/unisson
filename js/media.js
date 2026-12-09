@@ -64,6 +64,7 @@ export const keyDb = (() => {
   return {
     get: id => run('readonly', s => s.get(id)),
     add: (id, v) => run('readwrite', s => s.add(v, id)), // refusé si elle existe déjà
+    put: (id, v) => run('readwrite', s => s.put(v, id)),
     clear: () => run('readwrite', s => s.clear()),
   };
 })();

@@ -7,7 +7,9 @@ import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, vide
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher } from './match.js';
 import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate } from './door.js';
-import { Board, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS } from './board.js';
+import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
+import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
+import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -228,6 +230,197 @@ function avatar(p, size = 32, cls = '') {
   const inner = p?.av ? `<img src="${esc(p.av)}" alt="">` : `<i>${esc(ini)}</i>`;
   return `<span class="av ${cls}" style="--s:${size}px;--c:${esc(p?.color || '#888')}">${inner}</span>`;
 }
+/* ---------- Mots de secours : 12 mots dont tout le compte découle (js/seed.js) ---------- */
+let SEEDK = null; // mes clés tirées des mots (pour la sauvegarde), si mon compte en a
+// Nouveau compte, ou compte retrouvé : ses clés sont rangées sur l'appareil avant que l'espace partagé s'ouvre
+async function useSeed(seed) {
+  const k = await seedKeys(seed);
+  await keyDb.clear().catch(() => {});
+  await keyDb.put('dh', k.dh); await keyDb.put('sig', k.sig); await keyDb.put('seed', await sealSeed(seed));
+  try { localStorage.removeItem('mc.dh'); } catch { /* rien */ }
+  SEEDK = k; return k;
+}
+async function mySeed() { try { const r = await keyDb.get('seed'); return r ? await openSeed(r) : null; } catch { return null; } }
+async function seedLoad() {
+  if (SEEDK) return SEEDK;
+  const s = await mySeed(); if (!s) return null;
+  const k = await seedKeys(s);
+  return SEEDK = k.uid === S.me?.id ? k : null;
+}
+// La sauvegarde (chiffrée, sur les relais) : ce qu'il faut pour tout retrouver sur un autre appareil. Pas les messages
+// (les relais les gardent 14 jours, adressés à mon compte), pas mes publications (elles sont déjà sur les relais).
+let bkLast = '', bkBusy = false;
+function backupData() {
+  const m = S.me, keep = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v));
+  const groups = Object.fromEntries(Object.entries(S.groups || {}).filter(([g]) => !S.gleft?.[g]).map(([g, x]) => [g, { name: x.name, key: x.key, members: x.members, by: x.by, ts: x.ts }]));
+  const contacts = Object.fromEntries(Object.entries(S.contacts || {}).filter(([, c]) => c?.uid && c?.pub).slice(-150).map(([u, c]) => [u, { uid: c.uid, pub: c.pub, name: c.name, lang: c.lang, color: c.color }]));
+  const d = { me: { id: m.id, user: m.user, name: m.name, lang: m.lang, color: m.color, bio: m.bio || '', since: m.since, av: m.avSmall || '' }, follows: keep(S.follows), close: keep(S.close), groups, rooms: S.rooms || {}, contacts };
+  if (JSON.stringify(d).length > 50000) d.me.av = ''; // shiftr garde au moins 60 Ko
+  return d;
+}
+async function backupNow(force) {
+  if (!S.me || !boardOn || bkBusy) return;
+  bkBusy = true;
+  try {
+    if (!await seedLoad()) return;
+    await boardOn;
+    const d = backupData(), j = JSON.stringify(d);
+    if (!force && j === bkLast) return;
+    if (await board.putBackup(SEEDK.bkId, SEEDK.bkKey, d)) { bkLast = j; dbg('sauvegarde envoyée (' + j.length + ' o)'); }
+    else { clearTimeout(bkRetry); bkRetry = setTimeout(() => backupNow(force), 5000); } // relais pas encore joints : on réessaie
+  } catch { /* hors ligne : au prochain tour */ } finally { bkBusy = false; }
+}
+let bkRetry = 0;
+bus.onState(on => { if (on && S.me) setTimeout(() => backupNow(false), 2500); }); // un relais vient de répondre
+async function seedSheet(first) {
+  const s = await mySeed();
+  if (!s) return sheet(`<h3>${esc(t('rc.title'))}</h3><p>${esc(t('rc.old'))}</p>`);
+  const w = await toWords(s);
+  const el = sheet(`<h3>${esc(t(first ? 'rc.firstT' : 'rc.title'))}</h3><p>${esc(t('rc.why'))}</p>
+    <ol class="seedw${first ? '' : ' hide'}" dir="ltr">${w.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+    ${first ? '' : `<button class="btn soft" data-act="rcshow">${esc(t('rc.show'))}</button>`}
+    <p class="rcwarn" role="note">${icon('lock')} <span>${esc(t('rc.secret'))}</span></p>
+    ${first ? `<label class="rcok"><input type="checkbox" id="rcok"> ${esc(t('rc.wrote'))}</label><button class="btn big" data-act="rcdone" disabled>${esc(t('rc.cont'))}</button>`
+      : `<button class="btn soft" data-act="rccopy">${esc(t('g.copy'))}</button>`}`, { cls: 'tall' });
+  if (first) { const c = $('#rcok', el), b = $('[data-act=rcdone]', el); c?.addEventListener('change', () => { b.disabled = !c.checked; }); }
+}
+
+/* ---------- L'équipe : signalements, comptes et publications bloqués (js/admin.js) ---------- */
+// Les administrateurs reconnus sont écrits dans le code (ADMINS). En local seulement (pour les tests), on peut en ajouter.
+const trustedAdmins = () => {
+  let l = ADMINS;
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) try { l = [...l, ...JSON.parse(localStorage.getItem('un.testAdmins') || '[]').filter(okAdmin)]; } catch { /* rien */ }
+  return l;
+};
+const ADM_ME = () => S.me && trustedAdmins().find(a => a.uid === S.me.id && !BAN.revoked.has(a.uid));
+const BANL = new Map(), BANSEEN = new Set(); // administrateur → { data, signed } ; listes reçues des relais cette fois-ci
+let BAN = mergeBans(new Map(), []), banT = 0;
+const banned = (uid, user, post) => isBanned(BAN, uid, user, post);
+board.banned = (uid, by, id) => banned(uid, by, id);
+async function banIn(uid, signed, stored = false) {
+  const a = trustedAdmins().find(x => x.uid === uid); if (!a) return;
+  const data = await verifyBans(a, signed); if (!data) return;
+  if (!stored) BANSEEN.add(uid);
+  const had = BANL.get(uid);
+  if (had && had.data.ts >= data.ts) return;
+  BANL.set(uid, { data, signed });
+  try { const st = JSON.parse(localStorage.getItem('un.bans') || '{}'); st[uid] = signed; localStorage.setItem('un.bans', JSON.stringify(st)); } catch { /* plein */ }
+  if (uid === S.me?.id && (S.ban?.ts || 0) < data.ts) { S.ban = data; save(); } // mon autre appareil, ou après « retrouver mon compte »
+  banApply();
+}
+function banApply() {
+  const wasMe = S.me && banned(S.me.id, S.me.user);
+  BAN = mergeBans(new Map([...BANL].map(([k, v]) => [k, v.data])), trustedAdmins());
+  board.dropBanned();
+  for (const [id, p] of NET) if (banned(p.uid, p.by, id)) NET.delete(id);
+  const isMe = S.me && banned(S.me.id, S.me.user);
+  clearTimeout(banT);
+  banT = setTimeout(() => { if (isMe !== wasMe || (!curSheet && !story && !document.activeElement?.matches?.('input, textarea'))) render(); }, 300);
+}
+// au lancement : les listes déjà vérifiées (si les relais les ont oubliées, on les republie telles quelles : signées)
+try { for (const [uid, s] of Object.entries(JSON.parse(localStorage.getItem('un.bans') || '{}'))) banIn(uid, s, true); } catch { /* rien */ }
+function banHeal() { for (const [uid, v] of BANL) if (!BANSEEN.has(uid)) board.putBan(uid, v.signed).catch(() => {}); }
+// administrateur : je change ma liste, je la signe, je la publie
+async function banPublish(change) {
+  if (!ADM_ME()) return false;
+  const rec = await keyDb.get('sig').catch(() => null);
+  if (!rec?.priv) { toast(t('ad.noKey')); return false; }
+  const cur = S.ban?.by === S.me.id ? JSON.parse(JSON.stringify(S.ban)) : emptyBans(S.me.id);
+  change(cur); cur.ts = Math.max(Date.now(), (S.ban?.ts || 0) + 1);
+  const signed = await signBans(rec.priv, cur);
+  await openBoard();
+  const sent = await board.putBan(S.me.id, signed);
+  await banIn(S.me.id, signed);
+  if (BANL.get(S.me.id)?.signed !== signed) { toast(t('ad.noKey')); return false; } // ma clé ne correspond pas à celle écrite dans le code
+  if (!sent) toast(t('ad.later'));
+  return true;
+}
+const banKey = (uid, user) => uid || 'n-' + user.replace(/\./g, '-');
+async function adBanUser(uid, user) {
+  if (!user || !await ask(t('ad.banQ', { u: user }), t('ad.banGo'))) return;
+  if (await banPublish(b => { b.users[banKey(uid, user)] = { u: user, ts: Date.now(), why: '' }; })) toast(t('ad.banned', { u: user }));
+}
+async function adDelPost(id, user) {
+  if (!await ask(t('ad.delQ'), t('ad.delGo'))) return;
+  const n = board.posts.get(id)?.n;
+  if (!await banPublish(b => { b.posts[id] = { u: user || '', ts: Date.now() }; })) return;
+  if (n) board.drop(id, n); // effacée aussi des relais (son auteur peut la republier : les applis l'ignorent quand même)
+  toast(t('ad.deleted'));
+}
+// signaler : chiffré, en message privé, à chaque administrateur (les comptes de démo : rien à envoyer)
+function reportSend(r) {
+  if (!r.user || PEOPLE[r.user]) return;
+  openBoard()?.then(() => {
+    for (const a of trustedAdmins()) if (a.uid !== S.me.id && !BAN.revoked.has(a.uid)) board.dm({ uid: a.uid, pub: a.dh }, { id: 'x' + rid(), ts: Date.now(), lang: S.me.lang, kind: 'report', reason: r.reason, tu: r.user, tuid: r.uid || undefined, post: r.post || undefined, where: r.where, text: r.details || undefined }).catch(() => {});
+  });
+}
+const adUnread = () => (S.adminRep || []).filter(r => !r.seen && !r.done).length;
+function reportIn(m) {
+  if (!ADM_ME()) return;
+  const l = S.adminRep ||= [];
+  if (l.some(x => x.id === m.id)) return;
+  l.unshift({ id: m.id, ts: Math.min(m.ts, Date.now()), from: m.by, reason: m.reason, tu: m.tu, tuid: m.tuid || '', post: m.post || '', where: m.where, text: m.text || '' });
+  if (l.length > 500) l.length = 500;
+  save(); toast(t('ad.newRep', { u: m.tu })); buzz(200);
+  if (/^#(admin|settings)$/.test(location.hash) && !curSheet) render();
+}
+function adminPage() {
+  const me = ADM_ME(); if (!me) { location.hash = '#settings'; return; }
+  const reps = (S.adminRep || []).filter(r => !r.done);
+  if (reps.some(r => !r.seen)) { reps.forEach(r => { r.seen = true; }); save(); }
+  const users = Object.entries(S.ban?.users || {}), posts = Object.entries(S.ban?.posts || {});
+  const rep = r => {
+    const p = person(r.tu), isB = banned(r.tuid, r.tu), postGone = r.post && banned(null, null, r.post);
+    return `<div class="adrep card"><div class="adh">${avatar(p, 40)}<span><b dir="ltr">@${esc(r.tu)}</b><small>${esc(t('rp.r_' + r.reason))} · ${esc(t('ad.w_' + r.where))} · ${esc(ago(r.ts))}</small></span>${isB ? `<span class="adtag">${esc(t('ad.isBanned'))}</span>` : ''}</div>
+      ${r.text ? `<p class="adtx" dir="auto">${esc(r.text)}</p>` : ''}<small class="adby">${esc(t('ad.by', { u: r.from }))}</small>
+      <div class="adb"><a class="btn sm soft" href="${esc(r.post && !postGone ? '#post/' + r.post : '#u/' + r.tu)}">${esc(t('ad.view'))}</a>
+        ${r.post && !postGone ? `<button class="btn sm soft" data-act="adpost" data-id="${esc(r.post)}" data-u="${esc(r.tu)}">${esc(t('ad.delPost'))}</button>` : ''}
+        ${isB ? '' : `<button class="btn sm danger" data-act="aduser" data-uid="${esc(r.tuid)}" data-u="${esc(r.tu)}">${esc(t('ad.banUser', { u: r.tu }))}</button>`}
+        <button class="btn sm ghost" data-act="addone" data-rid="${esc(r.id)}">${esc(t('ad.dismiss'))}</button></div></div>`;
+  };
+  shell({
+    head: topBar(esc(t('ad.title')), { back: true }),
+    body: `<div class="pad adm">
+      <h4 class="sec">${esc(t('ad.reports'))} · ${reps.length}</h4>
+      ${reps.length ? reps.map(rep).join('') : `<p class="hint">${esc(t('ad.none'))}</p>`}
+      <h4 class="sec">${esc(t('ad.bans'))} · ${users.length + posts.length}</h4>
+      <section class="grp">${users.map(([k, v]) => `<div class="gi adrow">${avatar(person(v.u), 32)}<span dir="ltr">@${esc(v.u)}</span><button class="btn sm soft" data-act="adunuser" data-k="${esc(k)}" data-u="${esc(v.u)}">${esc(t('ad.unban'))}</button></div>`).join('')}
+        ${posts.map(([id, v]) => `<div class="gi adrow">${icon('trash')}<span>${esc(t('ad.postOf', { u: v.u || '?' }))} · ${esc(ago(v.ts))}</span><button class="btn sm soft" data-act="adunpost" data-id="${esc(id)}">${esc(t('ad.restore'))}</button></div>`).join('')}
+        ${users.length + posts.length ? '' : `<p class="gi hint">${esc(t('ad.noBans'))}</p>`}</section>
+      <h4 class="sec">${esc(t('ad.admins'))}</h4>
+      <section class="grp">${trustedAdmins().map(a => `<div class="gi adrow">${avatar(person(a.user), 32)}<span dir="ltr">@${esc(a.user)}${a.uid === me.uid ? ` · ${esc(t('ad.me'))}` : ''}</span>${BAN.revoked.has(a.uid) ? `<span class="adtag">${esc(t('ad.revoked'))}</span>` : a.uid === me.uid ? '' : `<button class="btn sm ghost danger" data-act="adrevoke" data-uid="${esc(a.uid)}" data-u="${esc(a.user)}">${esc(t('ad.revoke'))}</button>`}</div>`).join('')}</section>
+      <p class="hint small">${esc(t('ad.limits'))}</p>
+    </div>`,
+  });
+}
+function bannedPage() {
+  app.className = '';
+  app.innerHTML = `<section class="pad bannedv"><span class="kdoor">${icon('block')}</span><h1>${esc(t('ad.blockedMe'))}</h1><p>${esc(t('ad.blockedX'))}</p></section>`;
+}
+
+/* ---------- Version et journal de diagnostic ---------- */
+// La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
+const VERSION = 'v32';
+// Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
+// Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
+const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
+let dbgT = 0;
+function dbg(ev) {
+  DBG.push(new Date().toISOString().slice(5, 23).replace('T', ' ') + ' ' + ev);
+  if (DBG.length > 80) DBG.splice(0, DBG.length - 80);
+  clearTimeout(dbgT); dbgT = setTimeout(() => { try { localStorage.setItem('un.dbg', JSON.stringify(DBG)); } catch { /* plein */ } }, 400);
+}
+// d'où vient l'appel (noms de fonctions seulement)
+const dbgWho = () => (new Error().stack || '').split('\n').slice(3, 6).map(l => (l.trim().match(/^at (\S+)/) || [])[1] || '').filter(Boolean).join('<');
+const dbgVV = () => { const v = window.visualViewport; return `${innerWidth}×${innerHeight}` + (v ? ` vv ${Math.round(v.width)}×${Math.round(v.height)}+${Math.round(v.offsetTop)}` : ''); };
+function dbgReport() {
+  return [`Unisson ${VERSION}`, navigator.userAgent, `écran ${screen.width}×${screen.height} ×${devicePixelRatio} · page ${dbgVV()}`,
+    `installée : ${matchMedia('(display-mode: standalone)').matches ? 'oui' : 'non'}`, '', ...DBG].join('\n');
+}
+addEventListener('resize', () => { if (story) dbg('resize ' + dbgVV()); });
+addEventListener('hashchange', () => { if (story) dbg('page ' + location.hash); });
+document.addEventListener('visibilitychange', () => { if (story) dbg(document.hidden ? 'cachée' : 'visible'); });
+
 function toast(msg) {
   const el = document.createElement('div');
   el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg;
@@ -519,7 +712,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
 }
 // Dock : les onglets dans une barre flottante (seul l'onglet ouvert montre son nom), et la Rencontre
 // (vidéo au hasard, traduite) à part, en gros bouton à droite. Les messages sont en haut du fil.
@@ -561,7 +754,8 @@ function go(kind, y, prev = '', h = '') {
 }
 let pendingRoom = null;
 function render() {
-  closeSheet(); closeStory(); talkStop(); capStop();
+  closeSheet(); closeStory(false, 'render'); talkStop(); capStop();
+  if (S.me && banned(S.me.id, S.me.user)) return bannedPage();
   if (STC && Date.now() - STC.at > 800) closeCompose(true);
   cleanup.forEach(f => f()); cleanup = [];
   TRQ.clear();
@@ -592,6 +786,7 @@ function render() {
     case 'create': return create();
     case 'edit': return editProfile();
     case 'settings': return settings();
+    case 'admin': return adminPage();
     case 'words': return wordsScreen();
     case 'face': return faceScreen();
     case 'lens': return lensScreen();
@@ -635,12 +830,23 @@ function onboarding() {
       const y = list.scrollTop, qv = q.value; onboarding();
       const q2 = $('#lq'); q2.value = qv; $('#ll').innerHTML = langList(OB.lang, qv); $('#ll').scrollTop = y;
     });
+  } else if (OB.step === 3) { // « J'ai déjà un compte » : les 12 mots
+    app.innerHTML = `<section class="ob2 obw">
+      <header class="top"><button class="ib" data-act="ob-prev" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button></header>
+      <h1>${esc(t('rc.restoreT'))}</h1>
+      <p class="sub">${esc(t('rc.restoreX'))}</p>
+      <form data-form="obw" class="stack">
+        <textarea class="field rcw" name="w" rows="5" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="${esc(t('rc.restoreT'))}" placeholder="1. … 2. … 3. …" required></textarea>
+        <p class="rcerr warn" role="alert" hidden></p>
+        <button class="btn big">${esc(t('rc.go'))}</button>
+      </form></section>`;
   } else {
     // nouvel arrivant : directement l'inscription (la langue devinée, modifiable), puis l'accueil
     app.innerHTML = `<section class="ob2">
       <header class="obtop"><div class="brand">${WM}</div></header>
       ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       <h1>${esc(t('ob.you'))}</h1>
+      ${OB.found ? `<p class="hint rcnote">${esc(t('rc.noProfile'))}</p>` : ''}
       <form data-form="ob" class="stack">
         <div class="lbl">${esc(t('ob.lang'))}<button type="button" class="field oblang" data-act="ob-lang">${icon('globe')} <span dir="auto">${esc(LANG[OB.lang].name)}</span></button></div>
         <label class="avpick">${avatar({ name: OB.name || '?', color: OB.color, av: OB.av }, 96)}<span>${esc(t('ob.photo'))}</span><input type="file" accept="image/*" data-pick="ob" hidden></label>
@@ -648,7 +854,8 @@ function onboarding() {
         <label class="lbl">${esc(t('ob.name'))}<input class="field" name="name" maxlength="30" required autocomplete="given-name" value="${esc(OB.name)}" dir="auto"></label>
         <label class="lbl">${esc(t('ob.user'))}<span class="at"><b>@</b><input class="field" name="user" maxlength="24" required pattern="[a-z0-9._]{3,24}" autocomplete="username" autocapitalize="none" value="${esc(OB.user)}"></span></label>
         <button class="btn big">${esc(t('ob.go'))}</button>
-      </form></section>`;
+      </form>
+      ${OB.found ? '' : `<button type="button" class="linkb" data-act="ob-restore">${icon('lock')} ${esc(t('rc.have'))}</button>`}</section>`;
     const f = $('form[data-form=ob]');
     f.name.addEventListener('input', () => {
       OB.name = f.name.value;
@@ -687,7 +894,7 @@ function seePerson(m) {
 }
 function netPost(m) {
   const vid = /^video\//.test(m.mt);
-  return { id: m.id, net: true, by: m.by, img: m.thumb || '', isVid: vid, w: m.w, h: m.h, filter: vid ? '' : m.filter, text: m.text, place: m.place, lang: m.lang, ts: m.ts, likes: 0, comments: [], speech: m.speech, ready: false, emb: m.emb };
+  return { id: m.id, net: true, by: m.by, uid: m.uid, img: m.thumb || '', isVid: vid, w: m.w, h: m.h, filter: vid ? '' : m.filter, text: m.text, place: m.place, lang: m.lang, ts: m.ts, likes: 0, comments: [], speech: m.speech, ready: false, emb: m.emb };
 }
 // la fiche d'un compte : on la garde aussi sur l'appareil si on lui parle (pour lui écrire hors connexion)
 function seeProfile(p) {
@@ -707,6 +914,7 @@ function netEvent(k, x, c) {
   if (k === 'fan') { if (x === S.me.id) fansSoon(); return; }
   if (k === 'emb') { const p = NET.get(x); if (p) { p.emb = c; EMBC.delete(x); } return; }
   if (k === 'dm') return dmIn(x);
+  if (k === 'ban') return banIn(x, c);
   if (k === 'typing') return typingIn(x, c);
   if (k === 'read') return readIn(x, c);
   if (k === 'gmsg') return gIn(x);
@@ -716,7 +924,7 @@ function netEvent(k, x, c) {
   if (k === 'storygone') { const u = SURL.get(x); if (u) { URL.revokeObjectURL(u); SURL.delete(x); } return stBarSoon(); }
   if (k === 'view') { const b = story?.G[story.gi]?.me && $('.sviews span', story.el); if (b && story.G[story.gi].items[story.ii]?.id === x) b.textContent = t('sy.views', { n: fmtN(board.views.get(x)?.size || 0) }); return; }
   if (k === 'post') {
-    if (x.uid === S.me.id || MY.some(p => p.id === x.id)) return; // la mienne : déjà là
+    if (MY.some(p => p.id === x.id)) return; // la mienne : déjà là (sur un compte retrouvé, les miennes reviennent du réseau)
     seePerson(x); NET.set(x.id, netPost(x));
     netNew++; clearTimeout(netT); netT = setTimeout(netFlush, 450);
   } else if (k === 'gone') {
@@ -850,7 +1058,7 @@ function postHTML(p, solo = false) {
   const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${esc(t('feed.listen'))}</span></button>` : '';
   return `<article class="post${solo ? ' solo' : ''}${justLiked === p.id ? ' justliked' : ''}" id="post-${id}">
     <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36)}<span><b dir="auto">${esc(a.name || p.by)}</b><small dir="auto">${demoTag(p.by)}${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a>
-      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : ''}</div></header>
+      <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : `<button class="ib sm" data-act="postmore" data-id="${id}" aria-label="${esc(t('rp.post'))}">${icon('more')}</button>`}</div></header>
     <div class="pfr">
       <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
     </div>
@@ -1445,9 +1653,10 @@ async function storySrc(it) {
 function openStory(key, from) {
   const G = storyGroups(), gi = G.findIndex(g => g.key === key);
   if (gi < 0) return;
-  closeStory(true);
+  closeStory(true, 'replace');
   const el = document.createElement('div');
-  el.className = 'story'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.className = 'story';
+  dbg('story ouverte ' + dbgVV()); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   layer.append(el);
   const vid = document.createElement('video');
   vid.playsInline = true; vid.preload = 'auto'; vid.muted = !!S.set.stMute;
@@ -1486,12 +1695,12 @@ function stTick(now) {
   if (s.isVid) p = s.vid.duration > 0 && isFinite(s.vid.duration) ? s.vid.currentTime / s.vid.duration : (s.dur ? s.vid.currentTime * 1000 / s.dur : 0);
   else { if (s.ready && !s.paused.size) s.elapsed += dt; p = s.elapsed / s.dur; }
   if (s.bar) s.bar.style.transform = `scaleX(${Math.max(0, Math.min(1, p))})`;
-  if (s.ready && !s.paused.size && (p >= 1 || (s.isVid && s.vid.ended))) stNext();
+  if (s.ready && !s.paused.size && (p >= 1 || (s.isVid && s.vid.ended)) && !stTyping()) stNext();
 }
 function stShow(dir) {
   const s = story; if (!s) return;
   const g = s.G[s.gi], it = g?.items[s.ii];
-  if (!it) return closeStory();
+  if (!it) return closeStory(false, 'end');
   const seq = ++s.seq, a = person(g.by), lang = it.lang || a.lang, isVid = !it.demo && /^video\//.test(it.mt || '');
   s.isVid = isVid; s.ready = false; s.elapsed = 0;
   s.dur = isVid ? (it.dur || 15000) : Math.min(9000, 5200 + (it.text || '').length * 35) + (g.live ? 3000 : 0);
@@ -1579,14 +1788,20 @@ function stPrev() {
 function stGroup(d) {
   const s = story; if (!s) return;
   const gi = s.gi + d;
-  if (gi < 0 || gi >= s.G.length) return closeStory();
+  if (gi < 0 || gi >= s.G.length) return closeStory(false, 'end');
   s.gi = gi;
   const g = s.G[gi];
   s.ii = g.net ? Math.max(0, g.items.findIndex(i => !S.seenSt[i.id])) : 0;
   stShow(d);
 }
-function closeStory(now) {
+// En train d'écrire une réponse : le champ de la story a le focus (le clavier est ouvert)
+const stTyping = () => { const s = story, a = document.activeElement; return !!s && !!a && s.el.contains(a) && a.matches('input'); };
+// Ce qui ferme une story sans que la personne l'ait demandé : jamais pendant qu'elle écrit
+const ST_AUTO = new Set(['render', 'end', '?']);
+function closeStory(now, why = '?') {
   const s = story; if (!s) return;
+  if (ST_AUTO.has(why) && stTyping()) { dbg(`story gardée (${why}, en train d'écrire) ${dbgWho()}`); return; }
+  dbg(`story fermée (${why}) ${dbgWho()}`);
   story = null;
   cancelAnimationFrame(s.raf); clearInterval(s.comT); s.vid.pause(); s.vid.removeAttribute('src');
   s.aud.pause(); s.aud.removeAttribute('src');
@@ -1626,7 +1841,7 @@ function bindStoryGestures(el) {
     if (!down) return;
     down = false; clearTimeout(holdT);
     const b = box();
-    if (axis === 'y' && dy > 110) { stPause('hold', false); return closeStory(); }
+    if (axis === 'y' && dy > 110) { stPause('hold', false); return closeStory(false, 'swipe'); }
     if (axis === 'x' && Math.abs(dx) > 70) { if (b) b.style.transform = ''; stPause('hold', false); return stGroup((dx < 0) !== RTL() ? 1 : -1); }
     if (axis && b) { const f = b.style.transform; b.style.transform = ''; el.style.removeProperty('--dim'); anim(b, [{ transform: f }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.3,.4,1)' }); }
     stPause('hold', false);
@@ -1642,15 +1857,15 @@ function bindStoryGestures(el) {
   // en écrivant, la story reste visible, en entier, au-dessus du clavier (--kb : la hauteur du clavier)
   const vv = window.visualViewport;
   const kb = () => el.style.setProperty('--kb', (vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0) + 'px');
-  el.addEventListener('focusin', e => { if (e.target.matches('input')) { stPause('input', true); el.classList.add('typing'); kb(); vv?.addEventListener('resize', kb); } });
-  el.addEventListener('focusout', e => { if (e.target.matches('input')) setTimeout(() => { if (!el.contains(document.activeElement) || !document.activeElement?.matches('input, [data-sx=mode], [data-sx=emo]')) { stPause('input', false); el.classList.remove('typing'); vv?.removeEventListener('resize', kb); el.style.removeProperty('--kb'); } }, 120); });
+  el.addEventListener('focusin', e => { if (e.target.matches('input')) { dbg('clavier : champ touché ' + dbgVV()); stPause('input', true); el.classList.add('typing'); kb(); vv?.addEventListener('resize', kb); } });
+  el.addEventListener('focusout', e => { if (e.target.matches('input')) setTimeout(() => { if (!el.contains(document.activeElement) || !document.activeElement?.matches('input, [data-sx=mode], [data-sx=emo]')) { dbg('clavier : champ quitté'); stPause('input', false); el.classList.remove('typing'); vv?.removeEventListener('resize', kb); el.style.removeProperty('--kb'); } }, 120); });
   // « En privé » / « Pour tous » : on choisit sans fermer le clavier
   el.addEventListener('mousedown', e => { if (e.target.closest('[data-sx=mode]')) e.preventDefault(); });
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-sx]'); if (!b || !story) return;
     const k = b.dataset.sx, s = story, g = s.G[s.gi], it = g.items[s.ii];
     if (b.classList.contains('tap') && e.detail !== 0) return; // le doigt est déjà géré (pointerup)
-    if (k === 'close') return closeStory();
+    if (k === 'close') return closeStory(false, 'x');
     if (k === 'next') return stNext();
     if (k === 'prev') return stPrev();
     if (k === 'mute') {
@@ -1662,7 +1877,7 @@ function bindStoryGestures(el) {
       }
       return muteUI();
     }
-    if (k === 'add') { closeStory(true); return storyAdd(); }
+    if (k === 'add') { closeStory(true, 'add'); return storyAdd(); }
     if (k === 'emo') { buzz(10); return stReply('', b.dataset.e); }
     if (k === 'like') {
       const on = !S.stLiked[it.id];
@@ -1703,7 +1918,7 @@ function bindStoryGestures(el) {
       const mine = (S.stories || []).find(x => x.id === it.id);
       if (mine) { if (boardOn) board.dropStory(mine.id, mine.n || 1, undefined, mine.an || 0); idb.delMedia(mine.mid).catch(() => {}); if (mine.sid) idb.delMedia(mine.sid).catch(() => {}); S.stories = S.stories.filter(x => x.id !== it.id); save(); }
       g.items.splice(s.ii, 1);
-      if (!g.items.length) { s.G.splice(s.gi, 1); return closeStory(); }
+      if (!g.items.length) { s.G.splice(s.gi, 1); return closeStory(false, 'del'); }
       s.ii = Math.min(s.ii, g.items.length - 1); return stShow(0);
     }
   });
@@ -1930,8 +2145,12 @@ function settings() {
       <section class="grp">
         <p class="gi hint">${esc(t('st.privText'))}</p>
         <button class="gi gdanger" data-act="reset">${icon('trash')}<span>${esc(t('st.reset'))}</span></button>
+        <button class="gi" data-act="words">${icon('lock')}<span>${esc(t('rc.title'))}</span></button>
+        ${ADM_ME() ? `<button class="gi" data-act="goadmin">${icon('flag')}<span>${esc(t('ad.title'))}</span>${adUnread() ? `<b class="adbadge">${adUnread()}</b>` : ''}</button>`
+          : ADMIN_CANDIDATES.includes(S.me.user) ? `<button class="gi" data-act="adcode">${icon('users')}<span>${esc(t('ad.code'))}</span></button>` : ''}
+        <button class="gi" data-act="dbgsheet">${icon('flag')}<span>${esc(t('st.dbg'))}</span></button>
       </section>
-      <p class="hint small gh">${esc(t('st.about'))} · ${esc(t('st.credits'))} <a href="img/credits.json" target="_blank" rel="noopener">credits</a></p>
+      <p class="hint small gh">${esc(t('st.version', { v: VERSION }))} · ${esc(t('st.about'))} · ${esc(t('st.credits'))} <a href="img/credits.json" target="_blank" rel="noopener">credits</a></p>
     </div>`,
   });
 }
@@ -2865,6 +3084,7 @@ function dmIn(m) {
   if (m.kind === 'edit' || m.kind === 'del') return dmOp(m.by, m);
   if (m.kind === 'grp') return groupInvite(m);
   if (m.kind === 'room') return roomGrant(m);
+  if (m.kind === 'report') return reportIn(m);
   const l = S.threads[m.by] ||= [];
   if (l.some(x => x.id === m.id)) return;
   const e = { id: m.id, me: false, from: m.from, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
@@ -4326,13 +4546,13 @@ function userMenu(user) {
   s.addEventListener('click', async e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     if (a === 'close') return closeSheet();
-    if (a === 'report') return reportSheet({ id: user, name: p.name, where: 'profile', onDone: () => render() });
+    if (a === 'report') return reportSheet({ id: user, user, uid: uidOf(user), name: p.name, where: 'profile', onDone: () => render() });
     if (blocked) { unblockUser(user); closeSheet(); toast(t('rp.unblocked', { name: p.name })); return render(); }
     if (!await ask(t('rp.blockQ', { name: p.name }), t('rp.block'))) return;
     blockUser(user, p.name); toast(t('rp.blocked', { name: p.name })); render();
   });
 }
-function reportSheet({ id, name, where, onDone = () => {}, onCancel = () => {} }) {
+function reportSheet({ id, user, uid, post, name, where, onDone = () => {}, onCancel = () => {} }) {
   let sent = false;
   const s = sheet(`<form class="report">
     <h3>${icon('flag')} ${esc(t('rp.title', { name }))}</h3>
@@ -4348,6 +4568,7 @@ function reportSheet({ id, name, where, onDone = () => {}, onCancel = () => {} }
     const f = e.target, reason = f.r.value; if (!reason) return;
     sent = true;
     S.reports = [{ id, name, where, reason, details: f.d.value.trim(), ts: Date.now() }, ...(S.reports || [])].slice(0, 50);
+    reportSend({ reason, details: f.d.value.trim(), user, uid, post, where });
     if (f.b.checked) blockUser(id, name); else save();
     closeSheet(); toast(t('rp.thanks'));
     onDone(f.b.checked);
@@ -4373,7 +4594,7 @@ function reportMate(c, mm) {
   clearTimeout(c.veilT); c.autoUnveil = false;
   c.veil = true; remoteUI(); // on ne voit plus l'image pendant le signalement
   reportSheet({
-    id: p.id, name: p.name, where: c.mode,
+    id: p.id, user: p.user, uid: p.id, name: p.name, where: c.mode,
     onCancel: () => { if (CALL === c) { c.veil = veil; remoteUI(); } },
     onDone: blocked => {
       if (CALL !== c) return;
@@ -4411,6 +4632,41 @@ const ACT = {
     onboarding();
   },
   'ob-prev': () => { OB.step = 2; onboarding(); },
+  'ob-restore': () => { const f = $('form[data-form=ob]'); if (f) { OB.name = f.name.value; OB.user = f.user.value; } OB.step = 3; onboarding(); scrollTo(0, 0); $('.rcw')?.focus(); },
+  words: () => seedSheet(false),
+  goadmin: () => { location.hash = '#admin'; },
+  adcode: async () => {
+    const k = await seedLoad();
+    if (!k) return sheet(`<h3>${esc(t('ad.code'))}</h3><p>${esc(t('ad.codeOld'))}</p>`);
+    const code = adminCode(S.me.user, k);
+    sheet(`<h3>${esc(t('ad.code'))}</h3><p>${esc(t('ad.codeX'))}</p><textarea class="field dbgt" readonly rows="5" dir="ltr" aria-label="${esc(t('ad.code'))}">${esc(code)}</textarea><button class="btn" data-act="adcopy">${esc(t('g.copy'))}</button>`);
+  },
+  adcopy: async () => { const v = $('.dbgt')?.value; if (!v) return; try { await navigator.clipboard.writeText(v); toast(t('st.dbgCopied')); } catch { $('.dbgt').select(); } },
+  postmore: el => {
+    const p = findPost(el.dataset.id); if (!p) return;
+    const a = person(p.by), adm = !!ADM_ME() && !PEOPLE[p.by];
+    const s = sheet(`<div class="menu"><div class="mhead">${avatar(a, 40)}<b>${esc(a.name)}</b></div>
+      <button data-a="report">${icon('flag')}<span>${esc(t('rp.post'))}</span></button>
+      ${adm ? `<button data-a="del" class="danger">${icon('trash')}<span>${esc(t('ad.delPost'))}</span></button><button data-a="ban" class="danger">${icon('block')}<span>${esc(t('ad.banUser', { u: p.by }))}</span></button>` : ''}
+      <button data-a="close">${icon('close')}<span>${esc(t('g.cancel'))}</span></button></div>`);
+    s.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]')?.dataset.a; if (!b) return;
+      if (b === 'close') return closeSheet();
+      if (b === 'report') return reportSheet({ id: p.by, user: p.by, uid: p.uid || uidOf(p.by), post: p.id, name: a.name, where: 'post', onDone: () => render() });
+      closeSheet();
+      if (b === 'del') return adDelPost(p.id, p.by);
+      if (b === 'ban') return adBanUser(p.uid || uidOf(p.by), p.by);
+    });
+  },
+  aduser: el => adBanUser(el.dataset.uid, el.dataset.u),
+  adpost: el => adDelPost(el.dataset.id, el.dataset.u),
+  adunuser: async el => { if (await banPublish(b => { delete b.users[el.dataset.k]; })) toast(t('ad.unbanned', { u: el.dataset.u })); render(); },
+  adunpost: async el => { if (await banPublish(b => { delete b.posts[el.dataset.id]; })) toast(t('ad.restored')); render(); },
+  addone: el => { const r = (S.adminRep || []).find(x => x.id === el.dataset.rid); if (r) { r.done = true; save(); } render(); },
+  adrevoke: async el => { if (!await ask(t('ad.revokeQ', { u: el.dataset.u }), t('ad.revoke'))) return; if (await banPublish(b => { b.revoke[el.dataset.uid] = Date.now(); })) toast(t('ad.revoked')); render(); },
+  rcshow: el => { $('.seedw')?.classList.remove('hide'); el.remove(); },
+  rcdone: () => closeSheet(),
+  rccopy: async () => { const s = await mySeed(); if (!s) return; try { await navigator.clipboard.writeText((await toWords(s)).join(' ')); toast(t('rc.copied')); } catch { /* rien */ } },
   'ob-lang': () => { const f = $('form[data-form=ob]'); if (f) { OB.name = f.name.value; OB.user = f.user.value; } OB.step = 1; onboarding(); scrollTo(0, 0); },
   'ob-color': el => { OB.color = el.dataset.c; const f = $('form[data-form=ob]'); OB.name = f.name.value; OB.user = f.user.value; onboarding(); },
   'ed-color': el => { EDIT.color = el.dataset.c; keepEdit(); editProfile(); },
@@ -4500,6 +4756,13 @@ const ACT = {
     card.replaceWith(nc);
     if (v) { let n = nc.nextElementSibling; while (n && !n.classList.contains('post')) n = n.nextElementSibling; (n || nc).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
     else $('[data-v="1"]', nc)?.focus();
+  },
+  dbgsheet: () => {
+    sheet(`<h3>${esc(t('st.dbg'))}</h3><p class="hint">${esc(t('st.dbgX'))}</p><textarea class="field dbgt" readonly rows="10" dir="ltr" aria-label="${esc(t('st.dbg'))}">${esc(dbgReport())}</textarea><button class="btn" data-act="dbgcopy">${esc(t('g.copy'))}</button>`);
+  },
+  dbgcopy: async () => {
+    try { await navigator.clipboard.writeText(dbgReport()); toast(t('st.dbgCopied')); }
+    catch { const a = $('.dbgt'); a?.focus(); a?.select(); }
   },
   tastereset: async () => {
     if (!await ask(t('st.tasteQ'), t('g.yes'))) return;
@@ -4594,7 +4857,7 @@ const ACT = {
       <button class="btn ${muted ? '' : 'soft'}" data-a="mute">${icon(muted ? 'volume' : 'mute')} ${esc(t(muted ? 'rm.unmute' : 'rm.mute'))}</button>
       <button class="btn ghost danger" data-a="report">${icon('flag')} ${esc(t('rp.report'))}</button></div>`);
     $('[data-a=mute]', s).addEventListener('click', () => { if (muted) R.room.muted.delete(p.id); else R.room.muted.add(p.id); closeSheet(); peopleUI(); });
-    $('[data-a=report]', s).addEventListener('click', () => reportSheet({ id: p.id, name: p.name, where: 'live', onDone: () => peopleUI() }));
+    $('[data-a=report]', s).addEventListener('click', () => reportSheet({ id: p.id, user: p.user, uid: p.id, name: p.name, where: 'live', onDone: () => peopleUI() }));
   },
   // messages : stickers, vocaux, photos
   sktray: () => { const el = $('#dmtray'); if (el) el.hidden = !el.hidden; },
@@ -4714,14 +4977,39 @@ const FORMS = {
   newgrp: f => newGroup(f),
   gaddp: f => addToGroup(f),
   fftype: f => { const v = f.t.value.trim(); f.t.value = ''; f.t.blur(); if (v) ffSaid(+f.dataset.side, v); },
-  ob: f => {
+  ob: async f => {
     const name = f.name.value.trim(), user = f.user.value.trim().toLowerCase();
     if (!name) return f.reportValidity();
     if (!/^[a-z0-9._]{3,24}$/.test(user) || PEOPLE[user]) return userBad(f, PEOPLE[user] ? 'ob.userTaken' : 'ob.userBad');
-    S.me = { id: rid() + rid(), name, user, lang: OB.lang, color: OB.color, av: OB.av, avSmall: OB.avSmall, bio: '', since: Date.now() }; // since : la première semaine (sondage)
-    save(); applyLang(S.me.lang); bus.start(); openBoard();
+    if (f.dataset.busy) return; f.dataset.busy = 1;
+    // le compte découle de 12 mots tirés au hasard (js/seed.js) ; compte retrouvé sans profil : ses clés sont déjà là
+    let id = OB.found, seed = null;
+    if (!id) { try { seed = newSeed(); id = (await useSeed(seed)).uid; } catch { seed = null; id = rid() + rid(); } } // appareil sans base : comme avant, sans mots
+    S.me = { id, name, user, lang: OB.lang, color: OB.color, av: OB.av, avSmall: OB.avSmall, bio: '', since: OB.found ? OB.since || Date.now() : Date.now() }; // since : la première semaine (sondage)
+    OB.found = null;
+    save(); applyLang(S.me.lang); bus.start(); openBoard()?.then(() => backupNow(true));
     const go = pendingRoom || '#home'; pendingRoom = null;
     if (location.hash === go) render(); else location.hash = go;
+    if (seed) setTimeout(() => seedSheet(true), 700);
+  },
+  obw: async f => {
+    const err = $('.rcerr'), btn = f.querySelector('button.btn');
+    const bad = msg => { err.textContent = msg; err.hidden = false; btn.disabled = false; btn.textContent = t('rc.go'); };
+    const r = await fromWords(f.w.value);
+    if (r.error) return bad(r.error === 'count' ? t('rc.count', { n: r.n }) : r.error === 'word' ? t('rc.word', { w: r.bad.slice(0, 3).join(', ') }) : t('rc.check'));
+    err.hidden = true; btn.disabled = true; btn.textContent = t('rc.looking');
+    let k; try { k = await useSeed(r.seed); } catch { return bad(t('rc.noStore')); }
+    bus.start();
+    const { backup, profile } = await findAccount(bus, localStorage.getItem('mc.board'), k, { validLang, reserved: u => !!PEOPLE[u] });
+    if (backup) {
+      S.me = { ...backup.me, since: backup.me.since || Date.now() };
+      Object.assign(S, { follows: backup.follows, close: backup.close, groups: { ...S.groups, ...backup.groups }, rooms: { ...S.rooms, ...backup.rooms }, contacts: { ...backup.contacts, ...S.contacts } });
+    } else if (profile) S.me = { id: k.uid, name: profile.name, user: profile.by, lang: profile.lang, color: profile.color, av: profile.av, avSmall: profile.av, bio: '', since: Date.now() };
+    if (!S.me) { OB.found = k.uid; OB.step = 2; onboarding(); scrollTo(0, 0); return; } // clés retrouvées, profil oublié par les relais : on le refait
+    save(); applyLang(S.me.lang);
+    openBoard()?.then(() => { groupsOn(); backupNow(true); }); gatesOn();
+    toast(t('rc.back', { name: S.me.name }));
+    if (location.hash === '#home') render(); else location.hash = '#home';
   },
   edit: f => {
     const user = f.user.value.trim().toLowerCase();
@@ -4817,7 +5105,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (story && !curSheet && !e.target.matches?.('input, textarea') && /^Arrow(Left|Right)$/.test(e.key)) return (e.key === 'ArrowRight') !== RTL() ? stNext() : stPrev();
   if (e.key !== 'Escape') return;
-  if (curSheet) closeSheet(); else if (STC) closeCompose(); else if (story) closeStory();
+  if (curSheet) closeSheet(); else if (STC) closeCompose(); else if (story) closeStory(false, 'esc');
 });
 addEventListener('beforeunload', () => cleanup.forEach(f => f()));
 
@@ -4852,7 +5140,8 @@ async function loadMine(wait) {
   // et un simple « actualiser » garde la page où l'on était)
   if (S.me && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload' && !/^#(room|demo|vc|post)\/./.test(location.hash) && !/^#?(home)?$/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search + '#home'); trail[0] = '#home'; }
   render();
-  if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); }); gatesOn(); }, 1200);
+  if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); backupNow(true); setTimeout(banHeal, 12e3); }); gatesOn(); }, 1200);
+  setInterval(() => backupNow(false), 30e3); // la sauvegarde suit mes changements (abonnements, groupes, salons, profil)
   for (const [k, o] of Object.entries(S.dmOps)) if (Date.now() - o.ts > (DM_DAYS + 1) * 864e5) delete S.dmOps[k];
   setInterval(purgeStories, 60e3); // une story vit 24 heures
   myVoice();

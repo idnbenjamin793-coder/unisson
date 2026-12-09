@@ -39,6 +39,9 @@ reconnaissance vocale chez A.
 | `fx.js` | effets caméra | MediaPipe (CDN) |
 | `match.js` | la Rencontre (appariement au hasard) | `net.js` |
 | `door.js` | salons privés : code de 6 caractères pour frapper, vraie clé à part, envoyée en message privé à qui est accepté | `net.js` |
+| `seed.js` | 12 mots de récupération (BIP39) → identifiant, clés ECDH et de signature, sujet et clé de la sauvegarde chiffrée (HKDF) | `words.js` |
+| `words.js` | liste BIP39 anglaise de 2 048 mots (MIT), telle quelle | — |
+| `admin.js` | administrateurs écrits dans le code, liste de blocage signée (ECDSA), vérification et fusion | — |
 | `metrics.js` | mesures de latence (désactivées par défaut) | — |
 | `i18n.js` + `i18n/*.json` | interface en 73 langues (français et anglais dans `i18n.js`, 71 fichiers) | — |
 

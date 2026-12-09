@@ -103,20 +103,65 @@ le nom de l'espace : n'importe qui peut effacer les publications des autres (pas
 L'appareil de l'auteur republie ses publications à sa connexion suivante, ce qui limite les dégâts sans les empêcher.
 Correction : un serveur à nous (ou des relais avec contrôle d'accès par compte).
 
-### 4. Pas de vrais comptes
+### 4. Pas de vrais comptes — en partie corrigé : 12 mots de récupération (9 décembre 2026, v32)
 
-Pas de mot de passe ni de vérification : un compte = une paire de clés sur l'appareil. Perdre l'appareil (ou effacer le
-navigateur) = perdre le compte. Les noms d'utilisateur ne sont pas réservés (sauf ceux des démos). Âge déclaratif.
+Pas de mot de passe ni de vérification : un compte = une paire de clés sur l'appareil. Les noms d'utilisateur ne sont
+pas réservés (sauf ceux des démos). Âge déclaratif.
+
+**Nouveaux comptes : 12 mots** (`js/seed.js`, liste BIP39 anglaise `js/words.js`). À l'inscription, l'appareil tire
+128 bits au hasard (`crypto.getRandomValues`), les montre en 12 mots (+ 4 bits de contrôle : une faute de frappe est
+signalée). Tout en découle par HKDF-SHA256 : l'identifiant du compte, la clé ECDH des messages, la clé de signature,
+et une clé AES qui chiffre une **sauvegarde** (profil, abonnements, épingles, réglages) retenue sur les relais à un
+sujet lui aussi tiré des mots. Sur un autre appareil, « J'ai déjà un compte » + les 12 mots = même identité (les
+épingles des autres restent valables), la sauvegarde revient ; les publications encore retenues sur les relais réapparaissent (non vérifié de bout en bout).
+- Les clés recalculées sont importées **non exportables**. Les mots restent sur l'appareil, scellés par une clé AES
+  non exportable (IndexedDB) pour pouvoir les remontrer dans Réglages ; compromis assumé : un script malveillant sur la
+  page pourrait les déchiffrer tant qu'elle est ouverte (comme il peut déjà utiliser les clés).
+- Qui a les 12 mots a le compte. Aucune réinitialisation possible : mots perdus + appareil perdu = compte perdu.
+- **Comptes créés avant la v32** : leur clé est non exportable, on ne peut pas en tirer de mots. Pour en avoir, il
+  faut recréer un compte (l'appli le dit dans Réglages).
+- Testé : `tests/seed.test.js` (vecteurs BIP39 officiels, mêmes clés depuis les mêmes mots, mot faux, contrôle),
+  et dans le navigateur : inscription → mots → autre navigateur → récupération (identité, bio, abonnements, salon privé).
 
 ### 5. Relais publics de démonstration
 
 EMQX, HiveMQ et shiftr.io voient les métadonnées (sujets, heures, adresses IP), peuvent limiter ou couper le service,
 et n'offrent aucune garantie. Les contenus restent chiffrés.
 
-### 6. Modération
+### 6. Modération — signalements reçus par l'équipe, blocage par liste signée (9 décembre 2026, v32)
 
-Les signalements restent sur l'appareil : personne ne les reçoit. Le blocage marche. Avant un lancement public
-(surtout la Rencontre, vidéo au hasard) : serveur de modération indispensable.
+**Administrateurs** (`js/admin.js`) : la liste `ADMINS` est écrite dans le code (nom, identifiant, clés publiques).
+Un compte ne devient pas administrateur en se donnant le nom : il faut que sa clé soit dans le code publié.
+Pour ajouter quelqu'un : il crée un compte (avec mots), copie « Mon code d'administrateur » dans Réglages (seulement
+des clés **publiques**), et on le colle dans `ADMINS`.
+
+**Signalements** : « ⋯ » sur une publication (ou un profil, une story, un salon) → raison + détail → message privé
+chiffré (ECDH) **à chaque administrateur**, retenu sur les relais : il arrive même si l'administrateur était hors
+ligne, dès qu'il ouvre l'appli (notification dans l'appli + page « Administration »).
+
+**Blocage** : l'administrateur publie une liste (comptes bloqués, publications supprimées) **signée ECDSA P-256**
+avec sa clé ; chaque appareil la vérifie avec la clé écrite dans le code et applique l'union des listes valides :
+publications, stories, commentaires et messages des comptes bloqués ne s'affichent plus, le compte bloqué voit
+« Ton compte a été bloqué par l'équipe ». Une liste falsifiée ou modifiée est refusée (testé). Un administrateur peut
+débloquer. Les signalements eux-mêmes passent toujours (sinon un compte bloqué ne pourrait pas contester).
+
+**Limites, à dire clairement** :
+- Sans serveur, c'est **l'appli** qui obéit à la liste. Quelqu'un qui écrit son propre programme peut l'ignorer et
+  continuer à publier sur les relais ; les utilisateurs de l'appli ne le verront pas, c'est tout.
+- « Supprimer » = cacher partout dans l'appli ; le message chiffré peut rester sur les relais.
+- Pas de notification quand l'appli est fermée (il faudrait un petit serveur : Cloudflare gratuit, prévu plus tard).
+- Un administrateur dont la clé est volée peut tout bloquer : la liste peut révoquer un autre administrateur
+  (`revoke`), et la vraie correction est de l'enlever de `ADMINS` et de republier.
+- Testé : `tests/admin.test.js` (code, signature, falsification, fusion, révocation) et à trois navigateurs sur les
+  vrais relais : signalement reçu, publication supprimée, compte bloqué puis débloqué.
+
+**Avant un lancement public** (surtout la Rencontre, vidéo au hasard) : un vrai serveur de modération reste nécessaire.
+
+### 6 bis. Diagnostic du clavier dans les stories
+
+Réglages → « Signaler un problème » montre un journal des 80 derniers événements de l'appli (ouverture/fermeture de
+story et pourquoi, focus, taille de l'écran, changement d'adresse). **Aucun contenu** (ni texte tapé, ni message) :
+seulement des noms d'événements et des tailles. Il reste sur l'appareil ; l'utilisateur le copie s'il veut l'envoyer.
 
 ### 7. Dépendances chargées depuis des CDN sans contrôle d'intégrité
 

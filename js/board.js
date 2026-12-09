@@ -122,12 +122,50 @@ export function cleanProfile(m, { validLang = () => true, reserved = () => false
   const vf = cleanVf(m.vf); if (vf) o.vf = vf;
   return o;
 }
+// Sauvegarde du compte (mots de secours, js/seed.js) : chiffrée avec une clé tirée des 12 mots, donc écrite par le
+// compte lui-même ; on vérifie quand même la forme (un bug d'une version passée ne doit pas casser la restauration).
+const GIDB = /^g[\w-]{4,40}$/, GKEYB = /^[A-Za-z0-9+/]{43}=$/, BKID = /^[0-9a-f]{32}$/;
+export function cleanBackup(b, uid, { validLang = () => true } = {}) {
+  if (!b || typeof b !== 'object' || b.v !== 1 || !b.me || b.me.id !== uid) return null;
+  const m = b.me;
+  if (!USER.test(m.user || '') || !validLang(m.lang)) return null;
+  const me = { id: uid, user: m.user, lang: m.lang, name: str(m.name, 40).trim() || m.user, color: HEXC.test(m.color || '') ? m.color : '#888888', bio: str(m.bio, 300) };
+  if (int(m.since, 1.6e12, 1e13)) me.since = m.since;
+  if (typeof m.av === 'string' && m.av.length < 40000 && JPEG.test(m.av)) me.avSmall = me.av = m.av;
+  const names = o => Object.fromEntries(Object.keys(o && typeof o === 'object' ? o : {}).filter(u => USER.test(u)).slice(0, 5000).map(u => [u, 1]));
+  const out = { me, follows: Object.fromEntries(Object.keys(names(b.follows)).map(u => [u, true])), close: names(b.close), groups: {}, rooms: {}, contacts: {} };
+  for (const [gid, g] of Object.entries(b.groups || {})) {
+    const members = cleanMembers(g?.members);
+    if (GIDB.test(gid) && GKEYB.test(g?.key || '') && members) out.groups[gid] = { name: str(g.name, 60).trim() || '…', key: g.key, members, by: USER.test(g.by || '') ? g.by : m.user, ts: int(g.ts, 0, 1e13) ? g.ts : 0 };
+  }
+  for (const [code, r] of Object.entries(b.rooms || {})) if (RDOOR.test(code) && RKEY.test(r?.k || '')) out.rooms[code] = { k: r.k, mine: !!r.mine, v: r.v ? 1 : 0, ts: int(r.ts, 0, 1e13) ? r.ts : 0 };
+  for (const [u, c] of Object.entries(b.contacts || {})) if (USER.test(u) && ID.test(c?.uid || '') && okPub(c.pub)) out.contacts[u] = { uid: c.uid, pub: { x: c.pub.x, y: c.pub.y }, name: str(c.name, 40).trim() || u, lang: validLang(c.lang) ? c.lang : m.lang, color: HEXC.test(c.color || '') ? c.color : '#888888' };
+  out.ts = int(b.ts, 0, 1e13) ? b.ts : 0;
+  return out;
+}
+// Retrouver un compte depuis ses 12 mots : sa sauvegarde, et sa fiche publique en secours (12 s au plus)
+export async function findAccount(bus, name, { uid, bkId, bkKey }, { ms = 12000, validLang, reserved } = {}) {
+  if (!BKID.test(bkId || '') || !ID.test(uid || '')) return { backup: null, profile: null };
+  const { prefix, key } = await boardKeys(name);
+  return new Promise(res => {
+    let profile = null, done = false, t = 0, offs = [];
+    const end = backup => { if (done) return; done = true; clearTimeout(t); offs.forEach(f => f()); res({ backup, profile }); };
+    offs = [
+      bus.onMatch(`${prefix}/rb/${bkId}`, async (_, p) => { const b = p?.length ? cleanBackup(await unseal(bkKey, p), uid, { validLang }) : null; if (b) end(b); }),
+      bus.onMatch(`${prefix}/p/${uid}`, async (_, p) => { const x = p?.length ? cleanProfile(await unseal(key, p), { validLang, reserved }) : null; if (x?.uid === uid && (!profile || x.ts > profile.ts)) profile = x; }),
+    ];
+    t = setTimeout(() => end(null), ms);
+  });
+}
 // call : « je t'appelle » (code de l'appel) ; callno : appel refusé ou annulé ; edit / del : je corrige ou j'efface
 // un de mes messages (ref) ; grp : je t'ajoute à un groupe (sa clé n'est lisible que par toi)
-const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room']);
+const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room', 'report']);
 const RDOOR = /^[a-z0-9]{6}$/, RKEY = /^[a-z2-9]{26}$/; // salon privé : son code (la porte) et sa vraie clé (js/door.js)
 const CALLC = /^[a-z0-9]{6,40}$/, GID = /^g[\w-]{4,40}$/, GKEY = /^[A-Za-z0-9+/]{43}=$/;
-export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members'];
+export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members', 'reason', 'tu', 'tuid', 'post', 'where'];
+// signalement envoyé aux administrateurs (js/admin.js)
+export const REPORT_REASONS = ['nudity', 'minor', 'harass', 'hate', 'violence', 'spam', 'other'];
+const REPORT_WHERE = new Set(['profile', 'post', 'story', 'live', 'meet', 'vc', 'comment']);
 export function cleanMembers(l) {
   if (!Array.isArray(l) || !l.length || l.length > 32) return null;
   const out = [];
@@ -152,6 +190,12 @@ export function cleanDmBody(b) {
     const members = cleanMembers(b.members), gname = str(b.gname, 60).trim();
     if (!GID.test(b.gid || '') || !GKEY.test(b.key || '') || !members || !gname) return null;
     Object.assign(o, { gid: b.gid, key: b.key, gname, members });
+  }
+  if (kind === 'report') { // pour les administrateurs : qui est signalé, pourquoi, où
+    if (!REPORT_REASONS.includes(b.reason) || !USER.test(b.tu || '')) return null;
+    Object.assign(o, { reason: b.reason, tu: b.tu, where: REPORT_WHERE.has(b.where) ? b.where : 'profile' });
+    if (ID.test(b.tuid || '')) o.tuid = b.tuid;
+    if (ID.test(b.post || '')) o.post = b.post;
   }
   if (kind === 'room') { // la personne qui a créé le salon m'a accepté·e : voici sa clé
     if (!RDOOR.test(b.code || '') || !RKEY.test(b.key || '')) return null;
@@ -232,6 +276,7 @@ export class Board {
     Object.assign(this, { bus, me, store, keys, onEvent: onEvent || (() => {}) });
     this.mine = { posts: async () => [], comments: () => [], likes: () => [], dms: async () => [], stories: async () => [], ...mine };
     this.opts = { validLang, reserved };
+    this.banned = () => false;  // (uid, nom, id de publication) → bloqué par l'équipe (liste signée, js/admin.js)
     this.posts = new Map();     // id → publication
     this.stories = new Map();   // id → story (24 h)
     this.views = new Map();     // id de ma story → Map(uid → { by, name, ts })
@@ -267,6 +312,7 @@ export class Board {
       this.bus.onMatch(P + '/p/+', (t, p, u) => this._profile(t.slice(P.length + 3), p, u)),
       this.bus.onMatch(P + '/s/+', (t, p, u) => this._story(t.slice(P.length + 3), p, u)),
       this.bus.onMatch(P + '/f/+/+', (t, p, u) => this._fan(t.slice(P.length + 3).split('/'), p, u)),
+      this.bus.onMatch(P + '/ban/+', (t, p) => this._ban(t.slice(P.length + 5), p)),
     ];
     if (me) for (const st of await this.mine.stories()) { if (st.ck) await this._myKey(st); this.watchViews(st.id); }
     if (me) {
@@ -609,6 +655,29 @@ export class Board {
   }
   // mon compte s'en va : ma fiche disparaît des relais
   forget() { const me = this.me(); if (me && this.key) this.bus.retain(`${this.prefix}/p/${me.id}`, new Uint8Array(0), KEEPS); }
+  // La liste des comptes et publications bloqués par un administrateur : signée par lui (vérifiée par l'appli,
+  // js/admin.js), chiffrée avec la clé de l'espace comme le reste. N'importe qui peut la republier telle quelle
+  // si les relais l'ont oubliée : la signature ne change pas.
+  async _ban(uid, payload) {
+    if (!ID.test(uid || '') || !payload?.length || payload.length > 600000) return;
+    const o = await unseal(this.key, payload);
+    if (o && typeof o.d === 'string' && typeof o.sig === 'string' && o.d.length < 500000 && o.sig.length < 200) this.onEvent('ban', uid, { d: o.d, sig: o.sig });
+  }
+  async putBan(uid, signed, only = KEEPS) {
+    if (!this.key || !ID.test(uid || '')) return false;
+    return this.bus.retain(`${this.prefix}/ban/${uid}`, await seal(this.key, { d: signed.d, sig: signed.sig }), only);
+  }
+  // ce qui est déjà là d'un compte qu'on vient de bloquer
+  dropBanned() {
+    for (const [id, m] of this.posts) if (this.banned(m.uid, m.by, id)) this.posts.delete(id);
+    for (const [id, m] of this.stories) if (this.banned(m.uid, m.by)) { this.stories.delete(id); this.skeys.delete(id); }
+    for (const m of this.comments.values()) for (const [cid, c] of m) if (this.banned(c.uid, c.by)) m.delete(cid);
+  }
+  // la sauvegarde de mon compte (chiffrée avec la clé tirée de mes 12 mots) ; data vide = l'effacer
+  async putBackup(bkId, bkKey, data, only = KEEPS) {
+    if (!this.key || !BKID.test(bkId || '')) return false;
+    return this.bus.retain(`${this.prefix}/rb/${bkId}`, data ? await seal(bkKey, { v: 1, ts: Date.now(), ...data }) : new Uint8Array(0), only);
+  }
   dmErase(toUid, id, n = 0, only = KEEPS) {
     const me = this.me(), P = this.prefix, none = new Uint8Array(0);
     if (!me || !this.key) return;
@@ -737,7 +806,7 @@ export class Board {
     }
     if (had || this.dead.has(id) || this.gone[id]) return;
     const m = cleanPost(await unseal(this.key, payload), this.opts);
-    if (!m || m.id !== id || this.posts.has(id) || this.dead.has(id)) return;
+    if (!m || m.id !== id || this.posts.has(id) || this.dead.has(id) || this.banned(m.uid, m.by, id)) return;
     this.posts.set(id, m);
     if (this.posts.size > 600) { // on garde les plus récentes
       const old = [...this.posts.values()].sort((a, b) => a.ts - b.ts)[0];
@@ -785,6 +854,7 @@ export class Board {
   }
   _addStory(m) {
     const id = m.id;
+    if (this.banned(m.uid, m.by)) return;
     this.stories.set(id, m);
     if (this.stories.size > 400) { const old = [...this.stories.values()].sort((a, b) => a.ts - b.ts)[0]; this.stories.delete(old.id); this.skeys.delete(old.id); if (old.id === id) return; }
     this.onEvent('story', m);
@@ -796,7 +866,7 @@ export class Board {
     this._mark(k, url);
     if (this.comments.get(post)?.has(cid)) return;
     const c = cleanComment(await unseal(this.key, payload), this.opts);
-    if (!c || c.id !== cid || c.post !== post) return;
+    if (!c || c.id !== cid || c.post !== post || this.banned(c.uid, c.by)) return;
     let m = this.comments.get(post);
     if (!m) this.comments.set(post, m = new Map());
     if (m.has(cid) || m.size >= 400) return;
@@ -834,7 +904,7 @@ export class Board {
       if (!raw || this.dmSeen.has(id)) return;  // pas pour moi, ou pas vraiment de lui
       let b; try { b = JSON.parse(dec.decode(raw)); } catch { return; }
       const body = cleanDmBody(b);
-      if (!body) return;
+      if (!body || (this.banned(from, p.by) && body.kind !== 'report')) return;
       this.dmSeen.add(id);
       const lang = this.opts.validLang?.(h.lang) === false ? p.lang : h.lang;
       this.onEvent('dm', { id, from, by: p.by, name: p.name, color: p.color, av: p.av, lang, ts: h.ts, ...body });

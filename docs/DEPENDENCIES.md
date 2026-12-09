@@ -6,7 +6,7 @@ Rien ici n'est présenté comme une invention propriétaire s'il s'agit d'une te
 ## Écrit par l'équipe (dépôt `multichat`)
 
 Tout le code de `js/`, `css/`, `index.html`, `sw.js`, `tools/`, `tests/` : environ 9 100 lignes de JavaScript, sans framework
-et sans bibliothèque intégrée au dépôt. Historique git : Benjamin IDAN et le compte `laviszym-bot`.
+et sans bibliothèque intégrée au dépôt (sauf une liste de mots, voir plus bas). Historique git : Benjamin IDAN et le compte `laviszym-bot`.
 
 Ce qui est propre à Multichat (l'assemblage et les réglages, pas les briques de base) :
 
@@ -23,6 +23,12 @@ Ce qui est propre à Multichat (l'assemblage et les réglages, pas les briques d
 
 Les briques de base (WebRTC, Web Speech API, WebCrypto, MQTT, AES-GCM, ECDH) sont des **standards publics** :
 nous les utilisons, nous ne les avons pas inventées.
+
+## Repris tel quel dans le dépôt
+
+| Quoi | Licence | Fichier | Vérification |
+|---|---|---|---|
+| Liste de mots BIP39 anglaise (2 048 mots, bitcoin/bips) | MIT | `js/words.js` | SHA-256 de la liste = `2f5eed53…dbda`, comme l'officielle ; testé par `tests/seed.test.js` |
 
 ## Bibliothèques chargées à la demande (jamais dans le dépôt)
 
