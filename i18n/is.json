@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -676,4 +676,8 @@
 "ad.w_live":"herbergi",
 "ad.w_meet":"Hittumst",
 "ad.w_vc":"myndsímtal",
-"ad.w_comment":"athugasemd"}
+"ad.w_comment":"athugasemd",
+"ms.find":"Finndu fylgjendur",
+"ms.fans":"Fylgjendur þínir",
+"ms.fanNone":"Enginn hefur fylgst með þér ennþá.",
+"ms.convs":"Samtöl"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -676,4 +676,8 @@
 "ad.w_live":"soba",
 "ad.w_meet":"Upoznajte",
 "ad.w_vc":"video poziv",
-"ad.w_comment":"komentar"}
+"ad.w_comment":"komentar",
+"ms.find":"Pronađite pratioca",
+"ms.fans":"Vaši pratioci",
+"ms.fanNone":"Još vas niko nije pratio.",
+"ms.convs":"Razgovori"}

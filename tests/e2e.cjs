@@ -592,6 +592,18 @@ async function onboard(page, name, langCode, query) {
     await A.bringToFront(); await A.goto(URL0 + '#me');
     ok(await A.waitForFunction(() => document.querySelectorAll('.prof .stats b')[1]?.textContent === '1', { timeout: 30000, polling: 500 }).then(() => true, () => false)
       || (await A.goto(URL0 + '#home'), await A.goto(URL0 + '#me'), await A.waitForFunction(() => document.querySelectorAll('.prof .stats b')[1]?.textContent === '1', { timeout: 15000 }).then(() => true, () => false)), 'Jake s’abonne à Benjamin : Benjamin a 1 abonné');
+    // chercher un abonné dans les messages : Jake, qui vient de s'abonner, se retrouve et on lui écrit
+    await A.goto(URL0 + '#msgs'); await A.waitForSelector('#msq');
+    await A.click('#msq');
+    ok(!!await untilP(A, () => document.querySelector('#mres a.row[href="#chat/jake"]'), 15000), 'Messages : en ouvrant la recherche, mes abonnés sont proposés (Jake)');
+    await A.type('#msq', 'jak');
+    ok(!!await untilP(A, () => document.querySelector('#mres a.row[href="#chat/jake"]') && document.querySelector('#mlist').hidden, 8000), 'taper « jak » retrouve Jake parmi les abonnés');
+    await shot(A, '17i-recherche-abonne');
+    await A.type('#msq', 'zzz'); await sleep(300);
+    ok(!await A.$('#mres a.row[href="#chat/jake"]') && /Aucun résultat/.test(await A.$eval('#mres', e => e.textContent)), 'un nom qui n’existe pas : « Aucun résultat »');
+    await A.$eval('#msq', e => { e.value = 'jak'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await A.$eval('#mres a.row[href="#chat/jake"]', e => e.click());
+    ok(!!await A.waitForSelector('form[data-form=dm]', { timeout: 8000 }).catch(() => null), 'toucher son nom ouvre la conversation avec lui');
     await A.goto(URL0 + '#home'); await A.waitForSelector('.st.mine');
     await A.click('.st.mine'); await A.waitForSelector('.sheet-wrap.in input[data-pick=story]');
     await (await A.$('.sheet-wrap.in input[data-pick=story]')).uploadFile(path.join(ROOT, 'img/e164.jpg'));

@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -676,4 +676,8 @@
 "ad.w_live":"sala",
 "ad.w_meet":"Encontrar",
 "ad.w_vc":"videochamada",
-"ad.w_comment":"comentário"}
+"ad.w_comment":"comentário",
+"ms.find":"Encontre um seguidor",
+"ms.fans":"Seus seguidores",
+"ms.fanNone":"Ninguém te seguiu ainda.",
+"ms.convs":"Conversas"}

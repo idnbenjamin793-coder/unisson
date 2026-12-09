@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -676,4 +676,8 @@
 "ad.w_live":"camera",
 "ad.w_meet":"Incontrare",
 "ad.w_vc":"videochiamata",
-"ad.w_comment":"commento"}
+"ad.w_comment":"commento",
+"ms.find":"Trova un follower",
+"ms.fans":"I tuoi follower",
+"ms.fanNone":"Nessuno ti ha ancora seguito.",
+"ms.convs":"Conversazioni"}

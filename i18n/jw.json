@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -671,4 +671,8 @@
 "ad.w_live":"kamar",
 "ad.w_meet":"Ketemu",
 "ad.w_vc":"panggilan video",
-"ad.w_comment":"komentar"}
+"ad.w_comment":"komentar",
+"ms.find":"Temokake pengikut",
+"ms.fans":"Pengikutmu",
+"ms.fanNone":"Durung ana sing ngetutake kowe.",
+"ms.convs":"Obrolan"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -636,4 +636,8 @@
 "ad.w_live":"telpa",
 "ad.w_meet":"Iepazīstieties",
 "ad.w_vc":"videozvans",
-"ad.w_comment":"komentēt"}
+"ad.w_comment":"komentēt",
+"ms.find":"Atrodiet sekotāju",
+"ms.fans":"Jūsu sekotāji",
+"ms.fanNone":"Neviens tev vēl nav sekojis.",
+"ms.convs":"Sarunas"}

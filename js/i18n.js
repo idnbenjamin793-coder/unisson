@@ -472,6 +472,10 @@ const FR = {
   "gr.invited": "{name} t’a ajouté au groupe « {g} »",
   "gr.you": "Toi",
   "gr.write": "Écrire au groupe…",
+  "ms.find": "Chercher un abonné",
+  "ms.fans": "Tes abonnés",
+  "ms.fanNone": "Personne ne s’est encore abonné à toi.",
+  "ms.convs": "Conversations",
 };
 
 const EN = {
@@ -944,6 +948,10 @@ const EN = {
   "gr.invited": "{name} added you to the group “{g}”",
   "gr.you": "You",
   "gr.write": "Write to the group…",
+  "ms.find": "Find a follower",
+  "ms.fans": "Your followers",
+  "ms.fanNone": "Nobody has followed you yet.",
+  "ms.convs": "Conversations",
 };
 
 export const KEYS = Object.keys(FR);
@@ -1070,6 +1078,9 @@ export const HINTS = {
   "gr.new": "New group (chat group)",
   "gr.name": "Group name (name of a chat group)",
   "gr.create": "Create the group (chat group)",
+  "ms.find": "Find a follower (search among the people who follow you)",
+  "ms.fans": "Your followers (the people who follow you)",
+  "ms.convs": "Conversations (private chats)",
 };
 // Pour certaines langues, une autre formulation (vérifiée par retraduction) : « Following » → « œil » en géorgien...
 export const HINTS_LANG = {

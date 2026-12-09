@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -676,4 +676,8 @@
 "ad.w_live":"pokój",
 "ad.w_meet":"Poznać",
 "ad.w_vc":"rozmowa wideo",
-"ad.w_comment":"komentarz"}
+"ad.w_comment":"komentarz",
+"ms.find":"Znajdź obserwującego",
+"ms.fans":"Twoi obserwujący",
+"ms.fanNone":"Nikt jeszcze za tobą nie podążał.",
+"ms.convs":"Rozmowy"}

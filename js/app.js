@@ -9,6 +9,7 @@ import { Matcher } from './match.js';
 import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate } from './door.js';
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
+import { matches } from './search.js';
 import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
@@ -400,7 +401,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v34';
+const VERSION = 'v35';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -2401,7 +2402,17 @@ function threads() {
   const lastTs = l => l[l.length - 1].ts;
   return Object.entries(S.threads).filter(([u, l]) => l.length && !isBlocked(u)).sort((a, b) => lastTs(b[1]) - lastTs(a[1]));
 }
-function messages() {
+// Chercher parmi mes abonnés (ceux qui me suivent et à qui je peux écrire) : on tape un nom ou un @nom.
+// L'état de la recherche survit au redessin de l'écran (un message arrive pendant qu'on tape).
+let MSQ = { v: '', on: false };
+function myFollowers() {
+  if (!boardOn || !S.me) return [];
+  return [...board.fansOf(S.me.id)]
+    .filter(([, f]) => f.by && f.by !== S.me.user && !isBlocked(f.by) && !PEOPLE[f.by] && netTo(f.by))
+    .map(([uid, f]) => ({ uid, by: f.by, ts: f.ts, p: person(f.by) })).sort((a, b) => b.ts - a.ts);
+}
+function messages(keep = false) {
+  if (!keep) MSQ = { v: '', on: false };
   const all = [...threads().map(([u, msgs]) => ({ u, msgs, ts: msgs[msgs.length - 1].ts })),
     ...Object.entries(S.groups).map(([gid, g]) => { const l = S.gthreads[gid] || []; return { gid, g, last: l[l.length - 1], ts: l.length ? l[l.length - 1].ts : g.ts }; })].sort((a, b) => b.ts - a.ts);
   const row = x => {
@@ -2415,11 +2426,39 @@ function messages() {
     const prev = pv ? { body: esc(pv) } : last.me ? { body: `<span dir="auto">${esc(last.text)}</span>` } : tr(last.text, last.lang || p.lang);
     return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
   };
+  const fanRow = f => `<a class="row" href="#chat/${esc(f.by)}">${avatar(f.p, 44)}<span><b dir="auto">${esc(f.p.name)}</b><small>@${esc(f.by)} · ${esc(ll(f.p.lang))}</small></span></a>`;
   shell({
     head: topBar(esc(t('ms.title')), { back: true, right: `<button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>` }),
-    body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>` + (all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`),
+    body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>`
+      + `<div class="msearch"><label class="searchbar">${icon('search')}<input id="msq" type="search" placeholder="${esc(t('ms.find'))}" aria-label="${esc(t('ms.find'))}" autocomplete="off" dir="auto"></label></div><div id="mres" aria-live="polite" hidden></div>`
+      + `<div id="mlist">${all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`}</div>`,
     cls: 'feedv',
   });
+  const q = $('#msq'), res = $('#mres'), list = $('#mlist');
+  let keepOpen = false;
+  const draw = () => {
+    const s = q.value.trim();
+    MSQ.v = q.value;
+    if (!s && !MSQ.on) { res.hidden = true; list.hidden = false; res.innerHTML = ''; return; }
+    list.hidden = true; res.hidden = false;
+    const fans = myFollowers();
+    if (!s) { // champ ouvert, rien tapé : mes derniers abonnés
+      res.innerHTML = fans.length ? `<h4 class="sec">${esc(t('ms.fans'))}</h4>` + fans.slice(0, 8).map(fanRow).join('') : `<p class="empty">${esc(t('ms.fanNone'))}</p>`;
+      return;
+    }
+    const f = fans.filter(x => matches(s, x.p.name + ' ' + x.by)).slice(0, 30);
+    const c = all.filter(x => x.gid ? matches(s, x.g.name) : matches(s, person(x.u).name + ' ' + x.u));
+    res.innerHTML = (f.length ? `<h4 class="sec">${esc(t('ms.fans'))}</h4>` + f.map(fanRow).join('') : '')
+      + (c.length ? `<h4 class="sec">${esc(t('ms.convs'))}</h4>` + c.map(row).join('') : '')
+      || `<p class="empty">${esc(fans.length ? t('ex.none') : t('ms.fanNone'))}</p>`;
+  };
+  q.value = MSQ.v;
+  q.addEventListener('focus', () => { MSQ.on = true; draw(); });
+  q.addEventListener('input', draw);
+  q.addEventListener('blur', () => setTimeout(() => { if (!q.value.trim() && !keepOpen && document.activeElement !== q) { MSQ.on = false; draw(); } keepOpen = false; }, 180));
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#mres a.row')?.click(); } });
+  res.addEventListener('pointerdown', () => { keepOpen = true; });
+  if (MSQ.v || MSQ.on) { draw(); if (MSQ.on && document.activeElement !== q) q.focus({ preventScroll: true }); }
 }
 async function newGroup(f) {
   const name = f.n.value.trim(), users = [...f.querySelectorAll('input[name=u]:checked')].map(x => x.value);
@@ -2647,7 +2686,7 @@ function dmOp(by, op) {
   const x = (S.threads[by] || []).find(y => y.id === op.ref && !y.me);
   if (!x) { S.dmOps[op.ref] = { k: op.kind, text: op.text, ts: Date.now() }; save(); return; } // le message n'est pas encore là
   applyOp(x, op.kind, op.text); save();
-  if (location.hash === '#chat/' + by && !VR) chat(by); else if (location.hash === '#msgs') messages();
+  if (location.hash === '#chat/' + by && !VR) chat(by); else if (location.hash === '#msgs') messages(true);
 }
 function msgCtx(el) {
   const i = +el.dataset.i, g = location.hash.match(/^#grp\/(.+)$/), c = location.hash.match(/^#chat\/(.+)$/);
@@ -2820,7 +2859,7 @@ function groupInvite(m) {
   save();
   openBoard()?.then(() => board.joinGroup(m.gid, m.key)).catch(() => {});
   badgeUI();
-  if (location.hash === '#msgs') messages();
+  if (location.hash === '#msgs') messages(true);
   toast(t('gr.invited', { name: m.name || m.by, g: m.gname }));
 }
 function gIn(m) {
@@ -2839,7 +2878,7 @@ function gIn(m) {
   save();
   if (here) { if (!VR) groupChat(m.gid); return; }
   badgeUI();
-  if (location.hash === '#msgs') messages();
+  if (location.hash === '#msgs') messages(true);
 }
 function gSys(m, g) {
   const who = (m.members || []).map(x => x.name).join(', ');
@@ -3103,7 +3142,7 @@ function dmIn(m) {
   if (e.net) dmMedia(m.by, e);
   if (here) { if (!VR) chat(m.by); return; }
   badgeUI();
-  if (location.hash === '#msgs') messages();
+  if (location.hash === '#msgs') messages(true);
   // une seule notification à la fois (au lancement, plusieurs messages peuvent arriver d'un coup)
   if (Date.now() - m.ts < 5 * 60e3 && Date.now() - dmToastAt > 3000) { dmToastAt = Date.now(); toast(t('ms.newFrom', { name: m.name || m.by })); }
 }

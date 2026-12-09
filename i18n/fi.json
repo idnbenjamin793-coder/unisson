@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -676,4 +676,8 @@
 "ad.w_live":"huone",
 "ad.w_meet":"Tapaa",
 "ad.w_vc":"videopuhelu",
-"ad.w_comment":"kommentti"}
+"ad.w_comment":"kommentti",
+"ms.find":"Etsi seuraaja",
+"ms.fans":"Sinun seuraajasi",
+"ms.fanNone":"Kukaan ei ole vielä seurannut sinua.",
+"ms.convs":"Keskustelut"}

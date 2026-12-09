@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -676,4 +676,8 @@
 "ad.w_live":"tuba",
 "ad.w_meet":"Saage tuttavaks",
 "ad.w_vc":"videokõne",
-"ad.w_comment":"kommenteerida"}
+"ad.w_comment":"kommenteerida",
+"ms.find":"Leidke jälgija",
+"ms.fans":"Teie jälgijad",
+"ms.fanNone":"Keegi pole sind veel jälginud.",
+"ms.convs":"Vestlused"}

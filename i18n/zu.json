@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -676,4 +676,8 @@
 "ad.w_live":"igumbi",
 "ad.w_meet":"Hlanganani",
 "ad.w_vc":"ikholi yevidiyo",
-"ad.w_comment":"phawula"}
+"ad.w_comment":"phawula",
+"ms.find":"Thola umlandeli",
+"ms.fans":"Abalandeli bakho",
+"ms.fanNone":"Akekho osekulandele okwamanje.",
+"ms.convs":"Izingxoxo"}

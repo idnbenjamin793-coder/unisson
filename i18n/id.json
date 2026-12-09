@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -676,4 +676,8 @@
 "ad.w_live":"ruang",
 "ad.w_meet":"Bertemu",
 "ad.w_vc":"panggilan video",
-"ad.w_comment":"komentar"}
+"ad.w_comment":"komentar",
+"ms.find":"Temukan pengikut",
+"ms.fans":"Pengikut Anda",
+"ms.fanNone":"Belum ada yang mengikuti Anda.",
+"ms.convs":"Percakapan"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -676,4 +676,8 @@
 "ad.w_live":"dhomë",
 "ad.w_meet":"Takohen",
 "ad.w_vc":"video thirrje",
-"ad.w_comment":"koment"}
+"ad.w_comment":"koment",
+"ms.find":"Gjeni një ndjekës",
+"ms.fans":"Ndjekësit tuaj",
+"ms.fanNone":"Askush nuk ju ka ndjekur ende.",
+"ms.convs":"Biseda"}

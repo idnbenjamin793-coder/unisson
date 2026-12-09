@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -676,4 +676,8 @@
 "ad.w_live":"chumba",
 "ad.w_meet":"Kutana",
 "ad.w_vc":"simu ya video",
-"ad.w_comment":"maoni"}
+"ad.w_comment":"maoni",
+"ms.find":"Tafuta mfuasi",
+"ms.fans":"Wafuasi wako",
+"ms.fanNone":"Bado hakuna mtu aliyekufuata.",
+"ms.convs":"Mazungumzo"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -675,4 +675,8 @@
 "ad.w_live":"bilik",
 "ad.w_meet":"Jumpa",
 "ad.w_vc":"panggilan video",
-"ad.w_comment":"komen"}
+"ad.w_comment":"komen",
+"ms.find":"Cari pengikut",
+"ms.fans":"Pengikut anda",
+"ms.fanNone":"Tiada siapa yang mengikuti anda lagi.",
+"ms.convs":"Perbualan"}

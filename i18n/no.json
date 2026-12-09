@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -676,4 +676,8 @@
 "ad.w_live":"rom",
 "ad.w_meet":"Møte",
 "ad.w_vc":"videosamtale",
-"ad.w_comment":"kommentar"}
+"ad.w_comment":"kommentar",
+"ms.find":"Finn en følger",
+"ms.fans":"Følgerne dine",
+"ms.fanNone":"Ingen har fulgt deg ennå.",
+"ms.convs":"Samtaler"}

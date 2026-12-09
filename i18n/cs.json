@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -676,4 +676,8 @@
 "ad.w_live":"pokoj",
 "ad.w_meet":"Seznamte se",
 "ad.w_vc":"videohovor",
-"ad.w_comment":"komentář"}
+"ad.w_comment":"komentář",
+"ms.find":"Najděte sledujícího",
+"ms.fans":"Vaši sledující",
+"ms.fanNone":"Ještě vás nikdo nesledoval.",
+"ms.convs":"Konverzace"}

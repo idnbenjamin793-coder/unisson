@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -676,4 +676,8 @@
 "ad.w_live":"silid",
 "ad.w_meet":"Magkita",
 "ad.w_vc":"video call",
-"ad.w_comment":"komento"}
+"ad.w_comment":"komento",
+"ms.find":"Maghanap ng tagasunod",
+"ms.fans":"Ang iyong mga tagasunod",
+"ms.fanNone":"Wala pang nakasunod sa iyo.",
+"ms.convs":"Mga pag-uusap"}

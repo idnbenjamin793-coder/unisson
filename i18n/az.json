@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -676,4 +676,8 @@
 "ad.w_live":"otaq",
 "ad.w_meet":"Görüşmək",
 "ad.w_vc":"video zəng",
-"ad.w_comment":"şərh"}
+"ad.w_comment":"şərh",
+"ms.find":"İzləyici tapın",
+"ms.fans":"İzləyiciləriniz",
+"ms.fanNone":"Hələ heç kim səni izləməyib.",
+"ms.convs":"Söhbətlər"}

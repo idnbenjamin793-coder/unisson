@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -676,4 +676,8 @@
 "ad.w_live":"habitació",
 "ad.w_meet":"Conèixer",
 "ad.w_vc":"videotrucada",
-"ad.w_comment":"comentar"}
+"ad.w_comment":"comentar",
+"ms.find":"Cerca un seguidor",
+"ms.fans":"Els teus seguidors",
+"ms.fanNone":"Ningú t'ha seguit encara.",
+"ms.convs":"Converses"}

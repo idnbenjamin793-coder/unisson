@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -676,4 +676,8 @@
 "ad.w_live":"szoba",
 "ad.w_meet":"Találkozik",
 "ad.w_vc":"videohívás",
-"ad.w_comment":"megjegyzés"}
+"ad.w_comment":"megjegyzés",
+"ms.find":"Keressen egy követőt",
+"ms.fans":"Követőid",
+"ms.fanNone":"Még senki sem követett téged.",
+"ms.convs":"Beszélgetések"}

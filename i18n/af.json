@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -676,4 +676,8 @@
 "ad.w_live":"kamer",
 "ad.w_meet":"Ontmoet",
 "ad.w_vc":"video-oproep",
-"ad.w_comment":"kommentaar lewer"}
+"ad.w_comment":"kommentaar lewer",
+"ms.find":"Soek 'n volger",
+"ms.fans":"Jou volgelinge",
+"ms.fanNone":"Niemand het jou nog gevolg nie.",
+"ms.convs":"Gesprekke"}

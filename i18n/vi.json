@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -676,4 +676,8 @@
 "ad.w_live":"phòng",
 "ad.w_meet":"Gặp",
 "ad.w_vc":"cuộc gọi video",
-"ad.w_comment":"bình luận"}
+"ad.w_comment":"bình luận",
+"ms.find":"Tìm người theo dõi",
+"ms.fans":"Những người theo dõi bạn",
+"ms.fanNone":"Chưa có ai theo dõi bạn.",
+"ms.convs":"Cuộc trò chuyện"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -676,4 +676,8 @@
 "ad.w_live":"cameră",
 "ad.w_meet":"Întâlnește",
 "ad.w_vc":"apel video",
-"ad.w_comment":"comentariu"}
+"ad.w_comment":"comentariu",
+"ms.find":"Găsiți un urmăritor",
+"ms.fans":"Urmașii tăi",
+"ms.fanNone":"Nimeni nu te-a urmărit încă.",
+"ms.convs":"Conversații"}

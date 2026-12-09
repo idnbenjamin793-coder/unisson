@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -636,4 +636,8 @@
 "ad.w_live":"habitación",
 "ad.w_meet":"Encontrarse",
 "ad.w_vc":"videollamada",
-"ad.w_comment":"comentario"}
+"ad.w_comment":"comentario",
+"ms.find":"Encuentra un seguidor",
+"ms.fans":"Tus seguidores",
+"ms.fanNone":"Nadie te ha seguido todavía.",
+"ms.convs":"Conversaciones"}

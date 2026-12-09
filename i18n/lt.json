@@ -1,4 +1,4 @@
-{"_v":"20261209T0220-678",
+{"_v":"20261209T2123-682",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -676,4 +676,8 @@
 "ad.w_live":"kambarys",
 "ad.w_meet":"Susipažink",
 "ad.w_vc":"vaizdo skambutis",
-"ad.w_comment":"komentarą"}
+"ad.w_comment":"komentarą",
+"ms.find":"Raskite pasekėją",
+"ms.fans":"Jūsų sekėjai",
+"ms.fanNone":"Tavęs dar niekas nesekė.",
+"ms.convs":"Pokalbiai"}
