@@ -7,7 +7,10 @@
     "e2e": "node tests/e2e.cjs",
     "i18n": "node tools/gen-i18n.mjs",
     "bench": "node tools/bench.mjs",
-    "bench:browser": "node tools/bench-browser.mjs"
+    "bench:browser": "node tools/bench-browser.mjs",
+    "bench:load": "node --expose-gc tools/bench-load.mjs",
+    "bench:net": "node tools/bench-net.mjs",
+    "bench:quality": "node tools/bench-quality.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^24.43.1"

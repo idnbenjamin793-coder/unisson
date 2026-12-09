@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-09",
+ "node": "v24.22.1",
+ "per": {
+  "posts": 3,
+  "likes": 8,
+  "follows": 10,
+  "comments": 2
+ },
+ "videoShare": 0,
+ "thumbChars": {
+  "photo": 1600,
+  "video": 41500
+ },
+ "avatarChars": 3000,
+ "runs": [
+  {
+   "N": 2000,
+   "publishMs": 6087,
+   "messages": 47947,
+   "bytes": 55208936,
+   "by": {
+    "p": {
+     "n": 2000,
+     "bytes": 6647560
+    },
+    "m": {
+     "n": 6000,
+     "bytes": 30064020
+    },
+    "l": {
+     "n": 15995,
+     "bytes": 2251764
+    },
+    "f": {
+     "n": 19952,
+     "bytes": 3017112
+    },
+    "c": {
+     "n": 4000,
+     "bytes": 13228480
+    }
+   },
+   "ingestMs": 2943,
+   "heapMB": 162.4,
+   "people": 2000,
+   "posts": 600,
+   "fans": 19952
+  }
+ ]
+}

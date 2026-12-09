@@ -255,7 +255,7 @@ function cleanRtc(m, o) {
 // Rien de ce qui suit ne gêne une vraie conversation (mesuré : une personne qui parle envoie ~2 messages par seconde).
 export const ROOM_LIMITS = {
   maxBytes: 70000,        // un message légitime pèse moins (photo de profil 24 000 caractères au plus) : plus gros = jeté sans être déchiffré
-  burst: 120, perSec: 60, // au plus 60 messages par seconde déchiffrés pour tout le salon (rafale de 120 pour l'arrivée de tout le monde)
+  burst: 600, perSec: 300, // au plus 300 messages par seconde déchiffrés pour tout le salon (rafale de 600) : protège le processeur, pas la conversation (64 personnes qui parlent toutes = ~150 par seconde)
   maxPeople: 64,          // un salon n'a pas plus de 64 personnes : au-delà, ce sont de faux participants
   perPeer: { part: [12, 3000], hello: [16, 10000], ping: [6, 10000], rtc: [120, 10000], say: [14, 10000] }, // [messages, fenêtre en ms] par personne
   outbox: 12, outboxMs: 90000, flushGap: 250, // phrases gardées pendant une coupure : 12 au plus (le destinataire en accepte 14 par 10 s), 90 s au plus, renvoyées une toutes les 250 ms

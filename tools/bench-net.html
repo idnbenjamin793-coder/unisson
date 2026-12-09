@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Multichat — banc réseau dégradé</title></head>
+<body><pre id="out"></pre>
+<script type="module">
+import { runPipeline, NETS } from './bench-core.mjs';
+const out = document.getElementById('out'); window.__log = s => { out.textContent += s + '\n'; };
+window.__run = async (net, quick, salt) => runPipeline({ net, quick, salt, logger: window.__log });
+window.__nets = Object.keys(NETS);
+window.__ready = true;
+</script></body></html>

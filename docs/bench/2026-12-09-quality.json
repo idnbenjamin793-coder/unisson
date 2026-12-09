@@ -1,0 +1,161 @@
+{
+ "date": "2026-12-09T20:50:45.515Z",
+ "quick": false,
+ "os": "win32 10.0.26300",
+ "corpus": 20,
+ "note": "références écrites par l'assistant, non relues par des locuteurs natifs",
+ "services": {
+  "app": {
+   "moyenne": 75.1,
+   "echecs": 0,
+   "requetes": 120,
+   "ms": 603,
+   "paires": {
+    "fr→en": {
+     "moyenne": 81.7,
+     "ecart": 18.8,
+     "sous50": 1
+    },
+    "fr→es": {
+     "moyenne": 82.7,
+     "ecart": 17.9,
+     "sous50": 2
+    },
+    "fr→he": {
+     "moyenne": 72.5,
+     "ecart": 20.2,
+     "sous50": 2
+    },
+    "en→fr": {
+     "moyenne": 74,
+     "ecart": 16,
+     "sous50": 2
+    },
+    "es→fr": {
+     "moyenne": 70.2,
+     "ecart": 18.1,
+     "sous50": 3
+    },
+    "he→fr": {
+     "moyenne": 69.3,
+     "ecart": 19,
+     "sous50": 4
+    }
+   }
+  },
+  "viaGoogle": {
+   "moyenne": 74.7,
+   "echecs": 0,
+   "requetes": 120,
+   "ms": 94,
+   "paires": {
+    "fr→en": {
+     "moyenne": 81.3,
+     "ecart": 19.9,
+     "sous50": 1
+    },
+    "fr→es": {
+     "moyenne": 80.6,
+     "ecart": 19.6,
+     "sous50": 3
+    },
+    "fr→he": {
+     "moyenne": 72.8,
+     "ecart": 19.5,
+     "sous50": 2
+    },
+    "en→fr": {
+     "moyenne": 74,
+     "ecart": 16,
+     "sous50": 2
+    },
+    "es→fr": {
+     "moyenne": 70.2,
+     "ecart": 18.1,
+     "sous50": 3
+    },
+    "he→fr": {
+     "moyenne": 69.3,
+     "ecart": 19,
+     "sous50": 4
+    }
+   }
+  },
+  "viaGoogle5": {
+   "moyenne": 74.7,
+   "echecs": 0,
+   "requetes": 120,
+   "ms": 97,
+   "paires": {
+    "fr→en": {
+     "moyenne": 81.3,
+     "ecart": 19.9,
+     "sous50": 1
+    },
+    "fr→es": {
+     "moyenne": 80.6,
+     "ecart": 19.6,
+     "sous50": 3
+    },
+    "fr→he": {
+     "moyenne": 72.8,
+     "ecart": 19.5,
+     "sous50": 2
+    },
+    "en→fr": {
+     "moyenne": 74,
+     "ecart": 16,
+     "sous50": 2
+    },
+    "es→fr": {
+     "moyenne": 70.2,
+     "ecart": 18.1,
+     "sous50": 3
+    },
+    "he→fr": {
+     "moyenne": 69.3,
+     "ecart": 19,
+     "sous50": 4
+    }
+   }
+  },
+  "viaMyMemory": {
+   "moyenne": 79.6,
+   "echecs": 0,
+   "requetes": 120,
+   "ms": 791,
+   "paires": {
+    "fr→en": {
+     "moyenne": 76.2,
+     "ecart": 19.8,
+     "sous50": 2
+    },
+    "fr→es": {
+     "moyenne": 89.6,
+     "ecart": 11.3,
+     "sous50": 0
+    },
+    "fr→he": {
+     "moyenne": 82,
+     "ecart": 18.1,
+     "sous50": 1
+    },
+    "en→fr": {
+     "moyenne": 70,
+     "ecart": 16.8,
+     "sous50": 3
+    },
+    "es→fr": {
+     "moyenne": 80.3,
+     "ecart": 17.6,
+     "sous50": 0
+    },
+    "he→fr": {
+     "moyenne": 79.7,
+     "ecart": 16.5,
+     "sous50": 0
+    }
+   }
+  }
+ }
+}

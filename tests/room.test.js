@@ -69,12 +69,12 @@ test('une rafale de messages est freinée pour tout le salon, la conversation no
   const { bus, A, B, ev, adv } = await pair();
   const { topic, key } = await roomKeys('salon-test-1');
   const boxes = [];
-  for (let i = 0; i < 400; i++) boxes.push(await seal(key, { t: 'part', id: 'f' + i, from: 'F' + (i % 4), lang: 'fr-FR', text: 'spam ' + i }));
+  for (let i = 0; i < 1000; i++) boxes.push(await seal(key, { t: 'part', id: 'f' + i, from: 'F' + (i % 4), lang: 'fr-FR', text: 'spam ' + i }));
   for (const b of boxes) bus.publish(topic, b);
   await tick(150);
-  assert.ok(B.dropped.flood > 100, 'la rafale est freinée : ' + B.dropped.flood);
+  assert.ok(B.dropped.flood > 300, 'la rafale est freinée : ' + B.dropped.flood);
   // une vraie conversation : 14 phrases en 10 s
-  adv(2500); // les jetons se remplissent
+  adv(3000); // les jetons se remplissent
   for (let i = 0; i < 6; i++) await A.send({ t: 'say', lang: 'fr-FR', text: 'phrase ' + i });
   await tick(100);
   assert.equal(says(ev.B).length, 6);

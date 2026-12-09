@@ -89,6 +89,18 @@ Les services gratuits actuels restent en secours.
 - `npm run bench:browser` : banc reproductible (voir `BENCHMARKS.md`).
 - `unMetrics.on()` dans la console : mesures des vraies conversations sur l'appareil, rien n'est envoyé.
 
+## Montée en charge (mesurée le 9 décembre 2026)
+
+Le fil s'abonne à **tous** les profils, publications, j'aime, abonnements et commentaires (`P/p/+`, `P/m/+`, `P/l/+/+`, `P/f/+/+`,
+`P/c/+/+`) : chaque ouverture de l'appli reçoit l'historique de tous les comptes. Mesure (`npm run bench:load`, détails dans
+`BENCHMARKS.md`) : **≈ 55 Ko par compte** (27 Ko sans vidéo) ; 1 000 comptes ≈ 55 Mo à chaque ouverture, 5 000 ≈ 274 Mo et
+10 s de traitement sur un PC. Plafond pratique de cette architecture : **1 000 à 2 000 comptes**. Le salon, lui, n'est pas en
+cause (47 000 messages par seconde traités, contre ≈ 150 pour 64 personnes qui parlent).
+
+Étapes, chacune utile seule : (1) sans serveur : retirer la photo de profil des en-têtes et des commentaires, charger les
+miniatures de vidéos à la demande, ne s'abonner qu'aux personnes suivies et aux derniers jours (calcul : ≈ 13 Ko par compte,
+à mesurer ; change le format des messages) ; (2) un serveur léger avec fil par pages ; (3) salons répartis, serveur vidéo.
+
 ## Vers une version « lancement » (demande un budget — non commencé)
 
 Par ordre, chaque étape étant utile seule :

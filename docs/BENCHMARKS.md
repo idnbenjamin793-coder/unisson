@@ -106,3 +106,71 @@ unMetrics.clear(); unMetrics.off()
 
 Les horloges de deux téléphones ne sont pas comparables : on ne calcule pas d'« envoi chez A → son chez B »
 entre deux appareils ; le banc ci-dessus le fait dans une seule page.
+
+
+## Ajouts du 9 décembre 2026 : charge, réseau dégradé, qualité
+
+Trois bancs de plus, tous reproductibles et écrits dans `docs/bench/`. Même réserve que plus haut : un seul PC, un seul réseau,
+**pas des chiffres de téléphone**.
+
+| Commande | Ce qu'elle mesure | Fichier |
+|---|---|---|
+| `npm run bench:load` | Ce que coûte l'ouverture de l'appli quand N comptes existent déjà (octets, messages, temps, mémoire) ; capacité d'un salon | `<date>-load.json` |
+| `npm run bench:net` | La chaîne « envoi → reçu → traduit » sur un réseau simulé : bon, 4g, 3g, mauvais | `<date>-net.json` |
+| `npm run bench:quality` | La ressemblance des traductions avec des références (chrF), service par service | `<date>-quality.json` |
+
+### Charge du fil (`tools/bench-load.mjs`)
+
+Le vrai code de `js/board.js` publie N comptes sur un faux relais qui garde les messages « retenus » ; un nouveau client s'y
+connecte et on mesure ce qu'il reçoit et traite. Par compte : 1 profil, 3 publications (dont 25 % de vidéos : **hypothèse**),
+8 j'aime, 10 abonnements, 2 commentaires. Tailles de miniatures **mesurées** sur 12 photos de l'appli : photo 1 600 caractères,
+vidéo 41 500, petite photo de profil ≈ 3 000 à 3 700.
+
+| Comptes | Reçu à l'ouverture | Par compte | Traitement (PC) | Mémoire |
+|---|---|---|---|---|
+| 500 | 26,9 Mo | 55 Ko | 0,55 s | +1 Mo |
+| 2 000 | 111 Mo | 57 Ko | 2,9 s | +140 Mo |
+| 5 000 | 274 Mo | 56 Ko | 10,4 s | +267 Mo |
+| 2 000, sans vidéo | 52,7 Mo | 27 Ko | 2,9 s | +162 Mo |
+
+- Le coût grandit **en ligne droite** avec le nombre de comptes (chaque ouverture reçoit tout) : à 1 000 comptes ≈ 55 Mo, à
+  100 000 ≈ 5,5 Go (extrapolation, non mesurée).
+- Le banc compte **un** relais ; l'appli en écoute deux qui gardent les messages (EMQX ne garde rien : `KEEPS`) : les octets
+  réellement reçus sont probablement doublés (non mesuré).
+- Ce qui pèse : l'en-tête des publications (miniature de vidéo, photo de profil de l'auteur recopiée), puis les commentaires
+  (la photo de profil y est aussi recopiée).
+- Un salon : un client déchiffre et traite **47 000 messages par seconde** (limites coupées) ; 64 personnes qui parlent toutes
+  envoient ≈ 150 messages par seconde.
+
+### Réseau dégradé (`tools/bench-net.mjs`)
+
+Même chaîne que le banc navigateur, avec un retard simulé dans la page sur chaque message WebSocket (dans les deux sens, ordre
+gardé) et chaque requête de traduction. **Simulation** : pas de vraie perte de paquets, pas de coupure ; la voix en ligne n'est
+pas ralentie et n'est pas comptée. 8 phrases par profil, une variante de phrase par profil (sinon la traduction est déjà en
+mémoire et le résultat est faux).
+
+| Réseau | Retard ajouté (par sens) | Envoi → reçu | Reçu → traduit | Envoi → traduit (médiane / p95) |
+|---|---|---|---|---|
+| bon | aucun | 63 ms | 105 ms | 166 / 278 ms |
+| 4g | 40 ± 30 ms | 144 ms | 222 ms | 352 / 478 ms |
+| 3g | 150 ± 100 ms, 3 % de blocages de 0,8 s | 361 ms | 685 ms | 1 024 / 1 728 ms |
+| mauvais | 400 ± 250 ms, 8 % de blocages de 1,5 s | 851 ms | 1 480 ms | 2 246 / 3 289 ms |
+
+Aucune phrase perdue (0 sur 8 par profil).
+
+### Qualité de traduction (`tools/bench-quality.mjs`)
+
+20 phrases de conversation (`tools/quality-corpus.mjs`), 6 paires (fr→en, fr→es, fr→he, en→fr, es→fr, he→fr), mesure chrF
+(`tools/chrf.mjs`, de 0 à 100). **Les références ont été écrites par l'assistant de développement, pas par des traducteurs
+professionnels** : l'outil sert à comparer des services et à détecter une baisse de qualité, pas à noter dans l'absolu. À faire
+relire par un locuteur natif de chaque langue.
+
+| Service | chrF moyen | Échecs |
+|---|---|---|
+| chemin réel de l'appli (`translate()`, avec expressions) | 75,1 | 0 / 120 |
+| Google, adresse 1 | 74,7 | 0 / 120 |
+| MyMemory (secours) | 79,6 | 0 / 120 |
+
+Ne pas conclure que MyMemory est meilleur : 20 phrases par paire, références non relues, et ces phrases courantes sont
+probablement dans sa mémoire de traduction. Un écart de moins de 3 points n'est pas significatif. Pour comparer un nouveau
+service : l'ajouter à `providers` dans `js/voice.js`, puis relancer.

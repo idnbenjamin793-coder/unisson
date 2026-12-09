@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Multichat — banc de qualité</title></head>
+<body><pre id="out">banc de qualité de traduction</pre>
+<script type="module">
+import { providers, translate } from '../js/voice.js';
+// un service à la fois : rend la traduction, ou null (refus, vide, délai)
+window.__tr = async (name, q, s, t) => {
+  try {
+    const r = name === 'app' ? await translate(q + ' ', s, t) : await providers[name](q, s, t);
+    return r && String(r).trim() ? String(r).trim() : null;
+  } catch { return null; }
+};
+window.__names = ['app', 'viaGoogle', 'viaGoogle5', 'viaMyMemory'];
+window.__ready = true;
+</script></body></html>

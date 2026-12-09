@@ -3,7 +3,7 @@
 import { providers, translate, Speaker } from '../js/voice.js';
 import { BROKERS, MqttClient, Bus, Room, newRoomCode, rid } from '../js/net.js';
 
-let QUICK = false, REP = 3, log = console.log;
+let QUICK = false, REP = 3, log = console.log, SALT = '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = () => performance.now();
 const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))]); };
@@ -140,7 +140,8 @@ async function benchPipeline() {
   const all = b => b.clients.every(c => c.state === 'open');
   for (let i = 0; i < 48 && !(all(busA) && all(busB)); i++) await sleep(250); // jusqu'à 12 s pour les trois relais
   await sleep(1500); // les abonnements partent vers les relais
-  for (const [from, to, text] of PIPE.slice(0, QUICK ? 3 : PIPE.length)) {
+  for (const [from, to, base] of PIPE.slice(0, QUICK ? 3 : PIPE.length)) {
+    const text = SALT ? base + ' ' + SALT : base; // une variante par passage : sinon la traduction est déjà en mémoire (translate() garde tout)
     const w = { to };
     const got = new Promise(res => { w.done = res; setTimeout(() => { w.fail ||= 'timeout'; res(); }, 15000); });
     w.id = rid(); wait = w;
@@ -165,4 +166,35 @@ export async function run({ quick = false, logger = console.log, tts = null, pip
   log('Relais MQTT :'); res.mqtt = await benchMqtt();
   if (pipeline) { log('Chaîne complète (envoi → son chez l’autre, ms) :'); res.pipeline = await benchPipeline(); }
   return res;
+}
+
+/* ---------- Réseau dégradé (simulation dans la page) ---------- */
+// Chaque message WebSocket (dans les deux sens) et chaque requête fetch est retardé, comme sur une mauvaise connexion.
+// « stall » : une fraction des messages subit en plus un blocage (retransmission TCP). L'ordre des messages est gardé.
+// Ce n'est qu'une simulation côté page : ni perte de paquets réelle, ni coupure ; la voix en ligne (élément audio)
+// n'est pas ralentie. Elle mesure donc la partie « envoi → reçu → traduit ».
+export const NETS = {
+  bon:     null,
+  '4g':    { lat: 40,  jit: 30,  stall: 0,    stallMs: 0 },
+  '3g':    { lat: 150, jit: 100, stall: 0.03, stallMs: 800 },
+  mauvais: { lat: 400, jit: 250, stall: 0.08, stallMs: 1500 },
+};
+export function degrade(name) {
+  const P = NETS[name]; if (!P) return () => {};
+  const RealWS = globalThis.WebSocket, realFetch = globalThis.fetch;
+  const one = () => Math.max(0, P.lat + (Math.random() * 2 - 1) * P.jit + (Math.random() < P.stall ? P.stallMs : 0));
+  const lane = () => { let last = 0; return fn => { const at = Math.max(performance.now() + one(), last + 1); last = at; setTimeout(fn, at - performance.now()); }; };
+  globalThis.WebSocket = class extends RealWS {
+    constructor(...a) { super(...a); this._out = lane(); this._in = lane(); }
+    send(d) { const s = super.send.bind(this); this._out(() => { try { s(d); } catch { /* fermé */ } }); }
+    set onmessage(fn) { super.onmessage = fn ? e => this._in(() => fn(e)) : null; }
+    get onmessage() { return super.onmessage; }
+  };
+  globalThis.fetch = async (...a) => { await sleep(one() * 2); const r = await realFetch(...a); await sleep(one()); return r; };
+  return () => { globalThis.WebSocket = RealWS; globalThis.fetch = realFetch; };
+}
+export async function runPipeline({ quick = false, net = 'bon', logger = console.log, salt = '' } = {}) {
+  QUICK = quick; log = logger; SALT = salt;
+  const restore = degrade(net);
+  try { return await benchPipeline(); } finally { restore(); }
 }

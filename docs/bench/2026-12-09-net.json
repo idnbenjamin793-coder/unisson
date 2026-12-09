@@ -1,0 +1,336 @@
+{
+ "date": "2026-12-09T20:56:20.999Z",
+ "quick": false,
+ "os": "win32 10.0.26300",
+ "note": "réseau simulé dans la page ; la voix en ligne n'est pas ralentie",
+ "nets": {
+  "bon": {
+   "phrases": 8,
+   "echecs": 0,
+   "envoi→reçu": {
+    "p50": 63,
+    "p95": 64
+   },
+   "reçu→traduit": {
+    "p50": 105,
+    "p95": 215
+   },
+   "envoi→traduit": {
+    "p50": 166,
+    "p95": 278
+   },
+   "rows": [
+    {
+     "pair": "fr>en",
+     "recv": 63,
+     "tx": 278,
+     "voice": 785,
+     "end": 3876,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>fr",
+     "recv": 63,
+     "tx": 185,
+     "voice": 444,
+     "end": 3740,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>he",
+     "recv": 62,
+     "tx": 155,
+     "voice": 453,
+     "end": 4053,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "he>fr",
+     "recv": 61,
+     "tx": 166,
+     "voice": 409,
+     "end": 3169,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>es",
+     "recv": 64,
+     "tx": 149,
+     "voice": 379,
+     "end": 4598,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "es>en",
+     "recv": 62,
+     "tx": 162,
+     "voice": 467,
+     "end": 2767,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>he",
+     "recv": 61,
+     "tx": 148,
+     "voice": 459,
+     "end": 4876,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>es",
+     "recv": 63,
+     "tx": 219,
+     "voice": 464,
+     "end": 4004,
+     "via": "viaGoogle"
+    }
+   ]
+  },
+  "4g": {
+   "phrases": 8,
+   "echecs": 0,
+   "envoi→reçu": {
+    "p50": 144,
+    "p95": 170
+   },
+   "reçu→traduit": {
+    "p50": 222,
+    "p95": 308
+   },
+   "envoi→traduit": {
+    "p50": 352,
+    "p95": 478
+   },
+   "rows": [
+    {
+     "pair": "fr>en",
+     "recv": 153,
+     "tx": 368,
+     "voice": 619,
+     "end": 3487,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>fr",
+     "recv": 144,
+     "tx": 366,
+     "voice": 704,
+     "end": 4060,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>he",
+     "recv": 170,
+     "tx": 478,
+     "voice": 783,
+     "end": 4471,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "he>fr",
+     "recv": 128,
+     "tx": 352,
+     "voice": 560,
+     "end": 3388,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>es",
+     "recv": 151,
+     "tx": 321,
+     "voice": 616,
+     "end": 4974,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "es>en",
+     "recv": 94,
+     "tx": 347,
+     "voice": 561,
+     "end": 2792,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>he",
+     "recv": 108,
+     "tx": 278,
+     "voice": 637,
+     "end": 5155,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>es",
+     "recv": 143,
+     "tx": 319,
+     "voice": 596,
+     "end": 4278,
+     "via": "viaGoogle"
+    }
+   ]
+  },
+  "3g": {
+   "phrases": 8,
+   "echecs": 0,
+   "envoi→reçu": {
+    "p50": 361,
+    "p95": 451
+   },
+   "reçu→traduit": {
+    "p50": 685,
+    "p95": 1277
+   },
+   "envoi→traduit": {
+    "p50": 1024,
+    "p95": 1728
+   },
+   "rows": [
+    {
+     "pair": "fr>en",
+     "recv": 363,
+     "tx": 1187,
+     "voice": 1433,
+     "end": 4353,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>fr",
+     "recv": 361,
+     "tx": 799,
+     "voice": 1050,
+     "end": 4434,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>he",
+     "recv": 276,
+     "tx": 720,
+     "voice": 993,
+     "end": 4741,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "he>fr",
+     "recv": 220,
+     "tx": 736,
+     "voice": 1013,
+     "end": 3917,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>es",
+     "recv": 451,
+     "tx": 1728,
+     "voice": 2004,
+     "end": 6316,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "es>en",
+     "recv": 339,
+     "tx": 1024,
+     "voice": 1214,
+     "end": 3478,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>he",
+     "recv": 397,
+     "tx": 1102,
+     "voice": 1440,
+     "end": 6006,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>es",
+     "recv": 319,
+     "tx": 882,
+     "voice": 1133,
+     "end": 4779,
+     "via": "viaGoogle"
+    }
+   ]
+  },
+  "mauvais": {
+   "phrases": 8,
+   "echecs": 0,
+   "envoi→reçu": {
+    "p50": 851,
+    "p95": 1212
+   },
+   "reçu→traduit": {
+    "p50": 1480,
+    "p95": 2294
+   },
+   "envoi→traduit": {
+    "p50": 2246,
+    "p95": 3289
+   },
+   "rows": [
+    {
+     "pair": "fr>en",
+     "recv": 742,
+     "tx": 2664,
+     "voice": 2877,
+     "end": 5778,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>fr",
+     "recv": 727,
+     "tx": 1535,
+     "voice": 1859,
+     "end": 5378,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>he",
+     "recv": 995,
+     "tx": 3289,
+     "voice": 3550,
+     "end": 6994,
+     "via": "viaGoogle5"
+    },
+    {
+     "pair": "he>fr",
+     "recv": 851,
+     "tx": 1892,
+     "voice": 2172,
+     "end": 5185,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>es",
+     "recv": 756,
+     "tx": 2246,
+     "voice": 2533,
+     "end": 6856,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "es>en",
+     "recv": 819,
+     "tx": 2299,
+     "voice": 2514,
+     "end": 4834,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "en>he",
+     "recv": 913,
+     "tx": 2102,
+     "voice": 2392,
+     "end": 6657,
+     "via": "viaGoogle"
+    },
+    {
+     "pair": "fr>es",
+     "recv": 1212,
+     "tx": 2095,
+     "voice": 2336,
+     "end": 6014,
+     "via": "viaGoogle"
+    }
+   ]
+  }
+ }
+}
