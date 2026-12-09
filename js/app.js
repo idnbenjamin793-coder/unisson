@@ -1,6 +1,6 @@
 // Multichat — l'application.
 import { Bus, Room, normRoom, rid } from './net.js';
-import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm } from './voice.js';
+import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp } from './voice.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
@@ -400,7 +400,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v32';
+const VERSION = 'v33';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -3612,7 +3612,7 @@ function enterRoom(kind, id) {
   if (canListen) {
     R.listener = new Listener({
       lang: S.me.lang,
-      onPartial: txt => { if (!R) return; if (txt) { heardR(); R.mxFirst ||= M.stamp(); } else R.mxFirst = 0; R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
+      onPartial: txt => { if (!R) return; if (txt) { heardR(); R.mxFirst ||= M.stamp(); if (interrupts(txt)) { R.barge = Date.now(); speaker.stop(); } } else R.mxFirst = 0; R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
       // phrase posée : les autres commencent déjà à la traduire
       onSteady: txt => { if (R) sendPart(txt, true); },
       onFinal: txt => { if (!R) return; heardR(); R.myPart = ''; R.myPartAt = 0; capsUI(); sendPart(''); const f = R.mxFirst; R.mxFirst = 0; if (!isEcho(txt)) sayMine(txt, false, f); },
@@ -3660,6 +3660,7 @@ addEventListener('pagehide', () => { if (R) R.room.leave(); });
 
 function roomEvent(k, p, m, x) {
   if (!R) return;
+  if (k === 'sent') { const mm = R.msgs.find(y => y.id === p); if (mm?.pend) { mm.pend = false; updateMsg(mm); } return; } // la phrase gardée est partie
   if (k === 'join' || k === 'update') speaker.setProfile(p.id, p.vf);
   if (k === 'join' || k === 'part') warm(S.me.lang);
   // Quelqu'un a marqué une pause : sa phrase est sans doute finie. On la traduit dès maintenant,
@@ -3677,7 +3678,7 @@ function roomEvent(k, p, m, x) {
 function sys(text) { const m = { kind: 'sys', id: rid(), text }; R.msgs.push(m); appendMsg(m); }
 function onSay(p, msg) {
   R.partials.delete(p.id); capsUI();
-  const m = { kind: 'say', id: msg.id, mine: false, p: { id: p.id, name: p.name, color: p.color, av: p.av, lang: p.lang }, text: msg.text, lang: msg.lang };
+  const m = { kind: 'say', id: msg.id, mine: false, p: { id: p.id, name: p.name, color: p.color, av: p.av, lang: p.lang }, text: msg.text, lang: msg.lang, recvAt: Date.now() };
   M.mark(msg.id, 'recv', { side: 'room-in', from: msg.lang, to: S.me.lang, len: msg.text.length });
   R.msgs.push(m); appendMsg(m);
   const info = {};
@@ -3695,11 +3696,13 @@ async function speakMsg(m, text) {
   const t0 = Date.now();
   while (!r.ended && (r.holding || (r.myPartAt && Date.now() - r.myPartAt < 1300)) && Date.now() - t0 < 8000) await sleep(200);
   if (r.ended) return;
+  // en retard sur la conversation, ou j'ai commencé à parler depuis (avec écouteurs) : on n'entend plus du passé, la phrase reste écrite
+  const cu = catchUp(Date.now() - (m.recvAt || Date.now()), r.queue, S.set.rate);
+  if (cu.skip || (r.barge && m.recvAt < r.barge)) { M.finish(m.id, 'skip'); return; }
   const pause = r.micOn && !S.set.headset;
   if (pause) r.listener?.pause();
   m.speaking = true; r.talking.add(m.p.id); updateMsg(m); peopleUI();
-  // du retard à rattraper ? la voix accélère un peu
-  speaker.rate = Math.min(2, S.set.rate * (r.queue > 2 ? 1.25 : r.queue > 1 ? 1.12 : 1));
+  speaker.rate = cu.rate;
   M.mark(m.id, 'say');
   await speaker.say(text, S.me.lang, m.p.id, { onstart: () => M.mark(m.id, 'voice') });
   M.finish(m.id, 'end');
@@ -3710,6 +3713,10 @@ async function speakMsg(m, text) {
   if (pause && r.queue <= 1) { await sleep(320); if (!r.ended && r.micOn && r.queue <= 1 && !speaker.pending) r.listener?.resume(); }
 }
 const words = s => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean);
+// Avec des écouteurs, le micro reste ouvert pendant la traduction : si je me mets à parler (au moins deux mots),
+// la voix s'arrête et ce qui est arrivé avant n'est plus lu. Sans écouteurs, le micro est coupé pendant la lecture
+// (sinon il entendrait la traduction) : pas d'interruption possible, c'est voulu.
+const interrupts = txt => S.set.headset && speaker.pending && words(txt).length >= 2;
 function isEcho(txt, ls = R?.lastSpoken) {
   if (!ls || Date.now() - ls.at > 5000 || S.set.headset) return false;
   const a = words(txt), b = new Set(words(ls.text));
@@ -3742,7 +3749,9 @@ function sayMine(text, typed, first) {
   if (first) M.mark(m.id, 'first', { side: 'room-out', lang: S.me.lang, len: text.length }, first);
   M.mark(m.id, 'commit', { side: 'room-out', typed: typed ? 1 : undefined });
   R.msgs.push(m); appendMsg(m);
-  R.room.send({ t: 'say', id: m.id, lang: S.me.lang, text, typed: typed || undefined });
+  const room = R;
+  // sans connexion, la phrase est gardée et repart toute seule : en attendant, on le dit (« en attente du réseau »)
+  room.room.send({ t: 'say', id: m.id, lang: S.me.lang, text, typed: typed || undefined }).then(o => { if (o?.queued && R === room) { m.pend = true; updateMsg(m); } });
   M.finish(m.id, 'sent');
   const langs = [], seen = new Set([tlOf(S.me.lang)]);
   for (const p of R.room.people.values()) if (!seen.has(tlOf(p.lang))) { seen.add(tlOf(p.lang)); langs.push(p.lang); }
@@ -3752,7 +3761,7 @@ function sayMine(text, typed, first) {
 function msgHTML(m) {
   if (m.kind === 'sys') return `<div class="sys" id="m-${m.id}">${esc(m.text)}</div>`;
   if (m.mine) {
-    return `<div class="bub mine" id="m-${esc(m.id)}"><p dir="auto">${esc(m.text)}</p>${m.others.map((o, i) => `<div class="heard"><span class="lc">${lc(o.lang)}</span><span dir="auto">${esc(o.text)}</span><button class="ib sm" data-act="hear" data-mid="${esc(m.id)}" data-i="${i}" aria-label="${esc(t('rm.listen'))}">${icon('volume')}</button></div>`).join('')}</div>`;
+    return `<div class="bub mine" id="m-${esc(m.id)}"><p dir="auto">${esc(m.text)}</p>${m.pend ? `<small class="pend">${esc(t('ms.pending'))}</small>` : ''}${m.others.map((o, i) => `<div class="heard"><span class="lc">${lc(o.lang)}</span><span dir="auto">${esc(o.text)}</span><button class="ib sm" data-act="hear" data-mid="${esc(m.id)}" data-i="${i}" aria-label="${esc(t('rm.listen'))}">${icon('volume')}</button></div>`).join('')}</div>`;
   }
   const diff = !sameLang(m.lang, S.me.lang);
   return `<div class="bub ${m.speaking ? 'speaking' : ''}" id="m-${esc(m.id)}">${avatar(m.p, 30)}<div class="bc">
@@ -4052,6 +4061,7 @@ function startDemo(c, user) {
   callListen(c);
 }
 function callEvent(c, k, p, m, x) {
+  if (k === 'sent') { const l = c.lines.find(y => y.id === p); if (l?.pend) { l.pend = false; subsUI(); } return; }
   if (CALL !== c) return;
   if (k === 'join' || k === 'update') speaker.setProfile(p.id, p.vf);
   if (k === 'join') {
@@ -4148,7 +4158,7 @@ function callListen(c) {
       if (CALL !== c || c.listener !== L) return;
       const now = Date.now();
       if (txt && c.srErr) { c.srErr = ''; $('.cerr')?.remove(); } // elle marche à nouveau
-      if (txt) { c.srAt = now; c.mxFirst ||= M.stamp(); if (!c.uttFrom) { c.uttFrom = now; c.uttTicks = c.uttLoud = 0; } } else c.uttFrom = c.mxFirst = 0;
+      if (txt) { c.srAt = now; c.mxFirst ||= M.stamp(); if (!c.uttFrom) { c.uttFrom = now; c.uttTicks = c.uttLoud = 0; } if (interrupts(txt)) { c.barge = now; speaker.stop(); } } else c.uttFrom = c.mxFirst = 0;
       c.myPart = txt; c.myPartAt = txt ? now : 0; subsUI();
       if (!overTalk(c)) callPart(c, txt);
     },
@@ -4271,14 +4281,14 @@ function callSay(c, text, typed, first) {
   if (first) M.mark(line.id, 'first', { side: 'call-out', lang: S.me.lang, len: text.length }, first);
   M.mark(line.id, 'commit', { side: 'call-out', typed: typed ? 1 : undefined });
   pushLine(c, line);
-  c.room.send({ t: 'say', id: line.id, lang: S.me.lang, text, typed: typed || undefined });
+  c.room.send({ t: 'say', id: line.id, lang: S.me.lang, text, typed: typed || undefined }).then(o => { if (o?.queued && CALL === c) { line.pend = true; subsUI(); } });
   M.finish(line.id, 'sent');
   if (tl) translate(text, S.me.lang, tl).then(out => { line.tr = out; subsUI(); }, () => {});
 }
 function callHear(c, mm, msg) {
   mm.partial = '';
   const same = sameLang(msg.lang, S.me.lang);
-  const line = { id: msg.id, me: false, from: mm.p.id, text: msg.text, lang: msg.lang, tr: same ? msg.text : undefined };
+  const line = { id: msg.id, me: false, from: mm.p.id, text: msg.text, lang: msg.lang, tr: same ? msg.text : undefined, recvAt: Date.now() };
   M.mark(msg.id, 'recv', { side: 'call-in', from: msg.lang, to: S.me.lang, len: msg.text.length });
   pushLine(c, line);
   const info = {};
@@ -4297,11 +4307,13 @@ async function dub(c, line, text) {
   const t0 = Date.now();
   while (CALL === c && c.myPartAt && Date.now() - c.myPartAt < 1300 && Date.now() - t0 < 6000) await sleep(200);
   if (CALL !== c) return;
+  const cu = catchUp(Date.now() - (line.recvAt || Date.now()), c.queue, S.set.rate);
+  if (cu.skip || (c.barge && line.recvAt < c.barge)) { M.finish(line.id, 'skip'); return; } // en retard, ou j'ai parlé depuis : reste écrit
   const pause = c.mic && c.listener && !S.set.headset;
   if (pause) c.listener.pause();
   $$('#remote video').forEach(v => { v.volume = 0.2; });
   line.speaking = true; subsUI();
-  speaker.rate = Math.min(2, S.set.rate * (c.queue > 2 ? 1.25 : c.queue > 1 ? 1.12 : 1));
+  speaker.rate = cu.rate;
   M.mark(line.id, 'say');
   await speaker.say(text, S.me.lang, line.from || 'p', { onstart: () => M.mark(line.id, 'voice') });
   M.finish(line.id, 'end');
@@ -4483,7 +4495,7 @@ function subsUI() {
   const c = CALL, el = $('#subs'); if (!c || !el) return;
   const many = c.ms.size > 1, who = id => many && c.ms.get(id) ? `<i class="sn" dir="auto">${esc(firstName(c.ms.get(id).p))}</i> ` : '';
   const rows = c.lines.slice(-3).map(l => l.me
-    ? `<div class="sub me"><span dir="auto">${esc(l.text)}</span>${l.tr ? `<small dir="auto"><span class="lc">${lc(l.tl)}</span> ${esc(l.tr)}</small>` : ''}</div>`
+    ? `<div class="sub me${l.pend ? ' wait' : ''}"><span dir="auto">${esc(l.text)}</span>${l.tr ? `<small dir="auto"><span class="lc">${lc(l.tl)}</span> ${esc(l.tr)}</small>` : ''}</div>`
     : `<div class="sub them${l.speaking ? ' speaking' : ''}"><b dir="auto" class="${l.tr === undefined ? 'pending' : ''}">${who(l.from)}${esc(l.tr ?? l.text)}</b>${S.set.orig && l.tr && l.tr !== l.text ? `<small dir="auto">${esc(l.text)}</small>` : ''}${l.fail ? `<small>${esc(t('rm.trFail'))}</small>` : ''}</div>`);
   liveGone('c:', id => !!c.ms.get(id)?.partial);
   for (const mm of mates(c).filter(m => m.partial).slice(0, 2)) {

@@ -566,3 +566,16 @@ export class Listener {
     try { r.stop(); } catch { /* déjà arrêté */ }
   }
 }
+
+/* ---------- Rattraper le retard ---------- */
+// Quand les phrases s'accumulent (plusieurs personnes parlent, ou le service de traduction a ralenti), lire tout dans
+// l'ordre ferait entendre du passé. D'abord la voix accélère (1,3 puis 1,45 au plus : encore compréhensible) ; au-delà
+// de 14 s de retard avec au moins 3 phrases derrière, la plus ancienne n'est plus lue : elle reste écrite, traduite.
+// ageMs : depuis quand la phrase est arrivée ; queue : combien de phrases attendent leur tour (celle-ci comprise).
+export const CATCHUP = { slowMs: 6000, fastMs: 9000, skipMs: 14000, skipQueue: 3 };
+export function catchUp(ageMs, queue, baseRate = 1) {
+  if (ageMs > CATCHUP.skipMs && queue >= CATCHUP.skipQueue) return { skip: true, rate: baseRate };
+  let k = queue > 2 ? 1.25 : queue > 1 ? 1.12 : 1;
+  if (ageMs > CATCHUP.fastMs) k = Math.max(k, 1.45); else if (ageMs > CATCHUP.slowMs) k = Math.max(k, 1.3);
+  return { skip: false, rate: Math.min(2, baseRate * k) };
+}

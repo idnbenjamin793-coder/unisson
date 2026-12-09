@@ -236,3 +236,16 @@ test('mesures de latence : rien sans accord, puis médiane et p95 par étape', a
     assert.deepEqual(M.summary(), {});
   } finally { M.setOn(false); }
 });
+
+test('rattraper le retard : la voix accélère, puis les phrases trop anciennes ne sont plus lues', async () => {
+  const { catchUp, CATCHUP } = await import('../js/voice.js');
+  assert.deepEqual(catchUp(1500, 1), { skip: false, rate: 1 }, 'conversation normale : rien ne change');
+  assert.equal(catchUp(1500, 2).rate, 1.12); assert.equal(catchUp(1500, 3).rate, 1.25);
+  assert.equal(catchUp(7000, 1).rate, 1.3, 'en retard de 7 s : un peu plus vite');
+  assert.equal(catchUp(10000, 1).rate, 1.45, 'en retard de 10 s : encore plus vite, sans dépasser ce qui reste compréhensible');
+  assert.equal(catchUp(20000, 1).skip, false, 'seule dans la file : on la lit quand même, même en retard');
+  assert.equal(catchUp(20000, 2).skip, false);
+  assert.equal(catchUp(20000, CATCHUP.skipQueue).skip, true, 'très en retard avec du monde derrière : elle reste écrite');
+  assert.equal(catchUp(CATCHUP.skipMs, 5).skip, false, 'pas avant 14 s');
+  assert.equal(catchUp(10000, 1, 1.5).rate, 2, 'jamais plus de 2 fois la vitesse normale');
+});

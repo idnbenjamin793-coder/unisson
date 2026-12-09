@@ -47,6 +47,9 @@ function inject(langs) {
     try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); } catch (e) { /* page sans stockage */ }
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
     window.__spoken = [];
+    // coupure de connexion simulée : __wsBlock = true refuse toute nouvelle connexion ; __wsAll = celles qui existent
+    window.__wsAll = []; window.__wsBlock = false;
+    window.WebSocket = new Proxy(window.WebSocket, { construct(T, args) { if (window.__wsBlock) throw new Error('hors ligne (essai)'); const w = new T(...args); window.__wsAll.push(w); return w; } });
     speechSynthesis.speak = u => { if (u.text.trim()) window.__spoken.push({ text: u.text, lang: u.lang, at: Date.now(), voice: u.voice && u.voice.name, pitch: u.pitch, rate: u.rate }); setTimeout(() => u.onend && u.onend(), 60); };
     const realPlay = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
@@ -94,7 +97,17 @@ async function newPage(browser, langs, name) {
   return page;
 }
 const shot = (page, n) => page.screenshot({ path: path.join(OUT, n + '.png') });
+// attend qu'une condition devienne vraie (relue toutes les 200 ms : plus sûr que waitForFunction sur un onglet de fond)
+const untilP = async (page, fn, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) { const v = await page.evaluate(fn).catch(() => null); if (v) return v; } return null; };
 const click = async (page, sel) => { await page.waitForSelector(sel, { timeout: 8000 }); await page.click(sel); };
+// Après l'inscription, l'appli montre « Tes 12 mots de secours » : il faut cocher « Je les ai écrits » puis continuer.
+async function dismissWords(page) {
+  try {
+    await page.waitForSelector('#rcok', { timeout: 8000 });
+    await page.$eval('#rcok', e => e.click()); await page.$eval('[data-act=rcdone]', e => e.click());
+    await page.waitForFunction(() => !document.querySelector('#rcok'), { timeout: 5000 });
+  } catch { /* pas de feuille (compte déjà inscrit) */ }
+}
 async function onboard(page, name, langCode, query) {
   await click(page, 'form[data-form=ob] [data-act=ob-lang]'); // l'inscription d'abord ; la langue s'y change
   await page.waitForSelector('#lq');
@@ -104,6 +117,7 @@ async function onboard(page, name, langCode, query) {
   await page.waitForSelector('form[data-form=ob]');
   await page.type('input[name=name]', name);
   await page.click('form[data-form=ob] .btn.big');
+  await dismissWords(page);
 }
 
 (async () => {
@@ -130,7 +144,7 @@ async function onboard(page, name, langCode, query) {
     ok(await A.$eval('input[name=user]', e => e.value) === 'benjamin', 'nom d’utilisateur proposé');
     await shot(A, '03-profil');
     await A.click('form[data-form=ob] .btn.big');
-    await A.waitForSelector('.post');
+    await A.waitForSelector('.post'); await dismissWords(A);
     await A.waitForFunction(() => !document.querySelector('.ctext.pending'), { timeout: 15000 }).catch(() => {});
     await sleep(500); await shot(A, '04-fil');
     const jp = await A.$eval('#post-p82 .ctext', e => e.textContent);
@@ -443,6 +457,15 @@ async function onboard(page, name, langCode, query) {
     await A.waitForFunction(() => [...document.querySelectorAll('.bub:not(.mine) p')].some(p => /où|d'où|d’où/i.test(p.textContent)), { timeout: 15000 }).catch(() => {});
     ok(await A.evaluate(() => [...document.querySelectorAll('.bub:not(.mine) p')].some(p => /où/i.test(p.textContent))), 'un message écrit est traduit aussi');
     ok(await A.waitForFunction(() => !document.querySelector('#caps .cap'), { timeout: 5000 }).then(() => true, () => false), 'une fois envoyé, l’aperçu en cours disparaît');
+    // coupure de connexion : la phrase est gardée (« en attente du réseau »), puis arrive toute seule au retour
+    await A.evaluate(() => { window.__wsBlock = true; window.__wsAll.forEach(w => { try { w.close(); } catch { /* rien */ } }); });
+    ok(!!await untilP(A, () => document.querySelector('#rnet') && !document.querySelector('#rnet').hidden, 10000), 'connexion coupée : le salon le dit');
+    await A.evaluate(() => window.__speak('On se retrouve devant la gare à huit heures'));
+    ok(!!await untilP(A, () => document.querySelector('.bub.mine .pend'), 8000), 'ma phrase est marquée « en attente du réseau »');
+    await sleep(3000); await A.evaluate(() => { window.__wsBlock = false; });
+    const retour = await untilP(B, () => [...document.querySelectorAll('.bub:not(.mine) p')].some(p => /station|eight|8/i.test(p.textContent)), 45000);
+    ok(!!retour, 'la connexion revient : Jake reçoit la phrase gardée, traduite en anglais');
+    ok(!!await untilP(A, () => !document.querySelector('.bub.mine .pend'), 10000), 'et la marque « en attente » disparaît chez Benjamin');
     await sleep(800); await shot(A, '16-salon-A'); await shot(B, '17-salon-B');
     // départ
     await B.click('[data-act=back]');

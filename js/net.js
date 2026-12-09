@@ -251,17 +251,28 @@ function cleanRtc(m, o) {
 }
 
 /* ---------- Salon ---------- */
-// Évènements : join(p), update(p), leave(p), part(p, text), say(p, msg), rtc(p, msg), online(bool)
+// Protection contre les abus : les relais sont publics, n'importe qui peut écrire sur le sujet d'un salon.
+// Rien de ce qui suit ne gêne une vraie conversation (mesuré : une personne qui parle envoie ~2 messages par seconde).
+export const ROOM_LIMITS = {
+  maxBytes: 70000,        // un message légitime pèse moins (photo de profil 24 000 caractères au plus) : plus gros = jeté sans être déchiffré
+  burst: 120, perSec: 60, // au plus 60 messages par seconde déchiffrés pour tout le salon (rafale de 120 pour l'arrivée de tout le monde)
+  maxPeople: 64,          // un salon n'a pas plus de 64 personnes : au-delà, ce sont de faux participants
+  perPeer: { part: [12, 3000], hello: [16, 10000], ping: [6, 10000], rtc: [120, 10000], say: [14, 10000] }, // [messages, fenêtre en ms] par personne
+  outbox: 12, outboxMs: 90000, flushGap: 250, // phrases gardées pendant une coupure : 12 au plus (le destinataire en accepte 14 par 10 s), 90 s au plus, renvoyées une toutes les 250 ms
+};
+
+// Évènements : join(p), update(p), leave(p), part(p, text), say(p, msg), rtc(p, msg), online(bool), sent(id)
 export class Room {
-  constructor(bus, roomId, me, { onEvent, validLang, silent = false } = {}) {
-    Object.assign(this, { bus, id: normRoom(roomId), me, onEvent: onEvent || (() => {}), validLang: validLang || (() => true), silent });
+  constructor(bus, roomId, me, { onEvent, validLang, silent = false, now = () => Date.now() } = {}) {
+    Object.assign(this, { bus, id: normRoom(roomId), me, onEvent: onEvent || (() => {}), validLang: validLang || (() => true), silent, now });
     this.people = new Map(); this.seen = new Set(); this.rate = new Map(); this.muted = new Set();
+    this.outbox = []; this.tokens = ROOM_LIMITS.burst; this.tokAt = now(); this.dropped = { size: 0, flood: 0, peer: 0, people: 0 };
   }
   async join() {
     const { topic, key } = await roomKeys(this.id);
     Object.assign(this, { topic, key });
     this.off = this.bus.on(topic, p => this._in(p));
-    this.offState = this.bus.onState(on => { this.onEvent('online', on); if (on && !this.silent) this.hello(true); });
+    this.offState = this.bus.onState(on => { this.onEvent('online', on); if (on && !this.silent) this.hello(true); if (on) this._flush(); });
     if (!this.silent) {
       // « au revoir » préparé d'avance : il part tout de suite, même si on ferme la page
       this.byeBox = await seal(key, { t: 'bye', id: rid(), from: this.me.id });
@@ -271,33 +282,68 @@ export class Room {
     this.sweep = setInterval(() => {
       const now = Date.now();
       for (const [id, p] of this.people) if (now - p.last > 40000) { this.people.delete(id); this.onEvent('leave', p); }
+      for (const [k, l] of this.rate) if (!l.length || now - l[l.length - 1] > 12000) this.rate.delete(k); // pas de mémoire qui grossit
     }, 5000);
   }
   hello(full) {
     const m = this.me;
     return this.send({ t: 'hello', name: m.name, user: m.user, lang: m.lang, color: m.color, vf: m.vf || undefined, av: full ? m.avSmall || undefined : undefined });
   }
+  // Rend le message ; message.queued = true si aucun relais n'était joignable : une phrase (« say ») est alors gardée
+  // et repart toute seule dès que la connexion revient (évènement « sent »). Le reste (présence, « en train de
+  // parler ») n'a plus de sens une fois en retard : il n'est pas gardé.
   async send(o) {
     if (!this.key) return o;
     o.id = o.id || rid(); o.from = this.me.id;
     this.seen.add(o.id);
-    this.bus.publish(this.topic, await seal(this.key, o));
+    const box = await seal(this.key, o);
+    if (this.bus.publish(this.topic, box)) return o;
+    if (o.t === 'say') {
+      this.outbox.push({ id: o.id, box, at: this.now() });
+      if (this.outbox.length > ROOM_LIMITS.outbox) this.outbox.shift();
+      Object.defineProperty(o, 'queued', { value: true, enumerable: false });
+    }
     return o;
   }
+  async _flush() {
+    if (this.flushing) return;
+    this.flushing = true;
+    while (this.outbox.length && !this.left) {
+      const m = this.outbox[0];
+      if (this.now() - m.at > ROOM_LIMITS.outboxMs) { this.outbox.shift(); continue; } // trop vieux : la conversation a continué sans lui
+      if (!this.bus.publish(this.topic, m.box)) break;                                // la connexion est repartie : on réessaiera
+      this.outbox.shift(); this.onEvent('sent', m.id);
+      await new Promise(r => setTimeout(r, ROOM_LIMITS.flushGap));                    // une à la fois : les autres en acceptent 14 par 10 s
+    }
+    this.flushing = false;
+  }
+  // « seau à jetons » pour tout le salon : rend faux quand trop de messages arrivent d'un coup
+  _allow() {
+    const t = this.now(), L = ROOM_LIMITS;
+    this.tokens = Math.min(L.burst, this.tokens + (t - this.tokAt) * L.perSec / 1000); this.tokAt = t;
+    if (this.tokens < 1) return false;
+    this.tokens -= 1; return true;
+  }
+  _peerOk(from, kind) {
+    const lim = ROOM_LIMITS.perPeer[kind]; if (!lim) return true;
+    const key = from + '|' + kind, now = this.now(), list = (this.rate.get(key) || []).filter(x => now - x < lim[1]);
+    list.push(now); this.rate.set(key, list);
+    return list.length <= lim[0];
+  }
   async _in(payload) {
+    // avant tout déchiffrement : trop gros, ou trop de messages à la fois (le sujet est public, n'importe qui peut y écrire)
+    if (payload.length > ROOM_LIMITS.maxBytes) { this.dropped.size++; return; }
+    if (!this._allow()) { this.dropped.flood++; return; }
     const raw = await unseal(this.key, payload);
     const m = cleanMsg(raw, this.validLang);
     if (!m || this.seen.has(m.id)) return;
     this.seen.add(m.id); if (this.seen.size > 3000) this.seen = new Set([...this.seen].slice(-1500));
     if (m.from === this.me.id) return;
-    // anti-flood : au plus 14 messages « say » par 10 s et par personne
-    if (m.t === 'say') {
-      const now = Date.now(), list = (this.rate.get(m.from) || []).filter(x => now - x < 10000);
-      list.push(now); this.rate.set(m.from, list);
-      if (list.length > 14) return;
-    }
+    // anti-flood par personne (« say » : 14 par 10 s, comme avant ; « part », présence et appel aussi)
+    if (!this._peerOk(m.from, m.t)) { this.dropped.peer++; return; }
     let p = this.people.get(m.from);
     if (m.t === 'bye') { if (p) { this.people.delete(m.from); this.onEvent('leave', p); } return; }
+    if (!p && this.people.size >= ROOM_LIMITS.maxPeople) { this.dropped.people++; return; }
     const isNew = !p;
     if (!p) { p = { id: m.from, name: m.name || '?', user: '', lang: m.lang || 'en-US', color: '#888888', av: '' }; this.people.set(m.from, p); }
     p.last = Date.now();
@@ -314,6 +360,7 @@ export class Room {
     if (m.t === 'rtc' && m.to === this.me.id) this.onEvent('rtc', p, m);
   }
   leave() {
+    this.left = true;
     if (!this.silent && this.byeBox) this.bus.publish(this.topic, this.byeBox);
     clearInterval(this.hb); clearInterval(this.sweep); clearTimeout(this.helloT);
     this.off?.(); this.offState?.();
