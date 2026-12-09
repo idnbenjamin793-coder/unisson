@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -680,4 +680,11 @@
 "ms.find":"İzləyici tapın",
 "ms.fans":"İzləyiciləriniz",
 "ms.fanNone":"Hələ heç kim səni izləməyib.",
-"ms.convs":"Söhbətlər"}
+"ms.convs":"Söhbətlər",
+"feed.public":"Paylaşdıqlarınız Multichat üzərindəki hər kəsə görünür.",
+"feed.emptyT":"Lentiniz hələ də boşdur",
+"feed.emptyX":"İnsanları izləyin və ya dostlarınızı dəvət edin: onların yazıları dilinizə tərcümə edilmiş burada görünəcək.",
+"feed.emptyFind":"İnsanları tapın",
+"feed.emptyInvite":"Dostları dəvət edin",
+"ex.empty":"Hələ heç nə. Multichat ünvanındakı insanların postları burada görünəcək.",
+"mt.nobodyReal":"Hazırda heç kim azad deyil. Burada qalın: başqası da axtaran kimi siz də qoşulacaqsınız."}

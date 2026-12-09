@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -680,4 +680,11 @@
 "ms.find":"Pronađite pratioca",
 "ms.fans":"Vaši pratioci",
 "ms.fanNone":"Još vas niko nije pratio.",
-"ms.convs":"Razgovori"}
+"ms.convs":"Razgovori",
+"feed.public":"Ono što objavite vidljivo je svima na Multichat.",
+"feed.emptyT":"Vaš feed je još uvijek prazan",
+"feed.emptyX":"Pratite ljude ili pozovite svoje prijatelje: njihove objave će se pojaviti ovdje, prevedene na vaš jezik.",
+"feed.emptyFind":"Nađi ljude",
+"feed.emptyInvite":"Pozovi prijatelje",
+"ex.empty":"Još ništa. Objave ljudi na Multichat će se pojaviti ovdje.",
+"mt.nobodyReal":"Trenutno niko nije slobodan. Ostanite ovdje: čim neko drugi pogleda, bit ćete povezani."}

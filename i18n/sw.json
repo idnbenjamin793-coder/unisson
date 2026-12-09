@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -680,4 +680,11 @@
 "ms.find":"Tafuta mfuasi",
 "ms.fans":"Wafuasi wako",
 "ms.fanNone":"Bado hakuna mtu aliyekufuata.",
-"ms.convs":"Mazungumzo"}
+"ms.convs":"Mazungumzo",
+"feed.public":"Unachochapisha kinaonekana kwa kila mtu kwenye Multichat.",
+"feed.emptyT":"Mipasho yako bado haina chochote",
+"feed.emptyX":"Fuata watu au waalike marafiki zako: machapisho yao yataonekana hapa, yakitafsiriwa katika lugha yako.",
+"feed.emptyFind":"Tafuta watu",
+"feed.emptyInvite":"Alika marafiki",
+"ex.empty":"Hakuna chochote bado. Machapisho kutoka kwa watu kwenye Multichat yataonekana hapa.",
+"mt.nobodyReal":"Hakuna mtu aliye huru kwa sasa. Kaa hapa: mara tu mtu mwingine anapotazama pia, utaunganishwa."}

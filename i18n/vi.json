@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -680,4 +680,11 @@
 "ms.find":"Tìm người theo dõi",
 "ms.fans":"Những người theo dõi bạn",
 "ms.fanNone":"Chưa có ai theo dõi bạn.",
-"ms.convs":"Cuộc trò chuyện"}
+"ms.convs":"Cuộc trò chuyện",
+"feed.public":"Những gì bạn đăng sẽ hiển thị với mọi người trên Multichat.",
+"feed.emptyT":"Nguồn cấp dữ liệu của bạn vẫn trống",
+"feed.emptyX":"Theo dõi mọi người hoặc mời bạn bè của bạn: bài đăng của họ sẽ hiển thị ở đây, được dịch sang ngôn ngữ của bạn.",
+"feed.emptyFind":"Tìm người",
+"feed.emptyInvite":"Mời bạn bè",
+"ex.empty":"Chưa có gì. Bài đăng từ những người trên Multichat sẽ hiển thị ở đây.",
+"mt.nobodyReal":"Không ai rảnh lúc này cả. Ở lại đây: ngay khi có người khác cũng đang nhìn, bạn sẽ được kết nối."}

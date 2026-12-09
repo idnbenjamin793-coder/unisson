@@ -116,10 +116,17 @@ const S = (() => {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
 
+// Contenu de démonstration (comptes, publications, stories, conversations, personnes simulées) : caché pour les vrais
+// utilisateurs, qui ne doivent pas le prendre pour de vraies personnes. Visible seulement si on l'allume sur un appareil
+// (localStorage « un.demo » = « 1 ») : tests et présentations. Les noms des démos restent réservés (personne ne les prend).
+const DEMO = (() => { try { return localStorage.getItem('un.demo') === '1'; } catch { return false; } })();
+const demoU = u => DEMO && !!PEOPLE[u];
+// Démos coupées : ce qui en restait sur l'appareil (conversations de démo, abonnements à des démos) s'en va
+if (!DEMO) { let ch = 0; for (const u of Object.keys(PEOPLE)) for (const k of ['threads', 'follows', 'unread', 'seen']) if (S[k]?.[u] !== undefined) { delete S[k][u]; ch = 1; } if (ch) save(); }
 const H = 3600e3, T0 = Date.now();
 const KEYS12 = Object.keys(PEOPLE);
-const POSTS = DEMO_POSTS.map(p => ({ ...p, lang: PEOPLE[p.by].lang, ts: T0 - p.ago }));
-const EXTRA = EXPLORE.map((img, i) => ({ id: 'e' + i, by: KEYS12[(i * 5) % 12], img, text: '', lang: PEOPLE[KEYS12[(i * 5) % 12]].lang, ts: T0 - (90 + i * 13) * H, likes: 310 + i * 57, comments: [] }));
+const POSTS = !DEMO ? [] : DEMO_POSTS.map(p => ({ ...p, lang: PEOPLE[p.by].lang, ts: T0 - p.ago }));
+const EXTRA = !DEMO ? [] : EXPLORE.map((img, i) => ({ id: 'e' + i, by: KEYS12[(i * 5) % 12], img, text: '', lang: PEOPLE[KEYS12[(i * 5) % 12]].lang, ts: T0 - (90 + i * 13) * H, likes: 310 + i * 57, comments: [] }));
 let MY = [];
 // Publications des autres comptes, arrivées par l'espace partagé (js/board.js), et les personnes vues là-bas
 const NET = new Map(), NETP = new Map();
@@ -401,7 +408,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v36';
+const VERSION = 'v37';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -774,13 +781,13 @@ function render() {
     case 'explore': return explore();
     case 'live': return liveHub();
     case 'room': return b ? roomScreen('room', b) : liveHub();
-    case 'demo': return PEOPLE[b] ? roomScreen('demo', b) : liveHub();
+    case 'demo': return demoU(b) ? roomScreen('demo', b) : liveHub();
     case 'msgs': return messages();
-    case 'chat': return PEOPLE[b] || netTo(b) || S.threads[b]?.length ? chat(b) : messages();
+    case 'chat': return demoU(b) || netTo(b) || S.threads[b]?.length ? chat(b) : messages();
     case 'meet': return meetScreen();
     case 'vc': return b ? callScreen('vc', b) : liveHub();
-    case 'vcall': return PEOPLE[b] ? callScreen('demo', b) : messages();
-    case 'cam': return camScreen(b === 'story' ? 'story' : PEOPLE[b] ? b : '');
+    case 'vcall': return demoU(b) ? callScreen('demo', b) : messages();
+    case 'cam': return camScreen(b === 'story' ? 'story' : demoU(b) ? b : '');
     case 'me': return profile(S.me.user);
     case 'u': return profile(b);
     case 'post': return postPage(b);
@@ -1028,6 +1035,9 @@ function storiesBar() {
 // En haut du fil : publier, dans sa langue
 const composer = () => `<div class="composer">${avatar(meP(), 34)}<a href="#create" class="cmpt">${esc(t('feed.compose'))}</a>`
   + `<a class="ib" href="#cam" aria-label="${esc(t('cam.open'))}" title="${esc(t('cam.open'))}">${icon('camera')}</a><a class="ib" href="#create" aria-label="${esc(t('cr.pick'))}" title="${esc(t('cr.pick'))}">${icon('image')}</a></div>`;
+// Fil vide (pas encore d'abonnements ni de publications) : on dit quoi faire, sans rien inventer
+const emptyFeed = () => `<section class="card feedempty"><h2 class="kick">${esc(t('feed.emptyT'))}</h2><p>${esc(t('feed.emptyX'))}</p>
+  <div class="duob"><a class="btn" href="#explore">${icon('search')} ${esc(t('feed.emptyFind'))}</a><button class="btn soft" data-act="invitefriends">${icon('link')} ${esc(t('feed.emptyInvite'))}</button></div></section>`;
 function duoCard() {
   const me = S.me.lang, other = me.startsWith('en') ? 'fr-FR' : 'en-US';
   return `<section class="duo card">
@@ -1186,7 +1196,9 @@ function feed() {
     head: `<header class="top home"><button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
       <span class="mast">${WM}<small>${esc(today())}</small></span>
       <a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('chat')}</a></header>`,
-    body: storiesBar() + composer() + duoCard() + feedHTML(posts) + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t('feed.demo'))}</small></p>`,
+    body: storiesBar() + composer() + duoCard() + (posts.length
+      ? feedHTML(posts) + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t(DEMO ? 'feed.demo' : 'feed.public'))}</small></p>`
+      : emptyFeed()),
     cls: 'feedv',
   });
   if (DWIO) { for (const el of $$('.post', app)) DWIO.observe(el); cleanup.push(() => { dwellAll(); DWIO.disconnect(); }); }
@@ -1376,7 +1388,7 @@ function storyGroups() {
   });
   net.sort((a, b) => a.seen - b.seen || b.last - a.last);
   G.push(...net);
-  for (const s of STORIES) if (!isBlocked(s.by)) G.push({ key: s.by, by: s.by, demo: true, live: !!s.live, seen: !!S.seen[s.by], items: [{ ...s, id: 'demo-' + s.by, demo: true, lang: person(s.by).lang }] });
+  if (DEMO) for (const s of STORIES) if (!isBlocked(s.by)) G.push({ key: s.by, by: s.by, demo: true, live: !!s.live, seen: !!S.seen[s.by], items: [{ ...s, id: 'demo-' + s.by, demo: true, lang: person(s.by).lang }] });
   return G;
 }
 function storyRing(user) {
@@ -2014,6 +2026,7 @@ function explore() {
   shell({
     head: `<header class="top"><label class="searchbar">${icon('search')}<input id="q" type="search" placeholder="${esc(t('ex.search'))}" aria-label="${esc(t('ex.search'))}" autocomplete="off"></label></header>`,
     body: `<div id="res"></div><div id="eg"><div class="lfil" role="group" aria-label="${esc(t('ed.lang'))}">${[['', t('ex.all')], ...langs].map(([l, name], i) => `<button class="chip${i ? '' : ' on'}" data-act="exlang" data-l="${esc(l)}" aria-pressed="${!i}" dir="auto">${esc(name)}</button>`).join('')}</div>`
+      + (tiles.length ? '' : `<p class="empty">${esc(t('ex.empty'))}</p>`)
       + `<div class="grid ex">${tiles.map((p, i) => { const L = p.lang || person(p.by).lang; return `<a href="#post/${esc(p.id)}" class="${i % 6 === 1 || i % 6 === 3 ? 'tall' : ''}" data-l="${esc(tlOf(L))}">${tileImg(p)}<span class="lc">${lc(L)}</span></a>`; }).join('')}</div></div>`,
   });
   const q = $('#q'), res = $('#res'), grid = $('#eg');
@@ -2021,7 +2034,7 @@ function explore() {
     const s = q.value.trim().toLowerCase();
     grid.hidden = !!s;
     if (!s) { res.innerHTML = ''; return; }
-    const people = [...[...NETP.keys()].map(u => [u, person(u)]), ...Object.entries(PEOPLE)].filter(([u, p]) => !isBlocked(u) && (u + ' ' + p.name + ' ' + (p.city || '') + ' ' + ll(p.lang)).toLowerCase().includes(s));
+    const people = [...[...NETP.keys()].map(u => [u, person(u)]), ...(DEMO ? Object.entries(PEOPLE) : [])].filter(([u, p]) => !isBlocked(u) && (u + ' ' + p.name + ' ' + (p.city || '') + ' ' + ll(p.lang)).toLowerCase().includes(s));
     const rooms = PUBLIC_ROOMS.filter(r => t(r.key).toLowerCase().includes(s));
     res.innerHTML = (people.length ? `<h4 class="sec">${esc(t('ex.people'))}</h4>` + people.map(([u, p]) => `<a class="row" href="#u/${esc(u)}">${avatar({ ...p, user: u }, 44)}<span><b>${esc(u)}</b><small>${esc(p.name)} · ${esc(ll(p.lang))}</small></span></a>`).join('') : '')
       + (rooms.length ? `<h4 class="sec">${esc(t('ex.rooms'))}</h4>` + rooms.map(r => `<a class="row" href="#room/${r.id}"><span class="rdot" style="--c:${r.hue}">${icon('waves')}</span><span><b>${esc(t(r.key))}</b></span></a>`).join('') : '')
@@ -2036,7 +2049,7 @@ const tileImg = p => p.net && !p.ready && !p.isVid
   : `<img src="${esc(p.img)}" alt="" loading="lazy" class="${esc(p.filter || '')}">`;
 function profile(user) {
   const mine = user === S.me.user, net = !mine && !PEOPLE[user] && NETP.has(user);
-  if (!mine && !PEOPLE[user] && !net) return explore();
+  if (!mine && !demoU(user) && !net) return explore();
   const p = person(user);
   const posts = mine ? MY : net ? netList().filter(x => x.by === user) : [...POSTS, ...EXTRA].filter(x => x.by === user);
   // abonnés : les vrais pour un vrai compte (publiés dans l'espace partagé) ; inventés pour les comptes de démo
@@ -2398,7 +2411,7 @@ function preview(m) {
   return null;
 }
 function threads() {
-  for (const th of THREADS) if (!S.threads[th.with]) S.threads[th.with] = th.msgs.map((text, i) => ({ me: false, text, ts: T0 - (THREADS.indexOf(th) + 1) * 47 * 60e3 + i * 60e3 }));
+  if (DEMO) for (const th of THREADS) if (!S.threads[th.with]) S.threads[th.with] = th.msgs.map((text, i) => ({ me: false, text, ts: T0 - (THREADS.indexOf(th) + 1) * 47 * 60e3 + i * 60e3 }));
   const lastTs = l => l[l.length - 1].ts;
   return Object.entries(S.threads).filter(([u, l]) => l.length && !isBlocked(u)).sort((a, b) => lastTs(b[1]) - lastTs(a[1]));
 }
@@ -3433,7 +3446,7 @@ function liveHub() {
       <a class="toolc card" href="#face"><span class="mic2">${icon('users')}</span><span><b>${esc(t('ff.title'))}</b><small>${esc(t('ff.cardX'))}</small></span>${icon('back', 'rot')}</a>
       <a class="toolc card" href="#lens"><span class="mic2">${icon('camera')}</span><span><b>${esc(t('ln.title'))}</b><small>${esc(t('ln.cardX'))}</small></span>${icon('back', 'rot')}</a>
       <a class="meetcard card" href="#meet"><span class="mic2">${icon('shuffle')}</span><span><b>${esc(t('mt.title'))}</b><small>${esc(t('mt.cardSub'))}</small></span>${icon('back', 'rot')}</a>
-      <a class="demo card" href="#demo/${esc(demoBuddy())}">${avatar(buddy, 52, 'ring live')}<span><b>${esc(t('lv.demo', { name: buddy.name.split(' ')[0] }))}</b><small>${esc(t('lv.demoSub', { name: buddy.name.split(' ')[0], lang: ll(buddy.lang, true) }))}</small></span>${icon('back', 'rot')}</a>
+      ${DEMO ? `<a class="demo card" href="#demo/${esc(demoBuddy())}">${avatar(buddy, 52, 'ring live')}<span><b>${esc(t('lv.demo', { name: buddy.name.split(' ')[0] }))}</b><small>${esc(t('lv.demoSub', { name: buddy.name.split(' ')[0], lang: ll(buddy.lang, true) }))}</small></span>${icon('back', 'rot')}</a>` : ''}
       ${S.recent.length ? `<h4 class="sec pad">${esc(t('lv.recent'))}</h4>` + S.recent.map(r => `<a class="row" href="#room/${esc(r.code)}"><span class="rdot" style="--c:#2B3DF5">${icon('users')}</span><span><b>${esc(fmt(r.code))}</b><small>${esc((r.names || []).join(', ') || t('rm.private'))} · ${esc(ago(r.ts))}</small></span></a>`).join('') : ''}
       <h4 class="sec pad">${esc(t('lv.public'))}</h4>
       <div class="rooms">${PUBLIC_ROOMS.map(r => `<a class="room" href="#room/${r.id}" style="--c:${r.hue}"><span class="rdot">${icon('waves')}</span><b>${esc(t(r.key))}</b><small data-count="${r.id}">${esc(t('lv.nobody'))}</small><span class="langs" data-langs="${r.id}"></span></a>`).join('')}</div>`,
@@ -3994,7 +4007,7 @@ function meetScreen() {
         ${ok ? '' : `<label class="agree"><input type="checkbox" id="m18"><span>${esc(t('mt.agree'))}</span></label>`}</div>
       ${canCall ? '' : `<p class="warn">${esc(t('mt.noCall'))}</p>`}
       <button class="btn big" data-act="meetgo" id="meetgo" ${ok ? '' : 'disabled'}>${icon('video')} ${esc(t('mt.start'))}</button>
-      <button class="tbtn light" data-act="meetdemo">${esc(t('mt.tryDemo'))}</button>
+      ${DEMO ? `<button class="tbtn light" data-act="meetdemo">${esc(t('mt.tryDemo'))}</button>` : ''}
       <p class="hint">${icon('check')} ${esc(t('mt.privacy'))}</p>
       <p class="hint">🎧 ${esc(t('rm.tip'))}</p>
     </section>`,
@@ -4427,7 +4440,7 @@ function remoteHTML(c) {
   const p = mate(c)?.p;
   if (c.phase === 'search') {
     return `<div class="searching"><div class="radar"><i></i><i></i>${icon('globe')}</div><b>${esc(t('mt.searching'))}</b><small id="mcount"></small>
-      <div class="nobody" id="mnobody" hidden><p>${esc(t('mt.nobody'))}</p><button class="btn" data-act="meetdemo">${esc(t('mt.tryDemo'))}</button></div></div>`;
+      <div class="nobody" id="mnobody" hidden><p>${esc(t(DEMO ? 'mt.nobody' : 'mt.nobodyReal'))}</p>${DEMO ? `<button class="btn" data-act="meetdemo">${esc(t('mt.tryDemo'))}</button>` : ''}</div></div>`;
   }
   if (c.phase === 'wait') {
     return `<div class="searching"><b>${esc(t('call.waiting'))}</b><b class="code">${esc(c.id.match(/.{1,3}/g).join('-'))}</b><button class="btn" data-act="vcinvite" data-id="${esc(c.id)}">${icon('share')} ${esc(t('rm.invite'))}</button></div>`;
@@ -4966,7 +4979,8 @@ const ACT = {
     if (!S.meetOk) { if (!$('#m18')?.checked) return; S.meetOk = Date.now(); save(); }
     startMeet();
   },
-  meetdemo: () => { if (CALL?.mode === 'meet') meetDemo(); else startMeet({ demo: true }); },
+  meetdemo: () => { if (!DEMO) return; if (CALL?.mode === 'meet') meetDemo(); else startMeet({ demo: true }); },
+  invitefriends: () => invite('#home'),
   meetnext: () => meetNext(true),
   meetstop: () => { endCall(); render(); },
   callgo: el => startCall(el.dataset.kind, el.dataset.id),

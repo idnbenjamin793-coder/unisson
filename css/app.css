@@ -1443,3 +1443,7 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 .msearch .searchbar { margin: 0 8px; }
 #mres .sec { margin: 14px 0 2px; }
 #mres .row small { display: block; }
+
+/* Fil vide : quoi faire (pas de comptes inventés pour le remplir) */
+.feedempty { padding: 22px 20px; display: grid; gap: 12px; text-align: start; }
+.feedempty p { margin: 0; color: var(--mut); line-height: 1.5; }

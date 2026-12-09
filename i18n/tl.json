@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -680,4 +680,11 @@
 "ms.find":"Maghanap ng tagasunod",
 "ms.fans":"Ang iyong mga tagasunod",
 "ms.fanNone":"Wala pang nakasunod sa iyo.",
-"ms.convs":"Mga pag-uusap"}
+"ms.convs":"Mga pag-uusap",
+"feed.public":"Ang iyong nai-post ay makikita ng lahat sa Multichat.",
+"feed.emptyT":"Walang laman ang iyong feed",
+"feed.emptyX":"Subaybayan ang mga tao o anyayahan ang iyong mga kaibigan: ang kanilang mga post ay lalabas dito, isinalin sa iyong wika.",
+"feed.emptyFind":"Maghanap ng mga tao",
+"feed.emptyInvite":"Mag-imbita ng mga kaibigan",
+"ex.empty":"Wala pa. Ang mga post mula sa mga tao sa Multichat ay lalabas dito.",
+"mt.nobodyReal":"Walang libre ngayon. Manatili dito: sa sandaling may ibang naghahanap din, ikaw ay konektado."}

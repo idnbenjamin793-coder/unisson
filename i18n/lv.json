@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -640,4 +640,11 @@
 "ms.find":"Atrodiet sekotāju",
 "ms.fans":"Jūsu sekotāji",
 "ms.fanNone":"Neviens tev vēl nav sekojis.",
-"ms.convs":"Sarunas"}
+"ms.convs":"Sarunas",
+"feed.public":"Jūsu izliktais ir redzams visiem pakalpojumā Multichat.",
+"feed.emptyT":"Jūsu plūsma joprojām ir tukša",
+"feed.emptyX":"Sekojiet cilvēkiem vai uzaiciniet savus draugus: viņu ziņas tiks parādītas šeit, tulkotas jūsu valodā.",
+"feed.emptyFind":"Atrodi cilvēkus",
+"feed.emptyInvite":"Uzaiciniet draugus",
+"ex.empty":"Vēl nekas. Šeit tiks rādītas ziņas no personām pakalpojumā Multichat.",
+"mt.nobodyReal":"Šobrīd neviens nav brīvs. Palieciet šeit: tiklīdz kāds cits meklēs, jūs tiksit savienots."}

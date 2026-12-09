@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -680,4 +680,11 @@
 "ms.find":"Najděte sledujícího",
 "ms.fans":"Vaši sledující",
 "ms.fanNone":"Ještě vás nikdo nesledoval.",
-"ms.convs":"Konverzace"}
+"ms.convs":"Konverzace",
+"feed.public":"To, co zveřejníte, je viditelné pro všechny na Multichat.",
+"feed.emptyT":"Váš zdroj je stále prázdný",
+"feed.emptyX":"Sledujte lidi nebo pozvěte své přátele: jejich příspěvky se zde zobrazí, přeložené do vašeho jazyka.",
+"feed.emptyFind":"Najít lidi",
+"feed.emptyInvite":"Pozvěte přátele",
+"ex.empty":"Zatím nic. Zde se zobrazí příspěvky od lidí na Multichat.",
+"mt.nobodyReal":"Nikdo teď není volný. Zůstaňte zde: jakmile se bude dívat i někdo jiný, budete připojeni."}

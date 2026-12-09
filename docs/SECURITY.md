@@ -27,7 +27,7 @@ Clés publiques des autres : épinglées à la première rencontre (TOFU) ; un c
    plus la **copier** pour s'en servir ailleurs, plus tard.
 2. **Versions épinglées** : tesseract.js-core (`@6` → `6.1.2`), modèle Whisper (révision fixe). Une mise à jour chez eux
    ne change plus notre application sans qu'on le décide.
-3. **Comptes de démonstration marqués « Démo »** partout (publications, profils, stories).
+3. **Comptes de démonstration marqués « Démo »** partout (publications, profils, stories). Depuis la v37 (10/12/2026) : **cachés** pour les vrais utilisateurs ; seulement avec `un.demo = 1` sur un appareil, pour les tests.
 
 ## Faiblesses connues, par ordre de priorité
 
