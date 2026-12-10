@@ -2,11 +2,12 @@
 // N'utilise que fetch, WebSocket et performance.
 import { providers, translate, Speaker } from '../js/voice.js';
 import { BROKERS, MqttClient, Bus, Room, newRoomCode, rid } from '../js/net.js';
+import { percentile } from '../js/metrics.js';
 
 let QUICK = false, REP = 3, log = console.log, SALT = '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = () => performance.now();
-const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))]); };
+const pct = (a, p) => { const v = percentile(a, p); return v == null ? null : Math.round(v); };
 const stats = v => ({ n: v.length, p50: pct(v, 0.5), p95: pct(v, 0.95), min: v.length ? Math.round(Math.min(...v)) : null, max: v.length ? Math.round(Math.max(...v)) : null });
 
 // Phrases courtes, comme dans une conversation. Langues : celles de l'équipe et des plus parlées.
@@ -36,17 +37,23 @@ async function benchTranslate() {
     log(`  ${name.padEnd(12)} p50 ${out[name].p50} ms  p95 ${out[name].p95} ms  échecs ${fail}`);
   }
   // le chemin réel : relais (0,9 s) puis MyMemory, puis la traduction de Chrome (absente sous Node)
-  const ms = []; let fail = 0;
+  // (translate() range tout en mémoire, et ne tient pas compte des espaces en bout de phrase : une phrase déjà traduite
+  // dans ce processus ne se mesurerait pas ; elle est écartée et comptée à part, jamais mêlée aux temps réseau)
+  const ms = [], via = {}; let fail = 0;
   for (const [s, t] of PAIRS) for (const q of SENT[s].slice(0, REP)) {
-    const r = await timed(() => translate(q + ' ', s, t)); // espace : pas dans le cache de ce processus
-    if (r.ok) ms.push(r.ms); else fail++;
+    const info = {}, r = await timed(() => translate(q, s, t, { info }));
+    via[r.ok ? info.via || '?' : 'échec'] = (via[r.ok ? info.via || '?' : 'échec'] || 0) + 1;
+    if (!r.ok) fail++; else if (info.via !== 'mem' && info.via !== 'disk') ms.push(r.ms);
     await sleep(150);
   }
-  out.app = { ...stats(ms), fail };
-  log(`  ${'translate()'.padEnd(12)} p50 ${out.app.p50} ms  p95 ${out.app.p95} ms  échecs ${fail}`);
-  // en mémoire : la même phrase une 2e fois
-  const c = await timed(() => translate(SENT.fr[0] + ' ', 'fr', 'en'));
-  out.cached = Math.round(c.ms * 1000) / 1000;
+  const warm = (via.mem || 0) + (via.disk || 0);
+  out.app = { ...stats(ms), fail, via, ...(warm ? { dejaEnMemoire: warm } : {}) };
+  log(`  ${'translate()'.padEnd(12)} p50 ${out.app.p50} ms  p95 ${out.app.p95} ms  échecs ${fail}  services ${JSON.stringify(via)}`);
+  if (warm) log(`  ⚠ ${warm} phrase(s) déjà en mémoire : écartées de ces temps`);
+  // en mémoire : la même phrase une 2e fois (seulement si elle y est vraiment : après un échec, ce serait un temps réseau)
+  const info = {}, c = await timed(() => translate(SENT.fr[0], 'fr', 'en', { info }));
+  out.cached = c.ok && (info.via === 'mem' || info.via === 'disk') ? Math.round(c.ms * 1000) / 1000 : null;
+  if (out.cached === null) log('  ⚠ « en mémoire » non mesuré : la phrase n’y était pas (la 1re traduction a échoué ?)');
   return out;
 }
 
@@ -180,6 +187,7 @@ export const NETS = {
   mauvais: { lat: 400, jit: 250, stall: 0.08, stallMs: 1500 },
 };
 export function degrade(name) {
+  if (!Object.hasOwn(NETS, name)) throw new Error(`réseau inconnu : « ${name} » (${Object.keys(NETS).join(', ')})`); // sinon il serait mesuré sans dégradation, sous un autre nom
   const P = NETS[name]; if (!P) return () => {};
   const RealWS = globalThis.WebSocket, realFetch = globalThis.fetch;
   const one = () => Math.max(0, P.lat + (Math.random() * 2 - 1) * P.jit + (Math.random() < P.stall ? P.stallMs : 0));

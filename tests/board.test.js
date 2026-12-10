@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, cleanProfile, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey } from '../js/board.js';
+import { cleanPost, cleanComment, cleanProfile, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -452,4 +452,44 @@ test('empreinte arrivée après la publication : seul l’en-tête repart, les a
   bus.retain = retain;
   assert.deepEqual(sent, [A.prefix + '/m/me2']);
   assert.equal(B.posts.get('me2').emb, emb); assert.ok(ev.some(e => e[0] === 'emb' && e[1] === 'me2'));
+});
+
+test('corriger ou effacer un message : seul son auteur le peut, même si la demande arrive avant le message', () => {
+  // l'identifiant d'un message se lit dans le nom du sujet sur les relais : un autre compte peut le connaître
+  const mine = { id: 'x1', from: 'alice-uid', text: 'bonjour' };
+  assert.ok(mayOp(mine, { from: 'alice-uid', ref: 'x1', kind: 'del' }), 'son auteur : oui');
+  assert.ok(!mayOp(mine, { from: 'mallory-uid', ref: 'x1', kind: 'del' }), 'un autre compte : non');
+  assert.ok(mayOp({ id: 'x0', text: 'ancien message, auteur pas noté' }, { from: 'alice-uid', ref: 'x0', kind: 'del' }), 'un ancien message sans auteur noté reste modifiable');
+  // la demande arrive avant le message
+  const ops = {};
+  holdOp(ops, { from: 'mallory-uid', ref: 'x2', kind: 'del' });                    // un faux « efface x2 »
+  holdOp(ops, { from: 'alice-uid', ref: 'x2', kind: 'edit', text: 'corrigé' });    // la vraie correction d'Alice
+  assert.equal(takeOp(ops, { id: 'x2', from: 'bob-uid' }), null, 'un message d’un autre compte ne reçoit rien');
+  const op = takeOp(ops, { id: 'x2', from: 'alice-uid' });
+  assert.equal(op.k, 'edit'); assert.equal(op.text, 'corrigé', 'seule la demande d’Alice s’applique à son message');
+  assert.equal(takeOp(ops, { id: 'x2', from: 'alice-uid' }), null, 'une seule fois');
+  // le faux « efface » n'a jamais touché le message d'Alice, et la mémoire reste bornée
+  assert.deepEqual(Object.keys(ops), ['mallory-uid:x2']);
+  for (let i = 0; i < OPS_MAX + 50; i++) holdOp(ops, { from: 'mallory-uid', ref: 'r' + i, kind: 'del' });
+  assert.equal(Object.keys(ops).length, OPS_MAX);
+});
+
+test('mon message privé : « dmsent » quand le relais l’a, même renvoyé plus tard par la réparation (plus d’« en attente » bloqué)', async () => {
+  const bus = fakeBus(), evA = [], sentA = [];
+  const mk = (id, user, onEvent, mine) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang: 'fr-FR' }), validLang: () => true, store: mem(), mine, onEvent }).open('envoye');
+  const A = await mk('uA', 'alice.t', (e, x) => evA.push([e, x]), { dms: async () => sentA });
+  const B = await mk('uB', 'bob.t', () => {});
+  await tick();
+  const toB = { uid: 'uB', pub: A.people.get('uB').pub };
+  const m = { id: 'x1', ts: Date.now(), text: 'Salut', lang: 'fr-FR', to: toB };
+  // le relais ne le garde pas (hors connexion) : rien n'est parti
+  const url = bus.clients[0].url, retain = bus.retain;
+  bus.retain = () => false;
+  assert.equal(await A.dm(toB, m), false); sentA.push(m);
+  await tick();
+  assert.ok(!evA.some(([e]) => e === 'dmsent'), 'pas encore chez le relais');
+  // la connexion revient : la réparation renvoie le message ; l'appli doit le savoir
+  bus.retain = retain;
+  await A._heal(url); await tick();
+  assert.deepEqual(evA.filter(([e]) => e === 'dmsent').map(([, id]) => id).slice(0, 1), ['x1']);
 });

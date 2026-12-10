@@ -216,6 +216,23 @@ export function cleanDmBody(b) {
   }
   return o;
 }
+/* ---------- Corriger ou effacer un message reçu : seul son auteur le peut ---------- */
+// L'identifiant d'un message se lit sur les relais (il est dans le nom du sujet) : n'importe quel compte peut donc
+// envoyer « efface le message x ». Il faut que la demande vienne du compte (from) qui a écrit x.
+export const mayOp = (msg, op) => !msg.from || msg.from === op.from;
+export const OPS_MAX = 300;
+// la demande arrive avant le message : on la garde, liée à son auteur, et en nombre borné (n'importe qui peut en envoyer)
+export function holdOp(ops, op, now = Date.now()) {
+  ops[op.from + ':' + op.ref] = { k: op.kind, text: op.text, ts: now };
+  const ks = Object.keys(ops);
+  if (ks.length > OPS_MAX) for (const k of ks.slice(0, ks.length - OPS_MAX)) delete ops[k];
+}
+// le message arrive : la demande qui l'attendait, si elle vient du même compte, lui est appliquée
+export function takeOp(ops, msg) {
+  const k = msg.from + ':' + msg.id, op = ops[k];
+  delete ops[k];
+  return op || null;
+}
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => { try { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; } catch { return null; } };
 const EC = { name: 'ECDH', namedCurve: 'P-256' };
@@ -270,7 +287,7 @@ async function pairKey(priv, pub) {
 }
 
 /* ---------- L'espace partagé ---------- */
-// Évènements : post(p), gone(id), comment(postId, c), like(postId), person(fiche), dm(message reçu)
+// Évènements : post(p), gone(id), comment(postId, c), like(postId), person(fiche), dm(message reçu), dmsent(id d'un de mes messages que le relais a reçu)
 export class Board {
   constructor(bus, { me, mine = {}, validLang, reserved, onEvent, store = globalThis.localStorage, keys = null } = {}) {
     Object.assign(this, { bus, me, store, keys, onEvent: onEvent || (() => {}) });
@@ -689,7 +706,9 @@ export class Board {
     const me = this.me();
     if (!me || !this.key || !ID.test(uid || '') || this.follows.has(uid)) return;
     const base = `${this.prefix}/x/${uid}/${me.id}/`;
-    this.follows.set(uid, this.bus.onMatch(base + '+', (t, p, u) => this._mark('x:' + t.slice(base.length), u, p.length > 0)));
+    // le relais redonne mon message : il est chez lui (évènement « dmsent » : l'appli retire « en attente du réseau », y compris
+    // quand c'est la réparation qui l'a renvoyé plus tard, après la reconnexion)
+    this.follows.set(uid, this.bus.onMatch(base + '+', (t, p, u) => { const id = t.slice(base.length); this._mark('x:' + id, u, p.length > 0); if (p.length) this.onEvent('dmsent', id); }));
   }
 
   // c = { id, post, text, lang, ts }

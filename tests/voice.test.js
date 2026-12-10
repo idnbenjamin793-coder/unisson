@@ -227,8 +227,8 @@ test('mesures de latence : rien sans accord, puis médiane et p95 par étape', a
     }
     const s = M.summary();
     assert.equal(s['recv→tx'].n, 10);
-    assert.equal(s['recv→tx'].p50, 150);
-    assert.equal(s['recv→tx'].p95, 190);
+    assert.equal(s['recv→tx'].p50, 145, 'médiane de 100…190 : le milieu des deux valeurs centrales');
+    assert.ok(Math.abs(s['recv→tx'].p95 - 185.5) < 1e-9, 'p95 interpolé : ' + s['recv→tx'].p95);
     assert.equal(s['recv→voice'].max, 390);
     assert.equal(s.via.viaGoogle, 10);
     assert.equal(JSON.parse(M.dump()).length, 10);
@@ -248,4 +248,86 @@ test('rattraper le retard : la voix accélère, puis les phrases trop anciennes 
   assert.equal(catchUp(20000, CATCHUP.skipQueue).skip, true, 'très en retard avec du monde derrière : elle reste écrite');
   assert.equal(catchUp(CATCHUP.skipMs, 5).skip, false, 'pas avant 14 s');
   assert.equal(catchUp(10000, 1, 1.5).rate, 2, 'jamais plus de 2 fois la vitesse normale');
+});
+
+// La file de lecture : ce que la dernière phrase doit rendre (micro, volume), quel que soit son sort.
+test('file de lecture : la dernière phrase rend le micro même si elle est sautée ou jamais traduite', async () => {
+  const { Turns, catchUp } = await import('../js/voice.js');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // le micro, coupé pendant qu'une phrase est lue ; skip : la phrase est sautée (j'ai parlé depuis), elle reste écrite
+  const rig = () => {
+    const mic = { paused: false, gave: 0 };
+    const turns = new Turns({
+      play: async (it) => { if (it.skip) return; mic.paused = true; await wait(5); },
+      idle: () => { mic.paused = false; mic.gave++; },
+    });
+    return { mic, turns };
+  };
+  // 1. l'ancienne logique (le micro n'était rendu que par la phrase lue, et seulement si elle était la dernière) : bloqué
+  let queue = 0, chain = Promise.resolve(); const old = { paused: false };
+  const oldAdd = (text, it) => {
+    queue++;
+    chain = chain.then(() => text).then(async out => {
+      if (it.skip) return;                       // sautée : on sortait avant de rendre le micro
+      old.paused = true; await wait(5);
+      if (queue <= 1) old.paused = false;        // « la dernière » : rend le micro
+    }, () => {}).finally(() => { queue--; });
+  };
+  oldAdd(Promise.resolve('a'), { n: 'a' }); oldAdd(Promise.resolve('b'), { n: 'b', skip: true });
+  await chain;
+  assert.equal(old.paused, true, 'ancienne logique : le micro restait coupé (le défaut)');
+  // 2. maintenant : la phrase lue n'était pas la dernière, la dernière est sautée : le micro est rendu
+  const a = rig();
+  a.turns.add(Promise.resolve('un'), { n: 1 }); a.turns.add(Promise.resolve('deux'), { n: 2, skip: true });
+  await wait(60);
+  assert.equal(a.mic.paused, false); assert.equal(a.mic.gave, 1, 'une seule fois, à la fin de la file');
+  // 3. la dernière n'a pas pu être traduite : idem
+  const b = rig();
+  b.turns.add(Promise.resolve('un'), { n: 1 }); b.turns.add(Promise.reject(new Error('translate')), { n: 2 });
+  await wait(60);
+  assert.equal(b.mic.paused, false); assert.equal(b.mic.gave, 1);
+  // 4. rien n'est rendu tant qu'une phrase attend : et le nombre vu par catchUp compte la phrase qui passe
+  const seen = [], c = new Turns({ play: async (it) => { seen.push(c.queue); await wait(3); }, idle: () => seen.push('fin') });
+  for (let i = 0; i < 3; i++) c.add(Promise.resolve('x'), i);
+  await wait(60);
+  assert.deepEqual(seen, [3, 2, 1, 'fin']);
+  assert.equal(catchUp(20000, seen[0]).skip, true, 'trois en attente et très en retard : la plus ancienne est sautée');
+});
+
+test('file de lecture : une phrase qui plante ne fait pas perdre la suivante ; une nouvelle conversation repart de zéro', async () => {
+  const { Turns } = await import('../js/voice.js');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const err = console.error; console.error = () => {};
+  try {
+    const played = [];
+    const t = new Turns({ play: async it => { if (it === 'boum') throw new Error('écran'); played.push(it); } });
+    t.add(Promise.resolve('x'), 'boum'); t.add(Promise.resolve('y'), 'suivante');
+    await wait(30);
+    assert.deepEqual(played, ['suivante']); assert.equal(t.queue, 0);
+    // l'autre personne a changé : les phrases de l'ancienne, encore en cours de traduction, ne sont ni lues ni décomptées
+    let slow; const waits = new Promise(r => { slow = r; });
+    const log = [], idles = [];
+    const m = new Turns({ play: async it => { log.push(it); }, idle: () => idles.push(1) });
+    m.add(waits, 'ancienne'); m.add(waits, 'ancienne 2');
+    assert.equal(m.queue, 2);
+    m.reset();
+    assert.equal(m.queue, 0);
+    m.add(Promise.resolve('x'), 'nouvelle');
+    assert.equal(m.queue, 1);
+    slow('traduit'); await wait(40);
+    assert.deepEqual(log, ['nouvelle'], 'seule la nouvelle est lue');
+    assert.equal(m.queue, 0, 'jamais négative');
+    assert.equal(idles.length, 1);
+  } finally { console.error = err; }
+});
+
+test('centile : médiane au milieu, p95 interpolé, jamais la valeur du dessus', async () => {
+  const { percentile } = await import('../js/metrics.js');
+  assert.equal(percentile([], 0.5), null);
+  assert.equal(percentile([7], 0.95), 7);
+  assert.equal(percentile([900, 100], 0.5), 500, 'la médiane de deux mesures est leur milieu (l’ancienne version rendait 900)');
+  assert.equal(percentile([1, 2, 3], 0.5), 2);
+  assert.equal(percentile([1, 2, 3, 4], 0.5), 2.5);
+  assert.ok(percentile([10, 20, 30, 40, 50, 60, 70, 80], 0.95) < 80, 'sur 8 mesures le p95 n’est pas simplement la plus grande');
+  assert.equal(percentile([5, 1, 3], 1), 5); assert.equal(percentile([5, 1, 3], 0), 1);
 });

@@ -270,12 +270,14 @@ export class Room {
   }
   async join() {
     const { topic, key } = await roomKeys(this.id);
+    if (this.left) return; // parti pendant que le salon s'ouvrait : rien ne doit rester branché (ni minuteur, ni abonnement, ni présence)
     Object.assign(this, { topic, key });
     this.off = this.bus.on(topic, p => this._in(p));
     this.offState = this.bus.onState(on => { this.onEvent('online', on); if (on && !this.silent) this.hello(true); if (on) this._flush(); });
     if (!this.silent) {
       // « au revoir » préparé d'avance : il part tout de suite, même si on ferme la page
       this.byeBox = await seal(key, { t: 'bye', id: rid(), from: this.me.id });
+      if (this.left) return; // idem : leave() est déjà passé, il n'a rien trouvé à arrêter ici
       this.hello(true);
       this.hb = setInterval(() => this.send({ t: 'ping', name: this.me.name, lang: this.me.lang }), 12000);
     }
@@ -297,36 +299,45 @@ export class Room {
     o.id = o.id || rid(); o.from = this.me.id;
     this.seen.add(o.id);
     const box = await seal(this.key, o);
-    if (this.bus.publish(this.topic, box)) return o;
+    // parti pendant le chiffrement : une présence qui part après le « au revoir » ferait revenir la personne chez les autres
+    if (this.left && (o.t === 'hello' || o.t === 'ping' || o.t === 'part')) return o;
+    // une phrase ne double jamais celles qui attendent encore leur tour (la reprise les renvoie une à une) : elle passe derrière
+    if (!(o.t === 'say' && this.outbox.length) && this.bus.publish(this.topic, box)) return o;
     if (o.t === 'say') {
       this.outbox.push({ id: o.id, box, at: this.now() });
       if (this.outbox.length > ROOM_LIMITS.outbox) this.outbox.shift();
       Object.defineProperty(o, 'queued', { value: true, enumerable: false });
+      // si la connexion est là et que personne ne vide la file, on la relance (pas tout de suite : l'appelant doit d'abord savoir « en attente »)
+      setTimeout(() => this._flush().catch(() => {}), 0);
     }
     return o;
   }
   async _flush() {
     if (this.flushing) return;
     this.flushing = true;
-    while (this.outbox.length && !this.left) {
-      const m = this.outbox[0];
-      if (this.now() - m.at > ROOM_LIMITS.outboxMs) { this.outbox.shift(); continue; } // trop vieux : la conversation a continué sans lui
-      if (!this.bus.publish(this.topic, m.box)) break;                                // la connexion est repartie : on réessaiera
-      this.outbox.shift(); this.onEvent('sent', m.id);
-      await new Promise(r => setTimeout(r, ROOM_LIMITS.flushGap));                    // une à la fois : les autres en acceptent 14 par 10 s
-    }
-    this.flushing = false;
+    try {
+      while (this.outbox.length && !this.left) {
+        const m = this.outbox[0];
+        if (this.now() - m.at > ROOM_LIMITS.outboxMs) { this.outbox.shift(); continue; } // trop vieux : la conversation a continué sans lui
+        if (!this.bus.publish(this.topic, m.box)) break;                                // la connexion est repartie : on réessaiera
+        this.outbox.shift();
+        try { this.onEvent('sent', m.id); } catch { /* une erreur de l'écran ne doit pas bloquer les phrases suivantes */ }
+        await new Promise(r => setTimeout(r, ROOM_LIMITS.flushGap));                    // une à la fois : les autres en acceptent 14 par 10 s
+      }
+    } finally { this.flushing = false; }
   }
   // « seau à jetons » pour tout le salon : rend faux quand trop de messages arrivent d'un coup
+  // (l'horloge qui recule, par exemple après une mise à l'heure du téléphone, ne doit pas vider le seau : durée jamais négative)
   _allow() {
     const t = this.now(), L = ROOM_LIMITS;
-    this.tokens = Math.min(L.burst, this.tokens + (t - this.tokAt) * L.perSec / 1000); this.tokAt = t;
+    this.tokens = Math.min(L.burst, this.tokens + Math.max(0, t - this.tokAt) * L.perSec / 1000); this.tokAt = t;
     if (this.tokens < 1) return false;
     this.tokens -= 1; return true;
   }
   _peerOk(from, kind) {
     const lim = ROOM_LIMITS.perPeer[kind]; if (!lim) return true;
-    const key = from + '|' + kind, now = this.now(), list = (this.rate.get(key) || []).filter(x => now - x < lim[1]);
+    // une trace « dans le futur » (l'horloge a reculé) n'a plus de sens : elle est oubliée, sinon la personne resterait bloquée jusqu'à ce que l'horloge la rattrape
+    const key = from + '|' + kind, now = this.now(), list = (this.rate.get(key) || []).filter(x => now >= x && now - x < lim[1]);
     list.push(now); this.rate.set(key, list);
     return list.length <= lim[0];
   }

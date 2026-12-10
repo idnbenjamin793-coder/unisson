@@ -1,6 +1,6 @@
 // Multichat — l'application.
 import { Bus, Room, normRoom, rid } from './net.js';
-import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp } from './voice.js';
+import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp, Turns } from './voice.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
@@ -10,7 +10,7 @@ import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate } from './door.js';
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
 import { matches } from './search.js';
-import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS } from './board.js';
+import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -915,6 +915,7 @@ function netEvent(k, x, c) {
   if (k === 'fan') { if (x === S.me.id) fansSoon(); return; }
   if (k === 'emb') { const p = NET.get(x); if (p) { p.emb = c; EMBC.delete(x); } return; }
   if (k === 'dm') return dmIn(x);
+  if (k === 'dmsent') return dmSent(x);
   if (k === 'ban') return banIn(x, c);
   if (k === 'typing') return typingIn(x, c);
   if (k === 'read') return readIn(x, c);
@@ -1162,7 +1163,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) dwell
 function fansTo() {
   const out = [];
   if (!boardOn || !S.me) return out;
-  for (const uid of board.fansOf(S.me.id).keys()) { const p = board.people.get(uid); if (p?.pub) out.push({ uid, pub: p.pub }); }
+  for (const uid of board.fansOf(S.me.id).keys()) { const p = board.people.get(uid); if (p?.pub && !isBlocked(p.by)) out.push({ uid, pub: p.pub }); }
   return out.slice(0, MAX_FANS);
 }
 const uidOf = u => NETP.get(u)?.uid || S.contacts[u]?.uid || null;
@@ -1828,6 +1829,7 @@ function bindStoryGestures(el) {
   el.addEventListener('pointerdown', e => {
     if (e.button > 0 || e.target.closest('header, .sfoot, .scap button, a')) return;
     down = true; axis = null; held = false; dx = dy = 0; x0 = e.clientX; y0 = e.clientY;
+    clearTimeout(holdT);
     holdT = setTimeout(() => { held = true; stPause('hold', true); }, 200);
   });
   el.addEventListener('pointermove', e => {
@@ -2408,13 +2410,19 @@ let MSQ = { v: '', on: false };
 function myFollowers() {
   if (!boardOn || !S.me) return [];
   return [...board.fansOf(S.me.id)]
-    .filter(([, f]) => f.by && f.by !== S.me.user && !isBlocked(f.by) && !PEOPLE[f.by] && netTo(f.by))
+    .filter(([uid, f]) => f.by && f.by !== S.me.user && !isBlocked(f.by) && !PEOPLE[f.by] && netTo(f.by)?.uid === uid) // le nom qu'il prétend avoir doit être le sien
     .map(([uid, f]) => ({ uid, by: f.by, ts: f.ts, p: person(f.by) })).sort((a, b) => b.ts - a.ts);
 }
 function messages(keep = false) {
+  // un message arrive pendant qu'on cherche : la liste se met à jour sur place (le champ garde le clavier, le curseur et ce qui est tapé)
+  if (keep && MSQ.paint && MSQ.q?.isConnected) return MSQ.paint();
   if (!keep) MSQ = { v: '', on: false };
-  const all = [...threads().map(([u, msgs]) => ({ u, msgs, ts: msgs[msgs.length - 1].ts })),
-    ...Object.entries(S.groups).map(([gid, g]) => { const l = S.gthreads[gid] || []; return { gid, g, last: l[l.length - 1], ts: l.length ? l[l.length - 1].ts : g.ts }; })].sort((a, b) => b.ts - a.ts);
+  let all = [];
+  const compute = () => {
+    all = [...threads().map(([u, msgs]) => ({ u, msgs, ts: msgs[msgs.length - 1].ts })),
+      ...Object.entries(S.groups).map(([gid, g]) => { const l = S.gthreads[gid] || []; return { gid, g, last: l[l.length - 1], ts: l.length ? l[l.length - 1].ts : g.ts }; })].sort((a, b) => b.ts - a.ts);
+  };
+  compute();
   const row = x => {
     if (x.gid) {
       const last = x.last; let prev = '';
@@ -2426,12 +2434,13 @@ function messages(keep = false) {
     const prev = pv ? { body: esc(pv) } : last.me ? { body: `<span dir="auto">${esc(last.text)}</span>` } : tr(last.text, last.lang || p.lang);
     return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
   };
+  const listHTML = () => all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`;
   const fanRow = f => `<a class="row" href="#chat/${esc(f.by)}">${avatar(f.p, 44)}<span><b dir="auto">${esc(f.p.name)}</b><small>@${esc(f.by)} · ${esc(ll(f.p.lang))}</small></span></a>`;
   shell({
     head: topBar(esc(t('ms.title')), { back: true, right: `<button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>` }),
     body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>`
       + `<div class="msearch"><label class="searchbar">${icon('search')}<input id="msq" type="search" placeholder="${esc(t('ms.find'))}" aria-label="${esc(t('ms.find'))}" autocomplete="off" dir="auto"></label></div><div id="mres" aria-live="polite" hidden></div>`
-      + `<div id="mlist">${all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`}</div>`,
+      + `<div id="mlist">${listHTML()}</div>`,
     cls: 'feedv',
   });
   const q = $('#msq'), res = $('#mres'), list = $('#mlist');
@@ -2444,6 +2453,7 @@ function messages(keep = false) {
     const fans = myFollowers();
     if (!s) { // champ ouvert, rien tapé : mes derniers abonnés
       res.innerHTML = fans.length ? `<h4 class="sec">${esc(t('ms.fans'))}</h4>` + fans.slice(0, 8).map(fanRow).join('') : `<p class="empty">${esc(t('ms.fanNone'))}</p>`;
+      hydrate(res);
       return;
     }
     const f = fans.filter(x => matches(s, x.p.name + ' ' + x.by)).slice(0, 30);
@@ -2451,17 +2461,23 @@ function messages(keep = false) {
     res.innerHTML = (f.length ? `<h4 class="sec">${esc(t('ms.fans'))}</h4>` + f.map(fanRow).join('') : '')
       + (c.length ? `<h4 class="sec">${esc(t('ms.convs'))}</h4>` + c.map(row).join('') : '')
       || `<p class="empty">${esc(fans.length ? t('ex.none') : t('ms.fanNone'))}</p>`;
+    hydrate(res); // les aperçus traduits des conversations trouvées
   };
   q.value = MSQ.v;
-  q.addEventListener('focus', () => { MSQ.on = true; draw(); });
+  MSQ.q = q; MSQ.paint = () => { compute(); list.innerHTML = listHTML(); hydrate(list); draw(); };
+  q.addEventListener('focus', () => { keepOpen = false; MSQ.on = true; draw(); });
   q.addEventListener('input', draw);
-  q.addEventListener('blur', () => setTimeout(() => { if (!q.value.trim() && !keepOpen && document.activeElement !== q) { MSQ.on = false; draw(); } keepOpen = false; }, 180));
+  q.addEventListener('blur', () => setTimeout(() => {
+    if (MSQ.q !== q) return; // l'écran a changé entre-temps
+    if (!q.value.trim() && !keepOpen && document.activeElement !== q) { MSQ.on = false; draw(); }
+    keepOpen = false;
+  }, 180));
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#mres a.row')?.click(); } });
   res.addEventListener('pointerdown', () => { keepOpen = true; });
   if (MSQ.v || MSQ.on) { draw(); if (MSQ.on && document.activeElement !== q) q.focus({ preventScroll: true }); }
 }
 async function newGroup(f) {
-  const name = f.n.value.trim(), users = [...f.querySelectorAll('input[name=u]:checked')].map(x => x.value);
+  const name = f.n.value.trim(), users = [...f.querySelectorAll('input[name=u]:checked')].map(x => x.value).slice(0, 31); // 32 membres au plus, moi compris
   if (!name) return f.n.focus();
   if (!users.length) return toast(t('gr.pick'));
   const gid = 'g' + rid(), key = b64k(crypto.getRandomValues(new Uint8Array(32)));
@@ -2664,8 +2680,10 @@ function readOut(user) {
   let last = null; for (let i = l.length - 1; i >= 0 && !last; i--) if (!l[i].me) last = l[i];
   const ts = last && (last.sts || last.ts), to = netTo(user);
   if (!ts || !to || (S.readOut[user] || 0) >= ts) return;
+  const before = S.readOut[user];
   S.readOut[user] = ts; save();
-  openBoard()?.then(() => board.read(to, ts)).catch(() => {});
+  const undo = () => { if (S.readOut[user] === ts) { if (before) S.readOut[user] = before; else delete S.readOut[user]; save(); } };
+  openBoard()?.then(() => board.read(to, ts)).then(ok => { if (!ok) undo(); }).catch(undo);
 }
 function readIn(uid, ts) {
   const user = board.people.get(uid)?.by; if (!user || (S.readIn[user] || 0) >= ts) return;
@@ -2684,7 +2702,8 @@ function applyOp(x, k, text) {
 }
 function dmOp(by, op) {
   const x = (S.threads[by] || []).find(y => y.id === op.ref && !y.me);
-  if (!x) { S.dmOps[op.ref] = { k: op.kind, text: op.text, ts: Date.now() }; save(); return; } // le message n'est pas encore là
+  if (x && !mayOp(x, op)) return; // seul le compte qui a écrit un message peut le corriger ou l'effacer
+  if (!x) { holdOp(S.dmOps, op); save(); return; } // le message n'est pas encore là : la demande l'attend (liée à son auteur)
   applyOp(x, op.kind, op.text); save();
   if (location.hash === '#chat/' + by && !VR) chat(by); else if (location.hash === '#msgs') messages(true);
 }
@@ -2711,12 +2730,13 @@ function msgMenu(el) {
     if (a === 'copy') { closeSheet(); try { await navigator.clipboard.writeText(text); toast(t('mm.copied')); } catch { toast('✕'); } }
     if (a === 'learn') wordsSheet(text, lang);
     if (a === 'lens') { closeSheet(); const r = await idb.getMedia(m.mid).catch(() => null); if (r?.blob) { LENS = { blob: r.blob }; location.hash = '#lens'; } }
-    if (a === 'edit') editSheet(x.user, x.i);
-    if (a === 'del') { const ok = await ask(t('mm.delQ'), t(real ? 'mm.del' : 'mm.delMe')); if (ok) delDm(x.user, x.i); }
+    const at = () => S.threads[x.user]?.indexOf(x.m) ?? -1; // un message arrivé entre-temps peut avoir décalé les places
+    if (a === 'edit') editSheet(x.user, at());
+    if (a === 'del') { const ok = await ask(t('mm.delQ'), t(real ? 'mm.del' : 'mm.delMe')); if (ok) delDm(x.user, at()); }
   });
 }
 function editSheet(user, i) {
-  const m = S.threads[user]?.[i]; if (!m) return;
+  const m = S.threads[user]?.[i]; if (!m?.me) return;
   const el = sheet(`<h3>${esc(t('mm.edit'))}</h3><form class="edf"><textarea class="field" rows="3" maxlength="1000" dir="auto">${esc(m.text)}</textarea><button class="btn big">${esc(t('mm.save'))}</button></form>`);
   const ta = el.querySelector('textarea'); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 350);
   el.querySelector('form').addEventListener('submit', e => {
@@ -2729,7 +2749,7 @@ function editSheet(user, i) {
   });
 }
 function delDm(user, i) {
-  const m = S.threads[user]?.[i]; if (!m) return;
+  const m = S.threads[user]?.[i]; if (!m?.me) return; // on n'efface que ses propres messages
   const to = netTo(user);
   if (to && m.id) { dmControl(user, { kind: 'del', ref: m.id }); openBoard()?.then(() => board.dmErase(to.uid, m.id, m.n || 0)); }
   applyOp(m, 'del'); delete m.pend; save();
@@ -2867,7 +2887,7 @@ function gIn(m) {
   const l = S.gthreads[m.gid] ||= [];
   if (l.some(x => x.id === m.id)) return;
   const mine = m.from === S.me.id;
-  if (m.kind === 'add') for (const x of m.members) if (!g.members.some(y => y.uid === x.uid)) g.members.push(x);
+  if (m.kind === 'add') for (const x of m.members) if (g.members.length < 32 && !g.members.some(y => y.uid === x.uid)) g.members.push(x);
   if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
   const e = { id: m.id, me: mine, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
@@ -2966,7 +2986,7 @@ async function ffSaid(side, text) {
   const out = sameLang(from, to) ? text : await translate(text, from, to).catch(() => '');
   FF.out[other] = out || text; ffShow();
   const o = $('#ffo' + other); o?.classList.remove('new'); void o?.offsetWidth; o?.classList.add('new');
-  if (FF.sound && out) speaker.say(out, to, null, { cloud: PHONE }).catch(() => {});
+  if (FF.sound && out && $('#ffo' + other)) speaker.say(out, to, null, { cloud: PHONE }).catch(() => {}); // plus à l'écran : on ne parle pas dans le vide
 }
 function ffMic(side) {
   if (FF.side === side) return ffStop();
@@ -3130,7 +3150,7 @@ function dmIn(m) {
   if (e.ts !== m.ts) e.sts = m.ts; // son heure à lui (pour lui dire jusqu'où j'ai lu)
   if (m.kind !== 'text') e.kind = m.kind;
   for (const f of DM_FIELDS) if (m[f] !== undefined && !['ref', 'gid', 'key', 'gname', 'members'].includes(f)) e[f] = m[f];
-  const op = S.dmOps[m.id]; if (op) { applyOp(e, op.k, op.text); delete S.dmOps[m.id]; }
+  const op = takeOp(S.dmOps, m); if (op) applyOp(e, op.k, op.text);
   if (m.kind === 'call' && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video);
   if (m.n) e.net = { n: m.n, size: m.size, mt: m.mt };
   l.push(e); l.sort((a, b) => a.ts - b.ts);
@@ -3171,6 +3191,18 @@ async function sendDm(user, e) {
   if (ok) delete e.pend; else e.pend = true;
   save();
   if (location.hash === '#chat/' + user && !VR) chat(user);
+}
+
+// Le relais a mon message (parti tout de suite, ou renvoyé plus tard par la réparation après une reconnexion) :
+// il n'est plus « en attente du réseau » (sans cela le mot restait, et « Envoyé / Vu » ne s'affichait jamais).
+function dmSent(id) {
+  for (const [user, l] of Object.entries(S.threads)) {
+    const m = l.find(y => y.id === id && y.me && y.pend);
+    if (!m) continue;
+    delete m.pend; save();
+    if (location.hash === '#chat/' + user && !VR) chat(user);
+    return;
+  }
 }
 
 /* ---------- Messages vocaux (enregistrés, transcrits, traduits) ---------- */
@@ -3642,8 +3674,10 @@ function enterRoom(kind, id) {
   cleanup.forEach(f => f()); cleanup = [];
   speaker.unlock(); speaker.rate = S.set.rate;
   const key = kind === 'demo' ? 'demo:' + id : 'room:' + normRoom(id);
-  R = { key, kind, id: kind === 'demo' ? id : normRoom(id), msgs: [], partials: new Map(), talking: new Set(), chain: Promise.resolve(), queue: 0, micOn: false, holding: false, myPart: '', myPartAt: 0, err: '', kbd: !canListen };
+  R = { key, kind, id: kind === 'demo' ? id : normRoom(id), msgs: [], partials: new Map(), talking: new Set(), micOn: false, holding: false, myPart: '', myPartAt: 0, err: '', kbd: !canListen };
   const onEvent = (k, p, m, x) => roomEvent(k, p, m, x);
+  const rr = R; // la file de lecture de CE salon (une phrase qui arrive après qu'on a changé de salon ne se lit pas dans l'autre)
+  R.turns = new Turns({ play: (m, out) => speakMsg(rr, m, out), idle: () => micBack(rr) });
   R.room = kind === 'demo' ? new DemoRoom(id, { onEvent }) : new Room(bus, roomSecret(id), roomMe(), { onEvent, validLang });
   for (const b of Object.keys(S.blocked)) R.room.muted.add(b);
   R.room.join();
@@ -3693,7 +3727,7 @@ function heardR() {
 function leaveRoom() {
   if (!R) return;
   const r = R; R = null; r.ended = true;
-  r.listener?.stop(); speaker.stop(); r.room.leave(); r.stopSweep?.(); r.offNet?.(); clearTimeout(r.partTimer);
+  r.listener?.stop(); speaker.stop(); r.room.leave(); r.stopSweep?.(); r.offNet?.(); clearTimeout(r.partTimer); clearTimeout(r.typeIdle);
 }
 addEventListener('pagehide', () => { if (R) R.room.leave(); });
 
@@ -3723,20 +3757,21 @@ function onSay(p, msg) {
   const info = {};
   const trp = sameLang(msg.lang, S.me.lang) ? Promise.resolve(msg.text) : translate(msg.text, msg.lang, S.me.lang, { info });
   trp.then(out => { M.mark(msg.id, 'tx', { via: info.via || 'same' }); if (!S.set.voice) M.finish(msg.id); m.tr = out; updateMsg(m); }, () => { M.finish(msg.id, 'txfail'); m.tr = null; m.fail = true; updateMsg(m); });
-  if (S.set.voice) {
-    R.queue++;
-    const r = R;
-    R.chain = R.chain.then(() => trp).then(out => speakMsg(m, out), () => {}).finally(() => { r.queue--; });
-  }
+  if (S.set.voice) R.turns.add(trp, m);
 }
-async function speakMsg(m, text) {
-  const r = R;
-  if (!r || r.ended || !text) return;
+// Plus rien à lire : le micro, coupé pendant la lecture, repart. C'est la dernière phrase de la file qui le rend,
+// qu'elle ait été lue, sautée (en retard, ou j'ai parlé depuis) ou jamais traduite : sinon il restait coupé.
+async function micBack(r) {
+  await sleep(320);
+  if (!r.ended && r.micOn && !r.turns.queue && !speaker.pending) r.listener?.resume();
+}
+async function speakMsg(r, m, text) {
+  if (r.ended || !text) return;
   const t0 = Date.now();
   while (!r.ended && (r.holding || (r.myPartAt && Date.now() - r.myPartAt < 1300)) && Date.now() - t0 < 8000) await sleep(200);
   if (r.ended) return;
   // en retard sur la conversation, ou j'ai commencé à parler depuis (avec écouteurs) : on n'entend plus du passé, la phrase reste écrite
-  const cu = catchUp(Date.now() - (m.recvAt || Date.now()), r.queue, S.set.rate);
+  const cu = catchUp(Date.now() - (m.recvAt || Date.now()), r.turns.queue, S.set.rate);
   if (cu.skip || (r.barge && m.recvAt < r.barge)) { M.finish(m.id, 'skip'); return; }
   const pause = r.micOn && !S.set.headset;
   if (pause) r.listener?.pause();
@@ -3749,7 +3784,6 @@ async function speakMsg(m, text) {
   m.speaking = false; r.talking.delete(m.p.id);
   if (r.ended) return;
   updateMsg(m); peopleUI();
-  if (pause && r.queue <= 1) { await sleep(320); if (!r.ended && r.micOn && r.queue <= 1 && !speaker.pending) r.listener?.resume(); }
 }
 const words = s => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean);
 // Avec des écouteurs, le micro reste ouvert pendant la traduction : si je me mets à parler (au moins deux mots),
@@ -4014,7 +4048,9 @@ function newCall(mode, id) {
   let ac = null; // mesure du micro (créée pendant le clic, sinon le navigateur la laisse en pause)
   if (mode !== 'demo' && !IOS && canListen) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
   CALL = { ac, mode, id, key: mode === 'meet' ? 'meet' : mode + ':' + id, phase: 'start', lines: [], myPart: '', mic: true, cam: true, facing: 'user',
-    chain: Promise.resolve(), queue: 0, ms: new Map(), gone: new Set(), text: !canListen, panel: '' };
+    ms: new Map(), gone: new Set(), text: !canListen, panel: '' };
+  const c = CALL; // sa file de lecture : les phrases de l'appel d'avant ne se lisent pas dans celui-ci
+  c.turns = new Turns({ play: (line, out) => dub(c, line, out), idle: () => callBack(c) });
   return CALL;
 }
 async function callMedia(c) {
@@ -4082,8 +4118,9 @@ function meetNext(manual = true) {
   if (c.partnerId) HALL?.avoid(c.partnerId, manual ? 120000 : 30000);
   closePeers(c); c.room?.leave(); c.listener?.stop(); speaker.stop();
   clearTimeout(c.noShow); clearTimeout(c.veilT); clearTimeout(c.partTimer);
+  c.turns.reset(); // les phrases en attente de l'ancienne personne ne sont plus lues et ne comptent plus dans la file
   Object.assign(c, { room: null, listener: null, partnerId: null, lines: [], myPart: '', uttFrom: 0, phase: 'search', searchAt: Date.now(),
-    demo: null, veil: false, veilT: 0, chain: Promise.resolve(), queue: 0, srErr: '' });
+    demo: null, veil: false, veilT: 0, srErr: '' });
   drawCall();
   ensureHall().seek();
 }
@@ -4336,17 +4373,22 @@ function callHear(c, mm, msg) {
   trp.then(out => { M.mark(msg.id, 'tx', { via: info.via || 'same' }); if (!spoken) M.finish(msg.id); line.tr = out; subsUI(); }, () => { M.finish(msg.id, 'txfail'); line.fail = true; subsUI(); });
   // même langue : on entend déjà la vraie voix ; sinon (ou démo, message écrit, ou téléphone dont la vraie
   // voix ne passe pas) on lit la traduction
-  if (spoken) {
-    c.queue++;
-    c.chain = c.chain.then(() => trp).then(out => dub(c, line, out), () => {}).finally(() => { c.queue--; });
-  }
+  if (spoken) c.turns.add(trp, line);
+}
+// Plus rien à lire : la vidéo de l'autre reprend sa voix et mon micro repart. C'est la dernière phrase de la file qui
+// le rend, qu'elle ait été lue, sautée ou jamais traduite : sinon la vidéo restait à 20 % et le micro coupé.
+async function callBack(c) {
+  if (CALL !== c) return;
+  $$('#remote video').forEach(v => { v.volume = 1; });
+  await sleep(300);
+  if (CALL === c && c.mic && !c.turns.queue && !speaker.pending) c.listener?.resume();
 }
 async function dub(c, line, text) {
   if (CALL !== c || !text || !S.set.voice) return;
   const t0 = Date.now();
   while (CALL === c && c.myPartAt && Date.now() - c.myPartAt < 1300 && Date.now() - t0 < 6000) await sleep(200);
   if (CALL !== c) return;
-  const cu = catchUp(Date.now() - (line.recvAt || Date.now()), c.queue, S.set.rate);
+  const cu = catchUp(Date.now() - (line.recvAt || Date.now()), c.turns.queue, S.set.rate);
   if (cu.skip || (c.barge && line.recvAt < c.barge)) { M.finish(line.id, 'skip'); return; } // en retard, ou j'ai parlé depuis : reste écrit
   const pause = c.mic && c.listener && !S.set.headset;
   if (pause) c.listener.pause();
@@ -4360,10 +4402,6 @@ async function dub(c, line, text) {
   line.speaking = false;
   if (CALL !== c) return;
   subsUI();
-  if (c.queue <= 1) {
-    $$('#remote video').forEach(v => { v.volume = 1; });
-    if (pause) { await sleep(300); if (CALL === c && c.mic && c.queue <= 1 && !speaker.pending) c.listener?.resume(); }
-  }
 }
 
 // Écran d'avant l'appel (appel privé, appel de démo) : un clic allume caméra, micro et son
@@ -4586,8 +4624,9 @@ const REASONS = ['nudity', 'minor', 'harass', 'hate', 'violence', 'spam', 'other
 function blockUser(id, name) {
   S.blocked[id] = { name: String(name || id).slice(0, 40), ts: Date.now() }; save();
   R?.room.muted.add(id); CALL?.room?.muted.add(id);
+  if (boardOn) fansSoon(); // mes stories « abonnés » repartent sans lui
 }
-function unblockUser(id) { delete S.blocked[id]; save(); R?.room.muted.delete(id); CALL?.room?.muted.delete(id); }
+function unblockUser(id) { delete S.blocked[id]; save(); R?.room.muted.delete(id); CALL?.room?.muted.delete(id); if (boardOn) fansSoon(); }
 function userMenu(user) {
   const p = person(user), blocked = isBlocked(user);
   const s = sheet(`<div class="menu"><div class="mhead">${avatar(p, 40)}<b>${esc(p.name)}</b></div>

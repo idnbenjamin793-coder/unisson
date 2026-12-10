@@ -53,7 +53,14 @@ export function finish(id, stage) {
   persist();
 }
 
-const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+// Centile par interpolation entre les deux mesures voisines (comme NumPy ou un tableur) : la médiane de [100, 900] est 500
+// (et non 900), et le p95 de 8 mesures n'est pas simplement la plus grande. Sert aussi aux bancs de mesure (tools/).
+export function percentile(a, p) {
+  if (!a.length) return null;
+  const s = [...a].sort((x, y) => x - y), i = p * (s.length - 1), lo = Math.floor(i);
+  return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
+}
+const pct = percentile;
 // Intervalles qui comptent pour la personne qui écoute ou qui parle
 export const SPANS = [
   ['first→commit', 'first', 'commit'],

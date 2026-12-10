@@ -579,3 +579,33 @@ export function catchUp(ageMs, queue, baseRate = 1) {
   if (ageMs > CATCHUP.fastMs) k = Math.max(k, 1.45); else if (ageMs > CATCHUP.slowMs) k = Math.max(k, 1.3);
   return { skip: false, rate: Math.min(2, baseRate * k) };
 }
+
+// La file de lecture : les phrases arrivées sont lues une par une, dans l'ordre.
+//   play(item, texte) lit une phrase (ou la saute : elle reste écrite) ;
+//   idle() est appelé quand la file est vide, après la dernière phrase QUOI QU'IL LUI SOIT ARRIVÉ (lue, sautée, ou
+//   traduction ratée) : c'est là qu'on rend ce que les phrases d'avant ont gardé (micro coupé, volume de la vidéo
+//   baissé). Une phrase qui n'était pas la dernière ne le rend pas ; si la dernière était sautée et ne le rendait
+//   pas non plus, le micro restait coupé pour de bon.
+//   reset() : nouvelle conversation (autre personne) ; les phrases de l'ancienne ne sont plus lues et ne comptent plus
+//   (sinon elles auraient retiré des places à la file de la nouvelle : file négative).
+// queue : phrases qui attendent leur tour, celle qui passe comprise (c'est ce que veut catchUp).
+export class Turns {
+  constructor({ play, idle } = {}) {
+    this.play = play || (() => {}); this.idle = idle || (() => {});
+    this.queue = 0; this.gen = 0; this.chain = Promise.resolve();
+  }
+  add(text, item) {
+    const g = this.gen; this.queue++;
+    Promise.resolve(text).catch(() => {}); // le refus est traité plus bas, quand son tour vient : pas d'alerte « non gérée » en attendant
+    this.chain = this.chain
+      .then(() => text)
+      .then(out => g === this.gen ? this.play(item, out) : undefined, () => {})
+      .catch(e => { console.error(e); }) // une phrase qui plante ne doit pas faire perdre la suivante
+      .finally(() => {
+        if (g !== this.gen) return;
+        this.queue--;
+        if (!this.queue) Promise.resolve().then(() => this.idle()).catch(() => {});
+      });
+  }
+  reset() { this.gen++; this.queue = 0; this.chain = Promise.resolve(); }
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Room, ROOM_LIMITS, roomKeys, seal } from '../js/net.js';
+import { Room, ROOM_LIMITS, roomKeys, seal, unseal } from '../js/net.js';
 
 // faux relais : les messages d'un sujet vont à tous ses abonnés ; on peut le « couper »
 function fakeBus() {
@@ -12,6 +12,7 @@ function fakeBus() {
     publish(t, p) { if (!bus.up) return false; bus.sent.push(p); for (const fn of subs.get(t) || []) queueMicrotask(() => fn(p)); return true; },
     setUp(v) { bus.up = v; watchers.forEach(fn => fn(v)); },
     get online() { return bus.up; },
+    get listeners() { let n = 0; for (const s of subs.values()) n += s.size; return n + watchers.size; },
   };
   return bus;
 }
@@ -99,4 +100,73 @@ test('de faux participants en masse : le salon s’arrête à 64 personnes', asy
   await tick(400);
   assert.ok(B.people.size <= ROOM_LIMITS.maxPeople, 'personnes : ' + B.people.size);
   assert.ok(B.people.size >= 30, 'les premières entrent bien : ' + B.people.size);
+});
+
+test('l’horloge qui recule (mise à l’heure du téléphone) ne rend pas le salon sourd', async () => {
+  const { A, B, ev, adv } = await pair();
+  adv(-60000); // une minute en arrière : le seau à jetons ne doit pas se vider d’un coup
+  await A.send({ t: 'say', lang: 'fr-FR', text: 'après le saut' }); await tick(60);
+  assert.deepEqual(says(ev.B), ['après le saut']);
+  assert.equal(B.dropped.flood, 0);
+});
+
+test('l’horloge qui recule n’enferme pas une personne dans sa limite « part »', async () => {
+  const { bus, ev, adv } = await pair();
+  const { topic, key } = await roomKeys('salon-test-1');
+  const lim = ROOM_LIMITS.perPeer.part[0];
+  for (let i = 0; i < lim; i++) { bus.publish(topic, await seal(key, { t: 'part', id: 'q' + i, from: 'S', lang: 'fr-FR', text: 'texte ' + i })); adv(10); }
+  await tick(80);
+  adv(-10000); // l’horloge recule de 10 s : les traces d’avant ne comptent plus
+  bus.publish(topic, await seal(key, { t: 'part', id: 'qq', from: 'S', lang: 'fr-FR', text: 'après le saut' })); await tick(60);
+  assert.ok(ev.B.some(([k, , txt]) => k === 'part' && txt === 'après le saut'), 'le message d’après le saut passe');
+});
+
+test('une phrase écrite pendant la reprise passe derrière celles qui attendent : l’ordre est gardé', async () => {
+  const gap = ROOM_LIMITS.flushGap; ROOM_LIMITS.flushGap = 120;
+  try {
+    const { bus, A, ev } = await pair();
+    bus.setUp(false);
+    for (const x of ['un', 'deux', 'trois']) await A.send({ t: 'say', lang: 'fr-FR', text: x });
+    bus.setUp(true);                                   // « un » part tout de suite, « deux » et « trois » attendent leur tour
+    const o = await A.send({ t: 'say', lang: 'fr-FR', text: 'quatre' });
+    assert.equal(o.queued, true, 'elle attend aussi : l’expéditeur le sait');
+    await tick(700);
+    assert.deepEqual(says(ev.B), ['un', 'deux', 'trois', 'quatre']);
+    assert.ok(ev.A.some(([k, id]) => k === 'sent' && id === o.id), 'et il est prévenu quand elle part');
+  } finally { ROOM_LIMITS.flushGap = gap; }
+});
+
+test('une erreur dans l’écran au moment de « envoyé » ne bloque pas les phrases suivantes', async () => {
+  const bus = fakeBus(), got = [];
+  const A = new Room(bus, 'salon-test-2', me('A'), { onEvent: k => { if (k === 'sent') throw new Error('écran'); } });
+  const B = new Room(bus, 'salon-test-2', me('B'), { onEvent: (k, p, m) => { if (k === 'say') got.push(m.text); } });
+  await A.join(); await B.join(); await tick(60);
+  bus.setUp(false);
+  await A.send({ t: 'say', lang: 'fr-FR', text: 'a' }); await A.send({ t: 'say', lang: 'fr-FR', text: 'b' });
+  bus.setUp(true); await tick(100);
+  assert.deepEqual(got, ['a', 'b']);
+  assert.equal(A.flushing, false);
+  A.leave(); B.leave();
+});
+
+test('quitter pendant que le salon s’ouvre : ni abonnement, ni minuteur, ni présence ne reste', async () => {
+  const bus = fakeBus();
+  const r = new Room(bus, 'salon-test-3', me('A'), {});
+  try {
+    const p = r.join(); r.leave(); await p;
+    assert.equal(bus.listeners, 0, 'plus rien d’abonné');
+    assert.equal(r.hb, undefined, 'pas de battement de présence');
+    assert.equal(r.sweep, undefined, 'pas de ménage périodique');
+    assert.equal(bus.sent.length, 0, 'rien n’a été publié');
+  } finally { clearInterval(r.hb); clearInterval(r.sweep); }
+});
+
+test('une présence encore en cours de chiffrement ne part pas après le « au revoir »', async () => {
+  const { bus, A } = await pair();
+  const { key } = await roomKeys('salon-test-1');
+  const p = A.send({ t: 'ping', name: 'A', lang: 'fr-FR' }); A.leave(); await p; await tick(40);
+  const msgs = await Promise.all(bus.sent.map(b => unseal(key, b)));
+  const iBye = msgs.findLastIndex(m => m.t === 'bye' && m.from === 'A');
+  assert.ok(iBye >= 0, 'l’au revoir est parti');
+  assert.deepEqual(msgs.slice(iBye + 1).filter(m => m.from === 'A').map(m => m.t), [], 'rien de A après son au revoir');
 });

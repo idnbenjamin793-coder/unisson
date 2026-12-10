@@ -93,8 +93,9 @@ async function run(N) {
   const fans = [...client.fans.values()].reduce((a, m) => a + m.size, 0);
   const after = process.memoryUsage();
   client.close();
-  const heapMB = (after.heapUsed - before.heapUsed + after.arrayBuffers - before.arrayBuffers) / 1048576;
-  return { N, publishMs, messages: count, bytes: total, by, ingestMs: Math.round(ingestMs), heapMB: +heapMB.toFixed(1), people: got.people, posts: got.posts, fans };
+  // sans ramasse-miettes forcé avant la mesure (node --expose-gc), les déchets de la publication faussent la différence (elle peut même être négative)
+  const heapMB = global.gc ? +((after.heapUsed - before.heapUsed + after.arrayBuffers - before.arrayBuffers) / 1048576).toFixed(1) : null;
+  return { N, publishMs, messages: count, bytes: total, by, ingestMs: Math.round(ingestMs), heapMB, people: got.people, posts: got.posts, fans };
 }
 
 // Capacité d'un salon : combien de messages par seconde un client déchiffre et traite (limites coupées, pour voir le maximum).
@@ -124,7 +125,7 @@ console.log(`\nSalon : un client traite ${out.salon.parSeconde} messages par sec
 console.log('  à comparer : 64 personnes qui parlent toutes en même temps envoient environ 150 messages par seconde.');
 for (const N of SIZES) {
   const r = await run(N); out.runs.push(r);
-  console.log(`\nN = ${N} comptes : ${r.messages} messages, ${(r.bytes / 1048576).toFixed(1)} Mo reçus à l'ouverture (${(r.bytes / N / 1024).toFixed(0)} Ko par compte), traités en ${r.ingestMs} ms, mémoire +${r.heapMB} Mo`);
+  console.log(`\nN = ${N} comptes : ${r.messages} messages, ${(r.bytes / 1048576).toFixed(1)} Mo reçus à l'ouverture (${(r.bytes / N / 1024).toFixed(0)} Ko par compte), traités en ${r.ingestMs} ms, ${r.heapMB === null ? 'mémoire non mesurée (relancer avec : node --expose-gc tools/bench-load.mjs)' : `mémoire +${r.heapMB} Mo`}`);
   console.log(`  contrôle : ${r.people}/${N} profils, ${r.posts} publications gardées (le client n'en garde que 600, les plus récentes), ${r.fans} abonnements vus`);
   for (const [k, v] of Object.entries(r.by).sort((a, b) => b[1].bytes - a[1].bytes)) console.log(`  ${(NAMES[k] || k).padEnd(26)} ${String(v.n).padStart(7)} messages  ${(v.bytes / 1048576).toFixed(1).padStart(7)} Mo`);
   if (r.people !== N || r.posts !== Math.min(600, N * PER.posts)) console.log('  ⚠ tout n'+"'"+'est pas arrivé : mesure non fiable');
