@@ -175,6 +175,7 @@ const vxLabel = v => { const d = describeVf(v); return d ? `${t('vx.p.' + d.pitc
 const board = new Board(bus, {
   me: () => S.me && { id: S.me.id, user: S.me.user, name: S.me.name, color: S.me.color, lang: S.me.lang, avSmall: S.me.avSmall || '', vf: myVf() },
   validLang, reserved: u => !!PEOPLE[u], keys: keyDb,
+  strong: ADMINS, // l'équipe : ses clés sont écrites dans le code (js/admin.js), une fausse fiche à son nom ne passe pas
   mine: {
     posts: async () => (await Promise.all(MY.filter(p => !p.local).map(p => shareable(p).catch(() => null)))).filter(Boolean),
     comments: () => Object.entries(S.comments).flatMap(([post, l]) => findPost(post) ? l.filter(c => c.id && c.by === S.me.user).map(c => ({ ...c, post })) : []),
@@ -205,7 +206,9 @@ const board = new Board(bus, {
   onEvent: (...a) => netEvent(...a),
 });
 let boardOn = null;
-const openBoard = () => boardOn ||= board.open(localStorage.getItem('mc.board')).catch(() => { boardOn = null; });
+const openBoard = () => boardOn ||= seedSig().then(() => board.open(localStorage.getItem('mc.board'))).catch(() => { boardOn = null; });
+// Mes contacts : leur nom est le leur (un autre compte qui prend le même nom apparaît « nom~… », voir board.handle)
+for (const [u, c] of Object.entries(S.contacts || {})) if (c?.uid) board.bind(u, c.uid);
 function dataBlob(u) {
   const m = /^data:([\w/+.-]+);base64,(.+)$/.exec(u || ''); if (!m) return null;
   const b = atob(m[2]), a = new Uint8Array(b.length);
@@ -253,7 +256,14 @@ async function seedLoad() {
   if (SEEDK) return SEEDK;
   const s = await mySeed(); if (!s) return null;
   const k = await seedKeys(s);
-  return SEEDK = k.uid === S.me?.id ? k : null;
+  return SEEDK = S.me && (k.uid === S.me.id || k.cid === S.me.id) ? k : null; // compte d'avant la v39 (uid) ou certifié (cid)
+}
+// Les comptes à 12 mots signent avec la clé tirée des mots (la même sur tous leurs appareils) : rangée avant que
+// l'espace partagé s'ouvre, si elle manquait (compte créé avant que la clé de signature soit gardée).
+async function seedSig() {
+  const k = await seedLoad().catch(() => null); if (!k) return;
+  const r = await keyDb.get('sig').catch(() => null);
+  if (r?.pub?.x !== k.sig.pub.x || r?.pub?.y !== k.sig.pub.y) await keyDb.put('sig', k.sig).catch(() => {});
 }
 // La sauvegarde (chiffrée, sur les relais) : ce qu'il faut pour tout retrouver sur un autre appareil. Pas les messages
 // (les relais les gardent 14 jours, adressés à mon compte), pas mes publications (elles sont déjà sur les relais).
@@ -408,7 +418,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v38';
+const VERSION = 'v39';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -895,6 +905,7 @@ function slug(s) {
 /* ---------- Espace partagé : ce qui arrive des autres comptes ---------- */
 function seePerson(m) {
   const o = NETP.get(m.by);
+  if (o?.uid && m.uid && o.uid !== m.uid) return; // ce nom est déjà celui d'un autre compte (seule sa fiche peut le changer)
   if (!o || o.ts <= m.ts) {
     NETP.set(m.by, { ...o, name: m.name, lang: m.lang, color: m.color, av: m.av || o?.av || '', vf: m.vf || o?.vf, uid: o?.uid || m.uid, ts: m.ts });
     if (m.vf && !PEOPLE[m.by] && m.by !== S.me?.user) speaker.setProfile(m.by, m.vf);
@@ -908,17 +919,25 @@ function netPost(m) {
 function seeProfile(p) {
   if (PEOPLE[p.by] || p.by === S.me?.user) return;
   const o = NETP.get(p.by);
-  if (o && o.uid && o.uid !== p.uid && o.ts > p.ts) return; // deux comptes avec le même nom : le plus récent
-  NETP.set(p.by, { ...o, name: p.name, lang: p.lang, color: p.color, av: p.av || o?.av || '', vf: p.vf || o?.vf, uid: p.uid, pub: p.pub, ts: Math.max(p.ts, o?.ts || 0) });
+  // deux comptes avec le même nom : l'espace partagé a déjà tranché (le second s'appelle « nom~… ») ; un nom ne change de
+  // compte que si l'espace partagé le dit (mon contact, par exemple), jamais parce qu'une fiche est plus récente
+  if (o?.uid && o.uid !== p.uid && board.names.get(p.by) !== p.uid) return;
+  const c = S.contacts[p.by];
+  if (c?.uid && c.uid !== p.uid) return; // mon contact garde son compte
+  NETP.set(p.by, { ...(o?.uid === p.uid ? o : {}), name: p.name, lang: p.lang, color: p.color, av: p.av || (o?.uid === p.uid ? o.av : '') || '', vf: p.vf || (o?.uid === p.uid ? o.vf : undefined), uid: p.uid, pub: p.pub, ts: Math.max(p.ts, o?.uid === p.uid ? o.ts || 0 : 0) });
   if (p.vf) speaker.setProfile(p.by, p.vf);
-  if (S.contacts[p.by] && (S.contacts[p.by].uid === p.uid || !S.contacts[p.by].uid)) { S.contacts[p.by] = contactOf(p.by); save(); }
+  if (c && (c.uid === p.uid || !c.uid)) { S.contacts[p.by] = contactOf(p.by); board.bind(p.by, p.uid); save(); }
 }
-const contactOf = user => { const n = NETP.get(user) || S.contacts[user] || {}; return { uid: n.uid, pub: n.pub, name: n.name, lang: n.lang, color: n.color, av: n.av || '', vf: n.vf }; };
-const netTo = user => { if (PEOPLE[user]) return null; const n = NETP.get(user) || S.contacts[user]; return n?.uid && n?.pub ? { uid: n.uid, pub: n.pub } : null; };
+// un contact garde le compte (uid, clé) avec lequel j'ai commencé à parler
+const contactOf = user => { const c = S.contacts[user], n = c?.uid && NETP.get(user)?.uid !== c.uid ? c : NETP.get(user) || c || {}; return { uid: n.uid, pub: n.pub, name: n.name, lang: n.lang, color: n.color, av: n.av || '', vf: n.vf }; };
+const netTo = user => { if (PEOPLE[user]) return null; const c = S.contacts[user], n = c?.uid && c?.pub ? c : NETP.get(user); return n?.uid && n?.pub ? { uid: n.uid, pub: n.pub } : null; };
+// le compte de ce nom devient un contact : son nom est lié à lui sur cet appareil
+function addContact(user) { if (!S.contacts[user]) S.contacts[user] = contactOf(user); if (S.contacts[user]?.uid) board.bind(user, S.contacts[user].uid); }
 let netNew = 0, netT = 0;
 function netEvent(k, x, c) {
   if (!S.me) return;
   if (k === 'person') { if (boardOn && board.fansOf(S.me.id).has(x.uid)) fansSoon(); return seeProfile(x); }
+  if (k === 'persongone') { for (const [u, n] of NETP) if (n.uid === x && !S.contacts[u]) NETP.delete(u); return; } // ce compte a été supprimé par son auteur
   if (k === 'fan') { if (x === S.me.id) fansSoon(); return; }
   if (k === 'emb') { const p = NET.get(x); if (p) { p.emb = c; EMBC.delete(x); } return; }
   if (k === 'dm') return dmIn(x);
@@ -1610,7 +1629,7 @@ async function storyPublish(close) {
   const src = m.kind === 'vid' ? m.poster || '' : c.url;
   let thumb = src ? await thumbOf(src, 200, 0.62).catch(() => '') : '';
   if (thumb.length > 28000) thumb = await thumbOf(src, 120, 0.5).catch(() => '');
-  const st = { id: 's' + rid(), ts: Date.now(), mid: await saveMedia(m.blob), mt: m.blob.type || (m.kind === 'vid' ? 'video/mp4' : 'image/jpeg'), w: m.w || 0, h: m.h || 0, dur: m.kind === 'vid' ? Math.round(m.ms || 0) : 0, text, lang: S.me.lang, thumb, n: chunksOf(m.blob.size) };
+  const st = { id: board.newId('s'), ts: Date.now(), mid: await saveMedia(m.blob), mt: m.blob.type || (m.kind === 'vid' ? 'video/mp4' : 'image/jpeg'), w: m.w || 0, h: m.h || 0, dur: m.kind === 'vid' ? Math.round(m.ms || 0) : 0, text, lang: S.me.lang, thumb, n: chunksOf(m.blob.size) };
   if (close) Object.assign(st, { cf: true, ck: newStoryKey(), to }); // sa clé et la liste du moment : la réparation la republie pour les mêmes
   else Object.assign(st, { fo: true, ck: newStoryKey() }); // « abonnés » : sa clé, pour mes abonnés (la liste suit les abonnements)
   const nFans = boardOn ? board.fansOf(S.me.id).size : 0;
@@ -1970,7 +1989,7 @@ async function stComment(text) {
   const s = story; if (!s) return;
   const it = s.G[s.gi].items[s.ii]; if (it.demo) return;
   await openBoard().catch(() => {});
-  const c = { id: 'q' + rid(), story: it.id, text, lang: S.me.lang, ts: Date.now() };
+  const c = { id: board.newId('q'), story: it.id, text, lang: S.me.lang, ts: Date.now() };
   board.storyComment(c).catch(() => {});
   if (story !== s) return;
   s.ci = Math.max(0, stComList(it).findIndex(x => x.id === c.id)); stComDraw();
@@ -2072,6 +2091,7 @@ function profile(user) {
     body: `<section class="prof">
       <div class="ptop">${storyRing(user) ? `<button class="plain" data-act="story" data-g="${esc(storyKey(user))}" aria-label="${esc(t('sy.see', { name: p.name.split(' ')[0] }))}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
       <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>${mine ? '' : demoTag(user)}
+      ${net && user.includes('~') ? `<p class="hint twin" role="note">${icon('flag')} ${esc(t('pf.twin', { u: user.split('~')[0] }))}</p>` : ''}
       <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
@@ -2499,7 +2519,7 @@ async function newGroup(f) {
   S.groups[gid] = { name, key, members, by: S.me.user, ts: Date.now() }; S.gthreads[gid] = []; save();
   closeSheet();
   await openBoard(); await board.joinGroup(gid, key);
-  for (const u of users) { S.contacts[u] ||= contactOf(u); dmControl(u, { kind: 'grp', gid, key, gname: name, members }); }
+  for (const u of users) { addContact(u); dmControl(u, { kind: 'grp', gid, key, gname: name, members }); }
   gPush(gid, { kind: 'sys', text: 'new' });
   location.hash = '#grp/' + gid;
 }
@@ -2879,7 +2899,7 @@ async function gSend(gid, m) {
   return board.gsend(gid, m).catch(() => false);
 }
 function gPush(gid, m) {
-  const e = { id: 'm' + rid(), me: true, by: S.me.user, name: S.me.name, lang: S.me.lang, ts: Date.now(), ...m };
+  const e = { id: board.newId('m'), me: true, by: S.me.user, name: S.me.name, lang: S.me.lang, ts: Date.now(), ...m };
   (S.gthreads[gid] ||= []).push(e); save();
   gSend(gid, { ...e, kind: e.kind || 'text' });
   return e;
@@ -2951,7 +2971,7 @@ function groupInfo(gid) {
     <button class="btn danger soft" data-a="leave">${esc(t('gr.leave'))}</button>`, { cls: 'tall' });
   el.querySelector('[data-a=leave]').addEventListener('click', async () => {
     if (!await ask(t('gr.leaveQ'), t('gr.leave'))) return;
-    await gSend(gid, { id: 'm' + rid(), ts: Date.now(), lang: S.me.lang, kind: 'sys', text: 'left' });
+    await gSend(gid, { id: board.newId('m'), ts: Date.now(), lang: S.me.lang, kind: 'sys', text: 'left' });
     board.leaveGroup(gid); delete S.groups[gid]; delete S.gthreads[gid]; delete S.unread['g:' + gid]; S.gleft[gid] = 1; save();
     location.hash = '#msgs';
   });
@@ -3094,7 +3114,7 @@ function pushDm(user, m) {
   const to = netTo(user);
   if (!PEOPLE[user] && !to) { toast(t('ms.notYet', { name: person(user).name })); return; }
   const e = { ...m, me: true, lang: S.me.lang, ts: Date.now() };
-  if (to) { e.id = 'x' + rid(); e.to = to; e.pend = true; S.contacts[user] = contactOf(user); }
+  if (to) { e.id = 'x' + rid(); e.to = to; e.pend = true; S.contacts[user] = contactOf(user); addContact(user); }
   (S.threads[user] ||= []).push(e); save();
   if (location.hash === '#chat/' + user) chat(user);
   if (to) sendDm(user, e); else botReply(user, m.kind);
@@ -3167,7 +3187,7 @@ function dmIn(m) {
   if (m.kind === 'call' && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video);
   if (m.n) e.net = { n: m.n, size: m.size, mt: m.mt };
   l.push(e); l.sort((a, b) => a.ts - b.ts);
-  if (!S.contacts[m.by]) S.contacts[m.by] = contactOf(m.by);
+  addContact(m.by);
   const here = location.hash === '#chat/' + m.by;
   clearTimeout(TYP.get(m.by)); TYP.delete(m.by); // son message est arrivé : il n'écrit plus
   if (!here) S.unread[m.by] = (S.unread[m.by] || 0) + 1;
@@ -4741,7 +4761,7 @@ const ACT = {
   adcode: async () => {
     const k = await seedLoad();
     if (!k) return sheet(`<h3>${esc(t('ad.code'))}</h3><p>${esc(t('ad.codeOld'))}</p>`);
-    const code = adminCode(S.me.user, k);
+    const code = adminCode(S.me.user, { ...k, uid: S.me.id }); // l'identifiant du compte (d'avant la v39, ou certifié)
     sheet(`<h3>${esc(t('ad.code'))}</h3><p>${esc(t('ad.codeX'))}</p><textarea class="field dbgt" readonly rows="5" dir="ltr" aria-label="${esc(t('ad.code'))}">${esc(code)}</textarea><button class="btn" data-act="adcopy">${esc(t('g.copy'))}</button>`);
   },
   adcopy: async () => { const v = $('.dbgt')?.value; if (!v) return; try { await navigator.clipboard.writeText(v); toast(t('st.dbgCopied')); } catch { $('.dbgt').select(); } },
@@ -4885,7 +4905,7 @@ const ACT = {
       if (CR !== cr || !$('#cap')) return;
     }
     const text = $('#cap').value.trim(), place = $('#place').value.trim();
-    const p = { id: 'm' + rid(), mine: true, by: S.me.user, img: CR.img, w: CR.w, h: CR.h, filter: CR.video ? '' : CR.filter, text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
+    const p = { id: board.newId('m'), mine: true, by: S.me.user, img: CR.img, w: CR.w, h: CR.h, filter: CR.video ? '' : CR.filter, text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
     if (CR.video) p.video = CR.video;
     if (CR.video && CR.said?.length) p.speech = CR.said;
     const sh = await shareable(p).catch(() => null);
@@ -4916,10 +4936,11 @@ const ACT = {
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; render(); },
   reset: async () => {
     if (!await ask(t('st.resetQ'), t('g.yes'))) return;
-    // mes publications partent aussi de l'espace partagé
-    for (const p of MY) if (!p.local) board.drop(p.id, chunksOf(mediaSize(p)));
-    for (const st of S.stories || []) board.dropStory(st.id, st.n || 1, undefined, st.an || 0);
-    board.forget();
+    // mes publications partent aussi de l'espace partagé (effacements signés), puis ma fiche (le temps qu'ils partent : 5 s au plus)
+    if (boardOn) {
+      const jobs = [...MY.filter(p => !p.local).map(p => board.drop(p.id, chunksOf(mediaSize(p)))), ...(S.stories || []).map(st => board.dropStory(st.id, st.n || 1, undefined, st.an || 0))];
+      await Promise.race([Promise.allSettled(jobs).then(() => board.forget()), sleep(5000)]).catch(() => {});
+    }
     await sleep(800);
     try { localStorage.clear(); await idb.clear(); } catch { /* rien */ }
     try { await keyDb.clear(); } catch { /* rien */ } // nouvelle identité : la clé des messages privés part aussi
@@ -5088,7 +5109,8 @@ const FORMS = {
     if (f.dataset.busy) return; f.dataset.busy = 1;
     // le compte découle de 12 mots tirés au hasard (js/seed.js) ; compte retrouvé sans profil : ses clés sont déjà là
     let id = OB.found, seed = null;
-    if (!id) { try { seed = newSeed(); id = (await useSeed(seed)).uid; } catch { seed = null; id = rid() + rid(); } } // appareil sans base : comme avant, sans mots
+    // identifiant certifié (v39) : l'empreinte de mes clés publiques, personne ne peut publier une fiche à ma place
+    if (!id) { try { seed = newSeed(); id = (await useSeed(seed)).cid; } catch { seed = null; id = rid() + rid(); } } // appareil sans base : comme avant, sans mots
     S.me = { id, name, user, lang: OB.lang, color: OB.color, av: OB.av, avSmall: OB.avSmall, bio: '', since: OB.found ? OB.since || Date.now() : Date.now() }; // since : la première semaine (sondage)
     OB.found = null;
     save(); applyLang(S.me.lang); bus.start(); openBoard()?.then(() => backupNow(true));
@@ -5108,8 +5130,8 @@ const FORMS = {
     if (backup) {
       S.me = { ...backup.me, since: backup.me.since || Date.now() };
       Object.assign(S, { follows: backup.follows, close: backup.close, groups: { ...S.groups, ...backup.groups }, rooms: { ...S.rooms, ...backup.rooms }, contacts: { ...backup.contacts, ...S.contacts } });
-    } else if (profile) S.me = { id: k.uid, name: profile.name, user: profile.by, lang: profile.lang, color: profile.color, av: profile.av, avSmall: profile.av, bio: '', since: Date.now() };
-    if (!S.me) { OB.found = k.uid; OB.step = 2; onboarding(); scrollTo(0, 0); return; } // clés retrouvées, profil oublié par les relais : on le refait
+    } else if (profile) S.me = { id: profile.uid, name: profile.name, user: profile.by, lang: profile.lang, color: profile.color, av: profile.av, avSmall: profile.av, bio: '', since: Date.now() };
+    if (!S.me) { OB.found = k.cid; OB.step = 2; onboarding(); scrollTo(0, 0); return; } // clés retrouvées, profil oublié par les relais : on le refait (certifié)
     save(); applyLang(S.me.lang);
     openBoard()?.then(() => { groupsOn(); backupNow(true); }); gatesOn();
     toast(t('rc.back', { name: S.me.name }));
@@ -5117,7 +5139,8 @@ const FORMS = {
   },
   edit: f => {
     const user = f.user.value.trim().toLowerCase();
-    if (!/^[a-z0-9._]{3,24}$/.test(user) || (PEOPLE[user] && user !== S.me.user)) return userBad(f, PEOPLE[user] ? 'ob.userTaken' : 'ob.userBad');
+    const owner = user !== S.me.user && board.names.get(user); // ce nom est déjà celui d'un autre compte vu ici
+    if (!/^[a-z0-9._]{3,24}$/.test(user) || (PEOPLE[user] && user !== S.me.user) || (owner && owner !== S.me.id)) return userBad(f, PEOPLE[user] || owner ? 'ob.userTaken' : 'ob.userBad');
     const old = S.me.user, langChanged = EDIT.lang !== S.me.lang;
     Object.assign(S.me, { name: f.name.value.trim() || S.me.name, user, bio: f.bio.value.trim(), av: EDIT.av, avSmall: EDIT.avSmall, color: EDIT.color, lang: EDIT.lang });
     if (old !== user) { MY.forEach(p => { p.by = user; idb.put(p).catch(() => {}); }); for (const k in S.comments) S.comments[k].forEach(c => { if (c.by === old) c.by = user; }); }
@@ -5127,7 +5150,7 @@ const FORMS = {
   },
   comment: f => {
     const text = f.c.value.trim(), id = f.dataset.id; if (!text) return;
-    const c = { id: 'c' + rid(), by: S.me.user, text, lang: S.me.lang, ts: Date.now() };
+    const c = { id: board.newId('c'), by: S.me.user, text, lang: S.me.lang, ts: Date.now() };
     (S.comments[id] ||= []).push(c); save();
     board.comment({ ...c, post: id });
     if (f.closest('.sheet')) return commentsSheet(id);

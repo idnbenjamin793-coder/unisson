@@ -146,6 +146,18 @@ export class Bus {
       if (!set.size) { this.filters.delete(filter); this.clients.forEach(c => c.unsubscribe(filter)); }
     };
   }
+  // Redemander un message retenu déjà passé (il n'avait pas pu être traité) : un abonnement à ce seul sujet, le temps
+  // que les relais le redonnent. Il passe par les abonnements habituels (les jokers qui couvrent ce sujet).
+  refetch(topic, ms = 8000) {
+    this.again ||= new Set();
+    if (typeof topic !== 'string' || !topic || this.again.has(topic) || this.handlers.has(topic) || this.filters.has(topic)) return;
+    this.again.add(topic); this.clients.forEach(c => c.subscribe(topic));
+    const t = setTimeout(() => {
+      this.again.delete(topic);
+      if (!this.handlers.has(topic) && !this.filters.has(topic)) this.clients.forEach(c => c.unsubscribe(topic));
+    }, ms);
+    t.unref?.();
+  }
   // Message « retenu » : le relais le garde et le donne à chaque nouvel abonné (contenu vide = effacé).
   retain(topic, payload, only = null) { let ok = false; for (const c of this.clients) if (!only || only(c.url)) ok = c.publish(topic, payload, true) || ok; return ok; }
   start() { this.clients.forEach(c => c.connect()); }
@@ -197,9 +209,21 @@ export async function unseal(key, bytes) {
   try {
     if (bytes.length < 29) return null;
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
-    return JSON.parse(dec.decode(pt));
+    return parseNet(dec.decode(pt));
   } catch { return null; }
 }
+/* ---------- Ce qui arrive du réseau : du JSON écrit par n'importe qui ---------- */
+// Les clés qui piègent un programme JavaScript sont retirées dès la lecture, à tous les niveaux : « __proto__ »
+// (recopiée champ par champ, elle changerait le prototype d'un objet de l'appli), « toString » et « valueOf » (un objet
+// qui les redéfinit fait planter toute conversion en texte ou en nombre). Aucun message de l'appli ne s'en sert.
+const TRAPS = new Set(['__proto__', 'toString', 'valueOf']);
+export const parseNet = text => JSON.parse(text, (k, v) => TRAPS.has(k) ? undefined : v);
+// Une forme attendue (identifiant, nom, couleur, clé…) ne valide que du texte : une liste ou un objet est refusé tel
+// quel, sans être converti en texte (en plus de parseNet : un filtre reste sûr, d'où que vienne ce qu'il lit).
+export class Shape extends RegExp {
+  test(s) { return typeof s === 'string' && super.test(s); }
+}
+export const shape = re => new Shape(re.source, re.flags);
 const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 export function newRoomCode() {
   const r = crypto.getRandomValues(new Uint8Array(9));

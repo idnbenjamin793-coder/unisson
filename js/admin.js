@@ -3,6 +3,7 @@
 // chaque appli vérifie la signature avec la clé publique écrite ICI, dans le code. Personne d'autre ne peut faire
 // une liste acceptée. Limite : c'est l'appli qui obéit. Quelqu'un qui écrit son propre programme peut l'ignorer
 // (voir docs/SECURITY.md) ; il faudra un serveur pour une vraie suppression.
+import { shape, parseNet } from './net.js';
 
 // Les administrateurs reconnus. Pour en ajouter un : il crée son compte (avec mots de secours), copie
 // « Mon code d'administrateur » dans les réglages, et on colle ici ce que donne parseAdminCode(code).
@@ -18,7 +19,7 @@ export const ADMIN_CANDIDATES = ['lavithegote'];
 const enc = new TextEncoder();
 const b64 = u => { let s = ''; for (const x of new Uint8Array(u)) s += String.fromCharCode(x); return btoa(s); };
 const unb64 = s => { try { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); } catch { return null; } };
-const ID = /^[\w-]{1,40}$/, USER = /^[a-z0-9._]{3,24}$/, PUBK = /^[A-Za-z0-9_-]{43}$/;
+const ID = shape(/^[\w-]{1,40}$/), USER = shape(/^(?!(?:__proto__|constructor)$)[a-z0-9._]{3,24}$/), PUBK = shape(/^[A-Za-z0-9_-]{43}$/);
 const okPub = p => !!p && PUBK.test(p.x || '') && PUBK.test(p.y || '');
 
 // « Mon code d'administrateur » : rien de secret (identifiant et clés publiques)
@@ -53,7 +54,7 @@ export async function verifyBans(admin, signed) {
   try {
     const k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: admin.sig.x, y: admin.sig.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, sig, enc.encode(signed.d))) return null;
-    return cleanBans(JSON.parse(signed.d), admin.uid);
+    return cleanBans(parseNet(signed.d), admin.uid);
   } catch { return null; }
 }
 // Toutes les listes vérifiées → ce qui est bloqué. Un administrateur dont un AUTRE a retiré les droits (téléphone

@@ -77,7 +77,7 @@ export function syllableRate(env, dt) {
 /* ---------- Le profil d'une voix : { f0, sr } (+ sec : secondes de voix mesurées) ---------- */
 export function cleanVf(v) {
   if (!v || typeof v !== 'object') return null;
-  const f0 = +v.f0, sr = +v.sr;
+  const f0 = typeof v.f0 === 'number' ? v.f0 : NaN, sr = typeof v.sr === 'number' ? v.sr : NaN; // jamais converti : un objet piégé ferait planter
   if (!Number.isFinite(f0) || !Number.isFinite(sr) || f0 < 60 || f0 > 400 || sr < 1.5 || sr > 10) return null;
   return { f0: Math.round(f0), sr: r1(sr) };
 }

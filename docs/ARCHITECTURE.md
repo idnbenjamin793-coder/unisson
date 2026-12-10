@@ -26,8 +26,8 @@ reconnaissance vocale chez A.
 | `app.js` (5 200 lignes) | écrans, état, assemblage de tout le reste | tous |
 | `voice.js` | langues, **traduction**, lecture à voix haute (`Speaker`), micro (`Listener`) | `idioms.js` |
 | `idioms.js` | expressions remplacées par leur sens avant traduction | — |
-| `net.js` | client MQTT, `Bus` (3 relais), `Room` (salon chiffré), validation des messages | — |
-| `board.js` | fil, stories, messages privés, amis proches et abonnés (messages retenus + ECDH) | `net.js` |
+| `net.js` | client MQTT, `Bus` (3 relais), `Room` (salon chiffré), validation des messages ; `parseNet` (lecture du JSON reçu, clés piégées retirées) et `Shape` (une forme attendue ne valide que du texte), utilisés par tous les filtres | `timbre.js` |
+| `board.js` | fil, stories, messages privés, amis proches et abonnés (messages retenus + ECDH) ; depuis la v39, tout ce qui est publié est signé (ECDSA, lié au sujet), effacements signés, empreinte de chaque morceau, un nom d'utilisateur = un compte | `net.js`, `seed.js` |
 | `taste.js` | ordre du fil « pour toi » (pur, testé sous Node) | — |
 | `see.js` + `see.worker.js` | empreinte CLIP d'une photo ou vidéo, sur l'appareil | transformers.js (CDN) |
 | `topics.js` | généré par `tools/see-build.cjs` : empreintes des 28 sujets et des publications de démo | — |
@@ -39,7 +39,7 @@ reconnaissance vocale chez A.
 | `fx.js` | effets caméra | MediaPipe (CDN) |
 | `match.js` | la Rencontre (appariement au hasard) | `net.js` |
 | `door.js` | salons privés : code de 6 caractères pour frapper, vraie clé à part, envoyée en message privé à qui est accepté | `net.js` |
-| `seed.js` | 12 mots de récupération (BIP39) → identifiant, clés ECDH et de signature, sujet et clé de la sauvegarde chiffrée (HKDF) | `words.js` |
+| `seed.js` | 12 mots de récupération (BIP39) → identifiant (certifié depuis la v39 : empreinte des clés publiques), clés ECDH et de signature, sujet et clé de la sauvegarde chiffrée (HKDF) | `words.js` |
 | `words.js` | liste BIP39 anglaise de 2 048 mots (MIT), telle quelle | — |
 | `admin.js` | administrateurs écrits dans le code, liste de blocage signée (ECDSA), vérification et fusion | — |
 | `metrics.js` | mesures de latence (désactivées par défaut) | — |

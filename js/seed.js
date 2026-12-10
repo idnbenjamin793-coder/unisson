@@ -82,12 +82,22 @@ async function ecKey(seed, label, alg, usages) {
   const jwk = { kty: 'EC', crv: 'P-256', d: b64u(be32(d)), x: b64u(be32(x)), y: b64u(be32(y)), ext: false };
   return { priv: await crypto.subtle.importKey('jwk', jwk, alg, false, usages), pub: { x: jwk.x, y: jwk.y } };
 }
+// Identifiant « certifié » : l'empreinte des deux clés publiques du compte. Qui voit une fiche pour cet identifiant
+// vérifie que ses clés donnent bien cette empreinte : une fausse fiche est impossible (il faudrait trouver d'autres clés
+// avec la même empreinte de 128 bits), même chez quelqu'un qui n'a jamais vu le vrai compte.
+export const CERT = /^k[0-9a-f]{32}$/;
+export async function certId(dh, sig) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(['multichat-id-v1', dh.x, dh.y, sig.x, sig.y].join('|'))));
+  return 'k' + hex(d.subarray(0, 16));
+}
 export async function seedKeys(seed) {
   const [id, bkId, bkRaw] = await Promise.all([hkdf(seed, 'compte', 10), hkdf(seed, 'sauvegarde-sujet', 16), hkdf(seed, 'sauvegarde-cle', 32)]);
+  const dh = await ecKey(seed, 'messages', { name: 'ECDH', namedCurve: 'P-256' }, ['deriveKey']);
+  const sig = await ecKey(seed, 'signature', { name: 'ECDSA', namedCurve: 'P-256' }, ['sign']);
   return {
-    uid: 'k' + hex(id),                       // l'identifiant du compte (21 caractères)
-    dh: await ecKey(seed, 'messages', { name: 'ECDH', namedCurve: 'P-256' }, ['deriveKey']),
-    sig: await ecKey(seed, 'signature', { name: 'ECDSA', namedCurve: 'P-256' }, ['sign']),
+    uid: 'k' + hex(id),                       // l'identifiant des comptes créés avant la v39 (21 caractères)
+    cid: await certId(dh.pub, sig.pub),       // l'identifiant certifié des comptes créés depuis (33 caractères)
+    dh, sig,
     bkId: hex(bkId),                          // où la sauvegarde est rangée sur les relais
     bkKey: await crypto.subtle.importKey('raw', bkRaw, 'AES-GCM', false, ['encrypt', 'decrypt']),
   };

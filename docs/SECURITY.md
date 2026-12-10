@@ -1,4 +1,4 @@
-# Sécurité : état réel (9 décembre 2026)
+# Sécurité : état réel (10 décembre 2026, v39)
 
 Ce document dit ce qui est protégé, ce qui ne l'est pas, et ce qui a changé. Il ne remplace pas un audit externe.
 
@@ -11,13 +11,69 @@ Ce document dit ce qui est protégé, ce qui ne l'est pas, et ce qui a changé. 
 | Messages privés entre comptes | chiffrés **deux fois** : clé de l'espace + clé ECDH P-256 propre aux deux comptes | les deux comptes seulement |
 | Stories « amis proches » | clé aléatoire par story, remise à chaque ami choisi via ECDH | les amis choisis |
 | Fil public, profils | AES-GCM avec une clé tirée du nom de l'espace (« monde ») | **tout le monde** : c'est un fil public, le chiffrement empêche seulement la lecture par les relais |
+| **Qui a écrit quoi** (depuis la v39) : fiches, publications, stories, commentaires, « j'aime », abonnements, vues, messages de groupe, effacements | **signature ECDSA P-256** du compte, liée au sujet où le message est publié | tout le monde peut **vérifier** l'auteur ; personne ne peut écrire, modifier ou effacer à la place d'un autre |
 | Clé secrète ECDH de l'appareil | **depuis cette version** : CryptoKey non exportable dans IndexedDB | personne ne peut en lire les octets, même un script sur la page |
 | Photos OCR, vidéos transcrites | traitées sur l'appareil (Tesseract, Whisper) | rien ne sort |
 
-Tout message reçu est validé champ par champ (`cleanMsg`, `cleanPost`…) : longueurs, formats, types de fichiers.
+Tout message reçu est validé champ par champ (`cleanMsg`, `cleanPost`…) : longueurs, formats, types de fichiers ; les
+clés piégées sont retirées dès la lecture, et chaque filtre est éprouvé par un fuzz (`tests/fuzz.test.js`).
 Clés publiques des autres : épinglées à la première rencontre (TOFU) ; un changement de clé est refusé.
 
-## Ce qui a changé dans cette version
+## Ce qui a changé dans la v39 (10 décembre 2026) : identité signée, contenu infalsifiable
+
+Avant, la clé de l'espace partagé se calculait depuis un nom public : elle cachait le contenu aux relais, mais **n'importe
+qui pouvait publier au nom de n'importe qui** (fausse publication, faux commentaire, faux « j'aime »), ou effacer le
+contenu des autres en vidant leurs sujets. C'est corrigé (`js/board.js`, testé par `tests/sign.test.js`, 18 attaques
+jouées contre l'appli, toutes refusées) :
+
+1. **Tout est signé.** Chaque compte a une clé de signature ECDSA P-256 (tirée de ses 12 mots, la même sur tous ses
+   appareils ; créée sur l'appareil pour les comptes plus anciens), rangée comme `CryptoKey` non exportable. Ce qu'il
+   publie porte la signature du contenu **et du sujet** (forme canonique, clés triées) : une signature recopiée ailleurs
+   (un « j'aime » déplacé sur une autre publication) ne vaut plus rien. Sa clé publique est dans sa fiche, elle-même
+   signée, et **épinglée** comme la clé des messages : une fiche avec une autre clé, ou sans clé (retour en arrière), est
+   refusée.
+2. **Identifiant certifié** pour les comptes créés depuis la v39 : `k` + 32 chiffres = l'empreinte SHA-256 de ses deux
+   clés publiques. Une fausse fiche pour cet identifiant est refusée **même chez quelqu'un qui n'a jamais vu le vrai
+   compte** (il faudrait trouver d'autres clés avec la même empreinte de 128 bits).
+3. **Effacer = un effacement signé.** Un sujet vidé veut seulement dire « le relais a oublié » : rien ne disparaît de
+   l'écran. Seul l'auteur (ou, pour un commentaire, l'auteur de la publication) peut effacer. L'appareil de l'auteur
+   voit quand sa publication, sa fiche ou son « j'aime » a été vidé ou remplacé et les **republie en moins d'une minute**
+   (en-tête seulement : les morceaux sont encore là). Un « j'aime » ou un abonnement ancien rejoué après son retrait est
+   ignoré (horodatage).
+4. **Photos et vidéos vérifiées morceau par morceau** : l'en-tête signé contient l'empreinte (SHA-256) de chaque morceau
+   de 48 Ko ; un morceau remplacé en route est refusé et l'appli attend le bon.
+5. **Un nom d'utilisateur = un compte** sur chaque appareil : le mien, ceux de l'équipe, mes contacts, sinon le premier vu.
+   Un autre compte qui prend le même nom s'affiche « nom~1a2b3c4d » (la fin de son identifiant), avec un avertissement
+   sur son profil : il ne peut ni recevoir les messages écrits au premier, ni écrire dans ses conversations. Changer de
+   nom pour celui d'un compte déjà vu est refusé.
+6. **L'équipe** (`ADMINS`) : ses clés sont dans le code ; une fiche à son nom avec d'autres clés est refusée, son nom
+   d'utilisateur ne peut être pris par personne.
+7. **Clé confirmée par message privé** : chaque message privé (chiffré avec la clé commune des deux comptes) porte la
+   clé de signature de son auteur ; elle remplace une clé épinglée sur une fausse fiche.
+8. **Identifiants liés** : une publication, story, commentaire ou message de groupe créé depuis la v39 a un identifiant
+   qui porte l'empreinte de son auteur ; recopié sous un autre compte pour prendre sa place sur les relais, il est refusé.
+9. **Un membre d'un groupe ne peut plus écrire au nom d'un autre** (messages de groupe signés).
+10. **Mémoire bornée** contre l'inondation (fiches, épingles, noms, « j'aime », commentaires, abonnements). Ce qui
+    attend la fiche de son auteur est borné en nombre (2 000), en taille (8 Mo) et en temps (30 s). Au-delà, seul son
+    sujet est gardé, et il est redemandé aux relais quand la fiche arrive : une inondation de faux comptes ne fait rien
+    perdre aux vrais. Les fiches sont demandées en premier, avant tout le reste.
+11. **Supprimer mon compte** publie un effacement signé de ma fiche : les autres appareils l'oublient aussi.
+12. **Lecture du réseau sans piège.** Tout ce qui arrive en JSON passe par `parseNet` (`js/net.js`), qui retire à tous
+    les niveaux les clés qui piègent un programme JavaScript (`__proto__`, `toString`, `valueOf`). Et chaque filtre ne
+    valide que du texte (`Shape`) : un champ qui n'en est pas (liste, objet) est refusé tel quel, jamais converti.
+    Éprouvé par `tests/fuzz.test.js` : plus de 45 000 entrées piégées par passage, envoyées à tous les filtres (tirage
+    fixé, rejouable ; `FUZZ_SEED=…` pour en essayer d'autres). Trouvé et corrigé ainsi : un message forgé
+    `{"id": {"toString": 1}}` faisait planter un filtre au lieu d'être simplement refusé.
+13. **Règle de sécurité de la page (CSP) resserrée.** Scripts externes acceptés seulement depuis les deux bibliothèques
+    exactes qui en ont besoin (suivi du visage MediaPipe 1.3.0, lecture de texte Tesseract 6.0.1), au lieu de tout
+    jsDelivr. Aucun gestionnaire d'évènement écrit dans la page, aucune balise `<style>` injectée, aucun objet
+    (`object-src 'none'`). Vérifié dans Edge : ce qui doit marcher marche, un script d'un autre paquet est bloqué.
+
+**Transition** : un compte pas encore passé à la v39 (fiche sans clé de signature) reste lisible jusqu'au
+15 janvier 2027 ; les messages de groupe et réactions aux stories écrits avant le 18 décembre 2026 aussi (ils
+disparaissent seuls en 14 jours et 24 heures).
+
+## Ce qui avait changé avant (début décembre 2026)
 
 1. **Clé secrète non exportable.** Avant : la clé ECDH (JWK) en clair dans `localStorage["mc.dh"]`, lisible par n'importe
    quel script de la page (extension, faille XSS). Maintenant : rangée comme `CryptoKey` non exportable dans une base
@@ -85,8 +141,8 @@ l'appareil quand c'est possible, ou un serveur à nous avec engagement de non-co
   tient plus dans un message : il faudra un serveur. L'appareil de l'auteur doit être en ligne pour ouvrir une story à
   un nouvel abonné (il republie seulement l'en-tête, pas la photo).
 - **Les abonnements sont publics** dans l'espace partagé (comme le nombre d'abonnés ailleurs). Un faux abonnement au nom
-  de quelqu'un d'autre ne fait qu'envoyer la clé à ce quelqu'un (lui seul peut l'ouvrir) ; un faux désabonnement peut
-  être publié (voir point 3 ci-dessous) : l'appareil de l'abonné le republie à sa connexion suivante.
+  de quelqu'un d'autre ne fait qu'envoyer la clé à ce quelqu'un (lui seul peut l'ouvrir). Depuis la v39, abonnements et
+  désabonnements sont signés : un faux est refusé.
 - **Fil « pour toi »** : ce que je regarde, aime ou passe reste sur mon appareil (`localStorage`) ; rien n'est envoyé.
   Seule l'**empreinte CLIP** d'une publication part avec elle (512 nombres : on ne peut pas reconstruire l'image avec,
   mais elle dit à peu près ce que l'image montre, ce que la publication dit déjà à qui la voit). Elle est calculée chez
@@ -96,17 +152,18 @@ l'appareil quand c'est possible, ou un serveur à nous avec engagement de non-co
 - **Réglages → Fil d'accueil** : « Plus récentes d'abord » (sans personnalisation), désactiver l'analyse, effacer ce que
   le fil a appris (y compris les réponses au sondage de la première semaine, gardées sur l'appareil).
 
-### 3. N'importe qui peut effacer du contenu retenu
+### 3. N'importe qui peut vider un sujet retenu — corrigé dans l'appli (v39)
 
-Un message « retenu » s'efface en publiant un contenu vide sur son sujet. Les sujets du fil public se calculent depuis
-le nom de l'espace : n'importe qui peut effacer les publications des autres (pas les lire si elles sont privées).
-L'appareil de l'auteur republie ses publications à sa connexion suivante, ce qui limite les dégâts sans les empêcher.
-Correction : un serveur à nous (ou des relais avec contrôle d'accès par compte).
+Les relais publics acceptent toujours qu'on vide un sujet. Depuis la v39, l'appli n'y voit plus un effacement (voir
+plus haut) : seul l'effacement **signé** par l'auteur compte, et l'appareil de l'auteur republie ce qui a été vidé en
+moins d'une minute. Tant que l'auteur n'est pas en ligne, un appareil qui arrive **pendant** que le sujet est vide ne
+voit pas la publication. La vraie correction reste un serveur à nous (ou des relais avec contrôle d'accès par compte).
 
 ### 4. Pas de vrais comptes — en partie corrigé : 12 mots de récupération (9 décembre 2026, v32)
 
-Pas de mot de passe ni de vérification : un compte = une paire de clés sur l'appareil. Les noms d'utilisateur ne sont
-pas réservés (sauf ceux des démos). Âge déclaratif.
+Pas de mot de passe ni de vérification : un compte = des paires de clés sur l'appareil. Depuis la v39, un nom
+d'utilisateur est lié à un seul compte **sur chaque appareil** (voir plus haut) ; sans serveur, il n'y a pas de registre
+commun des noms. Âge déclaratif.
 
 **Nouveaux comptes : 12 mots** (`js/seed.js`, liste BIP39 anglaise `js/words.js`). À l'inscription, l'appareil tire
 128 bits au hasard (`crypto.getRandomValues`), les montre en 12 mots (+ 4 bits de contrôle : une faute de frappe est
@@ -165,7 +222,8 @@ seulement des noms d'événements et des tailles. Il reste sur l'appareil ; l'ut
 
 ### 7. Dépendances chargées depuis des CDN sans contrôle d'intégrité
 
-Voir `DEPENDENCIES.md`. Versions épinglées, mais la confiance repose sur jsDelivr / Hugging Face.
+Voir `DEPENDENCIES.md`. Versions épinglées, mais la confiance repose sur jsDelivr / Hugging Face. Depuis la v39, la
+page n'accepte de scripts externes que depuis les chemins exacts de ses deux bibliothèques (voir plus haut, point 13).
 
 ## Ce qui demande un budget (non fait, volontairement)
 

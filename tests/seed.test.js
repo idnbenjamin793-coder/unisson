@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { WORDS } from '../js/words.js';
-import { newSeed, toWords, fromWords, pubOf, seedKeys, sealSeed, openSeed } from '../js/seed.js';
+import { newSeed, toWords, fromWords, pubOf, seedKeys, sealSeed, openSeed, certId } from '../js/seed.js';
 
 const b64uToBig = s => BigInt('0x' + Buffer.from(s, 'base64url').toString('hex'));
 
@@ -51,6 +51,9 @@ test('mêmes mots → mêmes clés ; autres mots → autres clés ; les clés ma
   assert.equal(a.uid, b.uid); assert.deepEqual(a.dh.pub, b.dh.pub); assert.deepEqual(a.sig.pub, b.sig.pub); assert.equal(a.bkId, b.bkId);
   assert.notEqual(a.uid, c.uid); assert.notDeepEqual(a.dh.pub, c.dh.pub);
   assert.notDeepEqual(a.dh.pub, a.sig.pub, 'une clé par usage');
+  // identifiant certifié (v39) : l'empreinte des deux clés publiques, la même partout, impossible à prendre avec d'autres clés
+  assert.match(a.cid, /^k[0-9a-f]{32}$/); assert.equal(a.cid, b.cid); assert.notEqual(a.cid, c.cid);
+  assert.equal(a.cid, await certId(a.dh.pub, a.sig.pub)); assert.notEqual(a.cid, await certId(a.dh.pub, c.sig.pub));
   assert.equal(a.dh.priv.extractable, false); assert.equal(a.sig.priv.extractable, false);
   // la clé des messages : même secret partagé des deux côtés
   const other = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);

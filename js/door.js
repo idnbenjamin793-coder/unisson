@@ -4,7 +4,7 @@
 // en message privé (chiffré pour un seul compte, ECDH : js/board.js) à chaque personne qu'il accepte.
 // Les messages de la porte sont chiffrés avec une clé tirée du code : ce n'est qu'un voile. Qui devine le code peut voir
 // qui frappe, et frapper lui-même, mais il n'entre que si le créateur l'accepte.
-import { seal, unseal, normRoom } from './net.js';
+import { seal, unseal, normRoom, shape } from './net.js';
 
 const enc = new TextEncoder();
 const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
@@ -20,7 +20,7 @@ function pick(n) {
 export const DOOR_LEN = 6, KEY_LEN = 26;
 export const newDoor = () => pick(DOOR_LEN);
 export const newRoomKey = () => pick(KEY_LEN);
-export const DOOR = /^[a-z0-9]{6}$/, RKEY = /^[a-z2-9]{26}$/;
+export const DOOR = shape(/^[a-z0-9]{6}$/), RKEY = shape(/^[a-z2-9]{26}$/);
 export const isDoor = code => DOOR.test(normRoom(code));
 export const fmtDoor = code => normRoom(code).toUpperCase().replace(/^(...)(...)$/, '$1-$2');
 
@@ -32,7 +32,7 @@ export async function doorKeys(code) {
 }
 
 // ce qui arrive sur la porte vient d'inconnus
-const ID = /^[\w-]{1,40}$/, USER = /^[a-z0-9._]{3,24}$/;
+const ID = shape(/^[\w-]{1,40}$/), USER = shape(/^(?!(?:__proto__|constructor)$)[a-z0-9._]{3,24}$/);
 export function cleanDoorMsg(m) {
   if (!m || typeof m !== 'object' || !ID.test(m.id || '')) return null;
   if (m.t === 'knock') {

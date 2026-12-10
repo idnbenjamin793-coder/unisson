@@ -41,3 +41,24 @@ test('deux personnes dans le même salon se parlent', { timeout: 30000 }, async 
   assert.ok(a.people.has('B'), 'A voit aussi B dans le salon');
   a.leave(); globalThis.roomB.leave(); busA.stop(); busB.stop();
 });
+
+test('un message retenu déjà passé se redemande aux relais (Bus.refetch)', { timeout: 40000 }, async () => {
+  const base = 'unisson/test/' + newRoomCode(), topic = base + '/m/x1', enc = new TextEncoder();
+  const busA = new Bus(), busB = new Bus(); busA.start(); busB.start();
+  const t0 = Date.now();
+  while (!(busA.online && busB.online) && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 200));
+  busA.retain(topic, enc.encode('v1'));
+  await new Promise(r => setTimeout(r, 1500));
+  let n = 0;
+  busB.onMatch(base + '/m/+', t => { if (t === topic) n++; });
+  for (const end = Date.now() + 8000; !n && Date.now() < end;) await new Promise(r => setTimeout(r, 200));
+  assert.ok(n > 0, 'reçu une première fois (message retenu)');
+  await new Promise(r => setTimeout(r, 1500));
+  const before = n;
+  busB.refetch(topic, 4000);
+  for (const end = Date.now() + 8000; n === before && Date.now() < end;) await new Promise(r => setTimeout(r, 200));
+  assert.ok(n > before, `redonné par les relais, et passé par l’abonnement habituel (${before} → ${n})`);
+  busA.retain(topic, new Uint8Array(0)); // rien ne reste sur les relais publics
+  await new Promise(r => setTimeout(r, 800));
+  busA.stop(); busB.stop();
+});

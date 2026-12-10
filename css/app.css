@@ -534,6 +534,8 @@ time { color: var(--mut); font-size: 12px; }
 .hint .i { width: 16px; height: 16px; vertical-align: -3px; }
 .hint.small { font-size: 12px; margin-top: 14px; }
 .hint.pad { padding: 12px 14px 4px; }
+/* un compte qui porte le même nom qu'un autre (« nom~… ») : prévenir avant de lui écrire */
+.hint.twin { margin: 8px 16px 0; padding: 8px 12px; border-radius: 12px; background: var(--card); box-shadow: var(--lift); color: var(--ink); text-align: start; }
 
 /* Créer */
 .picks { display: grid; gap: 12px; padding: 18px 16px; }

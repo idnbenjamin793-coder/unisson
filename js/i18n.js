@@ -371,6 +371,7 @@ const FR = {
   // signaler, bloquer
   'rp.more': 'Plus d’options', 'rp.report': 'Signaler', 'rp.block': 'Bloquer', 'rp.unblock': 'Débloquer',
   'rp.youBlocked': 'Tu as bloqué ce compte',
+  'pf.twin': 'Un autre compte utilise déjà le nom @{u}. Celui-ci n’est pas le même : vérifie avant de lui écrire.',
   'rp.blockQ': 'Bloquer {name} ? Tu ne verras plus ses publications, ses messages ni ses appels.',
   'rp.blocked': '{name} est bloqué·e', 'rp.unblocked': '{name} est débloqué·e',
   'rp.title': 'Signaler {name}',
@@ -853,6 +854,7 @@ const EN = {
   // report, block
   'rp.more': 'More options', 'rp.report': 'Report', 'rp.block': 'Block', 'rp.unblock': 'Unblock',
   'rp.youBlocked': 'You blocked this account',
+  'pf.twin': 'Another account already uses the name @{u}. This is a different account: check before writing to it.',
   'rp.blockQ': 'Block {name}? You will no longer see their posts, messages or calls.',
   'rp.blocked': '{name} is blocked', 'rp.unblocked': '{name} is unblocked',
   'rp.title': 'Report {name}',

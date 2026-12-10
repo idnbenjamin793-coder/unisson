@@ -37,7 +37,9 @@ test('à plusieurs : chacun est mis avec une seule personne, et les paires conco
   const ids = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
   const all = ids.map((id, i) => person(bus, id, i % 2 ? 'en-US' : 'es-MX'));
   await Promise.all(all.map(x => x.m.seek()));
-  await sleep(2500);
+  // 3 paires en 2,5 s d'habitude ; jusqu'à 8 s quand la machine est chargée (tous les tests en même temps)
+  for (let i = 0; i < 80 && all.filter(x => x.got.length).length < 6; i++) await sleep(100);
+  await sleep(400); // le temps qu'une éventuelle seconde mise en relation (une erreur) arrive aussi
   const byId = Object.fromEntries(all.map((x, i) => [ids[i], x.got]));
   let matched = 0;
   for (const id of ids) {

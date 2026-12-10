@@ -80,6 +80,12 @@ function fakeBus() {
   };
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
+// les sujets gardés sur le relais (filtre) qui ne contiennent qu'un effacement signé { del: 1, s }
+async function tombs(bus, key, f) {
+  const out = [];
+  for (const [t, p] of bus.kept) if (t.includes(f)) { const o = await unseal(key, p); if (o?.del === 1 && typeof o.s === 'string') out.push(t.replace(/^multichat\/v1\/[0-9a-f]{24}/, '')); }
+  return out.sort();
+}
 
 test('publier, voir, aimer, commenter, effacer (relais simulé)', async () => {
   const bus = fakeBus(), meA = { id: 'uA', user: 'alice.t', name: 'Alice', color: '#111111' }, meB = { id: 'uB', user: 'bob.t', name: 'Bob', color: '#222222' };
@@ -96,9 +102,11 @@ test('publier, voir, aimer, commenter, effacer (relais simulé)', async () => {
   assert.equal(A.likeCount('m1'), 1); assert.equal(A.comments.get('m1').get('c1').text, 'Top');
   await B.like('m1', false); await tick();
   assert.equal(A.likeCount('m1'), 0);
-  A.drop('m1', 3); await tick();
+  await A.drop('m1', 3); await tick();
   assert.ok(!B.posts.has('m1')); assert.ok(ev.includes('gone:m1'));
-  assert.equal([...bus.kept.keys()].filter(t => t.includes('/m1')).length, 0, 'plus rien de gardé sur le relais');
+  // depuis la v39 : plus aucun morceau ; à la place de la publication, de son commentaire et du « j'aime », un effacement signé
+  assert.equal([...bus.kept.keys()].filter(t => t.includes('/d/m1/')).length, 0, 'les morceaux sont vidés');
+  assert.deepEqual(await tombs(bus, B.key, '/m1'), ['/c/m1/c1', '/l/m1/uB', '/m/m1'], 'il ne reste que des effacements signés');
   // un message chiffré avec une autre clé est ignoré
   const other = await boardKeys('autre');
   bus.retain(B.prefix + '/m/m2', await seal(other.key, { ...good, id: 'm2' })); await tick();
@@ -129,9 +137,10 @@ test('story publiée : les autres la voient et la regardent, je sais qui l’a v
   assert.ok(await B.view('s1')); await tick();
   assert.equal(A.views.get('s1').get('uB').by, 'bob.t');
   assert.ok(evA.some(e => e[0] === 'view' && e[1] === 's1'));
-  A.dropStory('s1', 2); await tick();
+  await A.dropStory('s1', 2); await tick();
   assert.ok(!B.stories.has('s1')); assert.ok(evB.some(e => e[0] === 'storygone' && e[1] === 's1'));
-  assert.equal([...bus.kept.keys()].filter(t => t.includes('/s1')).length, 0, 'plus rien de gardé : story, morceaux, vues');
+  assert.deepEqual([...bus.kept.keys()].filter(t => t.includes('/s1')).map(t => t.slice(A.prefix.length)), ['/s/s1'], 'plus rien : morceaux et vues vidés');
+  assert.deepEqual(await tombs(bus, B.key, '/s1'), ['/s/s1'], 'à la place de la story : son effacement signé');
 });
 
 test('story « amis proches » : seul le compte choisi l’ouvre, les autres ne voient rien', async () => {
@@ -155,7 +164,7 @@ test('story « amis proches » : seul le compte choisi l’ouvre, les autres ne 
   const fake = await seal(k, { v: 1, cf: 1, id: 'sc2', from: 'uA', keys: { uB: 'AAAA'.repeat(20) }, box: 'AAAA' });
   bus.retain(A.prefix + '/s/sc2', fake); await tick();
   assert.ok(!B.stories.has('sc2'));
-  A.dropStory('sc1', 2); await tick();
+  await A.dropStory('sc1', 2); await tick();
   assert.ok(!B.stories.has('sc1'));
 });
 
@@ -174,10 +183,10 @@ test('story : « j’aime » et commentaires ; ceux d’une story « amis proche
   assert.ok(!C.stComs.get('cf1')?.size, 'pas dans la liste : le commentaire ne se lit pas');
   await B.storyLike('cf1', false); await tick();
   assert.ok(!A.stLikes.get('cf1')?.has('uBob'), '« je n’aime plus »');
-  A.storyUncomment('cf1', 'q1'); await tick();
+  await A.storyUncomment('cf1', 'q1'); await tick();
   assert.ok(!B.stComs.get('cf1')?.has('q1'), 'l’auteur de la story efface un commentaire : parti chez tous');
-  A.dropStory('cf1', 1); await tick();
-  assert.equal([...bus.kept.keys()].filter(t => t.includes('/cf1')).length, 0, 'plus rien de gardé');
+  await A.dropStory('cf1', 1); await tick();
+  assert.deepEqual([...bus.kept.keys()].filter(t => t.includes('/cf1')).map(t => t.slice(A.prefix.length)).sort(), ['/k/cf1/uBob', '/q/cf1/q1', '/s/cf1'], 'plus de morceaux : seulement des effacements');
 });
 
 /* ---------- Fiches des comptes et messages privés ---------- */
@@ -369,7 +378,8 @@ test('story avec un son ajouté : il arrive avec elle, chiffré pareil (amis pro
   // story pour tous, avec ma voix
   assert.ok(await A.putStory({ id: 'sa1', ts: Date.now(), lang: 'fr-FR', blob: img, sound: new Blob([snd], { type: 'audio/mp4' }), sms: 12000 }));
   await tick(); await tick();
-  assert.deepEqual(B.stories.get('sa1').au, { mt: 'audio/mp4', n: 3, size: snd.length, ms: 12000 });
+  const { hs: auHs, ...au } = B.stories.get('sa1').au;
+  assert.deepEqual(au, { mt: 'audio/mp4', n: 3, size: snd.length, ms: 12000 }); assert.equal(auHs.length, 3, 'l’empreinte de chaque morceau du son');
   assert.deepEqual([...new Uint8Array(await (await B.storySound('sa1')).arrayBuffer())], [...snd]);
   // story sans son : pas de son, rien à attendre
   assert.ok(await A.putStory({ id: 'sa2', ts: Date.now(), lang: 'fr-FR', blob: img }));
@@ -383,8 +393,8 @@ test('story avec un son ajouté : il arrive avec elle, chiffré pareil (amis pro
   const k = (await boardKeys('son')).key;
   assert.equal(await unsealRaw(k, bus.kept.get(A.prefix + '/d/sa3-a/0')), null, 'la clé de l’espace ne suffit pas');
   // effacée : le son part aussi
-  A.dropStory('sa1', 1, undefined, 3); A.dropStory('sa3', 1, undefined, 3); await tick();
-  assert.equal([...bus.kept.keys()].filter(t => /\/sa[13]/.test(t)).length, 0);
+  await A.dropStory('sa1', 1, undefined, 3); await A.dropStory('sa3', 1, undefined, 3); await tick();
+  assert.deepEqual([...bus.kept.keys()].filter(t => /\/sa[13]/.test(t)).map(t => t.slice(A.prefix.length)).sort(), ['/s/sa1', '/s/sa3'], 'morceaux et son vidés ; la story devient un effacement');
   // ce qui arrive d'inconnus : son trop gros, mauvais type ou morceaux faux → ignoré, la story reste
   const base = { v: 1, id: 'x1', uid: 'uZ', by: 'zed.t', lang: 'fr-FR', ts: Date.now(), mt: 'image/jpeg', n: 1, size: 10 };
   assert.equal(clean({ ...base, au: { mt: 'audio/mp4', n: 1, size: 100, ms: 999999 } }).au.ms, 0);

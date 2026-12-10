@@ -971,9 +971,22 @@ async function onboard(page, name, langCode, query) {
     await P.goto(URL0, { waitUntil: 'networkidle0' });
     await onboard(P, 'Paco', 'es-ES', 'españ');
     await P.goto(URL0 + '#home');
-    const pv = await P.waitForFunction(() => [...document.querySelectorAll('.post')].find(e => e.querySelector('.who[href="#u/benjamin"]') && e.querySelector('.talkb'))?.id, { timeout: 30000 }).then(h => h.jsonValue(), () => '');
+    // comme quelqu'un qui fait défiler son fil : chaque vidéo de Benjamin passe à l'écran (elle se charge en approchant)
+    let pv = '';
+    for (const end = Date.now() + 45000; !pv && Date.now() < end;) {
+      pv = await P.evaluate(() => {
+        const mine = [...document.querySelectorAll('.post')].filter(e => e.querySelector('.who[href="#u/benjamin"]'));
+        const hit = mine.find(e => e.querySelector('.talkb'));
+        if (hit) return hit.id;
+        const vids = mine.filter(e => e.querySelector('.vwait, video'));
+        vids[(window.__pi = ((window.__pi ?? -1) + 1) % Math.max(1, vids.length))]?.scrollIntoView({ block: 'center' });
+        return '';
+      }).catch(() => '');
+      if (!pv) await sleep(1500);
+    }
     ok(!!pv, 'Paco (Android, espagnol) voit une vidéo de Benjamin avec « Écouter en espagnol »');
-    if (!pv) console.log('    chez Paco :', await P.evaluate(() => location.hash + ' | ' + [...document.querySelectorAll('.post')].map(e => e.id + (e.querySelector('.who[href="#u/benjamin"]') ? '(B' + (e.querySelector('.talkb') ? '+talk' : '') + (e.querySelector('video') ? '+vid' : '') + ')' : '')).join(' ') + ' | chip:' + !!document.querySelector('.newposts')));
+    // +wait : la vidéo attend encore ses morceaux ; +vid : arrivée ; +talk : avec ce qui y est dit
+    if (!pv) console.log('    chez Paco :', await P.evaluate(() => location.hash + ' | ' + [...document.querySelectorAll('.post')].map(e => e.id + (e.querySelector('.who[href="#u/benjamin"]') ? '(B' + (e.querySelector('.talkb') ? '+talk' : '') + (e.querySelector('video') ? '+vid' : '') + (e.querySelector('.vwait') ? '+wait' : '') + ')' : '')).join(' ') + ' | chip:' + !!document.querySelector('.newposts')));
     if (pv) {
       await P.$eval('#' + pv, e => e.scrollIntoView({ block: 'center' }));
       await P.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.readyState >= 1; }, { timeout: 25000 }, pv).catch(() => {});
