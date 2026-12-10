@@ -417,7 +417,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v41';
+const VERSION = 'v42';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -729,7 +729,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', activity: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
 }
 // Dock : les onglets (une icône et un mot) dans une barre flottante, et la Rencontre (vidéo au hasard, traduite)
 // à part, en gros bouton à droite. Les messages sont en haut du fil.
@@ -800,6 +800,7 @@ function render() {
     case 'room': return b ? roomScreen('room', b) : liveHub();
     case 'demo': return demoU(b) ? roomScreen('demo', b) : liveHub();
     case 'msgs': return messages();
+    case 'activity': return activityPage();
     case 'chat': return demoU(b) || netTo(b) || S.threads[b]?.length ? chat(b) : messages();
     case 'meet': return meetScreen();
     case 'vc': return b ? callScreen('vc', b) : liveHub();
@@ -968,8 +969,9 @@ const netTo = user => { if (PEOPLE[user]) return null; const c = S.contacts[user
 // le compte de ce nom devient un contact : son nom est lié à lui sur cet appareil
 function addContact(user) { if (!S.contacts[user]) S.contacts[user] = contactOf(user); if (S.contacts[user]?.uid) board.bind(user, S.contacts[user].uid); }
 let netNew = 0, netT = 0;
-function netEvent(k, x, c) {
+function netEvent(k, x, c, d) {
   if (!S.me) return;
+  actHook(k, x, c, d);
   if (k === 'person') { if (boardOn && board.fansOf(S.me.id).has(x.uid)) fansSoon(); return seeProfile(x); }
   if (k === 'persongone') { for (const [u, n] of NETP) if (n.uid === x && !S.contacts[u]) NETP.delete(u); return; } // ce compte a été supprimé par son auteur
   if (k === 'fan') { if (x === S.me.id) fansSoon(); return; }
@@ -1255,7 +1257,7 @@ function feed() {
   shell({
     head: `<header class="top home"><button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
       <span class="mast">${WM}<small>${esc(today())}</small></span>
-      <a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('chat')}</a></header>`,
+      <a class="ib" href="#activity" aria-label="${esc(t('act.title'))}" title="${esc(t('act.title'))}">${icon('heart')}</a><a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('chat')}</a></header>`,
     body: storiesBar() + composer() + duoCard() + (posts.length
       ? feedHTML(posts) + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t(DEMO ? 'feed.demo' : 'feed.public'))}</small></p>`
       : emptyFeed()),
@@ -3262,14 +3264,79 @@ function botReply(user, kind) {
 let dmToastAt = 0;
 const unreadN = () => Object.entries(S.unread).reduce((n, [u, k]) => n + (isBlocked(u) ? 0 : k), 0);
 function badgeUI() {
-  const n = unreadN();
-  for (const a of $$('a[href="#msgs"]')) {
+  for (const [sel, n] of [['a[href="#msgs"]', unreadN()], ['a[href="#activity"]', actUnread()]]) for (const a of $$(sel)) {
     let b = $('.badge', a);
     if (!n) { b?.remove(); continue; }
     if (!b) { b = document.createElement('i'); b.className = 'badge'; a.append(b); }
     b.textContent = n > 9 ? '9+' : n;
   }
 }
+
+/* ---------- Activité : ce qui m'arrive (j'aime, commentaires, nouveaux abonnés, réactions à mes stories) ---------- */
+// Rien de plus sur le réseau : les relais apportent déjà tout ça ; on le garde sur l'appareil, avec sa vraie date,
+// 30 jours au plus. « Nouveau » = arrivé depuis la dernière visite de la page (at), pas d'après sa date.
+const ACT_MAX = 150, ACT_DAYS = 30;
+const myPost = id => MY.some(p => p.id === id) || (boardOn && board.posts.get(id)?.uid === S.me.id);
+const myStory = id => (S.stories || []).some(s => s.id === id);
+const actUnread = () => (S.act || []).filter(a => a.at > (S.actSeen || 0) && !isBlocked(a.by)).length;
+let actT = 0;
+function actAdd(e) {
+  if (!S.me || !e.uid || e.uid === S.me.id || !e.by || isBlocked(e.by) || !e.ts || Date.now() - e.ts > ACT_DAYS * 864e5) return;
+  const key = [e.k, e.ref || '', e.uid, e.cid || ''].join(':');
+  S.act ||= [];
+  if (S.act.some(a => a.key === key)) return;
+  S.act.push({ ...e, key, at: Date.now() });
+  S.act.sort((a, b) => b.ts - a.ts);
+  if (S.act.length > ACT_MAX) S.act.length = ACT_MAX;
+  clearTimeout(actT); actT = setTimeout(() => { save(); badgeUI(); if (location.hash === '#activity' && !curSheet) activityPage(true); }, 400);
+}
+// branché sur les événements de l'espace partagé (js/board.js)
+function actHook(k, x, c, d) {
+  if (!boardOn || !S.me) return;
+  if (k === 'like' && c && d && myPost(x)) return actAdd({ k: 'like', ref: x, uid: c, by: board.likes.get(x)?.get(c) || '', ts: d });
+  if (k === 'comment' && c?.uid && myPost(x)) return actAdd({ k: 'com', ref: x, uid: c.uid, by: c.by, ts: c.ts, cid: c.id, text: (c.text || '').slice(0, 140), lang: c.lang });
+  if (k === 'fan' && x === S.me.id && d === true) { const f = board.fansOf(x).get(c); if (f) actAdd({ k: 'fan', uid: c, by: f.by, ts: f.ts }); return; }
+  if (k === 'slike' && c && myStory(x)) { const l = board.stLikes.get(x)?.get(c); if (l) actAdd({ k: 'slike', ref: x, uid: c, by: l.by, ts: l.ts }); return; }
+  if (k === 'scomment' && c?.uid && myStory(x)) return actAdd({ k: 'scom', ref: x, uid: c.uid, by: c.by, ts: c.ts, cid: c.id, text: (c.text || '').slice(0, 140), lang: c.lang });
+}
+function activityPage(again = false) {
+  const seen = again ? S.actPrev || 0 : S.actSeen || 0;
+  if (!again) { S.actPrev = seen; S.actSeen = Date.now(); save(); }
+  const list = (S.act || []).filter(a => !isBlocked(a.by));
+  // les « j'aime » d'une même publication (ou story) : une seule ligne, « Dana et 3 autres »
+  const rows = [], grp = new Map();
+  for (const a of list) {
+    if (a.k === 'like' || a.k === 'slike') {
+      const g = grp.get(a.k + a.ref);
+      if (g) { g.more.push(a); if (a.at > seen) g.fresh = true; continue; }
+      const r = { ...a, more: [], fresh: a.at > seen }; grp.set(a.k + a.ref, r); rows.push(r);
+    } else rows.push({ ...a, fresh: a.at > seen });
+  }
+  const nm = u => esc((person(u).name || u).split(' ')[0]);
+  const row = r => {
+    const who = `<b dir="auto">${nm(r.by)}</b>`, n = r.more?.length || 0;
+    const many = k => tx(n > 1 ? k + '2' : n ? k + '1' : k, { name: who, n: fmtN(n) });
+    const txt = r.k === 'like' ? many('act.like') : r.k === 'slike' ? many('act.slike')
+      : r.k === 'com' ? tx('act.com', { name: who }) : r.k === 'scom' ? tx('act.scom', { name: who }) : tx('act.fan', { name: who });
+    const quote = r.text ? `<span class="actq">${tr(r.text, r.lang).body}</span>` : '';
+    const href = r.k === 'fan' ? '#u/' + r.by : r.k === 'like' || r.k === 'com' ? '#post/' + r.ref : '#u/' + S.me.user;
+    const p = r.ref && (r.k === 'like' || r.k === 'com') ? findPost(r.ref) : null, st = r.ref && !p ? (S.stories || []).find(s => s.id === r.ref) : null;
+    const th = p ? `<a class="actth" href="${esc(href)}">${tileImg(p)}</a>` : st?.thumb ? `<a class="actth" href="${esc(href)}"><img src="${esc(st.thumb)}" alt=""></a>` : '';
+    const back = r.k === 'fan' && !S.follows[r.by] && netTo(r.by) ? `<button class="btn small" data-act="follow" data-u="${esc(r.by)}">${esc(t('act.followBack'))}</button>` : '';
+    return `<div class="actr${r.fresh ? ' new' : ''}"><a href="#u/${esc(r.by)}">${avatar(person(r.by), 44)}</a>
+      <a class="actx" href="${esc(href)}"><span>${txt}</span>${quote}<small>${esc(agoShort(r.ts))}</small></a>${back || th}</div>`;
+  };
+  const fresh = rows.filter(r => r.fresh), old = rows.filter(r => !r.fresh);
+  shell({
+    head: topBar(esc(t('act.title')), { back: true }),
+    body: rows.length
+      ? (fresh.length ? `<h4 class="sec pad">${esc(t('act.new'))}</h4>${fresh.map(row).join('')}` : '') + (old.length ? `<h4 class="sec pad">${esc(t('act.older'))}</h4>${old.map(row).join('')}` : '')
+      : `<p class="empty">${icon('heart')}<br>${esc(t('act.empty'))}</p>`,
+    cls: 'actv',
+  });
+}
+// un texte traduit où {name} est déjà du HTML sûr (le nom, échappé) : le reste du texte est échappé
+const tx = (key, v) => { const mark = '\u0001N\u0001', s = esc(t(key, { ...v, name: mark })); return s.split(mark).join(v.name); };
 function dmIn(m) {
   if (isBlocked(m.by) || PEOPLE[m.by] || m.by === S.me.user) return;
   if (m.kind === 'callno') return callNo(m.by, m.code);

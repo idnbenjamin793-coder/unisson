@@ -813,7 +813,7 @@ export class Board {
           if (!m) this.stLikes.set(id, m = new Map());
           if (m.size >= 1000 || m.has(uid)) return;
           m.set(uid, { by: this.handle(uid, l.by), name: str(l.name, 40).trim() || l.by, ts: l.ts });
-          this.onEvent('slike', id);
+          this.onEvent('slike', id, uid);
         });
       }));
     }
@@ -1362,7 +1362,7 @@ export class Board {
       if (m.has(uid) || m.size >= 5000 || this.count.likes >= MAX_ALL.likes) return;
       this._legacy(k, a);
       m.set(uid, USER.test(l.by || '') ? this.handle(uid, l.by) : ''); this.count.likes++;
-      this.onEvent('like', post);
+      this.onEvent('like', post, uid, l.ts); // qui, et quand (pour « Activité »)
     });
   }
 
