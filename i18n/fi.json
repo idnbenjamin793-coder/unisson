@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Etsi ihmisiä",
 "feed.emptyInvite":"Kutsu ystäviä",
 "ex.empty":"Ei vielä mitään. Viestit ihmisiltä verkkotunnuksessa Multichat näkyvät täällä.",
-"mt.nobodyReal":"Kukaan ei ole vapaa juuri nyt. Pysy täällä: heti kun joku muukin katsoo, olet yhteydessä."}
+"mt.nobodyReal":"Kukaan ei ole vapaa juuri nyt. Pysy täällä: heti kun joku muukin katsoo, olet yhteydessä.",
+"st.look":"Ulkonäkö",
+"st.thAuto":"Automaattinen",
+"st.thDay":"Vaalea",
+"st.thNight":"Tumma",
+"st.colors":"Värit",
+"st.pBlue":"Sininen tunti",
+"st.pSunset":"Auringonlasku",
+"st.pLagoon":"Laguuni",
+"st.pRose":"Pinkki"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Hitta folk",
 "feed.emptyInvite":"Bjud in vänner",
 "ex.empty":"Inget ännu. Inlägg från personer på Multichat kommer att visas här.",
-"mt.nobodyReal":"Ingen är ledig just nu. Stanna här: så fort någon annan också tittar kommer du att vara uppkopplad."}
+"mt.nobodyReal":"Ingen är ledig just nu. Stanna här: så fort någon annan också tittar kommer du att vara uppkopplad.",
+"st.look":"Utseende",
+"st.thAuto":"Automatisk",
+"st.thDay":"Ljus",
+"st.thNight":"Mörk",
+"st.colors":"Färger",
+"st.pBlue":"Blå timme",
+"st.pSunset":"Solnedgång",
+"st.pLagoon":"Lagun",
+"st.pRose":"Rosa"}

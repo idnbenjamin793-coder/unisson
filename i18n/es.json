@@ -1,4 +1,4 @@
-{"_v":"20261210T0505-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Encontrar personas",
 "feed.emptyInvite":"Invitar amigos",
 "ex.empty":"Nada todavía. Las publicaciones de personas en Multichat aparecerán aquí.",
-"mt.nobodyReal":"Nadie es libre ahora mismo. Quédate aquí: en cuanto alguien más mire también, estarás conectado."}
+"mt.nobodyReal":"Nadie es libre ahora mismo. Quédate aquí: en cuanto alguien más mire también, estarás conectado.",
+"st.look":"Apariencia",
+"st.thAuto":"Automático",
+"st.thDay":"Claro",
+"st.thNight":"Oscuro",
+"st.colors":"Colores",
+"st.pBlue":"Hora azul",
+"st.pSunset":"Puesta de sol",
+"st.pLagoon":"Laguna",
+"st.pRose":"Rosa"}

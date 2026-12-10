@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -686,4 +686,13 @@
 "feed.emptyFind":"Cari orang",
 "feed.emptyInvite":"Ajak kawan-kawan",
 "ex.empty":"Belum ada apa-apa. Siaran daripada orang di Multichat akan dipaparkan di sini.",
-"mt.nobodyReal":"Tiada siapa yang bebas sekarang. Kekal di sini: sebaik sahaja orang lain melihat juga, anda akan disambungkan."}
+"mt.nobodyReal":"Tiada siapa yang bebas sekarang. Kekal di sini: sebaik sahaja orang lain melihat juga, anda akan disambungkan.",
+"st.look":"Rupa",
+"st.thAuto":"Automatik",
+"st.thDay":"Cerah",
+"st.thNight":"Gelap",
+"st.colors":"Warna",
+"st.pBlue":"Jam biru",
+"st.pSunset":"Matahari terbenam",
+"st.pLagoon":"Lagun",
+"st.pRose":"Merah jambu"}

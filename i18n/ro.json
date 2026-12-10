@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Găsiți oameni",
 "feed.emptyInvite":"Invită prieteni",
 "ex.empty":"Nimic încă. Postările de la persoane de pe Multichat vor apărea aici.",
-"mt.nobodyReal":"Nimeni nu este liber acum. Rămâi aici: de îndată ce se uită și altcineva, vei fi conectat."}
+"mt.nobodyReal":"Nimeni nu este liber acum. Rămâi aici: de îndată ce se uită și altcineva, vei fi conectat.",
+"st.look":"Aspect",
+"st.thAuto":"Automat",
+"st.thDay":"Luminos",
+"st.thNight":"Întunecat",
+"st.colors":"Culori",
+"st.pBlue":"Ora albastră",
+"st.pSunset":"Apus de soare",
+"st.pLagoon":"Laguna",
+"st.pRose":"Roz"}

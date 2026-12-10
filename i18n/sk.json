@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Nájdite ľudí",
 "feed.emptyInvite":"Pozvite priateľov",
 "ex.empty":"Zatiaľ nič. Tu sa zobrazia príspevky od ľudí na Multichat.",
-"mt.nobodyReal":"Nikto momentálne nie je voľný. Zostaňte tu: akonáhle sa bude pozerať aj niekto iný, budete spojení."}
+"mt.nobodyReal":"Nikto momentálne nie je voľný. Zostaňte tu: akonáhle sa bude pozerať aj niekto iný, budete spojení.",
+"st.look":"Vzhľad",
+"st.thAuto":"Automaticky",
+"st.thDay":"Svetlé",
+"st.thNight":"Tmavý",
+"st.colors":"Farby",
+"st.pBlue":"Modrá hodina",
+"st.pSunset":"Západ slnka",
+"st.pLagoon":"Lagúna",
+"st.pRose":"Ružová"}

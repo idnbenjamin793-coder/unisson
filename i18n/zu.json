@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Thola abantu",
 "feed.emptyInvite":"Mema abangani",
 "ex.empty":"Akukho lutho okwamanje. Okuthunyelwe okuvela kubantu abaku-Multichat kuzovela lapha.",
-"mt.nobodyReal":"Akekho okhululekile njengamanje. Hlala lapha: ngokushesha nje lapho omunye umuntu ebheka futhi, uzoxhunywa."}
+"mt.nobodyReal":"Akekho okhululekile njengamanje. Hlala lapha: ngokushesha nje lapho omunye umuntu ebheka futhi, uzoxhunywa.",
+"st.thAuto":"Okuzenzakalelayo",
+"st.thDay":"Ukukhanya",
+"st.look":"Ukubukeka",
+"st.thNight":"Okumnyama",
+"st.colors":"Imibala",
+"st.pBlue":"Ihora eliluhlaza okwesibhakabhaka",
+"st.pSunset":"Ukushona kwelanga",
+"st.pLagoon":"I-Lagoon",
+"st.pRose":"Pink"}

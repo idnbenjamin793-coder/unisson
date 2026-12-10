@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"İnsanları tapın",
 "feed.emptyInvite":"Dostları dəvət edin",
 "ex.empty":"Hələ heç nə. Multichat ünvanındakı insanların postları burada görünəcək.",
-"mt.nobodyReal":"Hazırda heç kim azad deyil. Burada qalın: başqası da axtaran kimi siz də qoşulacaqsınız."}
+"mt.nobodyReal":"Hazırda heç kim azad deyil. Burada qalın: başqası da axtaran kimi siz də qoşulacaqsınız.",
+"st.look":"Görünüş",
+"st.thAuto":"Avtomatik",
+"st.thDay":"İşıq",
+"st.thNight":"Qaranlıq",
+"st.colors":"Rənglər",
+"st.pBlue":"Mavi saat",
+"st.pSunset":"Gün batımı",
+"st.pLagoon":"Laqun",
+"st.pRose":"Çəhrayı"}

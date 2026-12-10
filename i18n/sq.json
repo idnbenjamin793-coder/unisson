@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Gjeni njerëz",
 "feed.emptyInvite":"Ftoni miqtë",
 "ex.empty":"Asgjë akoma. Postimet nga njerëzit në Multichat do të shfaqen këtu.",
-"mt.nobodyReal":"Askush nuk është i lirë tani. Qëndroni këtu: posa të shikojë edhe dikush tjetër, do të jeni të lidhur."}
+"mt.nobodyReal":"Askush nuk është i lirë tani. Qëndroni këtu: posa të shikojë edhe dikush tjetër, do të jeni të lidhur.",
+"st.look":"Pamja",
+"st.thAuto":"Automatik",
+"st.thDay":"E çelët",
+"st.thNight":"E errët",
+"st.colors":"Ngjyrat",
+"st.pBlue":"Ora blu",
+"st.pSunset":"Perëndimi i diellit",
+"st.pLagoon":"Laguna",
+"st.pRose":"Rozë"}

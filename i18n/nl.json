@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Vind mensen",
 "feed.emptyInvite":"Nodig vrienden uit",
 "ex.empty":"Nog niets. Berichten van mensen op Multichat worden hier weergegeven.",
-"mt.nobodyReal":"Niemand is op dit moment vrij. Blijf hier: zodra iemand anders ook meekijkt, wordt u doorverbonden."}
+"mt.nobodyReal":"Niemand is op dit moment vrij. Blijf hier: zodra iemand anders ook meekijkt, wordt u doorverbonden.",
+"st.look":"Uiterlijk",
+"st.thAuto":"Automatisch",
+"st.thDay":"Licht",
+"st.thNight":"Donker",
+"st.colors":"Kleuren",
+"st.pBlue":"Blauw uur",
+"st.pSunset":"Zonsondergang",
+"st.pLagoon":"Lagune",
+"st.pRose":"Roze"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Találj embereket",
 "feed.emptyInvite":"Hívj meg barátokat",
 "ex.empty":"Még semmi. Itt jelennek meg a(z) Multichat felhasználói bejegyzései.",
-"mt.nobodyReal":"Jelenleg senki sem szabad. Maradj itt: amint valaki más is megkeresi, csatlakozni fogsz."}
+"mt.nobodyReal":"Jelenleg senki sem szabad. Maradj itt: amint valaki más is megkeresi, csatlakozni fogsz.",
+"st.look":"Megjelenés",
+"st.thAuto":"Automatikus",
+"st.thDay":"Világos",
+"st.thNight":"Sötét",
+"st.colors":"Színek",
+"st.pBlue":"Kék óra",
+"st.pSunset":"Naplemente",
+"st.pLagoon":"Lagúna",
+"st.pRose":"Rózsaszín"}

@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"İnsanları bul",
 "feed.emptyInvite":"Arkadaşlarınızı davet edin",
 "ex.empty":"Henüz hiçbir şey yok. Multichat sitesindeki kişilerin gönderileri burada görünecek.",
-"mt.nobodyReal":"Şu anda kimse özgür değil. Burada kalın: Başka biri de baktığında bağlantı kuracaksınız."}
+"mt.nobodyReal":"Şu anda kimse özgür değil. Burada kalın: Başka biri de baktığında bağlantı kuracaksınız.",
+"st.look":"Görünüm",
+"st.thAuto":"Otomatik",
+"st.thDay":"Açık",
+"st.thNight":"Koyu",
+"st.colors":"Renkler",
+"st.pBlue":"Mavi saat",
+"st.pSunset":"Gün batımı",
+"st.pLagoon":"Lagün",
+"st.pRose":"Pembe"}

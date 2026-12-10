@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Aurkitu jendea",
 "feed.emptyInvite":"Gonbidatu lagunak",
 "ex.empty":"Oraindik ezer ez. Multichat zerbitzuko jendearen argitalpenak hemen agertuko dira.",
-"mt.nobodyReal":"Inor ez dago libre orain. Egon hemen: beste norbait ere begiratzen ari den bezain laster, konektatuta egongo zara."}
+"mt.nobodyReal":"Inor ez dago libre orain. Egon hemen: beste norbait ere begiratzen ari den bezain laster, konektatuta egongo zara.",
+"st.look":"Itxura",
+"st.thAuto":"Automatikoa",
+"st.thDay":"Argia",
+"st.thNight":"Iluna",
+"st.colors":"Koloreak",
+"st.pBlue":"Ordu urdina",
+"st.pSunset":"Ilunabarra",
+"st.pLagoon":"Laguna",
+"st.pRose":"Arrosa"}

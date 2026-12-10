@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Raskite žmonių",
 "feed.emptyInvite":"Pakviesk draugus",
 "ex.empty":"Dar nieko. Čia bus rodomi Multichat žmonių įrašai.",
-"mt.nobodyReal":"Šiuo metu niekas nėra laisvas. Likite čia: kai tik kas nors kitas taip pat pažiūrės, būsite prisijungę."}
+"mt.nobodyReal":"Šiuo metu niekas nėra laisvas. Likite čia: kai tik kas nors kitas taip pat pažiūrės, būsite prisijungę.",
+"st.look":"Išvaizda",
+"st.thAuto":"Automatinis",
+"st.thDay":"Šviesus",
+"st.thNight":"Tamsus",
+"st.colors":"Spalvos",
+"st.pBlue":"Mėlyna valanda",
+"st.pSunset":"Saulėlydis",
+"st.pLagoon":"Lagūna",
+"st.pRose":"Rožinė"}

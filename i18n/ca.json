@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Busca gent",
 "feed.emptyInvite":"Convida amics",
 "ex.empty":"Res encara. Les publicacions de persones a Multichat es mostraran aquí.",
-"mt.nobodyReal":"Ningú és lliure ara mateix. Queda't aquí: tan aviat com algú altre també ho miri, estaràs connectat."}
+"mt.nobodyReal":"Ningú és lliure ara mateix. Queda't aquí: tan aviat com algú altre també ho miri, estaràs connectat.",
+"st.look":"Aparença",
+"st.thAuto":"Automàtic",
+"st.thDay":"Clar",
+"st.thNight":"Fosc",
+"st.colors":"Colors",
+"st.pBlue":"Hora blava",
+"st.pSunset":"Posta de sol",
+"st.pLagoon":"Llacuna",
+"st.pRose":"Rosa"}

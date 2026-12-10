@@ -24,6 +24,7 @@ reconnaissance vocale chez A.
 | Module | Rôle | Dépend de |
 |---|---|---|
 | `app.js` (5 200 lignes) | écrans, état, assemblage de tout le reste | tous |
+| `look.js` | apparence (jour, nuit ou comme le téléphone ; ambiances de couleur), appliquée avant le premier affichage ; script classique, pas un module | — |
 | `voice.js` | langues, **traduction**, lecture à voix haute (`Speaker`), micro (`Listener`) | `idioms.js` |
 | `idioms.js` | expressions remplacées par leur sens avant traduction | — |
 | `net.js` | client MQTT, `Bus` (3 relais), `Room` (salon chiffré), validation des messages ; `parseNet` (lecture du JSON reçu, clés piégées retirées) et `Shape` (une forme attendue ne valide que du texte), utilisés par tous les filtres | `timbre.js` |

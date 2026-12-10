@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Odamlarni toping",
 "feed.emptyInvite":"Do'stlarni taklif qiling",
 "ex.empty":"Hali hech narsa. Multichat foydalanuvchilarining postlari shu yerda chiqadi.",
-"mt.nobodyReal":"Hozir hech kim ozod emas. Shu yerda qoling: boshqa birov qidirayotgan zahoti siz ulanasiz."}
+"mt.nobodyReal":"Hozir hech kim ozod emas. Shu yerda qoling: boshqa birov qidirayotgan zahoti siz ulanasiz.",
+"st.look":"Tashqi ko'rinish",
+"st.thAuto":"Avtomatik",
+"st.thDay":"Yengil",
+"st.thNight":"Qorong'i",
+"st.colors":"Ranglar",
+"st.pBlue":"Moviy soat",
+"st.pSunset":"Quyosh botishi",
+"st.pLagoon":"Lagun",
+"st.pRose":"Pushti"}

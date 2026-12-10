@@ -11,7 +11,7 @@
            « En ce moment » en cartes portrait ; une publication = signature, image, citation, actions sous un filet ;
            onglets en mots, la Rencontre en pastille d'encre ; des filets à la place des cartes et des ombres. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #DFE3F6; --bg2: #D2D8F0; --ink: #131A2E; --mut: #404966; --line: #BFC7E6;
   --a1: rgba(139, 108, 232, .46); --a2: rgba(38, 176, 178, .40); --a3: rgba(246, 164, 92, .44); --a4: rgba(226, 104, 164, .30);
   --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -21,10 +21,17 @@
   --d: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
   --caps: 600 10.5px/1.25 var(--f);
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #0D1222; --bg2: #171E34; --ink: #E7EAF5; --mut: #959DB6; --line: #2C3556; --a1: rgba(110, 88, 232, .38); --a2: rgba(24, 150, 156, .32); --a3: rgba(214, 138, 62, .20); --a4: rgba(184, 72, 142, .24); --b: #72C7C2; --o: #6174DA; --gold: #E0AE6A;
-    --card: #131A2D; }
-}
+/* La nuit : choisie dans Réglages → Apparence, ou comme le téléphone (js/look.js pose la classe « night »). */
+html.night { color-scheme: dark; --bg: #0D1222; --bg2: #171E34; --ink: #E7EAF5; --mut: #959DB6; --line: #2C3556; --a1: rgba(110, 88, 232, .38); --a2: rgba(24, 150, 156, .32); --a3: rgba(214, 138, 62, .20); --a4: rgba(184, 72, 142, .24); --b: #72C7C2; --o: #6174DA; --gold: #E0AE6A;
+  --card: #131A2D; }
+/* Les ambiances au choix (l'« heure bleue » ci-dessus est celle de départ) : coucher de soleil, lagon, rose.
+   Chacune de nuit redéfinit tout ce qu'elle définit de jour. */
+html[data-pal=sunset] { --bg: #F7E4DC; --bg2: #F0D6CB; --line: #E5C3B4; --card: #FCEFE9; --mut: #5E423D; --o: #B0442C; --a1: rgba(244, 110, 86, .40); --a2: rgba(250, 170, 60, .44); --a3: rgba(230, 90, 150, .32); --a4: rgba(150, 100, 230, .26); }
+html[data-pal=lagoon] { --bg: #DAEFEA; --bg2: #C9E7E0; --line: #AFD5CB; --card: #EAF7F3; --mut: #324F4C; --o: #0F6B62; --a1: rgba(40, 180, 170, .42); --a2: rgba(70, 140, 235, .34); --a3: rgba(160, 215, 80, .36); --a4: rgba(255, 190, 90, .28); }
+html[data-pal=rose] { --bg: #F5E2F1; --bg2: #ECD2E8; --line: #DFB9DA; --card: #FAEEF8; --mut: #5A3C5A; --o: #8C3A89; --a1: rgba(236, 100, 180, .38); --a2: rgba(150, 110, 240, .38); --a3: rgba(255, 170, 140, .40); --a4: rgba(90, 180, 240, .26); }
+html.night[data-pal=sunset] { --bg: #1B1016; --bg2: #27161F; --line: #4B2D38; --card: #25151D; --mut: #BDA0A6; --o: #C85A3F; --a1: rgba(232, 92, 72, .34); --a2: rgba(220, 140, 40, .24); --a3: rgba(200, 60, 130, .26); --a4: rgba(120, 80, 220, .22); }
+html.night[data-pal=lagoon] { --bg: #08191A; --bg2: #0F2526; --line: #1F4240; --card: #0F2223; --mut: #8FB5AF; --o: #1F8A7F; --a1: rgba(24, 160, 150, .34); --a2: rgba(50, 100, 220, .28); --a3: rgba(120, 180, 50, .20); --a4: rgba(210, 150, 60, .14); }
+html.night[data-pal=rose] { --bg: #190D1C; --bg2: #24132A; --line: #47264F; --card: #221226; --mut: #B99CBD; --o: #A855AB; --a1: rgba(220, 70, 160, .32); --a2: rgba(120, 80, 230, .30); --a3: rgba(230, 130, 100, .20); --a4: rgba(70, 140, 220, .18); }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; scroll-padding: 70px 0 100px; }
 body { margin: 0; background: var(--bg2); color: var(--ink); font: 15px/1.5 var(--f); overflow-x: clip; }
@@ -105,14 +112,19 @@ body.hidehead .top.home { transform: translateY(-110%); }
 .who b { font: 400 17.5px/1.15 var(--d); }
 .who small { color: var(--mut); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Onglets : des mots, et la Rencontre en pastille d'encre */
-.nav { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 66%, transparent); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.2); border-top: 1px solid var(--line); }
+/* Onglets : une icône et un mot (on les reconnaît sans lire la langue), l'onglet ouvert sur une pastille de couleur
+   qui glisse d'un onglet à l'autre ; la Rencontre en pastille d'encre */
+.nav { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.2); border-top: 1px solid var(--line); }
 .dk { flex: 1; display: flex; align-items: center; }
-.dk a { position: relative; flex: 1 1 0; display: grid; place-items: center; height: 46px; padding: 0 3px; color: var(--mut); text-decoration: none; font: 650 10.5px/1 var(--f); letter-spacing: .12em; text-transform: uppercase; transition: color .25s; }
-.dk a .i, .dk a .av { display: none; }
-.dk a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dkdot { position: absolute; bottom: 5px; left: calc(50% - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: var(--gold); view-transition-name: dkdot; }
+.dk a { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; padding: 0 2px; color: var(--mut); text-decoration: none; font: 600 11px/1.2 var(--f); transition: color .25s; }
+.dki { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 30px; flex: none; }
+.dki .i { width: 23px; height: 23px; stroke-width: 1.6; }
+.dk a > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkdot { position: absolute; top: 3px; left: calc(50% - 28px); width: 56px; height: 30px; border-radius: 99px; background: color-mix(in srgb, var(--o) 20%, transparent); view-transition-name: dkdot; }
 .dk a:hover, .dk a.on { color: var(--ink); }
+.dk a.on { font-weight: 700; }
+.dk a.on .dki .i { color: var(--o); stroke-width: 2.1; }
+.dk a.on .dki .av { box-shadow: 0 0 0 2px var(--o); }
 .nav a.live { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 46px; height: 46px; padding: 0; border-radius: 99px; background: var(--ink); color: var(--bg); text-decoration: none; transition: transform .2s, box-shadow .3s; }
 @media (min-width: 440px) { .nav a.live { width: auto; padding: 0 16px 0 10px; } }
 .nav a.live:active { transform: scale(.96); }
@@ -502,7 +514,7 @@ time { color: var(--mut); font-size: 12px; }
 .grp .rng output { color: var(--o); font-weight: 650; font-variant-numeric: tabular-nums; }
 .grp > p.gi { min-height: 0; line-height: 1.5; }
 .grp button.gdanger { color: #B8321E; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .grp button.gdanger { color: #F0745A; } }
+html.night .grp button.gdanger { color: #F0745A; }
 .grp .gdanger .i { width: 19px; height: 19px; }
 .grp .blks { display: grid; gap: 8px; }
 .grp .blks .lbl2 { margin: 0; }
@@ -612,6 +624,8 @@ label.btn input { display: none; }
 #app.livev .nav { background: color-mix(in srgb, var(--night) 92%, transparent); border-color: rgba(255, 255, 255, .08); }
 #app.livev .nav a { color: var(--dim); }
 #app.livev .nav a.on { color: #fff; }
+#app.livev .dk a.on .dki .i, #app.meetv .dk a.on .dki .i { color: #fff; }
+#app.livev .dkdot, #app.meetv .dkdot { background: rgba(255, 255, 255, .13); }
 #app.livev .nav a.live { background: var(--paper); color: #0B1021; }
 .ob0 .btn:not(.soft):not(.ghost):not(.danger), #app.livev .btn:not(.soft):not(.ghost):not(.danger), #app.roomv .btn:not(.soft):not(.ghost):not(.danger), #app.meetv .btn:not(.soft):not(.ghost):not(.danger), #app.callv .btn:not(.soft):not(.ghost):not(.danger) { background: var(--paper); color: #0B1021; }
 #app.livev .nav a.live.on { box-shadow: 0 0 0 2px var(--night), 0 0 0 3.5px var(--o); }
@@ -708,7 +722,7 @@ div.talk { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-directi
 .duo.big .wave { height: 40px; }
 .invite { background: rgba(255, 255, 255, .1); padding: 10px 12px; border-radius: 12px; display: flex; gap: 8px; align-items: center; margin: 0; }
 .ob1, .ob2 { min-height: 100dvh; display: flex; flex-direction: column; gap: 12px; padding: 0 18px; background: var(--bg); color: var(--ink); --line: #E6E6EC; }
-@media (prefers-color-scheme: dark) { .ob1, .ob2 { --line: #272731; } }
+html.night :is(.ob1, .ob2) { --line: #272731; }
 .ob1 h1, .ob2 h1 { font: 400 34px/1.08 var(--d); margin: 4px 0 0; text-wrap: balance; }
 .ob1 .sub { margin: 0; color: var(--mut); }
 .ob1 .top, .ob2 .top { border: 0; padding-inline: 0; background: none; position: static; margin-inline-start: -10px; }
@@ -1465,16 +1479,46 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 [dir=rtl] .row small, [dir=rtl] .cfrow small, [dir=rtl] .row b[dir=auto], [dir=rtl] .wrow b[dir=auto], [dir=rtl] .wrow small[dir=auto] { text-align: right; }
 .grp .rng output { direction: ltr; unicode-bidi: isolate; }
 /* très petit écran (320 px) : « EXPLORER » était coupé dans la barre du bas */
-@media (max-width: 360px) { .dk a { letter-spacing: .04em; padding: 0 1px; } .nav { gap: 4px; } }
+@media (max-width: 360px) { .dk a { font-size: 10px; padding: 0 1px; } .dki, .dkdot { width: 46px; } .dkdot { left: calc(50% - 23px); } .nav { gap: 4px; } }
 /* la note « Traduit de… » est un bouton de 14 px de haut : on agrandit la zone qui répond au toucher (24 px) sans bouger la page */
 .trnote { position: relative; }
 .trnote::before { content: ""; position: absolute; inset: -5px -4px; }
-@media (prefers-color-scheme: dark) {
-  .gwho { filter: brightness(1.7) saturate(.9); } /* le nom de chaque membre garde sa couleur, mais lisible sur le fond de nuit */
-  .mmi.danger, .mmi.danger .i { color: #F0745A; }
-  .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0745A 14%, var(--bg)); }
-}
+html.night .gwho { filter: brightness(1.7) saturate(.9); } /* le nom de chaque membre garde sa couleur, mais lisible sur le fond de nuit */
+html.night .mmi.danger, html.night .mmi.danger .i { color: #F0745A; }
+html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0745A 14%, var(--bg)); }
 
 /* Fil vide : quoi faire (pas de comptes inventés pour le remplir) */
 .feedempty { padding: 22px 20px; display: grid; gap: 12px; text-align: start; }
 .feedempty p { margin: 0; color: var(--mut); line-height: 1.5; }
+
+/* Réglages → Apparence : jour, nuit ou automatique côte à côte, puis les ambiances en pastilles de couleur */
+.lk { display: block; }
+.lk-themes, .lk-pals { display: grid; gap: 8px; }
+.lk-themes { grid-template-columns: repeat(3, 1fr); }
+.lk-pals { grid-template-columns: repeat(4, 1fr); margin-top: 16px; }
+.lk label { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; cursor: pointer; }
+.lk input { position: absolute; opacity: 0; pointer-events: none; }
+.lk-themes label { padding: 11px 4px; border-radius: 14px; border: 1px solid var(--line); font: 600 13px/1.2 var(--f); }
+.lk-themes label:has(input:checked) { border-color: var(--o); box-shadow: 0 0 0 1px var(--o); background: color-mix(in srgb, var(--o) 14%, transparent); }
+.lk-pals label { font: 12px/1.25 var(--f); color: var(--mut); }
+.lk-pals i { width: 46px; height: 46px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); transition: scale .2s var(--spring), box-shadow .2s; }
+.lk-pals label:has(input:checked) { color: var(--ink); font-weight: 650; }
+.lk-pals label:has(input:checked) i { scale: 1.08; box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--o); }
+.lk label:has(input:focus-visible) { outline: 2px solid var(--b); outline-offset: 3px; border-radius: 12px; }
+.pal-blue { background: linear-gradient(135deg, #A992EE, #6C7BE0 45%, #5CC3C3 75%, #F7B57A); }
+.pal-sunset { background: linear-gradient(135deg, #F7C65C, #F58A5A 45%, #E4619C 80%, #8E6BE0); }
+.pal-lagoon { background: linear-gradient(135deg, #B5E06A, #3FC1AE 45%, #3C93D6 85%); }
+.pal-rose { background: linear-gradient(135deg, #FFC1A6, #EE72BC 45%, #9B78EC 85%); }
+
+/* Inscription : ce que fait l'appli, d'un coup d'œil — ma phrase, et la même chez les autres, chacun dans sa langue */
+.obhero { display: grid; gap: 8px; padding: 14px; border-radius: 22px; color: #fff; background: linear-gradient(135deg, #2B3170 0%, #5A3F88 55%, #1D6A6E 100%); overflow: hidden; }
+.obtag { margin: 0 2px; font: italic 400 21px/1.15 var(--d); text-wrap: balance; }
+.obdemo { display: grid; gap: 6px; }
+.obdemo p { margin: 0; max-width: 90%; padding: 7px 12px; border-radius: 17px; font-size: 14.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.obme { justify-self: end; background: #fff; color: #1A1F3D; border-end-end-radius: 5px; }
+.obthem { justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 34px; background: rgba(255, 255, 255, .17); border-end-start-radius: 5px; }
+.obthem b { font: 700 10px/1 var(--f); letter-spacing: .08em; padding: 4px 5px; border-radius: 5px; background: rgba(255, 255, 255, .22); }
+.obthem span { overflow: hidden; text-overflow: ellipsis; }
+.obthem.in { animation: obin .5s var(--spring) both; }
+@keyframes obin { from { opacity: 0; transform: translateY(9px) scale(.95); } }
+@media (prefers-reduced-motion: reduce) { .obthem.in { animation: none; } }

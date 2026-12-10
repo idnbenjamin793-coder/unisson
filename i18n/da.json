@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Find folk",
 "feed.emptyInvite":"Inviter venner",
 "ex.empty":"Intet endnu. Indlæg fra personer på Multichat vises her.",
-"mt.nobodyReal":"Ingen er fri lige nu. Bliv her: Så snart en anden kigger, vil du være forbundet."}
+"mt.nobodyReal":"Ingen er fri lige nu. Bliv her: Så snart en anden kigger, vil du være forbundet.",
+"st.look":"Udseende",
+"st.thAuto":"Automatisk",
+"st.thDay":"Lys",
+"st.thNight":"Mørk",
+"st.colors":"Farver",
+"st.pBlue":"Blå time",
+"st.pSunset":"Solnedgang",
+"st.pLagoon":"Lagune",
+"st.pRose":"Lyserød"}

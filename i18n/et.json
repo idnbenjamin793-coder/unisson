@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Leia inimesi",
 "feed.emptyInvite":"Kutsu sõpru",
 "ex.empty":"Veel mitte midagi. Siin kuvatakse inimeste postitused domeenis Multichat.",
-"mt.nobodyReal":"Keegi pole praegu vaba. Jääge siia: niipea, kui ka keegi teine ​​vaatab, olete ühenduses."}
+"mt.nobodyReal":"Keegi pole praegu vaba. Jääge siia: niipea, kui ka keegi teine ​​vaatab, olete ühenduses.",
+"st.look":"Välimus",
+"st.thAuto":"Automaatne",
+"st.thDay":"Hele",
+"st.thNight":"Tume",
+"st.colors":"Värvid",
+"st.pBlue":"Sinine tund",
+"st.pSunset":"Päikeseloojang",
+"st.pLagoon":"Laguun",
+"st.pRose":"Roosa"}

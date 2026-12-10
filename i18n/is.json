@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Finndu fólk",
 "feed.emptyInvite":"Bjóddu vinum",
 "ex.empty":"Ekkert ennþá. Færslur frá fólki á Multichat munu birtast hér.",
-"mt.nobodyReal":"Enginn er frjáls núna. Vertu hér: um leið og einhver annar er að leita líka muntu tengjast."}
+"mt.nobodyReal":"Enginn er frjáls núna. Vertu hér: um leið og einhver annar er að leita líka muntu tengjast.",
+"st.look":"Útlit",
+"st.thAuto":"Sjálfvirkt",
+"st.thDay":"Ljós",
+"st.thNight":"Dökkt",
+"st.colors":"Litir",
+"st.pBlue":"Blá klukkustund",
+"st.pSunset":"Sólsetur",
+"st.pLagoon":"Lón",
+"st.pRose":"Bleikur"}

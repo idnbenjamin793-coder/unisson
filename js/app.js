@@ -44,6 +44,9 @@ const app = $('#app'), layer = $('#layer');
 const I = {
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',
+  moon: '<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/>',
+  contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   chat: '<path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.3-4.8A8.5 8.5 0 1 1 21 12z"/>',
   plus: '<rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M12 8v8M8 12h8"/>',
@@ -107,7 +110,7 @@ const COLORS = ['#3F50A8', '#1F6F72', '#6D5490', '#8E4C6B', '#3C6A94', '#8C6A3E'
 
 /* ---------- État (sur l'appareil) ---------- */
 const KEY = 'un.v1';
-const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false, receipts: true, feed: 'for', see: true };
+const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false, receipts: true, feed: 'for', see: true, theme: 'auto', pal: 'blue' };
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
@@ -418,7 +421,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v39';
+const VERSION = 'v40';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -732,16 +735,24 @@ function tabOf(h) {
   const a = h.split('/')[0];
   return ({ '': 'home', home: 'home', post: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
 }
-// Dock : les onglets dans une barre flottante (seul l'onglet ouvert montre son nom), et la Rencontre
-// (vidéo au hasard, traduite) à part, en gros bouton à droite. Les messages sont en haut du fil.
+// Dock : les onglets (une icône et un mot) dans une barre flottante, et la Rencontre (vidéo au hasard, traduite)
+// à part, en gros bouton à droite. Les messages sont en haut du fil.
 let lastTab = '';
 function navBar() {
   const cur = tabOf(location.hash.slice(1)), moved = cur !== lastTab;
   lastTab = cur;
-  const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}">${ic}<span>${esc(label)}</span>${cur === tab ? '<i class="dkdot"></i>' : ''}</a>`;
+  const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}"><b class="dki">${ic}</b><span>${esc(label)}</span>${cur === tab ? '<i class="dkdot"></i>' : ''}</a>`;
   return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${it('live', icon('waves'), t('nav.live'))}${it('me', avatar(meP(), 26), t('nav.me'))}</div>`
     + `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''} title="${esc(t('nav.meet'))}"><span class="livebtn">${icon('shuffle')}</span><span class="lvl">${esc(t('nav.meet'))}</span></a></nav>`;
 }
+// Toucher l'onglet où l'on est déjà remonte en haut de la page (comme partout)
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('.dk a[aria-current]'); if (!a) return;
+  const here = location.hash.slice(1) || 'home';
+  if (a.getAttribute('href') !== '#' + here) return; // sur une page de cet onglet (un profil, les réglages…) : on y retourne
+  e.preventDefault();
+  scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' });
+});
 const topBar = (title, { back = false, right = '' } = {}) =>
   `<header class="top">${back ? `<button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>` : ''}<h1 class="tt" dir="auto">${title}</h1><span class="sp"></span>${right}</header>`;
 
@@ -863,17 +874,19 @@ function onboarding() {
     app.innerHTML = `<section class="ob2">
       <header class="obtop"><div class="brand">${WM}</div></header>
       ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
+      ${OB.found ? '' : obHero()}
       <h1>${esc(t('ob.you'))}</h1>
       ${OB.found ? `<p class="hint rcnote">${esc(t('rc.noProfile'))}</p>` : ''}
       <form data-form="ob" class="stack">
         <div class="lbl">${esc(t('ob.lang'))}<button type="button" class="field oblang" data-act="ob-lang">${icon('globe')} <span dir="auto">${esc(LANG[OB.lang].name)}</span></button></div>
-        <label class="avpick">${avatar({ name: OB.name || '?', color: OB.color, av: OB.av }, 96)}<span>${esc(t('ob.photo'))}</span><input type="file" accept="image/*" data-pick="ob" hidden></label>
+        <label class="avpick">${avatar({ name: OB.name || '?', color: OB.color, av: OB.av }, 76)}<span>${esc(t('ob.photo'))}</span><input type="file" accept="image/*" data-pick="ob" hidden></label>
         <div class="swatches">${COLORS.map(c => `<button type="button" class="sw ${c === OB.color ? 'on' : ''}" style="--c:${c}" data-act="ob-color" data-c="${c}" aria-label="${c}"></button>`).join('')}</div>
         <label class="lbl">${esc(t('ob.name'))}<input class="field" name="name" maxlength="30" required autocomplete="given-name" value="${esc(OB.name)}" dir="auto"></label>
         <label class="lbl">${esc(t('ob.user'))}<span class="at"><b>@</b><input class="field" name="user" maxlength="24" required pattern="[a-z0-9._]{3,24}" autocomplete="username" autocapitalize="none" value="${esc(OB.user)}"></span></label>
         <button class="btn big">${esc(t('ob.go'))}</button>
       </form>
       ${OB.found ? '' : `<button type="button" class="linkb" data-act="ob-restore">${icon('lock')} ${esc(t('rc.have'))}</button>`}</section>`;
+    obDemo();
     const f = $('form[data-form=ob]');
     f.name.addEventListener('input', () => {
       OB.name = f.name.value;
@@ -882,6 +895,31 @@ function onboarding() {
     });
     f.user.addEventListener('input', () => { f.user.dataset.touched = 1; f.user.value = f.user.value.toLowerCase().replace(/[^a-z0-9._]/g, ''); });
   }
+}
+// Inscription : ce que fait l'appli, d'un coup d'œil. Ma phrase dans ma langue, et la même chez quelqu'un d'autre,
+// dans la sienne (une autre langue toutes les deux secondes ; une seule, fixe, si on préfère peu d'animations).
+const OB_SHOW = ['en', 'ja', 'es', 'ar', 'ko', 'he', 'pt', 'zh', 'hi', 'de', 'ru', 'it', 'tr', 'fr'];
+let obTimer = 0;
+function obHero() {
+  const mine = greet(OB.lang);
+  return `<div class="obhero">
+    <p class="obtag" dir="auto">${esc(t('ob.tag'))}</p>
+    <div class="obdemo" aria-hidden="true">${mine ? `<p class="obme" dir="auto">${esc(mine)}</p>` : ''}<p class="obthem"></p></div>
+  </div>`;
+}
+function obDemo() {
+  clearInterval(obTimer);
+  const box = $('.obthem'); if (!box) return;
+  const langs = OB_SHOW.filter(l => l !== LANG[OB.lang]?.base);
+  let i = 0;
+  const next = () => {
+    if (!box.isConnected) return clearInterval(obTimer); // page quittée
+    const l = langs[i++ % langs.length];
+    box.innerHTML = `<b>${l.toUpperCase()}</b><span lang="${l}" dir="auto">${esc(GREET[l])}</span>`;
+    box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+  };
+  next();
+  if (!CALM) obTimer = setInterval(next, 2000);
 }
 // un nom d'utilisateur à partir du prénom, quel que soit l'alphabet : hébreu, arabe, russe, grec… sont transcrits ;
 // sinon (japonais, coréen…) ou trop court, on complète avec des chiffres (toujours le même pour un même prénom)
@@ -2143,6 +2181,15 @@ function settings() {
         ${tog('feedTr', t('st.feedTr'))}
       </section>
       ${isAutoUi() ? `<p class="hint gh">${icon('translate')} ${esc(t('st.uiAuto'))}</p>` : ''}
+      <h4 class="sec">${esc(t('st.look'))}</h4>
+      <section class="grp">
+        <div class="gi lk">
+          <div class="lk-themes" role="radiogroup" aria-label="${esc(t('st.look'))}">${[['auto', 'contrast', 'st.thAuto'], ['light', 'sun', 'st.thDay'], ['dark', 'moon', 'st.thNight']].map(([v, ic, k]) =>
+            `<label><input type="radio" name="theme" value="${v}" data-set="theme" ${(s.theme || 'auto') === v ? 'checked' : ''}>${icon(ic)}<span>${esc(t(k))}</span></label>`).join('')}</div>
+          <div class="lk-pals" role="radiogroup" aria-label="${esc(t('st.colors'))}">${[['blue', 'st.pBlue'], ['sunset', 'st.pSunset'], ['lagoon', 'st.pLagoon'], ['rose', 'st.pRose']].map(([v, k]) =>
+            `<label><input type="radio" name="pal" value="${v}" data-set="pal" ${(s.pal || 'blue') === v ? 'checked' : ''}><i class="pal-${v}"></i><span>${esc(t(k))}</span></label>`).join('')}</div>
+        </div>
+      </section>
       <h4 class="sec">${esc(t('st.voice'))}</h4>
       <section class="grp">
         ${tog('voice', t('st.voiceOn'))}
@@ -5191,6 +5238,7 @@ document.addEventListener('change', async e => {
     const k = el.dataset.set;
     S.set[k] = el.type === 'checkbox' ? el.checked : k === 'rate' ? +el.value : el.value;
     save();
+    if (k === 'theme' || k === 'pal') return void globalThis.mcLook?.(); // les couleurs changent tout de suite, sans redessiner la page
     if (k === 'feedTr' || k === 'orig') TRC.clear();
     if (k === 'mode' || k === 'headset') return;
     if (k === 'meetOther') { if (HALL) HALL.otherLang = el.checked; return; }

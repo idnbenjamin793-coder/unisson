@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -687,4 +687,13 @@
 "feed.emptyFind":"Temukan orang",
 "feed.emptyInvite":"Undang teman",
 "ex.empty":"Belum ada apa-apa. Kiriman dari orang-orang di Multichat akan muncul di sini.",
-"mt.nobodyReal":"Tidak ada orang yang bebas saat ini. Tetap di sini: segera setelah orang lain juga melihat, Anda akan terhubung."}
+"mt.nobodyReal":"Tidak ada orang yang bebas saat ini. Tetap di sini: segera setelah orang lain juga melihat, Anda akan terhubung.",
+"st.look":"Penampilan",
+"st.thAuto":"Otomatis",
+"st.thDay":"Terang",
+"st.thNight":"Gelap",
+"st.colors":"Warna",
+"st.pBlue":"Blue hour",
+"st.pSunset":"Sunset",
+"st.pLagoon":"Laguna",
+"st.pRose":"Merah muda"}

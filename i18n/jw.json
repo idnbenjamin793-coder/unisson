@@ -1,4 +1,4 @@
-{"_v":"20261209T2310-689",
+{"_v":"20261210T1037-699",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -682,4 +682,13 @@
 "feed.emptyFind":"Golek wong",
 "feed.emptyInvite":"Ajak kanca",
 "ex.empty":"Durung ana apa-apa. Kiriman saka wong ing Multichat bakal katon ing kene.",
-"mt.nobodyReal":"Ora ana sing gratis saiki. Tetep ing kene: yen wong liya uga nggoleki, sampeyan bakal nyambung."}
+"mt.nobodyReal":"Ora ana sing gratis saiki. Tetep ing kene: yen wong liya uga nggoleki, sampeyan bakal nyambung.",
+"st.look":"Penampilan",
+"st.thAuto":"Otomatis",
+"st.thDay":"Cahya",
+"st.thNight":"Peteng",
+"st.colors":"Warna",
+"st.pBlue":"Jam biru",
+"st.pSunset":"Sunset",
+"st.pLagoon":"Laguna",
+"st.pRose":"Pink"}
