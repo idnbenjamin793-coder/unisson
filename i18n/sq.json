@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -680,4 +680,11 @@
 "ms.find":"Gjeni një ndjekës",
 "ms.fans":"Ndjekësit tuaj",
 "ms.fanNone":"Askush nuk ju ka ndjekur ende.",
-"ms.convs":"Biseda"}
+"ms.convs":"Biseda",
+"feed.public":"Ajo që postoni është e dukshme për të gjithë në Multichat.",
+"feed.emptyT":"Furnizimi juaj është ende bosh",
+"feed.emptyX":"Ndiqni njerëzit ose ftoni miqtë tuaj: postimet e tyre do të shfaqen këtu, të përkthyera në gjuhën tuaj.",
+"feed.emptyFind":"Gjeni njerëz",
+"feed.emptyInvite":"Ftoni miqtë",
+"ex.empty":"Asgjë akoma. Postimet nga njerëzit në Multichat do të shfaqen këtu.",
+"mt.nobodyReal":"Askush nuk është i lirë tani. Qëndroni këtu: posa të shikojë edhe dikush tjetër, do të jeni të lidhur."}

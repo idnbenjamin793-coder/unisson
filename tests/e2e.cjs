@@ -44,7 +44,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✔ ' : '  ✖ ') + msg); if 
 
 function inject(langs) {
   return `(() => {
-    try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); } catch (e) { /* page sans stockage */ }
+    try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); localStorage.setItem('un.demo', '1'); } catch (e) { /* page sans stockage */ }
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
     window.__spoken = [];
     // coupure de connexion simulée : __wsBlock = true refuse toute nouvelle connexion ; __wsAll = celles qui existent

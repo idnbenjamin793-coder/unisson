@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -680,4 +680,11 @@
 "ms.find":"Encontre um seguidor",
 "ms.fans":"Seus seguidores",
 "ms.fanNone":"Ninguém te seguiu ainda.",
-"ms.convs":"Conversas"}
+"ms.convs":"Conversas",
+"feed.public":"O que você publica fica visível para todos em Multichat.",
+"feed.emptyT":"Seu feed ainda está vazio",
+"feed.emptyX":"Siga pessoas ou convide seus amigos: as postagens deles aparecerão aqui, traduzidas para o seu idioma.",
+"feed.emptyFind":"Encontre pessoas",
+"feed.emptyInvite":"Convide amigos",
+"ex.empty":"Nada ainda. Postagens de pessoas em Multichat aparecerão aqui.",
+"mt.nobodyReal":"Ninguém está livre agora. Fique aqui: assim que alguém olhar também, você estará conectado."}

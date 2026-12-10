@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -680,4 +680,11 @@
 "ms.find":"Vind een volger",
 "ms.fans":"Je volgers",
 "ms.fanNone":"Niemand heeft je nog gevolgd.",
-"ms.convs":"Gesprekken"}
+"ms.convs":"Gesprekken",
+"feed.public":"Wat u plaatst, is voor iedereen op Multichat zichtbaar.",
+"feed.emptyT":"Je feed is nog leeg",
+"feed.emptyX":"Volg mensen of nodig je vrienden uit: hun berichten verschijnen hier, vertaald in jouw taal.",
+"feed.emptyFind":"Vind mensen",
+"feed.emptyInvite":"Nodig vrienden uit",
+"ex.empty":"Nog niets. Berichten van mensen op Multichat worden hier weergegeven.",
+"mt.nobodyReal":"Niemand is op dit moment vrij. Blijf hier: zodra iemand anders ook meekijkt, wordt u doorverbonden."}

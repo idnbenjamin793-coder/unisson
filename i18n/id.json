@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -680,4 +680,11 @@
 "ms.find":"Temukan pengikut",
 "ms.fans":"Pengikut Anda",
 "ms.fanNone":"Belum ada yang mengikuti Anda.",
-"ms.convs":"Percakapan"}
+"ms.convs":"Percakapan",
+"feed.public":"Apa yang Anda poskan dapat dilihat oleh semua orang di Multichat.",
+"feed.emptyT":"Umpan Anda masih kosong",
+"feed.emptyX":"Ikuti orang atau undang teman Anda: postingan mereka akan muncul di sini, diterjemahkan ke dalam bahasa Anda.",
+"feed.emptyFind":"Temukan orang",
+"feed.emptyInvite":"Undang teman",
+"ex.empty":"Belum ada apa-apa. Kiriman dari orang-orang di Multichat akan muncul di sini.",
+"mt.nobodyReal":"Tidak ada orang yang bebas saat ini. Tetap di sini: segera setelah orang lain juga melihat, Anda akan terhubung."}

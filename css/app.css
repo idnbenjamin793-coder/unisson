@@ -1472,3 +1472,7 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
   .mmi.danger, .mmi.danger .i { color: #F0745A; }
   .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0745A 14%, var(--bg)); }
 }
+
+/* Fil vide : quoi faire (pas de comptes inventés pour le remplir) */
+.feedempty { padding: 22px 20px; display: grid; gap: 12px; text-align: start; }
+.feedempty p { margin: 0; color: var(--mut); line-height: 1.5; }

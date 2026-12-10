@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -680,4 +680,11 @@
 "ms.find":"Keressen egy követőt",
 "ms.fans":"Követőid",
 "ms.fanNone":"Még senki sem követett téged.",
-"ms.convs":"Beszélgetések"}
+"ms.convs":"Beszélgetések",
+"feed.public":"Amit közzé tesz, az mindenki számára látható a Multichat webhelyen.",
+"feed.emptyT":"A hírcsatorna még üres",
+"feed.emptyX":"Kövessen embereket, vagy hívja meg barátait: bejegyzéseik itt jelennek meg, lefordítva az Ön nyelvére.",
+"feed.emptyFind":"Találj embereket",
+"feed.emptyInvite":"Hívj meg barátokat",
+"ex.empty":"Még semmi. Itt jelennek meg a(z) Multichat felhasználói bejegyzései.",
+"mt.nobodyReal":"Jelenleg senki sem szabad. Maradj itt: amint valaki más is megkeresi, csatlakozni fogsz."}

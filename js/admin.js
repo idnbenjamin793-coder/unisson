@@ -6,7 +6,12 @@
 
 // Les administrateurs reconnus. Pour en ajouter un : il crée son compte (avec mots de secours), copie
 // « Mon code d'administrateur » dans les réglages, et on colle ici ce que donne parseAdminCode(code).
-export const ADMINS = [];
+export const ADMINS = [
+  // @lavithegote, ajouté le 10/12/2026 (code copié depuis ses réglages)
+  { user: 'lavithegote', uid: 'k2aaa1b513746bb969216',
+    dh: { x: 'Qd1QHtKvl3CbIzxgFZPkPoXCFuQzMVp8dBoY0x9QXpA', y: 'KULmi0rId-W4kB8999oXGEWU2CzLpQaN-n4MXO5PaAY' },
+    sig: { x: 'vIPHDNjleW5zIr5LD9DoqTvWBTHmWyqUEsEqXJWOGno', y: 'BJU_LszAKVovE78zMHVRWgYghMCe8o9a0d_c0TVBLhE' } },
+];
 // Comptes à qui les réglages proposent « Mon code d'administrateur »
 export const ADMIN_CANDIDATES = ['lavithegote'];
 

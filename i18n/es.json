@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261210T0505-689",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -680,4 +680,11 @@
 "mic.again":"Comprobar de nuevo",
 "mic.reload":"Volver a cargar la página",
 "mic.ok":"El micrófono está listo",
-"mic.still":"El micrófono sigue bloqueado. Haz lo que muestra la imagen y vuelve a intentarlo."}
+"mic.still":"El micrófono sigue bloqueado. Haz lo que muestra la imagen y vuelve a intentarlo.",
+"feed.public":"Lo que publicas es visible para todos en Multichat.",
+"feed.emptyT":"Tu feed todavía está vacío",
+"feed.emptyX":"Sigue a personas o invita a tus amigos: sus publicaciones aparecerán aquí, traducidas a tu idioma.",
+"feed.emptyFind":"Encontrar personas",
+"feed.emptyInvite":"Invitar amigos",
+"ex.empty":"Nada todavía. Las publicaciones de personas en Multichat aparecerán aquí.",
+"mt.nobodyReal":"Nadie es libre ahora mismo. Quédate aquí: en cuanto alguien más mire también, estarás conectado."}

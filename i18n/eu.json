@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -680,4 +680,11 @@
 "ms.find":"Bilatu jarraitzaile bat",
 "ms.fans":"Zure jarraitzaileak",
 "ms.fanNone":"Inork ez zaitu jarraitu oraindik.",
-"ms.convs":"Elkarrizketak"}
+"ms.convs":"Elkarrizketak",
+"feed.public":"Bidaltzen duzuna denek ikusgai dago Multichat-n.",
+"feed.emptyT":"Zure jarioa hutsik dago oraindik",
+"feed.emptyX":"Jarraitu jendea edo gonbidatu zure lagunak: haien argitalpenak hemen agertuko dira, zure hizkuntzara itzulita.",
+"feed.emptyFind":"Aurkitu jendea",
+"feed.emptyInvite":"Gonbidatu lagunak",
+"ex.empty":"Oraindik ezer ez. Multichat zerbitzuko jendearen argitalpenak hemen agertuko dira.",
+"mt.nobodyReal":"Inor ez dago libre orain. Egon hemen: beste norbait ere begiratzen ari den bezain laster, konektatuta egongo zara."}

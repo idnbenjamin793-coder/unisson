@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -680,4 +680,11 @@
 "ms.find":"Leidke jälgija",
 "ms.fans":"Teie jälgijad",
 "ms.fanNone":"Keegi pole sind veel jälginud.",
-"ms.convs":"Vestlused"}
+"ms.convs":"Vestlused",
+"feed.public":"See, mida postitate, on nähtav kõigile teenuses Multichat.",
+"feed.emptyT":"Teie voog on endiselt tühi",
+"feed.emptyX":"Jälgige inimesi või kutsuge sõpru: nende postitused kuvatakse siin teie keelde tõlgituna.",
+"feed.emptyFind":"Leia inimesi",
+"feed.emptyInvite":"Kutsu sõpru",
+"ex.empty":"Veel mitte midagi. Siin kuvatakse inimeste postitused domeenis Multichat.",
+"mt.nobodyReal":"Keegi pole praegu vaba. Jääge siia: niipea, kui ka keegi teine ​​vaatab, olete ühenduses."}

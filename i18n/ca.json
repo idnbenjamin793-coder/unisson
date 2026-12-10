@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -680,4 +680,11 @@
 "ms.find":"Cerca un seguidor",
 "ms.fans":"Els teus seguidors",
 "ms.fanNone":"Ningú t'ha seguit encara.",
-"ms.convs":"Converses"}
+"ms.convs":"Converses",
+"feed.public":"El que publiqueu és visible per a tothom a Multichat.",
+"feed.emptyT":"El teu feed encara està buit",
+"feed.emptyX":"Segueix persones o convida els teus amics: les seves publicacions es mostraran aquí, traduïdes al teu idioma.",
+"feed.emptyFind":"Busca gent",
+"feed.emptyInvite":"Convida amics",
+"ex.empty":"Res encara. Les publicacions de persones a Multichat es mostraran aquí.",
+"mt.nobodyReal":"Ningú és lliure ara mateix. Queda't aquí: tan aviat com algú altre també ho miri, estaràs connectat."}

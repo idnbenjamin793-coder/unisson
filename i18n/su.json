@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -680,4 +680,11 @@
 "ms.find":"Milarian pengikut",
 "ms.fans":"Pengikut anjeun",
 "ms.fanNone":"Henteu aya anu nyusul anjeun.",
-"ms.convs":"Paguneman"}
+"ms.convs":"Paguneman",
+"feed.public":"Naon anu anjeun pasang tiasa katingali ku sadayana dina Multichat.",
+"feed.emptyT":"Eupan anjeun masih kosong",
+"feed.emptyX":"Tuturkeun jalma atawa ajak babaturan anjeun: tulisan maranéhna bakal muncul di dieu, ditarjamahkeun kana basa anjeun.",
+"feed.emptyFind":"Manggihan jalma",
+"feed.emptyInvite":"Ngajak babaturan",
+"ex.empty":"Euweuh acan. Tulisan ti jalma dina Multichat bakal muncul di dieu.",
+"mt.nobodyReal":"Teu aya anu bébas ayeuna. Cicing di dieu: pas batur néangan ogé, anjeun bakal disambungkeun."}

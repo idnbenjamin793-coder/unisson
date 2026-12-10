@@ -1,4 +1,4 @@
-{"_v":"20261209T2123-682",
+{"_v":"20261209T2310-689",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -680,4 +680,11 @@
 "ms.find":"Find en følger",
 "ms.fans":"Dine følgere",
 "ms.fanNone":"Ingen har fulgt dig endnu.",
-"ms.convs":"Samtaler"}
+"ms.convs":"Samtaler",
+"feed.public":"Det, du poster, er synligt for alle på Multichat.",
+"feed.emptyT":"Dit feed er stadig tomt",
+"feed.emptyX":"Følg personer eller inviter dine venner: deres indlæg vises her, oversat til dit sprog.",
+"feed.emptyFind":"Find folk",
+"feed.emptyInvite":"Inviter venner",
+"ex.empty":"Intet endnu. Indlæg fra personer på Multichat vises her.",
+"mt.nobodyReal":"Ingen er fri lige nu. Bliv her: Så snart en anden kigger, vil du være forbundet."}
