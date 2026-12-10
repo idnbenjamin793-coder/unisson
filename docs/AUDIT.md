@@ -8,7 +8,7 @@ Méthode : lecture du code, tests automatiques (Node), essais dans Edge sans éc
 - Salons et appels traduits entre vraies personnes, par trois relais publics ; voix traduite ; mains libres.
 - Fil, stories, amis proches, messages privés, « Vu », j'aime et commentaires entre vrais comptes, sans serveur.
 - Lecture de texte sur photo (Tesseract) et transcription des vidéos (Whisper) sur l'appareil.
-- Interface en 73 langues. 69 tests automatiques, tous verts.
+- Interface en 73 langues. 124 tests automatiques (`npm test`).
 - Chaîne complète mesurée : **envoi → le son démarre chez l'autre : 755 ms médiane, 1,24 s p95**, plus la reconnaissance vocale.
 
 ## Ce qui est une démo (et désormais affiché comme tel)

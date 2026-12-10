@@ -46,7 +46,7 @@ L'ordre du fil se calcule **sur l'appareil** (`js/taste.js`) ; ce que je regarde
   - **Changer de page comme dans une vraie appli** (View Transitions) : la page suivante glisse par-dessus depuis le bord, l'ancienne recule un peu dans l'ombre ; le retour fait l'inverse (de gauche à droite en hébreu et en arabe) ; entre deux onglets, un fondu, et le point doré glisse d'un onglet à l'autre. Sur grand écran, un glissement court en fondu. Au retour, on retrouve l'endroit où on était dans la page. Pas de glissement vers les écrans d'appel, de salon, de caméra et de Rencontre. Les navigateurs pilotés par un automate (tests) ne glissent pas, sauf `localStorage["mc.vt"] = "1"`.
   - **Volets** : ils arrivent avec un léger rebond et se ferment en les tirant vers le bas (par la poignée, ou de n'importe où s'ils ne défilent pas) ; lâchés trop tôt, ils reviennent en place.
   - **Double toucher** : le cœur jaillit sous le doigt, un peu penché, puis s'envole ; une petite vibration sur Android.
-  - **Réglages** en cartes groupées : ma langue d'abord, puis la voix, le micro, la sécurité, la confidentialité.
+  - **Réglages** en cartes groupées : ma langue d'abord, puis la voix, le micro, la sécurité, le fil d'accueil, la confidentialité.
 - **« Écouter »** sur une publication : sa légende est lue à voix haute dans ta langue, avec la voix de la personne.
 - **Vidéos qui parlent** : ce que je dis dans ma vidéo est écrit, avec le moment de chaque phrase. Sur ordinateur, c'est écrit pendant que je filme. Sur téléphone, non : la reconnaissance vocale y prend le micro, et la vidéo serait enregistrée **muette** (Android) ou coupée (iPhone). Après avoir filmé (ou choisi une vidéo de la galerie), l'écran de publication propose « **Ce que tu dis dans la vidéo** » : « **Écrire tout seul ce que je dis** » (voir plus bas), « Le dire pendant la vidéo » (la vidéo repasse sans le son, je redis mes phrases, chacune prend le moment où je la commence) ou « L'écrire » (une phrase par ligne, placées dans la vidéo selon leur longueur ; on peut corriger ce qui a été entendu). Les autres touchent « Écouter en français » (ou leur langue) : chaque phrase est traduite et dite au bon moment, avec des sous-titres sur la vidéo ; si la traduction est plus longue que la phrase d'origine, la vidéo attend la voix. « Voix traduite / Voix d'origine » pour basculer. Le vrai son d'une vidéo filmée baisse pendant la traduction (sur iPhone, où le volume ne se règle pas, il est coupé le temps de la phrase). La vidéo démarre pendant le toucher (sinon l'iPhone la garde muette) ; une traduction pas encore prête la fait attendre. Sur téléphone, la traduction est lue par la **voix en ligne d'abord** (un vrai son, comme une musique : il passe même si l'iPhone est en mode silencieux et pendant que la vidéo joue), la voix du téléphone en secours ; idem pour « Écouter » une légende, les messages vocaux et l'essai de voix. Les quatre vidéos de démo (`vid/`, sans son) parlent japonais, espagnol, arabe et portugais.
 
@@ -109,7 +109,7 @@ Une vidéo filmée par quelqu'un garde son **son d'origine** : tant qu'on n'a pa
 - Chaque compte publie sa **fiche** sur l'espace partagé (nom, langue, photo, voix, **clé publique**) : on le trouve dans Explorer, on ouvre son profil, « Message ».
 - **Chiffrés pour les deux seulement** : en plus de la clé de l'espace partagé, chaque message est chiffré avec une clé que seuls les deux comptes peuvent calculer (ECDH P-256 ; la clé secrète ne quitte jamais l'appareil). Un message envoyé « au nom » de quelqu'un d'autre ne s'ouvre pas et est ignoré. La clé d'un compte est retenue la première fois qu'on la voit : une autre clé publiée plus tard pour ce compte est ignorée.
 - Texte, stickers, photos, vidéos (8 Mo au plus : une vidéo plus lourde est allégée avant de partir), messages vocaux : chacun écrit dans sa langue et lit dans la sienne ; un message vocal se lit aussi traduit, avec la voix ressemblante. Sur Android, si le son du message vocal est resté muet (micro pris par la reconnaissance vocale), le message part en texte et se lit avec la voix ressemblante.
-- Les messages restent 14 jours sur les relais (le temps que l'autre les reçoive) ; l'expéditeur les republie si un relais les a oubliés. Pastille « nouveaux messages », conversations non lues en tête. Pas encore d'appel direct entre deux vrais comptes depuis la conversation (le lien d'appel vidéo privé marche).
+- Les messages restent 14 jours sur les relais (le temps que l'autre les reçoive) ; l'expéditeur les republie si un relais les a oubliés. Pastille « nouveaux messages », conversations non lues en tête. Les appels depuis la conversation sont décrits dans la section « Appels » plus haut ; le lien d'appel vidéo privé marche aussi.
 
 ## La Rencontre (vidéo au hasard, traduite)
 
@@ -162,7 +162,7 @@ Le micro ne marche qu'en `https://` ou sur `localhost`.
 
 ## Langues de l'interface
 
-Français et anglais sont écrits à la main. Les 77 autres langues sont traduites depuis l'anglais **à l'avance** et contrôlées (variables intactes, pas d'anglais oublié, longueur raisonnable) : fichiers `i18n/*.json`. Les libellés courts sont envoyés avec leur sens (« Live (diffusion en direct) »), sinon « Live » devient « Vivir ». Après avoir changé un texte :
+Français et anglais sont écrits à la main. Les 77 autres langues et variantes (71 fichiers) sont traduites depuis l'anglais **à l'avance** et contrôlées (variables intactes, pas d'anglais oublié, longueur raisonnable) : fichiers `i18n/*.json`. Les libellés courts sont envoyés avec leur sens (« Live (diffusion en direct) »), sinon « Live » devient « Vivir ». Après avoir changé un texte :
 
 ```
 npm run i18n                         # refait tous les fichiers (ou : npm run i18n -- es de ja)
@@ -201,7 +201,7 @@ npm run e2e        # parcours complet dans Edge (fausse caméra, faux micro) : v
 
 ## Documentation technique
 
-`docs/AUDIT.md` (état et priorités), `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/DEPENDENCIES.md` (licences, ce qui est à nous), `docs/BENCHMARKS.md` (latences mesurées ; `npm run bench:browser` pour les refaire).
+`docs/AUDIT.md` (état et priorités), `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/DEPENDENCIES.md` (licences, ce qui est à nous), `docs/BENCHMARKS.md` (latences mesurées ; `npm run bench:browser` pour les refaire, et `npm run bench:load`, `bench:net`, `bench:quality` pour la charge, le réseau dégradé et la qualité de traduction).
 
 ## Limites de cette version
 

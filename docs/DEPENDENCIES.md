@@ -5,7 +5,7 @@ Rien ici n'est présenté comme une invention propriétaire s'il s'agit d'une te
 
 ## Écrit par l'équipe (dépôt `multichat`)
 
-Tout le code de `js/`, `css/`, `index.html`, `sw.js`, `tools/`, `tests/` : environ 9 100 lignes de JavaScript, sans framework
+Tout le code de `js/`, `css/`, `index.html`, `sw.js`, `tools/`, `tests/` : environ 15 000 lignes de JavaScript (dont 11 000 dans `js/`), sans framework
 et sans bibliothèque intégrée au dépôt (sauf une liste de mots, voir plus bas). Historique git : Benjamin IDAN et le compte `laviszym-bot`.
 
 Ce qui est propre à Multichat (l'assemblage et les réglages, pas les briques de base) :

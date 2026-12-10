@@ -23,7 +23,7 @@ reconnaissance vocale chez A.
 
 | Module | Rôle | Dépend de |
 |---|---|---|
-| `app.js` (4 400 lignes) | écrans, état, assemblage de tout le reste | tous |
+| `app.js` (5 200 lignes) | écrans, état, assemblage de tout le reste | tous |
 | `voice.js` | langues, **traduction**, lecture à voix haute (`Speaker`), micro (`Listener`) | `idioms.js` |
 | `idioms.js` | expressions remplacées par leur sens avant traduction | — |
 | `net.js` | client MQTT, `Bus` (3 relais), `Room` (salon chiffré), validation des messages | — |
@@ -43,6 +43,8 @@ reconnaissance vocale chez A.
 | `words.js` | liste BIP39 anglaise de 2 048 mots (MIT), telle quelle | — |
 | `admin.js` | administrateurs écrits dans le code, liste de blocage signée (ECDSA), vérification et fusion | — |
 | `metrics.js` | mesures de latence (désactivées par défaut) | — |
+| `data.js` | les 12 comptes de démonstration, leurs publications, stories, salons publics et conversations d'exemple | — |
+| `search.js` | recherche de personnes sans accents ni majuscules (« Chercher un abonné » dans les messages) | — |
 | `i18n.js` + `i18n/*.json` | interface en 73 langues (français et anglais dans `i18n.js`, 71 fichiers) | — |
 
 ## Le service de traduction : contrat
