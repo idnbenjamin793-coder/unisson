@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -696,4 +696,12 @@
 "st.pBlue":"Moviy soat",
 "st.pSunset":"Quyosh botishi",
 "st.pLagoon":"Lagun",
-"st.pRose":"Pushti"}
+"st.pRose":"Pushti",
+"hl.title":"Eng muhimlar",
+"hl.add":"Ajratish sifatida saqlang",
+"hl.x":"U 24 soatdan keyin profilingizda qoladi, avvalgi kabi odamlar (sizning izdoshlaringiz yoki yaqin do'stlaringiz).",
+"hl.new":"Yaratish",
+"hl.newPh":"Yangi nom (masalan, Sayohat)",
+"hl.remove":"“{name}”dan olib tashlash",
+"hl.added":"“{name}” ichida saqlangan",
+"hl.removed":"Asosiy nuqtalardan olib tashlandi"}

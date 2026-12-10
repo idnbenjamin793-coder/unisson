@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -696,4 +696,12 @@
 "st.pBlue":"Niebieska godzina",
 "st.pSunset":"Zachód słońca",
 "st.pLagoon":"Laguna",
-"st.pRose":"Różowy"}
+"st.pRose":"Różowy",
+"hl.title":"Przegląd najważniejszych wydarzeń",
+"hl.add":"Zachowaj jako wyróżnienie",
+"hl.x":"Pozostanie na Twoim profilu po 24 godzinach, dla tych samych osób co wcześniej (Twoich obserwujących lub Twoich bliskich znajomych).",
+"hl.new":"Tworzyć",
+"hl.newPh":"Nowa nazwa (np. Travel)",
+"hl.remove":"Usuń z „{name}”",
+"hl.added":"Przechowywane w „{name}”",
+"hl.removed":"Usunięto z najważniejszych wydarzeń"}

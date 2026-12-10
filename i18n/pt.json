@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -696,4 +696,12 @@
 "st.pBlue":"Hora azul",
 "st.pSunset":"Pôr do sol",
 "st.pLagoon":"Lagoa",
-"st.pRose":"Rosa"}
+"st.pRose":"Rosa",
+"hl.title":"Destaques",
+"hl.add":"Manter como destaque",
+"hl.x":"Ele permanece no seu perfil após 24 horas, para as mesmas pessoas de antes (seus seguidores ou amigos próximos).",
+"hl.new":"Criar",
+"hl.newPh":"Novo nome (por exemplo, Viagem)",
+"hl.remove":"Remover de “{name}”",
+"hl.added":"Mantido em “{name}”",
+"hl.removed":"Removido dos destaques"}

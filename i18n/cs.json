@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -696,4 +696,12 @@
 "st.pBlue":"Modrá hodina",
 "st.pSunset":"Západ slunce",
 "st.pLagoon":"Laguna",
-"st.pRose":"Růžová"}
+"st.pRose":"Růžová",
+"hl.title":"Zvýraznění",
+"hl.add":"Ponechat jako zvýraznění",
+"hl.x":"Zůstane na vašem profilu po 24 hodinách pro stejné lidi jako dříve (vaši sledující nebo vaši blízcí přátelé).",
+"hl.new":"Vytvořit",
+"hl.newPh":"Nový název (např. Travel)",
+"hl.remove":"Odebrat z „{name}“",
+"hl.added":"Uloženo v „{name}“",
+"hl.removed":"Odebráno z zvýraznění"}

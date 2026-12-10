@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Sprechen Sie Ihre Sprache. Die Welt hört Sie.",
 "ob.sub":"Teilen Sie Ihre Fotos und sprechen Sie laut mit der ganzen Welt: Jeder spricht seine eigene Sprache und hört die anderen live in ihrer eigenen.",
 "ob.start":"Fangen Sie an",
@@ -695,4 +695,12 @@
 "st.pBlue":"Blaue Stunde",
 "st.pSunset":"Sonnenuntergang",
 "st.pLagoon":"Lagune",
-"st.pRose":"Pink"}
+"st.pRose":"Pink",
+"hl.title":"Höhepunkte",
+"hl.add":"Als Highlight behalten",
+"hl.x":"Es bleibt nach 24 Stunden auf Ihrem Profil für dieselben Personen wie zuvor (Ihre Follower oder Ihre engen Freunde).",
+"hl.new":"Erstellen",
+"hl.newPh":"Neuer Name (z. B. Reisen)",
+"hl.remove":"Aus „{name}“ entfernen",
+"hl.added":"In „{name}“ gespeichert",
+"hl.removed":"Aus den Highlights entfernt"}

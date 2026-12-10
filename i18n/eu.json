@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -696,4 +696,12 @@
 "st.pBlue":"Ordu urdina",
 "st.pSunset":"Ilunabarra",
 "st.pLagoon":"Laguna",
-"st.pRose":"Arrosa"}
+"st.pRose":"Arrosa",
+"hl.title":"Nabarmenak",
+"hl.add":"Jarrai aipagarri gisa",
+"hl.x":"Zure profilean geratzen da 24 ordu igaro ondoren, lehengo pertsona berberentzat (zure jarraitzaileak edo zure lagun hurbilak).",
+"hl.new":"Sortu",
+"hl.newPh":"Izen berria (adibidez, Bidaia)",
+"hl.remove":"Kendu \"{name}\"-tik",
+"hl.added":"\"{name}\"-n gordeta",
+"hl.removed":"Nabarmenetatik kendu da"}

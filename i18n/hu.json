@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -696,4 +696,12 @@
 "st.pBlue":"Kék óra",
 "st.pSunset":"Naplemente",
 "st.pLagoon":"Lagúna",
-"st.pRose":"Rózsaszín"}
+"st.pRose":"Rózsaszín",
+"hl.title":"Kiemelések",
+"hl.add":"Tartsa kiemelésként",
+"hl.x":"24 óra elteltével a profilodon marad, ugyanazok számára, mint korábban (követőid vagy közeli barátaid).",
+"hl.new":"Teremt",
+"hl.newPh":"Új név (pl. Utazás)",
+"hl.remove":"Eltávolítás innen: „{name}”",
+"hl.added":"Tartva: „{name}”",
+"hl.removed":"Eltávolítva a kiemelések közül"}

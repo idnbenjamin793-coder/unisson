@@ -1522,3 +1522,14 @@ html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0
 .obthem.in { animation: obin .5s var(--spring) both; }
 @keyframes obin { from { opacity: 0; transform: translateY(9px) scale(.95); } }
 @media (prefers-reduced-motion: reduce) { .obthem.in { animation: none; } }
+
+/* « À la une » : rangée de bulles sous le profil, et le choix du nom */
+.hlrow { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 6px; margin: 4px 0 2px; max-width: 100%; scrollbar-width: none; }
+.hlrow::-webkit-scrollbar { display: none; }
+.hlc { flex: none; display: grid; justify-items: center; gap: 6px; width: 70px; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+.hlc .hli { width: 62px; height: 62px; border-radius: 50%; background: var(--card) center / cover no-repeat; box-shadow: 0 0 0 2px var(--line), 0 0 0 4px var(--bg); }
+.hlc b { font-size: 12px; font-weight: 500; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hlnames { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.hlnew { display: flex; gap: 8px; margin: 10px 0; }
+.hlnew .field { flex: 1; min-width: 0; }
+.story header .ib.on { color: var(--gold); }

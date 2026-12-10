@@ -503,3 +503,44 @@ test('mon message privé : « dmsent » quand le relais l’a, même renvoyé pl
   await A._heal(url); await tick();
   assert.deepEqual(evA.filter(([e]) => e === 'dmsent').map(([, id]) => id).slice(0, 1), ['x1']);
 });
+
+/* ---------- « À la une » (highlights) : une story gardée après 24 heures, pour les mêmes personnes ---------- */
+test('à la une : une vieille story n’est acceptée que « à la une », avec un nom propre et court', async () => {
+  const { cleanHl, HL_LEN } = await import('../js/board.js');
+  const st = { v: 1, id: 'shl1', uid: 'u1', by: 'alice.t', lang: 'fr-FR', ts: now - 3 * STORY_MS, mt: 'image/jpeg', n: 1, size: 900 };
+  assert.equal(cleanStory(st, opts), null, 'sans « à la une » : trop vieille');
+  assert.equal(cleanStory({ ...st, hl: 'Voyages' }, opts).hl, 'Voyages');
+  assert.equal(cleanStory({ ...st, hl: '   ' }, opts), null, 'un nom vide ne compte pas');
+  assert.equal(cleanHl('  a\u0000b\n\n c  '), 'ab c');
+  assert.equal(cleanHl('x'.repeat(80)).length, HL_LEN);
+  assert.equal(cleanHl(42), '');
+  assert.equal(cleanStory({ ...st, hl: 'V', ts: now + 3 * 864e5 }, opts), null, 'pas de date dans le futur');
+});
+
+test('à la une : mes abonnés voient le changement sans que la photo reparte ; un nouvel abonné l’ouvre après 24 h ; retirée, elle redevient une story normale', async () => {
+  const bus = fakeBus(), ev = [];
+  const mk = (id, user, on = () => {}) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang: 'fr-FR' }), validLang: () => true, store: mem(), onEvent: on }).open('hl');
+  const A = await mk('uA', 'alice.t'), B = await mk('uB', 'bob.t', (...e) => ev.push(e)), C = await mk('uC', 'carl.t');
+  await tick();
+  const bytes = new Uint8Array(CHUNK + 5).map((_, i) => (i * 7) % 256);
+  const st = { id: 'sh1', ts: Date.now() - 3600e3, lang: 'fr-FR', text: 'Plage', fo: true, ck: newStoryKey(), to: [{ uid: 'uB', pub: B.dh.pub }], blob: new Blob([bytes], { type: 'image/jpeg' }) };
+  assert.ok(await A.putStory(st)); await tick(); await tick();
+  assert.ok(B.stories.has('sh1') && !B.stories.get('sh1').hl);
+  // Alice la garde « à la une » : seul l'en-tête repart, Bob le voit
+  const sent = [], retain = bus.retain; bus.retain = (t, p) => { sent.push(t); return retain(t, p); };
+  assert.ok(await A.storyHead({ ...st, hl: 'Été' })); await tick(); await tick();
+  bus.retain = retain;
+  assert.deepEqual(sent, [A.prefix + '/s/sh1'], 'la photo ne repart pas');
+  assert.equal(B.stories.get('sh1').hl, 'Été'); assert.ok(ev.some(e => e[0] === 'story' && e[1]?.id === 'sh1' && e[1].hl === 'Été'));
+  // le même en-tête redonné (autre relais) : rien ne change, pas d'événement de plus
+  const n = ev.length; bus.retain(A.prefix + '/s/sh1', bus.kept.get(A.prefix + '/s/sh1')); await tick();
+  assert.equal(ev.length, n);
+  // trois jours plus tard, Carl s'abonne : la story « à la une » s'ouvre chez lui, avec sa photo
+  const old = { ...st, ts: Date.now() - 3 * STORY_MS, hl: 'Été', to: [...st.to, { uid: 'uC', pub: C.dh.pub }] };
+  assert.ok(await A.putStory(old)); await tick(); await tick();
+  assert.equal(C.stories.get('sh1')?.hl, 'Été', 'Carl la voit « à la une »');
+  assert.deepEqual([...new Uint8Array(await (await C.file('sh1')).arrayBuffer())], [...bytes]);
+  // retirée de la une (encore dans ses 24 h) : chez Bob, l'étiquette s'en va
+  assert.ok(await A.storyHead({ ...st })); await tick(); await tick();
+  assert.equal(B.stories.get('sh1').hl, undefined);
+});

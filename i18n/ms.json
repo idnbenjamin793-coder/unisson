@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -695,4 +695,12 @@
 "st.pBlue":"Jam biru",
 "st.pSunset":"Matahari terbenam",
 "st.pLagoon":"Lagun",
-"st.pRose":"Merah jambu"}
+"st.pRose":"Merah jambu",
+"hl.title":"Sorotan",
+"hl.add":"Simpan sebagai sorotan",
+"hl.x":"Ia kekal pada profil anda selepas 24 jam, untuk orang yang sama seperti sebelum ini (pengikut anda atau rakan rapat anda).",
+"hl.new":"Buat",
+"hl.newPh":"Nama baharu (cth. Perjalanan)",
+"hl.remove":"Alih keluar daripada “{name}”",
+"hl.added":"Disimpan dalam “{name}”",
+"hl.removed":"Dialih keluar daripada sorotan"}

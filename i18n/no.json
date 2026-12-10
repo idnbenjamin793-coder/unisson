@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -696,4 +696,12 @@
 "st.pBlue":"Blå time",
 "st.pSunset":"Solnedgang",
 "st.pLagoon":"Lagune",
-"st.pRose":"Rosa"}
+"st.pRose":"Rosa",
+"hl.title":"Høydepunkter",
+"hl.add":"Hold som et høydepunkt",
+"hl.x":"Den forblir på profilen din etter 24 timer, for de samme personene som før (dine følgere eller dine nære venner).",
+"hl.new":"Skape",
+"hl.newPh":"Nytt navn (f.eks. Reise)",
+"hl.remove":"Fjern fra «{name}»",
+"hl.added":"Oppbevart i «{name}»",
+"hl.removed":"Fjernet fra høydepunkter"}

@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -696,4 +696,12 @@
 "st.pBlue":"Ora blu",
 "st.pSunset":"Perëndimi i diellit",
 "st.pLagoon":"Laguna",
-"st.pRose":"Rozë"}
+"st.pRose":"Rozë",
+"hl.title":"Pikat kryesore",
+"hl.add":"Mbani si një theksim",
+"hl.x":"Ai qëndron në profilin tuaj pas 24 orësh, për të njëjtët njerëz si më parë (ndjekësit tuaj, ose miqtë tuaj të ngushtë).",
+"hl.new":"Krijo",
+"hl.newPh":"Emri i ri (p.sh. Udhëtimi)",
+"hl.remove":"Hiq nga \"{name}\"",
+"hl.added":"Mbajtur në \"{name}\"",
+"hl.removed":"U hoq nga pikat kryesore"}

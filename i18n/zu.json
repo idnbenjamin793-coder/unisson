@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -696,4 +696,12 @@
 "st.pBlue":"Ihora eliluhlaza okwesibhakabhaka",
 "st.pSunset":"Ukushona kwelanga",
 "st.pLagoon":"I-Lagoon",
-"st.pRose":"Pink"}
+"st.pRose":"Pink",
+"hl.title":"Amaphuzu avelele",
+"hl.add":"Gcina njengokugqamisa",
+"hl.x":"Ihlala kuphrofayela yakho ngemva kwamahora angu-24, kubantu abafanayo njengangaphambili (abalandeli bakho, noma abangani bakho abaseduze).",
+"hl.new":"Dala",
+"hl.newPh":"Igama elisha (isb. Ukuvakasha)",
+"hl.remove":"Susa kokuthi “{name}”",
+"hl.added":"Kugcinwe kokuthi “{name}”",
+"hl.removed":"Kususiwe ezithombeni ezinhle kakhulu"}

@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -696,4 +696,12 @@
 "st.pBlue":"Sininen tunti",
 "st.pSunset":"Auringonlasku",
 "st.pLagoon":"Laguuni",
-"st.pRose":"Pinkki"}
+"st.pRose":"Pinkki",
+"hl.title":"Kohokohdat",
+"hl.add":"Pidä kohokohtana",
+"hl.x":"Se pysyy profiilissasi 24 tunnin kuluttua samoille ihmisille kuin ennen (seuraajillesi tai läheisille ystävillesi).",
+"hl.new":"Luoda",
+"hl.newPh":"Uusi nimi (esim. Travel)",
+"hl.remove":"Poista kohteesta {name}",
+"hl.added":"Säilytetty paikassa \"{name}\"",
+"hl.removed":"Poistettu kohokohdista"}

@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -696,4 +696,12 @@
 "st.pBlue":"Asul na oras",
 "st.pSunset":"Paglubog ng araw",
 "st.pLagoon":"Lagoon",
-"st.pRose":"Pink"}
+"st.pRose":"Pink",
+"hl.title":"Mga highlight",
+"hl.add":"Panatilihin bilang isang highlight",
+"hl.x":"Ito ay mananatili sa iyong profile pagkatapos ng 24 na oras, para sa parehong mga tao tulad ng dati (iyong mga tagasunod, o iyong mga malalapit na kaibigan).",
+"hl.new":"Lumikha",
+"hl.newPh":"Bagong pangalan (hal. Paglalakbay)",
+"hl.remove":"Alisin sa “{name}”",
+"hl.added":"Itinago sa “{name}”",
+"hl.removed":"Inalis sa mga highlight"}

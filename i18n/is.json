@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -696,4 +696,12 @@
 "st.pBlue":"Blá klukkustund",
 "st.pSunset":"Sólsetur",
 "st.pLagoon":"Lón",
-"st.pRose":"Bleikur"}
+"st.pRose":"Bleikur",
+"hl.title":"Hápunktar",
+"hl.add":"Halda sem hápunktur",
+"hl.x":"Það helst á prófílnum þínum eftir 24 klukkustundir, fyrir sama fólk og áður (fylgjendur þína eða nánustu vini þína).",
+"hl.new":"Búa til",
+"hl.newPh":"Nýtt nafn (t.d. Ferðalög)",
+"hl.remove":"Fjarlægja úr „{name}“",
+"hl.added":"Geymdur í „{name}“",
+"hl.removed":"Fjarlægt úr hápunktum"}

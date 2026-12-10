@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -696,4 +696,12 @@
 "st.pBlue":"Blå time",
 "st.pSunset":"Solnedgang",
 "st.pLagoon":"Lagune",
-"st.pRose":"Lyserød"}
+"st.pRose":"Lyserød",
+"hl.title":"Højdepunkter",
+"hl.add":"Hold som et højdepunkt",
+"hl.x":"Den forbliver på din profil efter 24 timer for de samme personer som før (dine følgere eller dine nære venner).",
+"hl.new":"Skabe",
+"hl.newPh":"Nyt navn (f.eks. Rejser)",
+"hl.remove":"Fjern fra \"{name}\"",
+"hl.added":"Gemt i \"{name}\"",
+"hl.removed":"Fjernet fra højdepunkter"}

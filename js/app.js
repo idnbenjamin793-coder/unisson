@@ -10,7 +10,7 @@ import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate } from './door.js';
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
 import { matches } from './search.js';
-import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp } from './board.js';
+import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -186,11 +186,7 @@ const board = new Board(bus, {
     // les comptes (réels) que je suis : republiés si un relais les a oubliés
     follows: () => Object.keys(S.follows).filter(u => S.follows[u] && !PEOPLE[u]).map(uidOf).filter(Boolean),
     // mes stories (celles de plus de 24 heures aussi : la réparation les efface des relais)
-    stories: async () => Promise.all((S.stories || []).map(async st => {
-      const fresh = Date.now() - st.ts < STORY_MS, get = async id => id && fresh ? (await idb.getMedia(id).catch(() => null))?.blob || null : null;
-      // sound : le son ajouté, s'il y en a un ; une story « abonnés » part pour mes abonnés du moment
-      return { ...st, blob: await get(st.mid), sound: await get(st.sid), ...(st.fo ? { to: fansTo() } : {}) };
-    })),
+    stories: async () => Promise.all((S.stories || []).map(st => fullStory(st))),
     // mes messages privés des derniers jours (avec leur son ou leur photo s'ils ont moins de 3 jours)
     dms: async () => {
       const out = [], now = Date.now();
@@ -421,7 +417,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v40';
+const VERSION = 'v41';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -984,7 +980,7 @@ function netEvent(k, x, c) {
   if (k === 'typing') return typingIn(x, c);
   if (k === 'read') return readIn(x, c);
   if (k === 'gmsg') return gIn(x);
-  if (k === 'story') { seePerson(x); return stBarSoon(); }
+  if (k === 'story') { seePerson(x); if (x?.by) hlSoon(x.by); return stBarSoon(); }
   if (k === 'scomment') { const it = story?.G[story.gi]?.items[story.ii]; if (it?.id === x) stComDraw(); return; }
   if (k === 'slike') { const it = story?.G[story.gi]?.items[story.ii], b = story?.G[story.gi]?.me && $('.sviews', story.el); if (b && it?.id === x) { $('.slk', b)?.remove(); b.insertAdjacentHTML('beforeend', stLikesChip(x)); } return; }
   if (k === 'storygone') { const u = SURL.get(x); if (u) { URL.revokeObjectURL(u); SURL.delete(x); } return stBarSoon(); }
@@ -1238,10 +1234,16 @@ const uidOf = u => NETP.get(u)?.uid || S.contacts[u]?.uid || null;
 // (seulement leur en-tête : la photo ne repart pas)
 let fansT = 0;
 function fansSoon() { clearTimeout(fansT); fansT = setTimeout(() => fansPush().catch(() => {}), 2500); }
+// une de mes stories, prête à partir : sa photo ou sa vidéo, son son ajouté, et pour qui (mes abonnés du moment).
+// Plus de 24 heures et pas « à la une » : sans sa photo (la réparation l'efface alors des relais).
+async function fullStory(st) {
+  const keep = Date.now() - st.ts < STORY_MS || !!st.hl, get = async id => id && keep ? (await idb.getMedia(id).catch(() => null))?.blob || null : null;
+  return { ...st, blob: await get(st.mid), sound: await get(st.sid), ...(st.fo ? { to: fansTo() } : {}) };
+}
 async function fansPush() {
   const to = fansTo(), sig = to.map(x => x.uid).sort().join(',');
   for (const st of S.stories || []) {
-    if (!st.fo || Date.now() - st.ts > STORY_MS || st.toSig === sig) continue;
+    if (!st.fo || (Date.now() - st.ts > STORY_MS && !st.hl) || st.toSig === sig) continue;
     const r = await idb.getMedia(st.mid).catch(() => null); if (!r?.blob) continue;
     const snd = st.sid ? (await idb.getMedia(st.sid).catch(() => null))?.blob || null : null;
     if (await board.storyHead({ ...st, blob: r.blob, sound: snd, to }).catch(() => false)) { st.toSig = sig; save(); }
@@ -1449,6 +1451,37 @@ function storyGroups() {
   if (DEMO) for (const s of STORIES) if (!isBlocked(s.by)) G.push({ key: s.by, by: s.by, demo: true, live: !!s.live, seen: !!S.seen[s.by], items: [{ ...s, id: 'demo-' + s.by, demo: true, lang: person(s.by).lang }] });
   return G;
 }
+// « À la une » d'un compte : ses stories gardées, rangées par nom (la plus récente d'abord), chacune comme un groupe
+function hlGroups(user) {
+  const me = user === S.me?.user, by = new Map();
+  const list = me ? (S.stories || []).filter(s => s.hl).map(s => ({ ...s, by: user, mine: true }))
+    : [...board.stories.values()].filter(s => s.hl && s.by === user && !isBlocked(user)).map(s => ({ ...s, net: true }));
+  for (const s of list) { if (!by.has(s.hl)) by.set(s.hl, []); by.get(s.hl).push(s); }
+  return [...by].map(([name, items]) => {
+    items.sort((a, b) => a.ts - b.ts);
+    return { key: 'hl:' + name, by: user, me, net: !me, hl: name, seen: true, items, last: items.at(-1).ts };
+  }).sort((a, b) => b.last - a.last);
+}
+const hlRow = user => {
+  const G = hlGroups(user); if (!G.length) return '';
+  return `<div class="hlrow" role="list" aria-label="${esc(t('hl.title'))}">${G.map(g => { const c = g.items.at(-1);
+    return `<button class="hlc" role="listitem" data-act="hlopen" data-u="${esc(user)}" data-g="${esc(g.key)}"><span class="hli" style="background-image:url('${esc(c.thumb || '')}')"></span><b dir="auto">${esc(g.hl)}</b></button>`; }).join('')}</div>`;
+};
+// garder une de mes stories « à la une » : un nom déjà utilisé, ou un nouveau ; '' = la retirer, null = rien
+function hlPick(cur) {
+  const names = [...new Set((S.stories || []).map(s => s.hl).filter(Boolean))];
+  return new Promise(res => {
+    const el = sheet(`<h3>${esc(t('hl.add'))}</h3><p class="hint">${esc(t('hl.x'))}</p>
+      ${names.length ? `<div class="hlnames">${names.map(n => `<button type="button" class="chip${n === cur ? ' on' : ''}" data-hl="${esc(n)}" dir="auto">${esc(n)}</button>`).join('')}</div>` : ''}
+      <form class="hlnew" data-hlform><input class="field" name="n" maxlength="${HL_LEN}" autocomplete="off" dir="auto" placeholder="${esc(t('hl.newPh'))}" aria-label="${esc(t('hl.new'))}"><button class="btn">${esc(t('hl.new'))}</button></form>
+      ${cur ? `<button type="button" class="btn ghost" data-hl="">${esc(t('hl.remove', { name: cur }))}</button>` : ''}`, { onClose: () => res(null) });
+    const done = v => { if (curSheet) curSheet.onClose = null; closeSheet(); res(v); };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-hl]'); if (b) done(b.dataset.hl); });
+    el.querySelector('[data-hlform]').addEventListener('submit', e => { e.preventDefault(); const v = cleanHl(e.target.n.value); if (v) done(v); else e.target.n.focus(); });
+  });
+}
+let hlT = 0;
+const hlSoon = user => { clearTimeout(hlT); hlT = setTimeout(() => { if (!story && decodeURIComponent(location.hash) === '#u/' + user) render(); }, 600); };
 function storyRing(user) {
   const g = storyGroups().find(x => x.by === user);
   return g ? (g.seen && !g.me ? 'ring seen' : g.cf ? 'ring cf' : 'ring') : '';
@@ -1465,11 +1498,11 @@ function refreshStoriesBar() {
 // mes stories de plus de 24 heures : effacées des relais et de l'appareil ; ce que j'ai vu, oublié après 2 jours
 function purgeStories() {
   if (!S.me) return;
-  const now = Date.now(), old = (S.stories || []).filter(s => now - s.ts >= STORY_MS);
+  const now = Date.now(), old = (S.stories || []).filter(s => now - s.ts >= STORY_MS && !s.hl); // « à la une » : gardées
   let ch = false;
   if (old.length && board.key) {
     for (const s of old) { board.dropStory(s.id, s.n || 1, undefined, s.an || 0); idb.delMedia(s.mid).catch(() => {}); if (s.sid) idb.delMedia(s.sid).catch(() => {}); }
-    S.stories = S.stories.filter(s => now - s.ts < STORY_MS); ch = true;
+    S.stories = S.stories.filter(s => !old.includes(s)); ch = true;
   }
   for (const [id, ts] of Object.entries(S.seenSt)) if (now - ts > 2 * STORY_MS) { delete S.seenSt[id]; ch = true; }
   for (const [id, ts] of Object.entries(S.stLiked || {})) if (now - ts > 2 * STORY_MS) { delete S.stLiked[id]; ch = true; }
@@ -1721,8 +1754,8 @@ async function storySrc(it) {
   const u = URL.createObjectURL(b); SURL.set(it.id, u);
   return u;
 }
-function openStory(key, from) {
-  const G = storyGroups(), gi = G.findIndex(g => g.key === key);
+function openStory(key, from, groups) {
+  const G = groups || storyGroups(), gi = G.findIndex(g => g.key === key);
   if (gi < 0) return;
   closeStory(true, 'replace');
   const el = document.createElement('div');
@@ -1801,7 +1834,7 @@ function stShow(dir) {
     <div class="bars">${g.items.map((_, k) => `<i class="${k < s.ii ? 'done' : ''}"><b></b></i>`).join('')}</div>
     <header><a href="#u/${esc(g.by)}">${avatar(a, 32)}<b dir="auto">${esc(g.me ? t('feed.yourStory') : a.name.split(' ')[0])}</b></a>${it.ts ? `<time>${esc(agoShort(it.ts))}</time>` : ''}<span class="lc">${esc(lc(lang))}</span>${g.me ? '' : demoTag(g.by)}${it.cf ? `<span class="cfbadge" title="${esc(t(g.me ? 'cf.mineX' : 'cf.theirsX'))}">${icon('star')} ${esc(t('cf.title'))}</span>` : ''}<span class="sp"></span>
       ${isVid || s.hasSnd ? `<button class="ib" data-sx="mute" aria-label="${esc(t(s.hasSnd ? 'snd.title' : 'sy.sound'))}" aria-pressed="${!s.muted}">${icon(s.muted ? 'mute' : 'volume')}</button>` : ''}
-      ${g.me ? `<button class="ib" data-sx="del" aria-label="${esc(t('feed.delete'))}" title="${esc(t('feed.delete'))}">${icon('trash')}</button>` : ''}
+      ${g.me ? `<button class="ib${it.hl ? ' on' : ''}" data-sx="hl" aria-label="${esc(t('hl.add'))}" title="${esc(t('hl.add'))}" aria-pressed="${!!it.hl}">${icon('bookmark')}</button><button class="ib" data-sx="del" aria-label="${esc(t('feed.delete'))}" title="${esc(t('feed.delete'))}">${icon('trash')}</button>` : ''}
       <button class="ib" data-sx="close" aria-label="${esc(t('g.close'))}">${icon('close')}</button></header>
     <button class="tap prev" data-sx="prev" aria-label="${esc(t('sy.prev'))}"></button><button class="tap next" data-sx="next" aria-label="${esc(t('sy.next'))}"></button>
     ${x ? `<div class="scap">${x.body}${x.note}<button class="slisten" data-sx="listen">${icon('volume')} ${esc(t('feed.listen'))}</button></div>` : ''}
@@ -1983,6 +2016,25 @@ function bindStoryGestures(el) {
       sheet(`<h3>${esc(t('sy.viewsT'))}</h3><div class="svl">${l.map(v => `<a class="row" href="#u/${esc(v.by)}">${avatar(person(v.by), 36)}<span><b dir="auto">${esc(v.name)}</b><small>@${esc(v.by)} · ${esc(agoShort(v.ts))}</small></span>${v.lk ? `<span class="svlk" title="${esc(t('sc.liked'))}">${icon('heart')}</span>` : ''}</a>`).join('') || `<p class="empty">${esc(t('sy.noViews'))}</p>`}</div>`, { onClose: () => stPause('sheet', false) });
       return;
     }
+    if (k === 'hl') {
+      stPause('sheet', true);
+      const name = await hlPick(it.hl || '');
+      stPause('sheet', false);
+      if (name === null) return;
+      const mine = (S.stories || []).find(x => x.id === it.id); if (!mine) return;
+      if (name) mine.hl = name; else delete mine.hl;
+      it.hl = mine.hl; save();
+      toast(name ? t('hl.added', { name }) : t('hl.removed'));
+      b.classList.toggle('on', !!name); b.setAttribute('aria-pressed', String(!!name));
+      // l'en-tête repart, avec ou sans « à la une » (la photo ne repart pas) ; retirée et vieille de plus de 24 h : effacée
+      if (!name && Date.now() - mine.ts >= STORY_MS) {
+        g.items.splice(s.ii, 1); purgeStories();
+        if (!g.items.length) { s.G.splice(s.gi, 1); return closeStory(false, 'del'); }
+        s.ii = Math.min(s.ii, g.items.length - 1); return stShow(0);
+      }
+      if (boardOn) fullStory(mine).then(f => f.blob && board.storyHead(f)).catch(() => {});
+      return;
+    }
     if (k === 'del') {
       stPause('sheet', true);
       if (!await ask(t('sy.delQ'), t('feed.delete'))) return stPause('sheet', false);
@@ -2133,6 +2185,7 @@ function profile(user) {
       <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
+      ${hlRow(user)}
       <div class="pbtns">${mine
         ? `<a class="btn soft" href="#edit">${esc(t('pf.edit'))}</a><a class="btn soft" href="#settings">${esc(t('pf.settings'))}</a><a class="pwl" href="#words">${icon('translate')}<span>${esc(t('wd.title'))}</span><b>${fmtN(S.words.length)}</b>${icon('back', 'rot')}</a>`
         : net ? `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button>${netTo(user) ? `<a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a>` : ''}`
@@ -4859,6 +4912,7 @@ const ACT = {
   lcopy: async () => { try { await navigator.clipboard.writeText((LENS?.out || []).join('\n')); toast(t('mm.copied')); } catch { toast('✕'); } },
   lsay: () => { if (LENS?.out) speaker.say(LENS.out.join('. '), S.me.lang, null, { cloud: PHONE }).catch(() => {}); },
   story: el => openStory(el.dataset.g, el.closest('.st') || el),
+  hlopen: el => openStory(el.dataset.g, el, hlGroups(el.dataset.u)),
   storyadd: () => storyAdd(),
   storyaddcf: () => storyAdd(true),
   closefriends: () => closeFriends(() => { if (closeTo().length) storyAdd(true); }),

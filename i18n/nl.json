@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -696,4 +696,12 @@
 "st.pBlue":"Blauw uur",
 "st.pSunset":"Zonsondergang",
 "st.pLagoon":"Lagune",
-"st.pRose":"Roze"}
+"st.pRose":"Roze",
+"hl.title":"Hoogtepunten",
+"hl.add":"Blijf als hoogtepunt",
+"hl.x":"Het blijft na 24 uur op je profiel staan, voor dezelfde mensen als voorheen (je volgers of je goede vrienden).",
+"hl.new":"Creëren",
+"hl.newPh":"Nieuwe naam (bijvoorbeeld Travel)",
+"hl.remove":"Verwijderen uit ‘{name}’",
+"hl.added":"Bewaard in ‘{name}’",
+"hl.removed":"Verwijderd uit hoogtepunten"}

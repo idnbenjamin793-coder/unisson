@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -696,4 +696,12 @@
 "st.pBlue":"Mėlyna valanda",
 "st.pSunset":"Saulėlydis",
 "st.pLagoon":"Lagūna",
-"st.pRose":"Rožinė"}
+"st.pRose":"Rožinė",
+"hl.title":"Akcentai",
+"hl.add":"Laikyti kaip akcentą",
+"hl.x":"Jis lieka jūsų profilyje po 24 valandų tiems patiems žmonėms, kaip ir anksčiau (jūsų sekėjams ar artimiems draugams).",
+"hl.new":"Sukurti",
+"hl.newPh":"Naujas pavadinimas (pvz., Kelionės)",
+"hl.remove":"Pašalinti iš „{name}“",
+"hl.added":"Saugoma „{name}“",
+"hl.removed":"Pašalinta iš svarbiausių vietų"}

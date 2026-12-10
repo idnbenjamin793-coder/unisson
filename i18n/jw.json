@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -691,4 +691,12 @@
 "st.pBlue":"Jam biru",
 "st.pSunset":"Sunset",
 "st.pLagoon":"Laguna",
-"st.pRose":"Pink"}
+"st.pRose":"Pink",
+"hl.title":"Sorotan",
+"hl.add":"Tansah minangka sorotan",
+"hl.x":"Iku tetep ing profil sawise 24 jam, kanggo wong sing padha sadurunge (pandherekipun, utawa kanca cedhak).",
+"hl.new":"Nggawe",
+"hl.newPh":"Jeneng anyar (contone. Lelungan)",
+"hl.remove":"Mbusak saka \"{name}\"",
+"hl.added":"Disimpen ing \"{name}\"",
+"hl.removed":"Dibusak saka sorotan"}

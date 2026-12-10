@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -696,4 +696,12 @@
 "st.pBlue":"Giờ xanh",
 "st.pSunset":"Hoàng hôn",
 "st.pLagoon":"Đầm phá",
-"st.pRose":"Màu hồng"}
+"st.pRose":"Màu hồng",
+"hl.title":"Điểm nổi bật",
+"hl.add":"Giữ làm điểm nhấn",
+"hl.x":"Nó vẫn còn trên hồ sơ của bạn sau 24 giờ, đối với những người giống như trước đây (những người theo dõi bạn hoặc bạn thân của bạn).",
+"hl.new":"Tạo nên",
+"hl.newPh":"Tên mới (ví dụ: Du lịch)",
+"hl.remove":"Xóa khỏi “{name}”",
+"hl.added":"Được giữ trong “{name}”",
+"hl.removed":"Đã xóa khỏi phần nổi bật"}

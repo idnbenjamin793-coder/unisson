@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -696,4 +696,12 @@
 "st.pBlue":"Blue hour",
 "st.pSunset":"Sunset",
 "st.pLagoon":"Laguna",
-"st.pRose":"Merah muda"}
+"st.pRose":"Merah muda",
+"hl.title":"Highlight",
+"hl.add":"Simpan sebagai sorotan",
+"hl.x":"Itu tetap ada di profil Anda setelah 24 jam, untuk orang yang sama seperti sebelumnya (pengikut Anda, atau teman dekat Anda).",
+"hl.new":"Membuat",
+"hl.newPh":"Nama baru (misalnya Perjalanan)",
+"hl.remove":"Hapus dari “{name}”",
+"hl.added":"Disimpan di “{name}”",
+"hl.removed":"Dihapus dari sorotan"}

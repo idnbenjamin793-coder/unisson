@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -696,4 +696,12 @@
 "st.pBlue":"Plavi sat",
 "st.pSunset":"Zalazak sunca",
 "st.pLagoon":"Laguna",
-"st.pRose":"Roza"}
+"st.pRose":"Roza",
+"hl.title":"Highlights",
+"hl.add":"Zadržite kao vrhunac",
+"hl.x":"Ostaje na vašem profilu nakon 24 sata, za iste ljude kao i prije (vaše pratioce ili bliske prijatelje).",
+"hl.new":"Kreiraj",
+"hl.newPh":"Novo ime (npr. Putovanje)",
+"hl.remove":"Ukloni iz “{name}”",
+"hl.added":"Zadržano u \"{name}\"",
+"hl.removed":"Uklonjeno iz istaknutih"}

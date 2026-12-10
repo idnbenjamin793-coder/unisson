@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -696,4 +696,12 @@
 "st.pBlue":"Ora blu",
 "st.pSunset":"Tramonto",
 "st.pLagoon":"Laguna",
-"st.pRose":"Rosa"}
+"st.pRose":"Rosa",
+"hl.title":"Punti salienti",
+"hl.add":"Conservalo come punto culminante",
+"hl.x":"Rimane sul tuo profilo dopo 24 ore, per le stesse persone di prima (i tuoi follower o i tuoi amici più stretti).",
+"hl.new":"Creare",
+"hl.newPh":"Nuovo nome (es. Viaggio)",
+"hl.remove":"Rimuovi da \"{name}\"",
+"hl.added":"Conservato in \"{name}\"",
+"hl.removed":"Rimosso dalle evidenziazioni"}

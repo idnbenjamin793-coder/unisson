@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -696,4 +696,12 @@
 "st.pBlue":"Hora azul",
 "st.pSunset":"Puesta de sol",
 "st.pLagoon":"Laguna",
-"st.pRose":"Rosa"}
+"st.pRose":"Rosa",
+"hl.title":"Reflejos",
+"hl.add":"Mantener como destacado",
+"hl.x":"Permanece en tu perfil después de 24 horas, para las mismas personas que antes (tus seguidores o tus amigos cercanos).",
+"hl.new":"Crear",
+"hl.newPh":"Nuevo nombre (por ejemplo, Viajes)",
+"hl.remove":"Quitar de \"{name}\"",
+"hl.added":"Mantenido en “{name}”",
+"hl.removed":"Eliminado de destacados"}

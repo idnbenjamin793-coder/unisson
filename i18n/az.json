@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -696,4 +696,12 @@
 "st.pBlue":"Mavi saat",
 "st.pSunset":"Gün batımı",
 "st.pLagoon":"Laqun",
-"st.pRose":"Çəhrayı"}
+"st.pRose":"Çəhrayı",
+"hl.title":"Vurğulananlar",
+"hl.add":"Vurğu kimi saxlayın",
+"hl.x":"24 saatdan sonra profilinizdə əvvəlki kimi eyni insanlar (izləyiciləriniz və ya yaxın dostlarınız) üçün qalır.",
+"hl.new":"Yaradın",
+"hl.newPh":"Yeni ad (məsələn, Səyahət)",
+"hl.remove":"“{name}” qovluğundan silin",
+"hl.added":"“{name}” bölməsində saxlanılır",
+"hl.removed":"Vurğulananlardan silindi"}

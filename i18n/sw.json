@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -696,4 +696,12 @@
 "st.pBlue":"Saa ya samawati",
 "st.pSunset":"Jua",
 "st.pLagoon":"Ziwa",
-"st.pRose":"Waridi"}
+"st.pRose":"Waridi",
+"hl.title":"Vivutio",
+"hl.add":"Weka kama kivutio",
+"hl.x":"Inakaa kwenye wasifu wako baada ya saa 24, kwa watu sawa na hapo awali (wafuasi wako, au marafiki zako wa karibu).",
+"hl.new":"Unda",
+"hl.newPh":"Jina jipya (k.m. Safari)",
+"hl.remove":"Ondoa kwenye “{name}”",
+"hl.added":"Imehifadhiwa katika \"{name}\"",
+"hl.removed":"Imeondolewa kwenye vivutio"}

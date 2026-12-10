@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -696,4 +696,12 @@
 "st.pBlue":"Hora blava",
 "st.pSunset":"Posta de sol",
 "st.pLagoon":"Llacuna",
-"st.pRose":"Rosa"}
+"st.pRose":"Rosa",
+"hl.title":"Destacats",
+"hl.add":"Mantenir com a punt destacat",
+"hl.x":"Es manté al teu perfil després de 24 hores, per a les mateixes persones que abans (els teus seguidors o els teus amics propers).",
+"hl.new":"Crear",
+"hl.newPh":"Nom nou (p. ex., Viatges)",
+"hl.remove":"Suprimeix de \"{name}\"",
+"hl.added":"Mantingut a \"{name}\"",
+"hl.removed":"S'ha eliminat dels destacats"}

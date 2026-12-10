@@ -104,10 +104,15 @@ export function cleanFan(m, { now = Date.now() } = {}) {
 }
 // Une story : une photo ou une vidéo courte, visible 24 heures
 export const STORY_MS = 24 * 3600e3;
+// « À la une » (highlights) : une story que son auteur garde sur son profil après 24 heures, sous un nom.
+// Même chiffrement, mêmes personnes (abonnés ou amis proches) : seule la limite de 24 heures saute.
+export const HL_LEN = 24;
+export const cleanHl = h => typeof h === 'string' ? h.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, HL_LEN) : '';
 export function cleanStory(m, { validLang = () => true, reserved = () => false, now = Date.now() } = {}) {
   if (!m || typeof m !== 'object' || m.v !== 1) return null;
   if (!ID.test(m.id ?? '') || !ID.test(m.uid ?? '') || !USER.test(m.by ?? '') || reserved(m.by)) return null;
-  if (!validLang(m.lang) || !okTs(m.ts, now) || now - m.ts > STORY_MS) return null;
+  const hl = cleanHl(m.hl);
+  if (!validLang(m.lang) || !okTs(m.ts, now) || (!hl && now - m.ts > STORY_MS)) return null;
   if (typeof m.mt !== 'string' || !MT.test(m.mt)) return null;
   if (!int(m.size, 1, MAX_MEDIA) || m.n !== chunksOf(m.size)) return null;
   const o = {
@@ -117,6 +122,7 @@ export function cleanStory(m, { validLang = () => true, reserved = () => false, 
     thumb: typeof m.thumb === 'string' && m.thumb.length < 30000 && JPEG.test(m.thumb) ? m.thumb : '',
   };
   const vf = cleanVf(m.vf); if (vf) o.vf = vf;
+  if (hl) o.hl = hl;
   if (okHs(m.hs, m.n)) o.hs = m.hs.slice();
   // son ajouté : un second fichier, en morceaux comme la photo (d/<id>-a/…), chiffré avec la même clé
   const a = m.au;
@@ -403,7 +409,8 @@ export class Board {
     this.tag = ''; this.tagOf = '';           // l'empreinte de mon compte (identifiants liés) et l'uid qu'elle concerne
     this.banned = () => false;  // (uid, nom, id de publication) → bloqué par l'équipe (liste signée, js/admin.js)
     this.posts = new Map();     // id → publication
-    this.stories = new Map();   // id → story (24 h)
+    this.stories = new Map();   // id → story (24 h, ou « à la une »)
+    this.sheads = new Map();    // id → empreinte du dernier en-tête lu (pour ne relire que ce qui change)
     this.views = new Map();     // id de ma story → Map(uid → { by, name, ts })
     this.viewSubs = new Map();  // id de ma story → désabonnement
     this.stLikes = new Map();   // id de ma story → Map(uid → { by, name, ts }) : qui l'a aimée
@@ -699,6 +706,7 @@ export class Board {
     };
     if (snd) meta.au = { mt: (st.sound.type || 'audio/mp4').slice(0, 80), n: snd.n, size: snd.size, ms: Math.min(SOUND_MS, Math.round(st.sms || 0)), hs: snd.hs };
     if (me.vf) meta.vf = me.vf;
+    if (cleanHl(st.hl)) meta.hl = cleanHl(st.hl);
     this.watchViews(st.id);
     let out = meta;
     if (close) {
@@ -1197,7 +1205,7 @@ export class Board {
   async _story(id, payload, url) {
     if (!ID.test(id)) return;
     const k = 's:' + id, topic = `${this.prefix}/s/${id}`;
-    const gone = () => { if (this.stories.delete(id)) { this.skeys.delete(id); this._unwatchStory(id); this.onEvent('storygone', id); } };
+    const gone = () => { this.sheads.delete(id); if (this.stories.delete(id)) { this.skeys.delete(id); this._unwatchStory(id); this.onEvent('storygone', id); } };
     if (!payload.length) return this._empty(k, url, gone);
     const o = await unseal(this.key, payload);
     if (o?.del === 1) return this._tomb(k, topic, o, url, signer => {
@@ -1205,7 +1213,11 @@ export class Board {
       if (!had) return this._early(k, signer);
       if (had.uid === signer) { this.legacyK.delete(k); gone(); }
     });
-    if (this.stories.has(id)) return; // déjà là (un autre relais la redonne) ; les miennes n'y sont jamais
+    // déjà là : on ne la relit que si son en-tête a changé (mise « à la une » ou retirée), pas quand un autre relais
+    // redonne le même (l'étiquette de chiffrement, à la fin, change à chaque envoi) ; les miennes n'y sont jamais
+    const fp = payload.length + ':' + b64(payload.subarray(Math.max(0, payload.length - 16)));
+    if (this.stories.has(id) && this.sheads.get(id) === fp) return;
+    this.sheads.set(id, fp);
     if (o?.cf) return this._closeStory(id, o, topic, k, url);
     const m = cleanStory(o, this.opts);
     if (!m || m.id !== id) return this._lost(k, url);
@@ -1228,26 +1240,30 @@ export class Board {
     if (typeof mine !== 'string' || mine.length > 200) return; // pas pour moi
     this._author(o.from, topic, o, async () => {
       const p = this.people.get(o.from);
-      if (!p || this.stories.has(id) || !await ownsId(o.from, id)) return;
+      if (!p || !await ownsId(o.from, id)) return;
       const a = await this._authentic(o.from, topic, o);
       if (!a) return;
       const raw = await unsealRaw(await this._pair(o.from, p.pub), unb64(mine) || new Uint8Array(0));
       if (!raw || raw.length !== 32) return; // pas vraiment de lui
       const sk = await storyKey(raw);
       const m = cleanStory(await unseal(sk, unb64(o.box) || new Uint8Array(0)), this.opts);
-      if (!m || m.id !== id || m.uid !== o.from || this.stories.has(id)) return;
+      if (!m || m.id !== id || m.uid !== o.from) return;
       if (o.fo === 1) m.fo = true; else m.cf = true; // « abonnés » ou « amis proches »
       this.skeys.set(id, sk);
       if (!this._addStory(m, k, a)) this.skeys.delete(id);
     });
   }
   _addStory(m, k, a) {
-    const id = m.id;
-    if (this.stories.has(id) || this.tombs.get(k) === m.uid || this.banned(m.uid, m.by)) return false;
+    const id = m.id, had = this.stories.get(id);
+    if (had) { // déjà là : seul « à la une » peut changer
+      if (had.uid === m.uid && (had.hl || '') !== (m.hl || '')) { if (m.hl) had.hl = m.hl; else delete had.hl; this.onEvent('story', had); }
+      return true;
+    }
+    if (this.tombs.get(k) === m.uid || this.banned(m.uid, m.by)) return false;
     m.by = this.handle(m.uid, m.by);
     this._legacy(k, a);
     this.stories.set(id, m);
-    if (this.stories.size > 400) { const o = [...this.stories.values()].sort((x, y) => x.ts - y.ts)[0]; this.stories.delete(o.id); this.skeys.delete(o.id); if (o.id === id) return false; }
+    if (this.stories.size > 400) { const o = [...this.stories.values()].sort((x, y) => x.ts - y.ts)[0]; this.stories.delete(o.id); this.skeys.delete(o.id); this.sheads.delete(o.id); if (o.id === id) return false; }
     this.onEvent('story', m);
     return true;
   }
@@ -1391,7 +1407,7 @@ export class Board {
       if (!this._has('p:' + me.id, url)) await this.profile(only);
       for (const uid of this.mine.follows?.() || []) if (!this._has(`f:${uid}/${me.id}`, url)) await this.followUser(uid, true, only);
       for (const st of await this.mine.stories()) {
-        if (now - st.ts > STORY_MS) { if (!quick) await this.dropStory(st.id, st.n || 1, only, st.an || 0, false); }
+        if (now - st.ts > STORY_MS && !st.hl) { if (!quick) await this.dropStory(st.id, st.n || 1, only, st.an || 0, false); }
         else if (!this._has('s:' + st.id, url) && st.blob) await (head('s:' + st.id) ? this.storyHead(st, only) : this.putStory(st, only));
       }
       if (quick) return;

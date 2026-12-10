@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -696,4 +696,12 @@
 "st.pBlue":"Sinine tund",
 "st.pSunset":"Päikeseloojang",
 "st.pLagoon":"Laguun",
-"st.pRose":"Roosa"}
+"st.pRose":"Roosa",
+"hl.title":"Esiletõstmised",
+"hl.add":"Hoidke esiletõstmisena",
+"hl.x":"See jääb teie profiilile 24 tunni pärast samade inimeste jaoks, kes varem (teie jälgijad või lähedased sõbrad).",
+"hl.new":"Loo",
+"hl.newPh":"Uus nimi (nt Reisimine)",
+"hl.remove":"Eemalda kaustast „{name}”",
+"hl.added":"Säilitatud \"{name}\"",
+"hl.removed":"Esiletõstmiste hulgast eemaldatud"}

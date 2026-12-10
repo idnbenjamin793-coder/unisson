@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -696,4 +696,12 @@
 "st.pBlue":"Ora albastră",
 "st.pSunset":"Apus de soare",
 "st.pLagoon":"Laguna",
-"st.pRose":"Roz"}
+"st.pRose":"Roz",
+"hl.title":"Repere",
+"hl.add":"Păstrați ca punct culminant",
+"hl.x":"Rămâne pe profilul tău după 24 de ore, pentru aceleași persoane ca înainte (adepții tăi sau prietenii tăi apropiați).",
+"hl.new":"Crea",
+"hl.newPh":"Nume nou (de exemplu, Călătorie)",
+"hl.remove":"Eliminați din „{name}”",
+"hl.added":"Păstrată în „{name}”",
+"hl.removed":"Eliminat din evidențieri"}

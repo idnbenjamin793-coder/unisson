@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -656,4 +656,12 @@
 "st.pBlue":"Zilā stunda",
 "st.pSunset":"Saulriets",
 "st.pLagoon":"Lagūna",
-"st.pRose":"Rozā"}
+"st.pRose":"Rozā",
+"hl.title":"Izceļ",
+"hl.add":"Saglabāt kā izceltu",
+"hl.x":"Tas paliek jūsu profilā pēc 24 stundām tiem pašiem cilvēkiem, kas iepriekš (jūsu sekotājiem vai tuviem draugiem).",
+"hl.new":"Izveidot",
+"hl.newPh":"Jauns nosaukums (piem., Travel)",
+"hl.remove":"Noņemt no “{name}”",
+"hl.added":"Uzglabāts “{name}”",
+"hl.removed":"Noņemts no svarīgākajām vietām"}

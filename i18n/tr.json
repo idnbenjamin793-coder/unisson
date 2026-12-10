@@ -1,4 +1,4 @@
-{"_v":"20261210T1037-699",
+{"_v":"20261210T1423-707",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -696,4 +696,12 @@
 "st.pBlue":"Mavi saat",
 "st.pSunset":"Gün batımı",
 "st.pLagoon":"Lagün",
-"st.pRose":"Pembe"}
+"st.pRose":"Pembe",
+"hl.title":"Öne Çıkanlar",
+"hl.add":"Vurgu olarak saklayın",
+"hl.x":"24 saat sonra, daha önce olduğu gibi aynı kişiler (takipçileriniz veya yakın arkadaşlarınız) için profilinizde kalır.",
+"hl.new":"Yaratmak",
+"hl.newPh":"Yeni ad (ör. Seyahat)",
+"hl.remove":"“{name}”dan kaldır",
+"hl.added":"“{name}” içinde tutuldu",
+"hl.removed":"Öne çıkanlardan kaldırıldı"}
