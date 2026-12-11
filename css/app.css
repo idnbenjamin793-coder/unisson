@@ -1,8 +1,8 @@
 /* multichat — l'identité
    VOICE   élégant, sobre, chaleureux : un salon où le monde entier se parle, chacun dans sa langue.
    IDEA    la conversation comme une belle page imprimée : des signatures, des citations, des filets fins.
-   PICTURE papier ivoire et encre ; les légendes en citations à empattements ; la marque = les « … » de quelqu'un
-           qui écrit, le dernier point en vermillon.
+   PICTURE papier ivoire et encre ; les légendes en citations à empattements ; la marque = deux guillemets qui se répondent
+           (tes mots en ivoire, leur traduction en or ; icon.svg).
    COLOUR  « l'heure bleue » : brume #DFE3F6 (et le ciel vivant : des halos qui dérivent derrière la page), encre de nuit #131A2E ; indigo #3F50A8 (moi, mes gestes), lagon #115F61 (ce qui est
            traduit), une seule lumière dorée (le point de la marque, l'onglet ouvert). La nuit (Direct, appels) : bleu #0B1021.
    TYPE    Instrument Serif pour la marque, les titres, les noms et les légendes ; police système pour le reste
@@ -1121,32 +1121,58 @@ html[data-nav=tab]::view-transition-new(root) { animation: vt-fade-in .26s ease 
 .nav a.live .livebtn { animation: livebob 4s ease-in-out infinite; }
 @keyframes livebob { 0%, 72%, 100% { rotate: 0deg; } 80% { rotate: -16deg; } 90% { rotate: 10deg; } }
 
-/* Ouverture : les « … » de quelqu'un qui écrit, le nom, puis « bonjour » dans plusieurs langues */
-#splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #0B1021; color: #EDF0F8; pointer-events: none; animation: spout .55s var(--ease) 1.7s forwards; }
-.sp-in { display: grid; justify-items: center; gap: 16px; animation: spzoom .55s var(--ease) 1.7s forwards; }
-.sp-dots { display: flex; gap: 8px; height: 10px; }
-.sp-dots i { width: 9px; height: 9px; border-radius: 50%; background: #EDF0F8; opacity: 0; animation: spdot .45s var(--spring) forwards; }
-.sp-dots i:nth-child(2) { animation-delay: .1s; }
-.sp-dots i:nth-child(3) { animation-delay: .2s; background: var(--gold); }
-.sp-wm { font: 400 54px/1 var(--d); letter-spacing: -.012em; opacity: 0; animation: spup .8s var(--ease) .3s forwards; }
-.sp-wm em { font-style: italic; }
-.sp-words { position: relative; width: 240px; height: 18px; color: #939BB4; text-align: center; font: 600 10.5px/18px var(--f); letter-spacing: .32em; text-transform: uppercase; }
-.sp-words b { position: absolute; inset: 0; font-weight: 600; opacity: 0; animation: spword .18s linear forwards; }
-.sp-words b:nth-child(1) { animation-delay: .5s; } .sp-words b:nth-child(2) { animation-delay: .68s; } .sp-words b:nth-child(3) { animation-delay: .86s; }
-.sp-words b:nth-child(4) { animation-delay: 1.04s; } .sp-words b:nth-child(5) { animation-delay: 1.22s; }
-.sp-words b:nth-child(6) { animation-delay: 1.4s; animation-name: spstay; animation-duration: .3s; }
-@keyframes spdot { from { opacity: 0; transform: translateY(6px) scale(.4); } to { opacity: 1; transform: none; } }
-@keyframes spup { from { opacity: 0; transform: translateY(12px); letter-spacing: .04em; } to { opacity: 1; transform: none; } }
-@keyframes spword { 0% { opacity: 0; transform: translateY(4px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
-@keyframes spstay { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-@keyframes spzoom { to { transform: scale(1.06); } }
+/* L'ouverture, comme un générique de film (≈ 3 s, un toucher la passe) :
+   0 s    les bandes noires du cinéma s'ouvrent, le ciel des « bonjour » du monde file vers nous (js/splash.js)
+   0,15 s les deux guillemets du logo foncent depuis les coins, en 3D
+   0,9 s  ils se percutent : éclair, trait de lumière, la caméra tremble
+   1 s    le logo se retourne en relief, un reflet le traverse ; le nom se dresse lettre par lettre
+   2,35 s on traverse le logo, et l'appli apparaît */
+#splash { --cy: calc(50% - 54px); position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: radial-gradient(130% 85% at 50% 40%, #1F2A5C 0%, #111838 36%, #060915 100%); color: #F6F1E7; pointer-events: none; cursor: pointer; animation: spout .45s ease-in 2.5s forwards; }
+#splash.skip { animation: spout .25s ease-out forwards; }
+.sp-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* (aucun fondu ni flou sur les éléments en relief : ça les écraserait à plat ; la sortie est sur toute la scène) */
+.sp-stage { position: absolute; inset: 0; display: grid; place-items: center; perspective: 900px; transform-origin: 50% var(--cy); animation: spshake .45s linear .9s, spthrough .55s cubic-bezier(.6, 0, .9, .5) 2.3s forwards; }
+.sp-in { display: grid; justify-items: center; gap: 22px; transform-style: preserve-3d; }
+.sp-mark { position: relative; width: 168px; height: 166px; transform-style: preserve-3d; }
+.sp-spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: spswing 1.45s cubic-bezier(.45, 0, .25, 1) .91s both; }
+.sp-q { position: absolute; inset: 0; transform-style: preserve-3d; }
+.sp-q svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: spfade .22s linear .12s both; }
+.sp-q1 { animation: spq1 .93s .12s both; }
+.sp-q2 { animation: spq2 .93s .12s both; }
+.sp-wm { display: flex; font: 400 62px/1.08 var(--d); letter-spacing: -.012em; transform-style: preserve-3d; text-shadow: 0 1px 0 #CFC6B2, 0 2px 0 #ABA18E, 0 3px 0 #877F70, 0 4px 0 #645E53, 0 12px 24px rgba(0, 0, 0, .55); }
+.sp-wm em { display: flex; font-style: italic; transform-style: preserve-3d; }
+.sp-wm span { display: inline-block; transform-origin: 50% 100%; animation: spletter .62s cubic-bezier(.2, 1.35, .4, 1) calc(1.06s + var(--i) * .055s) both, spglow .55s ease-out calc(1.72s + var(--i) * .038s); }
+.sp-line { width: 150px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #E6B26C 30%, #FFF1D6 50%, #E6B26C 70%, transparent); box-shadow: 0 0 14px rgba(230, 178, 108, .6); transform: scaleX(0); animation: spline .75s cubic-bezier(.16, 1, .3, 1) 1.5s forwards; }
+.sp-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy), rgba(255, 247, 230, 1) 0, rgba(255, 214, 150, .75) 9%, rgba(230, 160, 90, .25) 24%, transparent 46%); mix-blend-mode: screen; opacity: 0; transform-origin: 50% var(--cy); animation: spflash .75s ease-out .88s; }
+.sp-flare { position: absolute; left: -25%; right: -25%; top: var(--cy); height: 2px; background: linear-gradient(90deg, transparent 8%, rgba(122, 156, 255, .55) 30%, #FFF4DD 50%, rgba(122, 156, 255, .55) 70%, transparent 92%); box-shadow: 0 0 26px 7px rgba(255, 200, 130, .32); opacity: 0; animation: spflare 1.25s cubic-bezier(.16, 1, .3, 1) .89s; }
+.sp-bar { position: absolute; left: 0; right: 0; height: 8vh; background: #000; }
+.sp-top { top: 0; transform-origin: top; animation: spbar .55s cubic-bezier(.7, 0, .2, 1) both, spup .45s ease-in 2.35s forwards; }
+.sp-bottom { bottom: 0; transform-origin: bottom; animation: spbar .55s cubic-bezier(.7, 0, .2, 1) both, spdown .45s ease-in 2.35s forwards; }
+@keyframes spbar { from { transform: scaleY(6.3); } }
+@keyframes spup { to { transform: translateY(-100%); } }
+@keyframes spdown { to { transform: translateY(100%); } }
+/* un par coin : ils viennent de loin (l'un du fond, l'autre de derrière la caméra), arrivent trop fort et rebondissent */
+@keyframes spq1 { 0% { transform: translate3d(-68vw, -34vh, -900px) rotateY(-250deg) rotateZ(-80deg); animation-timing-function: cubic-bezier(.45, 0, .75, .45); } 84% { transform: translate3d(7px, 5px, 0) rotateY(8deg) rotateZ(3deg) scale(.93); animation-timing-function: ease-out; } 100% { transform: none; } }
+@keyframes spq2 { 0% { transform: translate3d(68vw, 34vh, 520px) rotateY(250deg) rotateZ(-80deg); animation-timing-function: cubic-bezier(.45, 0, .75, .45); } 84% { transform: translate3d(-7px, -5px, 0) rotateY(-8deg) rotateZ(3deg) scale(.93); animation-timing-function: ease-out; } 100% { transform: none; } }
+@keyframes spfade { from { opacity: 0; } }
+@keyframes spswing { 0% { transform: none; } 11% { transform: scale3d(1.2, 1.2, 1.2); } 42% { transform: rotateY(-38deg) rotateX(13deg) scale3d(1.06, 1.06, 1.06); } 76% { transform: rotateY(21deg) rotateX(-7deg); } 100% { transform: none; } }
+@keyframes spshake { 0%, 100% { transform: none; } 12% { transform: translate(-9px, 6px); } 26% { transform: translate(8px, -6px); } 42% { transform: translate(-5px, -3px); } 58% { transform: translate(4px, 3px); } 76% { transform: translate(-2px, 1px); } }
+@keyframes spflash { 0% { opacity: 0; transform: scale(.25); } 11% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes spflare { 0% { opacity: 0; transform: scaleX(.04); } 12% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1.15); } }
+@keyframes spletter { 0% { opacity: 0; transform: translate3d(0, 44px, -160px) rotateX(-100deg); filter: blur(7px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; } }
+@keyframes spglow { 45% { color: #FFE2B0; text-shadow: 0 0 22px rgba(255, 196, 116, .95), 0 4px 0 #645E53, 0 12px 24px rgba(0, 0, 0, .55); } }
+@keyframes spline { to { transform: scaleX(1.3); } }
+@keyframes spthrough { 55% { opacity: 1; } 100% { opacity: 0; transform: scale(4.2); filter: blur(8px); } }
 @keyframes spout { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .rv { opacity: 1; transform: none; }
-  #splash, .sp-in { animation-delay: .5s !important; }
-  .sp-words { display: none; }
+  /* ouverture sans mouvement : le logo et le nom, un instant, puis l'appli */
+  #splash { animation-delay: .9s !important; }
+  .sp-wm span, .sp-q svg, .sp-q1, .sp-q2, .sp-line { animation-delay: 0s !important; }
+  .sp-spin, .sp-stage { animation: none !important; }
+  .sp-sky, .sp-flash, .sp-flare, .sp-bar { display: none; }
 }
 
 /* ---------- Appels depuis une conversation ---------- */

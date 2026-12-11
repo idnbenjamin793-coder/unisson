@@ -29,12 +29,24 @@
 </head>
 <body>
 <div id="app"><p class="boot"></p></div>
-<!-- ouverture : « … » comme quelqu'un qui écrit, le nom, puis « bonjour » dans plusieurs langues -->
-<div id="splash" aria-hidden="true"><div class="sp-in">
-  <span class="sp-dots"><i></i><i></i><i></i></span>
-  <span class="sp-wm" translate="no">multi<em>chat</em></span>
-  <span class="sp-words"><b>bonjour</b><b>hello</b><b>こんにちは</b><b>hola</b><b>שלום</b><b>olá</b></span>
-</div></div>
+<!-- L'ouverture, comme un générique : des « bonjour » du monde entier filent vers nous, les deux guillemets du logo
+     (tes mots, leur traduction) se percutent en 3D, le nom se dresse, puis on les traverse jusqu'à l'appli.
+     Le mouvement est dans css/app.css, le ciel et le relief dans js/splash.js. -->
+<div id="splash" aria-hidden="true">
+  <canvas class="sp-sky"></canvas>
+  <div class="sp-flare"></div>
+  <div class="sp-stage"><div class="sp-in">
+    <div class="sp-mark"><div class="sp-spin">
+      <div class="sp-q sp-q1"><svg viewBox="120 122 272 268"><defs><linearGradient id="sp-ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#F6F1E7"/><stop offset="1" stop-color="#D6CAB2"/></linearGradient></defs><g fill="url(#sp-ivory)"><circle cx="194" cy="192" r="66"/><path d="M260 192C261.3 276.5 216.4 328 149.1 346.4C132 351.1 122.7 326.6 138.6 318.7C174.2 300.9 196.6 279.8 195.3 255.4Z"/></g></svg></div>
+      <div class="sp-q sp-q2"><svg viewBox="120 122 272 268"><defs><linearGradient id="sp-gold" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE0AE"/><stop offset=".5" stop-color="#E9B46C"/><stop offset="1" stop-color="#BF7F33"/></linearGradient></defs><g transform="rotate(180 256 256)" fill="url(#sp-gold)"><circle cx="194" cy="192" r="66"/><path d="M260 192C261.3 276.5 216.4 328 149.1 346.4C132 351.1 122.7 326.6 138.6 318.7C174.2 300.9 196.6 279.8 195.3 255.4Z"/></g></svg></div>
+    </div></div>
+    <div class="sp-wm" translate="no" dir="ltr"><span style="--i:0">m</span><span style="--i:1">u</span><span style="--i:2">l</span><span style="--i:3">t</span><span style="--i:4">i</span><em><span style="--i:5">c</span><span style="--i:6">h</span><span style="--i:7">a</span><span style="--i:8">t</span></em></div>
+    <div class="sp-line"></div>
+  </div></div>
+  <div class="sp-flash"></div>
+  <div class="sp-bar sp-top"></div><div class="sp-bar sp-bottom"></div>
+</div>
+<script src="js/splash.js"></script>
 <div id="layer"></div>
 <noscript><p style="padding:20px;font-family:sans-serif">Multichat a besoin de JavaScript.</p></noscript>
 <script type="module" src="js/app.js"></script>

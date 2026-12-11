@@ -417,7 +417,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v42';
+const VERSION = 'v43';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -5417,7 +5417,7 @@ async function loadMine(wait) {
   });
 }
 (async function boot() {
-  setTimeout(() => $('#splash')?.remove(), 2600);
+  setTimeout(() => $('#splash')?.remove(), 5000); // js/splash.js le retire à la fin de l'ouverture ; ceci s'il n'a pas chargé
   await loadMine(700);
   if (S.me && !validLang(S.me.lang)) S.me.lang = guessLang();
   // anciens commentaires : un identifiant pour pouvoir les partager

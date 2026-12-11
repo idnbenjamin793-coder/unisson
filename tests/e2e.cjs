@@ -93,7 +93,8 @@ async function newPage(browser, langs, name) {
   await page.evaluateOnNewDocument(inject(langs));
   page.errors = [];
   page.on('pageerror', e => page.errors.push(name + ': ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load resource|translate\.googleapis\.com.*CORS|TensorFlow Lite|XNNPACK/.test(m.text())) page.errors.push(name + ' console: ' + m.text()); });
+  // (un serveur public en panne, 5xx, n'est pas un défaut de l'appli : elle en utilise trois et continue avec les autres)
+  page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load resource|translate\.googleapis\.com.*CORS|TensorFlow Lite|XNNPACK|WebSocket connection to .* Unexpected response code: 50\d/.test(m.text())) page.errors.push(name + ' console: ' + m.text()); });
   return page;
 }
 const shot = (page, n) => page.screenshot({ path: path.join(OUT, n + '.png') });
