@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -47,7 +47,6 @@
 "sy.next":"Povestea următoare",
 "sy.prev":"Povestea anterioară",
 "sy.see":"Vedeți povestea a lui {name}",
-"sv.title":"Fișier video mare",
 "sv.go":"Start",
 "sv.text":"Reduc dimensiunea fișierului videoclipului, astfel încât prietenii tăi să-l poată primi. Păstrați aplicația deschisă: durează cât durează videoclipul.",
 "sv.cut":"Videoclipul este lung: sunt păstrate doar primele 2 minute.",
@@ -724,4 +723,10 @@
 "fl.paused":"Un releu public trimite prea multe date: feedul este întrerupt pentru a vă proteja planul de date și se va relua de la sine.",
 "mt.pausedT":"Întâlnirea este întreruptă",
 "mt.pausedX":"Chatul video aleatoriu va reveni odată ce va avea moderată reală. Până atunci, vorbește în direct cu prietenii tăi, tradus în timp real.",
-"mt.pausedGo":"Vorbește în direct"}
+"mt.pausedGo":"Vorbește în direct",
+"sv.title":"Fișier video mare",
+"sv.private":"Numai tu poți vedea această listă: rămâne pe acest dispozitiv.",
+"sv.empty":"Nimic salvat încă. Atingeți marcajul de sub o postare pentru a-l păstra aici.",
+"sv.gone":"Postarea nu s-a încărcat încă sau nu mai este disponibilă",
+"sv.goneX":"Această postare nu s-a încărcat încă sau nu mai este disponibilă. Îl eliminați din postările salvate?",
+"sv.remove":"Elimina"}

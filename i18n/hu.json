@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -47,7 +47,6 @@
 "sy.next":"Következő történet",
 "sy.prev":"Előző történet",
 "sy.see":"Tekintse meg {name} történetét",
-"sv.title":"Nagy videofájl",
 "sv.go":"Start",
 "sv.text":"Csökkentem a videó fájlméretét, hogy barátaid is megkaphassák. Tartsa nyitva az alkalmazást: addig tart, amíg a videó tart.",
 "sv.cut":"A videó hosszú: csak az első 2 perce marad meg.",
@@ -724,4 +723,10 @@
 "fl.paused":"Egy nyilvános közvetítő túl sok adatot küld: a hírcsatorna szüneteltetve van rajta az adatcsomag védelme érdekében, és magától folytatódik.",
 "mt.pausedT":"A Meet szünetel",
 "mt.pausedX":"A véletlenszerű videocsevegés vissza fog térni, amint valódi moderálást kap. Addig is beszéljen élőben barátaival, valós időben lefordítva.",
-"mt.pausedGo":"Beszélj élőben"}
+"mt.pausedGo":"Beszélj élőben",
+"sv.title":"Nagy videofájl",
+"sv.private":"Ezt a listát csak Ön láthatja: ezen az eszközön marad.",
+"sv.empty":"Még nincs mentve semmi. Koppintson a bejegyzés alatti könyvjelzőre, hogy itt maradjon.",
+"sv.gone":"A bejegyzés még nincs betöltve, vagy már nem elérhető",
+"sv.goneX":"Ez a bejegyzés még nem töltődött be, vagy már nem elérhető. Eltávolítja a mentett bejegyzései közül?",
+"sv.remove":"Távolítsa el"}

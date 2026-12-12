@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -47,7 +47,6 @@
 "sy.next":"Następna historia",
 "sy.prev":"Poprzednia historia",
 "sy.see":"Zobacz historię firmy {name}",
-"sv.title":"Duży plik wideo",
 "sv.go":"Start",
 "sv.text":"Zmniejszam rozmiar pliku wideo, aby Twoi znajomi mogli go otrzymać. Pozostaw aplikację otwartą: trwa to tyle, ile trwa film.",
 "sv.cut":"Film jest długi: zachowano tylko pierwsze 2 minuty.",
@@ -724,4 +723,10 @@
 "fl.paused":"Przekaźnik publiczny wysyła za dużo danych: transmisja danych jest na nim wstrzymywana, aby chronić Twój plan transmisji danych, i zostanie automatycznie wznowiona.",
 "mt.pausedT":"Meet jest wstrzymane",
 "mt.pausedX":"Losowy czat wideo powróci, gdy będzie miał prawdziwą moderację. Do tego czasu rozmawiaj na żywo ze znajomymi, tłumaczonymi w czasie rzeczywistym.",
-"mt.pausedGo":"Rozmawiaj na żywo"}
+"mt.pausedGo":"Rozmawiaj na żywo",
+"sv.title":"Duży plik wideo",
+"sv.private":"Tylko Ty możesz zobaczyć tę listę: pozostaje ona na tym urządzeniu.",
+"sv.empty":"Nic jeszcze nie zostało zapisane. Kliknij zakładkę pod postem, aby zachować go tutaj.",
+"sv.gone":"Post nie został jeszcze załadowany lub jest już niedostępny",
+"sv.goneX":"Ten post nie został jeszcze załadowany lub nie jest już dostępny. Usunąć go z zapisanych postów?",
+"sv.remove":"Usunąć"}

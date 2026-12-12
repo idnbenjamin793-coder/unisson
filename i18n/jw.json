@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -47,7 +47,6 @@
 "sy.next":"Crita sabanjure",
 "sy.prev":"Crita sadurunge",
 "sy.see":"Deleng crita saka {name}",
-"sv.title":"File video gedhe",
 "sv.go":"Mulai",
 "sv.text":"Aku nyuda ukuran file video supaya kanca-kanca bisa nampa. Tansah mbukak app: butuh wektu suwene video.",
 "sv.cut":"Video kasebut dawa: mung 2 menit pisanan sing disimpen.",
@@ -719,4 +718,10 @@
 "fl.paused":"A relay umum ngirim data kakehan: feed wis ngaso ing kanggo nglindhungi rencana data, lan bakal nerusake dhewe.",
 "mt.pausedT":"Ketemu wis ngaso",
 "mt.pausedX":"Obrolan video acak bakal bali yen wis moderat nyata. Nganti saiki, ngobrol langsung karo kanca-kanca, diterjemahake kanthi nyata.",
-"mt.pausedGo":"Dhiskusi langsung"}
+"mt.pausedGo":"Dhiskusi langsung",
+"sv.title":"File video gedhe",
+"sv.private":"Mung sampeyan bisa ndeleng dhaptar iki: tetep ing piranti iki.",
+"sv.empty":"Durung disimpen. Tutul tetenger ing ngisor kiriman supaya tetep ana ing kene.",
+"sv.gone":"Kiriman durung dimuat utawa ora kasedhiya maneh",
+"sv.goneX":"Kiriman iki durung dimuat, utawa ora kasedhiya maneh. Mbusak saka kiriman sing disimpen?",
+"sv.remove":"Mbusak"}

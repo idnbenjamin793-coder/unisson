@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -47,7 +47,6 @@
 "sy.next":"Carita salajengna",
 "sy.prev":"Carita saméméhna",
 "sy.see":"Tingali carita {name}",
-"sv.title":"Payil pidéo ageung",
 "sv.go":"Mimitian",
 "sv.text":"Abdi ngirangan ukuran file video supados réréncangan anjeun tiasa nampi éta. Tetep aplikasi tetep muka: butuh salami video lasts.",
 "sv.cut":"Videona panjang: ngan ukur 2 menit kahiji anu disimpen.",
@@ -724,4 +723,10 @@
 "fl.paused":"A relay publik ngirimkeun teuing data: feed direureuhkeun dina eta ngajaga rencana data anjeun, sarta bakal neruskeun sorangan.",
 "mt.pausedT":"Papanggih direureuhkeun",
 "mt.pausedX":"Obrolan pidéo acak bakal uih deui upami aya moderasi nyata. Dugi ka waktosna, ngobrol langsung sareng réréncangan anjeun, ditarjamahkeun sacara real waktos.",
-"mt.pausedGo":"Ngobrol langsung"}
+"mt.pausedGo":"Ngobrol langsung",
+"sv.title":"File vidéo ageung",
+"sv.private":"Ngan anjeun tiasa ningali daptar ieu: éta tetep dina alat ieu.",
+"sv.empty":"Euweuh nu disimpen acan. Ketok tetengger di handapeun hiji pos pikeun nyimpen di dieu.",
+"sv.gone":"Pos henteu acan dimuat atanapi henteu sayogi",
+"sv.goneX":"Tulisan ieu henteu acan dimuat, atanapi henteu sayogi. Cabut tina tulisan anjeun anu disimpen?",
+"sv.remove":"Cabut"}

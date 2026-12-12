@@ -417,7 +417,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v47';
+const VERSION = 'v48';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -740,7 +740,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', saved: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live' })[a] || 'home';
 }
 // Dock : cinq entrées (une icône et un mot) dans une barre flottante : Accueil, Explorer, le Direct en gros bouton rond de
 // couleur au centre, puis Messages et Activité (leurs pastilles de nouveautés y sont). Mon profil : l'avatar en haut à droite de chaque page.
@@ -827,6 +827,7 @@ function render() {
     case 'settings': return settings();
     case 'admin': return adminPage();
     case 'words': return wordsScreen();
+    case 'saved': return savedPage();
     case 'face': return faceScreen();
     case 'lens': return lensScreen();
     case 'grp': return b && S.groups[b] ? groupChat(b) : messages();
@@ -1013,6 +1014,7 @@ function netEvent(k, x, c, d) {
     seePerson(x); NET.set(x.id, netPost(x));
     netNew++; clearTimeout(netT); netT = setTimeout(netFlush, 450);
   } else if (k === 'gone') {
+    if (S.saved[x]) { delete S.saved[x]; save(); }
     if (!NET.delete(x)) return;
     $('#post-' + CSS.escape(x))?.remove();
     $$(`a[href="#post/${x}"]`).forEach(a => a.remove());
@@ -1026,7 +1028,7 @@ function netFlush() {
   if (!n || !S.me) return;
   const h = location.hash.replace(/^#/, ''), calm = !curSheet && !story && !TALK && !capOn && !document.activeElement?.matches?.('input, textarea');
   if (/^(home)?$/.test(h)) return scrollY < 140 && calm ? render() : newChip();
-  if (((h === 'explore' && !$('#q')?.value) || /^u\//.test(h)) && scrollY < 140 && calm) render();
+  if (((h === 'explore' && !$('#q')?.value) || /^u\//.test(h) || h === 'saved') && scrollY < 140 && calm) render();
 }
 function newChip() {
   if ($('.newposts')) return;
@@ -2200,7 +2202,7 @@ function profile(user) {
     });
   }
   shell({
-    head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
+    head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#saved" aria-label="${esc(t('sv.title'))}" title="${esc(t('sv.title'))}">${icon('bookmark')}</a><a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
     body: `<section class="prof">
       <div class="ptop">${storyRing(user) ? `<button class="plain" data-act="story" data-g="${esc(storyKey(user))}" aria-label="${esc(t('sy.see', { name: p.name.split(' ')[0] }))}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
       <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>${mine ? '' : demoTag(user)}
@@ -2217,6 +2219,42 @@ function profile(user) {
     <h2 class="gtab">${icon('grid')}<span>${esc(t('pf.posts'))}</span></h2>
     ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}">${tileImg(x)}${x.video || x.isVid || x.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
       : `<a class="emptyp" href="#create">${icon('image')}<b>${esc(t('pf.empty'))}</b></a>`}`,
+  });
+}
+
+/* ---------- Enregistrés : rien ne quitte l'appareil ---------- */
+// S.saved[id] : true (avant la v48) ou { at, by, ts, text, thumb } ; 300 au plus
+const SAVED_MAX = 300;
+async function savePost(id) {
+  if (S.saved[id]) { delete S.saved[id]; save(); refreshPost(id); return; }
+  const p = findPost(id); if (!p) return;
+  const keys = Object.keys(S.saved);
+  if (keys.length >= SAVED_MAX) { const old = keys.sort((a, b) => (S.saved[a].at || 0) - (S.saved[b].at || 0))[0]; delete S.saved[old]; }
+  const snap = { at: Date.now(), by: p.by, ts: p.ts || 0, text: (p.text || '').slice(0, 140) };
+  S.saved[id] = snap; save(); refreshPost(id); toast(t('feed.saved'));
+  // la petite image : depuis la photo si elle est là (sinon l'aperçu flou qu'elle avait déjà)
+  const src = (p.ready || !p.net) && !p.isVid && !p.video && !p.vid ? p.img : '';
+  let th = src ? await thumbOf(src, 200, 0.6).catch(() => '') : '';
+  if (!th && typeof p.thumb === 'string' && /^data:image\//.test(p.thumb)) th = p.thumb;
+  if (!th && /^data:image\//.test(p.img || '')) th = p.img;
+  if (th && th.length < 30000 && S.saved[id] === snap) { snap.thumb = th; save(); }
+}
+function savedPage() {
+  const ids = Object.keys(S.saved).sort((a, b) => (S.saved[b].at || 0) - (S.saved[a].at || 0));
+  const tile = id => {
+    const p = findPost(id), s = S.saved[id];
+    if (p && isBlocked(p.by)) return '';
+    if (p) return `<a href="#post/${esc(id)}">${tileImg(p)}${p.video || p.isVid || p.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`;
+    if (s?.by && isBlocked(s.by)) return '';
+    // pas (encore) arrivée : sa petite copie, un peu effacée
+    return `<a href="#saved" class="svgone" data-act="savedgone" data-id="${esc(id)}" role="button" aria-label="${esc(t('sv.gone'))}">${s?.thumb ? `<img src="${esc(s.thumb)}" alt="">` : ''}<span>${icon('bookmark')}${s?.by ? `<b dir="ltr">@${esc(s.by)}</b>` : ''}</span></a>`;
+  };
+  const tiles = ids.map(tile).filter(Boolean);
+  shell({
+    head: topBar(esc(t('sv.title')), { back: true }),
+    body: tiles.length ? `<p class="hint pad svh">${icon('lock')} ${esc(t('sv.private'))}</p><div class="grid pg">${tiles.join('')}</div>`
+      : `<p class="empty">${icon('bookmark')}<br>${esc(t('sv.empty'))}</p>`,
+    cls: 'savedv',
   });
 }
 
@@ -5038,7 +5076,8 @@ const ACT = {
       }
     } else lastTap = { id, at: now };
   },
-  save: el => { const id = el.dataset.id; S.saved[id] = !S.saved[id]; if (!S.saved[id]) delete S.saved[id]; save(); refreshPost(id); if (S.saved[id]) toast(t('feed.saved')); },
+  save: el => savePost(el.dataset.id),
+  savedgone: el => { const id = el.dataset.id; ask(t('sv.goneX'), t('sv.remove')).then(y => { if (!y) return; delete S.saved[id]; save(); render(); }); },
   comments: el => commentsSheet(el.dataset.id),
   sharepost: async el => {
     // le lien mène à la publication (sauf une publication restée sur cet appareil, que les autres ne peuvent pas ouvrir)

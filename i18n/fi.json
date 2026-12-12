@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -47,7 +47,6 @@
 "sy.next":"Seuraava tarina",
 "sy.prev":"Edellinen tarina",
 "sy.see":"Katso tarina henkilöstä {name}",
-"sv.title":"Suuri videotiedosto",
 "sv.go":"Aloita",
 "sv.text":"Pienennän videon tiedostokokoa, jotta ystäväsi voivat vastaanottaa sen. Pidä sovellus auki: se kestää niin kauan kuin video kestää.",
 "sv.cut":"Video on pitkä: vain sen ensimmäiset 2 minuuttia säilytetään.",
@@ -724,4 +723,10 @@
 "fl.paused":"Julkinen välitys lähettää liikaa dataa: syöte keskeytetään siinä datasuunnitelmasi suojaamiseksi ja jatkuu itsestään.",
 "mt.pausedT":"Meet on keskeytetty",
 "mt.pausedX":"Satunnainen videokeskustelu palaa takaisin, kun se on todellista valvottua. Siihen asti puhu livenä ystäviesi kanssa reaaliajassa käännettynä.",
-"mt.pausedGo":"Puhu livenä"}
+"mt.pausedGo":"Puhu livenä",
+"sv.title":"Suuri videotiedosto",
+"sv.private":"Vain sinä näet tämän luettelon: se pysyy tässä laitteessa.",
+"sv.empty":"Mitään ei ole vielä tallennettu. Napauta kirjanmerkkiä viestin alla, jos haluat säilyttää sen täällä.",
+"sv.gone":"Viestiä ei ole vielä ladattu tai se ei ole enää saatavilla",
+"sv.goneX":"Tätä viestiä ei ole vielä ladattu tai se ei ole enää saatavilla. Poistetaanko se tallennetuista viesteistäsi?",
+"sv.remove":"Poistaa"}

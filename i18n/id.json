@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -47,7 +47,6 @@
 "sy.next":"Cerita selanjutnya",
 "sy.prev":"Cerita sebelumnya",
 "sy.see":"Lihat cerita dari {name}",
-"sv.title":"File video besar",
 "sv.go":"Mulai",
 "sv.text":"Saya memperkecil ukuran file video agar teman Anda dapat menerimanya. Biarkan aplikasi tetap terbuka: ini akan memakan waktu selama video berlangsung.",
 "sv.cut":"Videonya panjang: hanya 2 menit pertama yang disimpan.",
@@ -724,4 +723,10 @@
 "fl.paused":"Relai publik mengirim terlalu banyak data: umpan dijeda untuk melindungi paket data Anda, dan akan dilanjutkan dengan sendirinya.",
 "mt.pausedT":"Pertemuan dijeda",
 "mt.pausedX":"Obrolan video acak akan kembali setelah ada moderasi nyata. Sampai saat itu tiba, bicaralah secara langsung dengan teman-teman Anda, yang diterjemahkan secara real-time.",
-"mt.pausedGo":"Bicara langsung"}
+"mt.pausedGo":"Bicara langsung",
+"sv.title":"File video besar",
+"sv.private":"Hanya Anda yang dapat melihat daftar ini: daftar tersebut tetap ada di perangkat ini.",
+"sv.empty":"Belum ada yang disimpan. Ketuk penanda di bawah kiriman untuk menyimpannya di sini.",
+"sv.gone":"Postingan belum dimuat atau tidak lagi tersedia",
+"sv.goneX":"Postingan ini belum dimuat, atau tidak lagi tersedia. Hapus dari postingan Anda yang disimpan?",
+"sv.remove":"Menghapus"}

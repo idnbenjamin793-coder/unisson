@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -47,7 +47,6 @@
 "sy.next":"Kita istorija",
 "sy.prev":"Ankstesnė istorija",
 "sy.see":"Žr. istoriją apie {name}",
-"sv.title":"Didelis vaizdo failas",
 "sv.go":"Pradėti",
 "sv.text":"Sumažinu vaizdo įrašo failo dydį, kad jūsų draugai galėtų jį gauti. Laikykite programą atidarytą: tai trunka tiek, kiek trunka vaizdo įrašas.",
 "sv.cut":"Vaizdo įrašas ilgas: išlaikomos tik pirmosios 2 minutės.",
@@ -724,4 +723,10 @@
 "fl.paused":"Viešoji perdavimo priemonė siunčia per daug duomenų: sklaidos kanalas jame pristabdytas, kad būtų apsaugotas jūsų duomenų planas, ir bus atnaujintas savaime.",
 "mt.pausedT":"Susitikimas pristabdytas",
 "mt.pausedX":"Atsitiktinis vaizdo pokalbis grįš, kai tik bus tikrai moderuojamas. Iki tol kalbėkitės tiesiogiai su draugais, išversti realiuoju laiku.",
-"mt.pausedGo":"Kalbėk gyvai"}
+"mt.pausedGo":"Kalbėk gyvai",
+"sv.title":"Didelis vaizdo failas",
+"sv.private":"Šį sąrašą galite matyti tik jūs: jis lieka šiame įrenginyje.",
+"sv.empty":"Dar nieko neišsaugota. Palieskite žymę po įrašu, kad jis liktų čia.",
+"sv.gone":"Įrašas dar neįkeltas arba nebepasiekiamas",
+"sv.goneX":"Šis įrašas dar neįkeltas arba nebepasiekiamas. Pašalinti jį iš išsaugotų įrašų?",
+"sv.remove":"Pašalinti"}

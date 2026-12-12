@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -47,7 +47,6 @@
 "sy.next":"Nästa berättelse",
 "sy.prev":"Tidigare berättelse",
 "sy.see":"Se berättelsen om {name}",
-"sv.title":"Stor videofil",
 "sv.go":"Start",
 "sv.text":"Jag minskar filstorleken på videon så att dina vänner kan ta emot den. Håll appen öppen: det tar så lång tid som videon varar.",
 "sv.cut":"Videon är lång: bara dess första 2 minuter hålls.",
@@ -724,4 +723,10 @@
 "fl.paused":"Ett offentligt relä skickar för mycket data: flödet pausas på det för att skydda din dataplan och kommer att återupptas av sig själv.",
 "mt.pausedT":"Meet är pausat",
 "mt.pausedX":"Slumpmässig videochatt kommer tillbaka när den har riktig moderering. Tills dess, prata live med dina vänner, översatt i realtid.",
-"mt.pausedGo":"Prata live"}
+"mt.pausedGo":"Prata live",
+"sv.title":"Stor videofil",
+"sv.private":"Bara du kan se den här listan: den finns kvar på den här enheten.",
+"sv.empty":"Inget sparat ännu. Tryck på bokmärket under ett inlägg för att behålla det här.",
+"sv.gone":"Inlägget har inte laddats ännu eller inte längre tillgängligt",
+"sv.goneX":"Det här inlägget har inte laddats än eller är inte längre tillgängligt. Ta bort det från dina sparade inlägg?",
+"sv.remove":"Ta bort"}

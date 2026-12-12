@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -47,7 +47,6 @@
 "sy.next":"Storia successiva",
 "sy.prev":"Storia precedente",
 "sy.see":"Guarda la storia di {name}",
-"sv.title":"File video di grandi dimensioni",
 "sv.go":"Avvia",
 "sv.text":"Sto riducendo la dimensione del file del video in modo che i tuoi amici possano riceverlo. Tieni aperta l'app: dura la durata del video.",
 "sv.cut":"Il video è lungo: vengono mantenuti solo i primi 2 minuti.",
@@ -724,4 +723,10 @@
 "fl.paused":"Un relè pubblico sta inviando troppi dati: il feed è in pausa per proteggere il tuo piano dati e riprenderà da solo.",
 "mt.pausedT":"La riunione è in pausa",
 "mt.pausedX":"La chat video casuale tornerà una volta raggiunta la moderazione reale. Fino ad allora, parla in diretta con i tuoi amici, tradotto in tempo reale.",
-"mt.pausedGo":"Parla dal vivo"}
+"mt.pausedGo":"Parla dal vivo",
+"sv.title":"File video di grandi dimensioni",
+"sv.private":"Solo tu puoi vedere questo elenco: rimane su questo dispositivo.",
+"sv.empty":"Niente ancora salvato. Tocca il segnalibro sotto un post per mantenerlo qui.",
+"sv.gone":"Articolo non ancora caricato o non più disponibile",
+"sv.goneX":"Questo post non è stato ancora caricato o non è più disponibile. Rimuoverlo dai tuoi post salvati?",
+"sv.remove":"Rimuovere"}

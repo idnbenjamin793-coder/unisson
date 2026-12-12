@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -47,7 +47,6 @@
 "sy.next":"Næste historie",
 "sy.prev":"Forrige historie",
 "sy.see":"Se historien af {name}",
-"sv.title":"Stor videofil",
 "sv.go":"Start",
 "sv.text":"Jeg reducerer filstørrelsen på videoen, så dine venner kan modtage den. Hold appen åben: det tager så længe videoen varer.",
 "sv.cut":"Videoen er lang: kun dens første 2 minutter gemmes.",
@@ -724,4 +723,10 @@
 "fl.paused":"Et offentligt relæ sender for mange data: feedet er sat på pause på det for at beskytte din dataplan og genoptages af sig selv.",
 "mt.pausedT":"Meet er sat på pause",
 "mt.pausedGo":"Tal live",
-"mt.pausedX":"Tilfældig videochat kommer tilbage, når den har reel moderering. Indtil da, snak live med dine venner, oversat i realtid."}
+"mt.pausedX":"Tilfældig videochat kommer tilbage, når den har reel moderering. Indtil da, snak live med dine venner, oversat i realtid.",
+"sv.title":"Stor videofil",
+"sv.private":"Kun du kan se denne liste: den forbliver på denne enhed.",
+"sv.empty":"Intet er gemt endnu. Tryk på bogmærket under et indlæg for at beholde det her.",
+"sv.gone":"Indlægget er ikke indlæst endnu eller er ikke længere tilgængeligt",
+"sv.goneX":"Dette indlæg er ikke indlæst endnu eller er ikke længere tilgængeligt. Vil du fjerne det fra dine gemte indlæg?",
+"sv.remove":"Fjerne"}

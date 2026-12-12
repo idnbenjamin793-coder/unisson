@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -47,7 +47,6 @@
 "sy.next":"Næsta saga",
 "sy.prev":"Fyrri saga",
 "sy.see":"Sjá sögu af {name}",
-"sv.title":"Stór myndbandsskrá",
 "sv.go":"Byrja",
 "sv.text":"Ég er að minnka skráarstærðina á myndbandinu svo að vinir þínir geti tekið á móti því. Haltu appinu opnu: það tekur eins lengi og myndbandið endist.",
 "sv.cut":"Myndbandið er langt: aðeins fyrstu 2 mínúturnar eru geymdar.",
@@ -724,4 +723,10 @@
 "fl.paused":"Almennt gengi er að senda of mikið af gögnum: straumnum er gert hlé á því til að vernda gagnaáætlunina þína og mun hefjast aftur af sjálfu sér.",
 "mt.pausedT":"Hlé er gert á Meet",
 "mt.pausedX":"Tilviljunarkennd myndspjall mun koma aftur þegar það hefur raunverulega stjórn. Þangað til, talaðu í beinni við vini þína, þýtt í rauntíma.",
-"mt.pausedGo":"Talaðu í beinni"}
+"mt.pausedGo":"Talaðu í beinni",
+"sv.title":"Stór myndbandsskrá",
+"sv.private":"Aðeins þú getur séð þennan lista: hann verður áfram á þessu tæki.",
+"sv.empty":"Ekkert vistað ennþá. Pikkaðu á bókamerkið undir færslu til að hafa það hér.",
+"sv.gone":"Færsla ekki hlaðin enn eða ekki lengur tiltæk",
+"sv.goneX":"Þessi færsla hefur ekki verið hlaðin enn eða er ekki lengur tiltæk. Fjarlægja það úr vistuðum færslum þínum?",
+"sv.remove":"Fjarlægja"}

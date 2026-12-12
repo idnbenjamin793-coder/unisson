@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -47,7 +47,6 @@
 "sy.next":"Sljedeća priča",
 "sy.prev":"Prethodna priča",
 "sy.see":"Pogledajte priču od {name}",
-"sv.title":"Veliki video fajl",
 "sv.go":"Start",
 "sv.text":"Smanjujem veličinu datoteke videa kako bi ga vaši prijatelji mogli primiti. Ostavite aplikaciju otvorenom: potrebno je onoliko dugo koliko traje video.",
 "sv.cut":"Video je dugačak: čuvaju se samo prve 2 minute.",
@@ -724,4 +723,10 @@
 "fl.paused":"Javni relej šalje previše podataka: feed je na njemu pauziran radi zaštite vašeg podatkovnog plana i nastavit će se sam.",
 "mt.pausedT":"Meet je pauziran",
 "mt.pausedX":"Nasumični video chat će se vratiti kada bude stvarno moderiran. Do tada razgovarajte uživo sa prijateljima, prevedeno u realnom vremenu.",
-"mt.pausedGo":"Pričajte uživo"}
+"mt.pausedGo":"Pričajte uživo",
+"sv.title":"Veliki video fajl",
+"sv.private":"Samo vi možete vidjeti ovu listu: ona ostaje na ovom uređaju.",
+"sv.empty":"Još ništa nije sačuvano. Dodirnite oznaku ispod objave da je zadržite ovdje.",
+"sv.gone":"Objava još nije učitana ili više nije dostupna",
+"sv.goneX":"Ova objava još nije učitana ili više nije dostupna. Ukloniti ga iz sačuvanih objava?",
+"sv.remove":"Ukloni"}

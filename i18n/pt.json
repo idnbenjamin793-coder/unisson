@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -47,7 +47,6 @@
 "sy.next":"Próxima história",
 "sy.prev":"História anterior",
 "sy.see":"Veja a história de {name}",
-"sv.title":"Arquivo de vídeo grande",
 "sv.go":"Iniciar",
 "sv.text":"Estou reduzindo o tamanho do arquivo do vídeo para que seus amigos possam recebê-lo. Mantenha o aplicativo aberto: demora enquanto durar o vídeo.",
 "sv.cut":"O vídeo é longo: apenas os primeiros 2 minutos são mantidos.",
@@ -724,4 +723,10 @@
 "fl.paused":"Um retransmissor público está enviando muitos dados: o feed está pausado nele para proteger seu plano de dados e será retomado sozinho.",
 "mt.pausedT":"O Meet está pausado",
 "mt.pausedX":"O bate-papo por vídeo aleatório retornará assim que tiver moderação real. Até lá, converse ao vivo com seus amigos, traduzido em tempo real.",
-"mt.pausedGo":"Fale ao vivo"}
+"mt.pausedGo":"Fale ao vivo",
+"sv.title":"Arquivo de vídeo grande",
+"sv.private":"Só você pode ver esta lista: ela permanece neste dispositivo.",
+"sv.empty":"Nada salvo ainda. Toque no marcador abaixo de uma postagem para mantê-la aqui.",
+"sv.gone":"Postagem ainda não carregada ou não está mais disponível",
+"sv.goneX":"Esta postagem ainda não foi carregada ou não está mais disponível. Remover das suas postagens salvas?",
+"sv.remove":"Remover"}

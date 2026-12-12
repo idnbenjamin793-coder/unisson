@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -47,7 +47,6 @@
 "sy.next":"Növbəti hekayə",
 "sy.prev":"Əvvəlki hekayə",
 "sy.see":"{name} hekayəsinə baxın",
-"sv.title":"Böyük video fayl",
 "sv.go":"Başlat",
 "sv.text":"Videonun fayl ölçüsünü kiçilirəm ki, dostlarınız onu qəbul etsin. Tətbiqi açıq saxlayın: video davam etdikcə bu, vaxt aparır.",
 "sv.cut":"Video uzundur: onun yalnız ilk 2 dəqiqəsi saxlanılır.",
@@ -724,4 +723,10 @@
 "fl.paused":"İctimai relay həddən artıq çox məlumat göndərir: data planınızı qorumaq üçün lentdə dayandırılıb və öz-özünə davam edəcək.",
 "mt.pausedT":"Görüş dayandırılıb",
 "mt.pausedX":"Təsadüfi video çat real moderasiyaya malik olduqdan sonra geri qayıdacaq. O vaxta qədər dostlarınızla canlı danışın, real vaxtda tərcümə edin.",
-"mt.pausedGo":"Canlı danışın"}
+"mt.pausedGo":"Canlı danışın",
+"sv.title":"Böyük video fayl",
+"sv.private":"Bu siyahını yalnız siz görə bilərsiniz: o, bu cihazda qalır.",
+"sv.empty":"Hələ heç nə saxlanmayıb. Burada saxlamaq üçün postun altındakı əlfəcin üzərinə toxunun.",
+"sv.gone":"Post hələ yüklənməyib və ya artıq mövcud deyil",
+"sv.goneX":"Bu yazı hələ yüklənməyib və ya artıq əlçatan deyil. O, yadda saxlanmış postlarınızdan silinsin?",
+"sv.remove":"Sil"}

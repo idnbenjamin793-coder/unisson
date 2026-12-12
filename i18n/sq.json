@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -47,7 +47,6 @@
 "sy.next":"Historia tjetër",
 "sy.prev":"Historia e mëparshme",
 "sy.see":"Shiko historinë e {name}",
-"sv.title":"Skedar i madh video",
 "sv.go":"Fillimi",
 "sv.text":"Po zvogëloj madhësinë e skedarit të videos në mënyrë që miqtë tuaj ta marrin atë. Mbajeni aplikacionin hapur: zgjat për aq kohë sa zgjat videoja.",
 "sv.cut":"Videoja është e gjatë: ruhen vetëm 2 minutat e para.",
@@ -724,4 +723,10 @@
 "fl.paused":"Një transmetim publik po dërgon shumë të dhëna: furnizimi është ndalur në të për të mbrojtur planin tuaj të të dhënave dhe do të rifillojë vetë.",
 "mt.pausedT":"Takimi është ndërprerë",
 "mt.pausedX":"Biseda e rastësishme me video do të rikthehet pasi të ketë moderim të vërtetë. Deri atëherë, flisni drejtpërdrejt me miqtë tuaj, të përkthyer në kohë reale.",
-"mt.pausedGo":"Flisni drejtpërdrejt"}
+"mt.pausedGo":"Flisni drejtpërdrejt",
+"sv.title":"Skedar i madh video",
+"sv.private":"Vetëm ju mund ta shihni këtë listë: ajo qëndron në këtë pajisje.",
+"sv.empty":"Asgjë nuk është ruajtur ende. Prekni faqeshënuesin nën një postim për ta mbajtur këtu.",
+"sv.gone":"Postimi nuk është ngarkuar ende ose nuk ofrohet më",
+"sv.goneX":"Ky postim nuk është ngarkuar ende ose nuk është më i disponueshëm. Të hiqet nga postimet e tua të ruajtura?",
+"sv.remove":"Hiq"}

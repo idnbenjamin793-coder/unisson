@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -47,7 +47,6 @@
 "sy.next":"Järgmine lugu",
 "sy.prev":"Eelmine lugu",
 "sy.see":"Vaadake lugu kasutajast {name}",
-"sv.title":"Suur videofail",
 "sv.go":"Start",
 "sv.text":"Ma vähendan video faili suurust, et teie sõbrad saaksid seda vastu võtta. Hoidke rakendus avatud: selleks kulub nii kaua, kuni video kestab.",
 "sv.cut":"Video on pikk: salvestatakse ainult selle esimesed 2 minutit.",
@@ -724,4 +723,10 @@
 "fl.paused":"Avalik relee saadab liiga palju andmeid: voog peatatakse selles, et kaitsta teie andmepaketti, ja see jätkub iseenesest.",
 "mt.pausedT":"Meet on peatatud",
 "mt.pausedX":"Juhuslik videovestlus tuleb tagasi, kui see on tõeliselt modereeritud. Seni rääkige oma sõpradega otse, reaalajas tõlgituna.",
-"mt.pausedGo":"Räägi otse"}
+"mt.pausedGo":"Räägi otse",
+"sv.title":"Suur videofail",
+"sv.private":"Seda loendit näete ainult teie: see jääb sellesse seadmesse.",
+"sv.empty":"Midagi pole veel salvestatud. Puudutage postituse all olevat järjehoidjat, et see siia jätta.",
+"sv.gone":"Postitus pole veel laaditud või pole enam saadaval",
+"sv.goneX":"Seda postitust pole veel laaditud või see pole enam saadaval. Kas eemaldada see salvestatud postitustest?",
+"sv.remove":"Eemalda"}

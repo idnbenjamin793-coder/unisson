@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -47,7 +47,6 @@
 "sy.next":"Naslednja zgodba",
 "sy.prev":"Prejšnja zgodba",
 "sy.see":"Oglejte si zgodbo o {name}",
-"sv.title":"Velika video datoteka",
 "sv.go":"Začni",
 "sv.text":"Zmanjšujem velikost videoposnetka, da ga bodo lahko prejeli vaši prijatelji. Naj bo aplikacija odprta: traja toliko časa, kolikor traja video.",
 "sv.cut":"Video je dolg: ohranjeni sta le njegovi prvi 2 minuti.",
@@ -724,4 +723,10 @@
 "fl.paused":"Javni posrednik pošilja preveč podatkov: vir je na njem zaustavljen, da zaščiti vaš podatkovni paket, in se bo nadaljeval sam.",
 "mt.pausedT":"Meet je zaustavljen",
 "mt.pausedX":"Naključni video klepet se bo vrnil, ko bo dejansko moderiran. Do takrat pa se pogovarjajte v živo s prijatelji, prevedeno v realnem času.",
-"mt.pausedGo":"Pogovor v živo"}
+"mt.pausedGo":"Pogovor v živo",
+"sv.title":"Velika video datoteka",
+"sv.private":"Samo vi lahko vidite ta seznam: ostane v tej napravi.",
+"sv.empty":"Nič še ni shranjenega. Tapnite zaznamek pod objavo, da jo obdržite tukaj.",
+"sv.gone":"Objava še ni naložena ali ni več na voljo",
+"sv.goneX":"Ta objava se še ni naložila ali pa ni več na voljo. Ali ga želite odstraniti iz shranjenih objav?",
+"sv.remove":"Odstrani"}

@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -47,7 +47,6 @@
 "sy.next":"Hurrengo istorioa",
 "sy.prev":"Aurreko istorioa",
 "sy.see":"Ikusi {name}-ren istorioa",
-"sv.title":"Bideo-fitxategi handia",
 "sv.go":"Hasi",
 "sv.text":"Bideoaren fitxategiaren tamaina murrizten ari naiz, zure lagunek jaso dezaten. Mantendu aplikazioa irekita: bideoak irauten duen bitartean behar da.",
 "sv.cut":"Bideoa luzea da: lehen 2 minutuak bakarrik gordetzen dira.",
@@ -724,4 +723,10 @@
 "fl.paused":"Errelebo publiko bat datu gehiegi bidaltzen ari da: jarioa bertan pausatzen da zure datu-plana babesteko, eta bere kabuz hasiko da.",
 "mt.pausedT":"Topaketa pausatu egin da",
 "mt.pausedX":"Ausazko bideo-txata itzuliko da benetako moderazioa duenean. Ordura arte, zuzenean hitz egin zure lagunekin, denbora errealean itzulita.",
-"mt.pausedGo":"Zuzenean hitz egin"}
+"mt.pausedGo":"Zuzenean hitz egin",
+"sv.title":"Bideo-fitxategi handia",
+"sv.private":"Zuk bakarrik ikus dezakezu zerrenda hau: gailu honetan geratzen da.",
+"sv.empty":"Nothing saved yet. Sakatu argitalpen baten azpian dagoen laster-marka hemen gordetzeko.",
+"sv.gone":"Argitalpena oraindik kargatu gabe edo jada ez dago erabilgarri",
+"sv.goneX":"Argitalpena ez da oraindik kargatu edo jada ez dago erabilgarri. Gordetako mezuetatik kendu nahi duzu?",
+"sv.remove":"Kendu"}

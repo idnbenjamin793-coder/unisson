@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -47,7 +47,6 @@
 "sy.next":"Cerita seterusnya",
 "sy.prev":"Cerita sebelumnya",
 "sy.see":"Lihat cerita {name}",
-"sv.title":"Fail video besar",
 "sv.go":"Mula",
 "sv.text":"Saya mengecilkan saiz fail video supaya rakan anda boleh menerimanya. Pastikan apl terbuka: ia mengambil masa selagi video itu bertahan.",
 "sv.cut":"Video itu panjang: hanya 2 minit pertama disimpan.",
@@ -723,4 +722,10 @@
 "fl.paused":"Geganti awam menghantar terlalu banyak data: suapan dijeda padanya untuk melindungi pelan data anda dan akan disambung semula dengan sendirinya.",
 "mt.pausedT":"Bertemu dijeda",
 "mt.pausedX":"Sembang video rawak akan kembali apabila ia mempunyai penyederhanaan sebenar. Sehingga itu, bercakap secara langsung dengan rakan anda, diterjemahkan dalam masa nyata.",
-"mt.pausedGo":"Bercakap secara langsung"}
+"mt.pausedGo":"Bercakap secara langsung",
+"sv.title":"Fail video besar",
+"sv.private":"Hanya anda yang boleh melihat senarai ini: ia kekal pada peranti ini.",
+"sv.empty":"Tiada apa yang disimpan lagi. Ketik penanda halaman di bawah siaran untuk menyimpannya di sini.",
+"sv.gone":"Catatan belum dimuatkan lagi atau tidak lagi tersedia",
+"sv.goneX":"Siaran ini belum dimuatkan lagi atau tidak tersedia lagi. Alih keluarnya daripada siaran disimpan anda?",
+"sv.remove":"Alih keluar"}

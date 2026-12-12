@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -47,7 +47,6 @@
 "sy.next":"Neste historie",
 "sy.prev":"Forrige historie",
 "sy.see":"Se historien til {name}",
-"sv.title":"Stor videofil",
 "sv.go":"Start",
 "sv.text":"Jeg reduserer filstørrelsen på videoen slik at vennene dine kan motta den. Hold appen åpen: det tar så lenge videoen varer.",
 "sv.cut":"Videoen er lang: bare de første 2 minuttene beholdes.",
@@ -724,4 +723,10 @@
 "fl.paused":"Et offentlig relé sender for mye data: feeden settes på pause på den for å beskytte dataplanen din, og vil gjenopptas av seg selv.",
 "mt.pausedT":"Meet er satt på pause",
 "mt.pausedX":"Tilfeldig videochat kommer tilbake når den har reell moderering. Inntil da, snakk live med vennene dine, oversatt i sanntid.",
-"mt.pausedGo":"Snakk live"}
+"mt.pausedGo":"Snakk live",
+"sv.title":"Stor videofil",
+"sv.private":"Bare du kan se denne listen: den forblir på denne enheten.",
+"sv.empty":"Ingenting er lagret ennå. Trykk på bokmerket under et innlegg for å beholde det her.",
+"sv.gone":"Innlegget er ikke lastet inn ennå eller ikke lenger tilgjengelig",
+"sv.goneX":"Dette innlegget er ikke lastet inn ennå, eller er ikke lenger tilgjengelig. Vil du fjerne det fra dine lagrede innlegg?",
+"sv.remove":"Fjerne"}

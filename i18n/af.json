@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -47,7 +47,6 @@
 "sy.next":"Volgende storie",
 "sy.prev":"Vorige storie",
 "sy.see":"Sien die storie van {name}",
-"sv.title":"Groot videolêer",
 "sv.go":"Begin",
 "sv.text":"Ek verminder die lêergrootte van die video sodat jou vriende dit kan ontvang. Hou die toepassing oop: dit neem so lank as wat die video duur.",
 "sv.cut":"Die video is lank: slegs die eerste 2 minute daarvan word gehou.",
@@ -724,4 +723,10 @@
 "fl.paused":"'n Publieke aflos stuur te veel data: die stroom word daarop onderbreek om jou dataplan te beskerm, en sal op sy eie hervat word.",
 "mt.pausedT":"Ontmoeting word onderbreek",
 "mt.pausedX":"Ewekansige videoklets sal terugkom sodra dit werklike moderering het. Tot dan, praat regstreeks met jou vriende, intyds vertaal.",
-"mt.pausedGo":"Praat regstreeks"}
+"mt.pausedGo":"Praat regstreeks",
+"sv.title":"Groot videolêer",
+"sv.private":"Net jy kan hierdie lys sien: dit bly op hierdie toestel.",
+"sv.empty":"Niks is nog gestoor nie. Tik die boekmerk onder 'n plasing om dit hier te hou.",
+"sv.gone":"Pos nog nie gelaai nie of nie meer beskikbaar nie",
+"sv.goneX":"Hierdie plasing is nog nie gelaai nie, of is nie meer beskikbaar nie. Verwyder dit uit jou gestoorde plasings?",
+"sv.remove":"Verwyder"}

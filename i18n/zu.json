@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -47,7 +47,6 @@
 "sy.next":"Indaba elandelayo",
 "sy.prev":"Indaba edlule",
 "sy.see":"Bona indaba ye-{name}",
-"sv.title":"Ifayela levidiyo elikhulu",
 "sv.go":"Qala",
 "sv.text":"Ngehlisa usayizi wefayela levidiyo ukuze abangani bakho bakwazi ukuyithola. Gcina uhlelo lokusebenza luvuliwe: kuthatha isikhathi eside uma ividiyo isekhona.",
 "sv.cut":"Ividiyo yinde: imizuzu yayo yokuqala emi-2 kuphela egcinwayo.",
@@ -724,4 +723,10 @@
 "fl.paused":"I-relay esesidlangalaleni ithumela idatha eningi kakhulu: okuphakelayo kumiswe okwesikhashana kuyo ukuze kuvikelwe uhlelo lwakho lwedatha, futhi kuzoziqhuba ngokwaso.",
 "mt.pausedT":"I-Meet imisiwe",
 "mt.pausedX":"Ingxoxo yevidiyo engahleliwe izobuya uma isilinganisele kwangempela. Kuze kube yileso sikhathi, khuluma bukhoma nabangani bakho, okuhunyushwe ngesikhathi sangempela.",
-"mt.pausedGo":"Khuluma bukhoma"}
+"mt.pausedGo":"Khuluma bukhoma",
+"sv.title":"Ifayela levidiyo elikhulu",
+"sv.private":"Uwena kuphela ongabona lolu hlu: luhlala kule divayisi.",
+"sv.empty":"Akukho okulondoloziwe okwamanje. Thepha ibhukhimakhi ngaphansi kokuthunyelwe ukuze ukugcine lapha.",
+"sv.gone":"Okuthunyelwe akulayishiwe okwamanje noma akusatholakali",
+"sv.goneX":"Lokhu okuthunyelwe akukakalayishwa, noma akusatholakali. Isuse kokuthunyelwe kwakho okulondoloziwe?",
+"sv.remove":"Susa"}

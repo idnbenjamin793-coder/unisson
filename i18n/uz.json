@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -47,7 +47,6 @@
 "sy.next":"Keyingi hikoya",
 "sy.prev":"Oldingi hikoya",
 "sy.see":"{name} hikoyasini koʻring",
-"sv.title":"Katta video fayl",
 "sv.go":"Boshlash",
 "sv.text":"Do'stlaringiz qabul qilishlari uchun men video fayl hajmini kichraytiraman. Ilovani ochiq tuting: bu video davom etguncha vaqt oladi.",
 "sv.cut":"Video uzoq: uning faqat dastlabki 2 daqiqasi saqlanadi.",
@@ -724,4 +723,10 @@
 "fl.paused":"Ommaviy reley juda koʻp maʼlumotlarni yubormoqda: maʼlumotlar rejangizni himoya qilish uchun tasma unda toʻxtatiladi va oʻz-oʻzidan davom etadi.",
 "mt.pausedT":"Meet pauza qilindi",
 "mt.pausedX":"Tasodifiy video chat haqiqiy moderatsiyaga ega bo'lgandan keyin qaytadi. Ungacha do'stlaringiz bilan jonli suhbatlashing, real vaqtda tarjima qiling.",
-"mt.pausedGo":"Jonli suhbat"}
+"mt.pausedGo":"Jonli suhbat",
+"sv.title":"Katta video fayl",
+"sv.private":"Bu roʻyxatni faqat siz koʻrishingiz mumkin: u shu qurilmada qoladi.",
+"sv.empty":"Hali hech narsa saqlanmadi. Bu yerda saqlash uchun post ostidagi xatcho‘pni bosing.",
+"sv.gone":"Post hali yuklanmagan yoki mavjud emas",
+"sv.goneX":"Bu post hali yuklanmagan yoki endi mavjud emas. U saqlangan postlaringizdan olib tashlansinmi?",
+"sv.remove":"O'chirish"}

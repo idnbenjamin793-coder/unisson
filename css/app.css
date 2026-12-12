@@ -1583,3 +1583,8 @@ html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0
 .pausec h2 { margin: 0; font: 400 26px/1.15 var(--d); }
 .pausec p { margin: 0; color: var(--mut); max-width: 34ch; }
 .pausec .btn { margin-top: 6px; }
+/* Enregistrés (v48) : une publication pas (encore) arrivée garde sa petite copie, un peu effacée */
+.savedv .svh { margin: 0; padding: 10px 16px 12px; display: flex; align-items: center; gap: 6px; }
+.grid a.svgone img { opacity: .45; filter: grayscale(.6); }
+.grid a.svgone span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--mut); font-size: 11px; text-align: center; padding: 6px; }
+.grid a.svgone b { overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }

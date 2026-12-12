@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -47,7 +47,6 @@
 "sy.next":"Nākamais stāsts",
 "sy.prev":"Iepriekšējais stāsts",
 "sy.see":"Skatiet stāstu par {name}",
-"sv.title":"Liels video fails",
 "sv.go":"Sākt",
 "sv.text":"Es samazinu videoklipa faila lielumu, lai jūsu draugi varētu to saņemt. Turiet lietotni atvērtu: tas aizņem tik ilgi, cik ilgst videoklips.",
 "sv.cut":"Videoklips ir garš: tiek saglabātas tikai tā pirmās 2 minūtes.",
@@ -684,4 +683,10 @@
 "fl.paused":"Publiskais relejs sūta pārāk daudz datu: plūsma tajā ir apturēta, lai aizsargātu jūsu datu plānu, un tā tiks atsākta pati.",
 "mt.pausedT":"Meet ir apturēta",
 "mt.pausedX":"Ja video tērzēšana notiks pēc nejaušības principa, tā atgriezīsies, tiklīdz tai būs patiesa mērenība. Līdz tam runājiet tiešraidē ar draugiem, kas tulkoti reāllaikā.",
-"mt.pausedGo":"Runājiet tiešraidē"}
+"mt.pausedGo":"Runājiet tiešraidē",
+"sv.title":"Liels video fails",
+"sv.private":"Tikai jūs varat redzēt šo sarakstu: tas paliek šajā ierīcē.",
+"sv.empty":"Vēl nekas nav saglabāts. Pieskarieties grāmatzīmei zem ziņas, lai to paturētu šeit.",
+"sv.gone":"Ziņa vēl nav ielādēta vai vairs nav pieejama",
+"sv.goneX":"Šī ziņa vēl nav ielādēta vai vairs nav pieejama. Vai noņemt to no saglabātajām ziņām?",
+"sv.remove":"Noņemt"}

@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -47,7 +47,6 @@
 "sy.next":"Câu chuyện tiếp theo",
 "sy.prev":"Chuyện trước đó",
 "sy.see":"Xem câu chuyện của {name}",
-"sv.title":"Tệp video lớn",
 "sv.go":"Bắt đầu",
 "sv.text":"Tôi đang giảm kích thước file của video để bạn bè của bạn có thể nhận được. Luôn mở ứng dụng: phải mất bao lâu video mới tồn tại.",
 "sv.cut":"Video dài: chỉ giữ lại 2 phút đầu tiên.",
@@ -724,4 +723,10 @@
 "fl.paused":"Trạm chuyển tiếp công cộng đang gửi quá nhiều dữ liệu: nguồn cấp dữ liệu bị tạm dừng trên đó để bảo vệ gói dữ liệu của bạn và sẽ tự tiếp tục.",
 "mt.pausedT":"Cuộc họp bị tạm dừng",
 "mt.pausedX":"Trò chuyện video ngẫu nhiên sẽ quay trở lại sau khi được kiểm duyệt thực sự. Cho đến lúc đó, hãy nói chuyện trực tiếp với bạn bè của bạn, được dịch theo thời gian thực.",
-"mt.pausedGo":"Nói chuyện trực tiếp"}
+"mt.pausedGo":"Nói chuyện trực tiếp",
+"sv.title":"Tệp video lớn",
+"sv.private":"Chỉ bạn mới có thể xem danh sách này: nó vẫn còn trên thiết bị này.",
+"sv.empty":"Chưa có gì được lưu. Nhấn vào dấu trang bên dưới bài đăng để giữ nó ở đây.",
+"sv.gone":"Bài đăng chưa được tải hoặc không còn tồn tại",
+"sv.goneX":"Bài đăng này chưa được tải hoặc không còn tồn tại. Xóa nó khỏi bài viết đã lưu của bạn?",
+"sv.remove":"Di dời"}

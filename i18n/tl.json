@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -47,7 +47,6 @@
 "sy.next":"Susunod na kwento",
 "sy.prev":"Nakaraang kuwento",
 "sy.see":"Tingnan ang kuwento ng {name}",
-"sv.title":"Malaking video file",
 "sv.go":"Start",
 "sv.text":"Binabawasan ko ang laki ng file ng video para matanggap ito ng iyong mga kaibigan. Panatilihing bukas ang app: tumatagal ito hangga't tumatagal ang video.",
 "sv.cut":"Mahaba ang video: ang unang 2 minuto lang nito ang pinananatili.",
@@ -724,4 +723,10 @@
 "fl.paused":"Ang isang pampublikong relay ay nagpapadala ng masyadong maraming data: ang feed ay naka-pause dito upang protektahan ang iyong data plan, at magpapatuloy sa sarili nitong.",
 "mt.pausedT":"Naka-pause ang meet",
 "mt.pausedX":"Babalik ang random na video chat kapag mayroon na itong tunay na moderation. Hanggang sa panahong iyon, makipag-usap nang live sa iyong mga kaibigan, na isinalin sa real time.",
-"mt.pausedGo":"Makipag-usap nang live"}
+"mt.pausedGo":"Makipag-usap nang live",
+"sv.title":"Malaking video file",
+"sv.private":"Ikaw lang ang makakakita sa listahang ito: mananatili ito sa device na ito.",
+"sv.empty":"Wala pang na-save. I-tap ang bookmark sa ilalim ng isang post para panatilihin ito dito.",
+"sv.gone":"Hindi pa na-load ang post o hindi na available",
+"sv.goneX":"Hindi pa naglo-load ang post na ito, o hindi na available. Alisin ito sa iyong mga naka-save na post?",
+"sv.remove":"Alisin"}

@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -47,7 +47,6 @@
 "sy.next":"Història següent",
 "sy.prev":"Història anterior",
 "sy.see":"Veure la història de {name}",
-"sv.title":"Fitxer de vídeo gran",
 "sv.go":"Inicia",
 "sv.text":"Estic reduint la mida del fitxer del vídeo perquè els vostres amics el rebin. Manteniu l'aplicació oberta: triga el temps que duri el vídeo.",
 "sv.cut":"El vídeo és llarg: només es conserven els primers 2 minuts.",
@@ -724,4 +723,10 @@
 "fl.paused":"Una retransmissió pública està enviant massa dades: el feed s'hi posa en pausa per protegir el vostre pla de dades i es reprendrà per si sol.",
 "mt.pausedT":"La reunió està en pausa",
 "mt.pausedX":"El xat de vídeo aleatori tornarà quan tingui una moderació real. Fins aleshores, parla en directe amb els teus amics, traduït en temps real.",
-"mt.pausedGo":"Parla en directe"}
+"mt.pausedGo":"Parla en directe",
+"sv.title":"Fitxer de vídeo gran",
+"sv.private":"Només tu pots veure aquesta llista: es manté en aquest dispositiu.",
+"sv.empty":"Encara no s'ha guardat res. Toca el marcador que hi ha sota una publicació per mantenir-lo aquí.",
+"sv.gone":"La publicació encara no s'ha carregat o ja no està disponible",
+"sv.goneX":"Aquesta publicació encara no s'ha carregat o ja no està disponible. Vols suprimir-lo de les teves publicacions desades?",
+"sv.remove":"Eliminar"}

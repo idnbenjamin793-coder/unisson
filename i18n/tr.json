@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -47,7 +47,6 @@
 "sy.next":"Sonraki hikaye",
 "sy.prev":"Önceki hikaye",
 "sy.see":"{name} hikayesini görün",
-"sv.title":"Büyük video dosyası",
 "sv.go":"Başlat",
 "sv.text":"Arkadaşlarınızın alabilmesi için videonun dosya boyutunu küçültüyorum. Uygulamayı açık tutun: videonun süresi kadar sürer.",
 "sv.cut":"Video uzun: yalnızca ilk 2 dakikası saklanıyor.",
@@ -724,4 +723,10 @@
 "fl.paused":"Genel geçiş çok fazla veri gönderiyor: veri planınızı korumak için yayın duraklatıldı ve kendi kendine devam edecek.",
 "mt.pausedT":"Meet duraklatıldı",
 "mt.pausedX":"Gerçek denetim sağlandıktan sonra rastgele görüntülü sohbet geri gelecektir. O zamana kadar arkadaşlarınızla gerçek zamanlı olarak çevrilerek canlı konuşun.",
-"mt.pausedGo":"Canlı konuş"}
+"mt.pausedGo":"Canlı konuş",
+"sv.title":"Büyük video dosyası",
+"sv.private":"Bu listeyi yalnızca siz görebilirsiniz: liste bu cihazda kalır.",
+"sv.empty":"Henüz hiçbir şey kaydedilmedi. Burada tutmak için bir gönderinin altındaki yer işaretine dokunun.",
+"sv.gone":"Gönderi henüz yüklenmedi veya artık kullanılamıyor",
+"sv.goneX":"Bu gönderi henüz yüklenmedi veya artık mevcut değil. Kayıtlı yayınlarınızdan kaldırılsın mı?",
+"sv.remove":"Kaldırmak"}

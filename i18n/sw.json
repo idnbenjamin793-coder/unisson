@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -47,7 +47,6 @@
 "sy.next":"Hadithi inayofuata",
 "sy.prev":"Hadithi iliyotangulia",
 "sy.see":"Tazama hadithi ya {name}",
-"sv.title":"Faili kubwa ya video",
 "sv.go":"Anza",
 "sv.text":"Ninapunguza saizi ya faili ya video ili marafiki zako waweze kuipokea. Weka programu wazi: inachukua muda mrefu kama video inadumu.",
 "sv.cut":"Video ni ndefu: ni dakika 2 tu za kwanza huhifadhiwa.",
@@ -724,4 +723,10 @@
 "fl.paused":"Relay ya umma inatuma data nyingi sana: mipasho imesimamishwa juu yake ili kulinda mpango wako wa data, na itaendelea yenyewe.",
 "mt.pausedT":"Mkutano umesitishwa",
 "mt.pausedX":"Gumzo la video la nasibu litarudi pindi linapokuwa na udhibiti wa kweli. Hadi wakati huo, zungumza moja kwa moja na marafiki zako, iliyotafsiriwa kwa wakati halisi.",
-"mt.pausedGo":"Zungumza moja kwa moja"}
+"mt.pausedGo":"Zungumza moja kwa moja",
+"sv.title":"Faili kubwa ya video",
+"sv.private":"Ni wewe pekee unayeweza kuona orodha hii: itasalia kwenye kifaa hiki.",
+"sv.empty":"Hakuna kilichohifadhiwa bado. Gonga alamisho chini ya chapisho ili kuiweka hapa.",
+"sv.gone":"Chapisho bado halijapakiwa au halipatikani tena",
+"sv.goneX":"Chapisho hili bado halijapakiwa, au halipatikani tena. Ungependa kuiondoa kwenye machapisho yako uliyohifadhi?",
+"sv.remove":"Ondoa"}

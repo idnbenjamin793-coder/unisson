@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -47,7 +47,6 @@
 "sy.next":"Siguiente historia",
 "sy.prev":"Historia anterior",
 "sy.see":"Ver la historia de {name}",
-"sv.title":"Archivo de vídeo grande",
 "sv.go":"Inicio",
 "sv.text":"Estoy reduciendo el tamaño del archivo del video para que tus amigos puedan recibirlo. Mantén la aplicación abierta: tarda lo que dura el vídeo.",
 "sv.cut":"El vídeo es largo: sólo se conservan sus primeros 2 minutos.",
@@ -724,4 +723,10 @@
 "fl.paused":"Una retransmisión pública está enviando demasiados datos: la transmisión se detiene para proteger su plan de datos y se reanudará por sí sola.",
 "mt.pausedT":"La reunión está en pausa",
 "mt.pausedX":"El chat de vídeo aleatorio volverá una vez que tenga moderación real. Hasta entonces, habla en vivo con tus amigos, traducido en tiempo real.",
-"mt.pausedGo":"Hablar en vivo"}
+"mt.pausedGo":"Hablar en vivo",
+"sv.title":"Archivo de vídeo grande",
+"sv.private":"Sólo tú puedes ver esta lista: permanece en este dispositivo.",
+"sv.empty":"Nada guardado todavía. Toca el marcador debajo de una publicación para conservarlo aquí.",
+"sv.gone":"La publicación aún no se ha cargado o ya no está disponible",
+"sv.goneX":"Esta publicación aún no se ha cargado o ya no está disponible. ¿Eliminarlo de tus publicaciones guardadas?",
+"sv.remove":"Eliminar"}

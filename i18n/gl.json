@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -47,7 +47,6 @@
 "sy.next":"Próxima historia",
 "sy.prev":"Historia anterior",
 "sy.see":"Consulta a historia de {name}",
-"sv.title":"Ficheiro de vídeo grande",
 "sv.go":"Iniciar",
 "sv.text":"Estou reducindo o tamaño do ficheiro do vídeo para que os teus amigos o poidan recibir. Mantén a aplicación aberta: leva o tempo que dura o vídeo.",
 "sv.cut":"O vídeo é longo: só se conservan os seus 2 primeiros minutos.",
@@ -724,4 +723,10 @@
 "fl.paused":"Unha retransmisión pública está a enviar demasiados datos: a fonte está en pausa para protexer o teu plan de datos e reanudarase por si só.",
 "mt.pausedT":"A reunión está en pausa",
 "mt.pausedX":"O chat de vídeo aleatorio volverá unha vez que teña unha moderación real. Ata entón, fala en directo cos teus amigos, traducido en tempo real.",
-"mt.pausedGo":"Fala en directo"}
+"mt.pausedGo":"Fala en directo",
+"sv.title":"Ficheiro de vídeo grande",
+"sv.private":"Só ti podes ver esta lista: permanece neste dispositivo.",
+"sv.empty":"Aínda non se gardou nada. Toca o marcador debaixo dunha publicación para mantelo aquí.",
+"sv.gone":"A publicación aínda non se cargou ou xa non está dispoñible",
+"sv.goneX":"Esta publicación aínda non se cargou ou xa non está dispoñible. Queres eliminalo das túas publicacións gardadas?",
+"sv.remove":"Eliminar"}

@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -47,7 +47,6 @@
 "sy.next":"Ďalší príbeh",
 "sy.prev":"Predchádzajúci príbeh",
 "sy.see":"Pozrite si príbeh používateľa {name}",
-"sv.title":"Veľký video súbor",
 "sv.go":"Spustiť",
 "sv.text":"Zmenšujem veľkosť súboru videa, aby ho mohli prijímať vaši priatelia. Nechajte aplikáciu otvorenú: trvá to, kým trvá video.",
 "sv.cut":"Video je dlhé: uchovávajú sa iba jeho prvé 2 minúty.",
@@ -724,4 +723,10 @@
 "fl.paused":"Verejný prenos odosiela príliš veľa údajov: informačný kanál je na ňom pozastavený, aby sa ochránil váš dátový plán, a obnoví sa sám.",
 "mt.pausedT":"Meet je pozastavený",
 "mt.pausedX":"Náhodný videorozhovor sa vráti, keď bude mať skutočné moderovanie. Dovtedy sa rozprávajte naživo so svojimi priateľmi preložené v reálnom čase.",
-"mt.pausedGo":"Hovorte naživo"}
+"mt.pausedGo":"Hovorte naživo",
+"sv.title":"Veľký video súbor",
+"sv.private":"Tento zoznam vidíte iba vy: zostane v tomto zariadení.",
+"sv.empty":"Zatiaľ nie je nič uložené. Klepnutím na záložku pod príspevkom ju tu ponecháte.",
+"sv.gone":"Príspevok ešte nie je načítaný alebo už nie je dostupný",
+"sv.goneX":"Tento príspevok sa ešte nenačítal alebo už nie je dostupný. Chcete ho odstrániť z uložených príspevkov?",
+"sv.remove":"Odstrániť"}

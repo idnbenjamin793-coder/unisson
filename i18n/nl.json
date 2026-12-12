@@ -1,4 +1,4 @@
-{"_v":"20261212T2025-727",
+{"_v":"20261212T2248-732",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -47,7 +47,6 @@
 "sy.next":"Volgende verhaal",
 "sy.prev":"Vorig verhaal",
 "sy.see":"Bekijk het verhaal van {name}",
-"sv.title":"Groot videobestand",
 "sv.go":"Start",
 "sv.text":"Ik verklein de bestandsgrootte van de video zodat je vrienden deze kunnen ontvangen. Houd de app open: het duurt zo lang als de video duurt.",
 "sv.cut":"De video is lang: alleen de eerste 2 minuten worden bewaard.",
@@ -724,4 +723,10 @@
 "fl.paused":"Een openbaar relais verzendt te veel gegevens: de feed is gepauzeerd om uw data-abonnement te beschermen en wordt vanzelf hervat.",
 "mt.pausedT":"Ontmoeting is onderbroken",
 "mt.pausedX":"Willekeurige videochat komt terug zodra er echte moderatie is. Praat tot die tijd live met je vrienden, vertaald in realtime.",
-"mt.pausedGo":"Praat live"}
+"mt.pausedGo":"Praat live",
+"sv.title":"Groot videobestand",
+"sv.private":"Alleen jij kunt deze lijst zien: hij blijft op dit apparaat staan.",
+"sv.empty":"Nog niets opgeslagen. Tik op de bladwijzer onder een bericht om het hier te houden.",
+"sv.gone":"Bericht nog niet geladen of niet meer beschikbaar",
+"sv.goneX":"Dit bericht is nog niet geladen of is niet langer beschikbaar. Verwijderen uit je opgeslagen berichten?",
+"sv.remove":"Verwijderen"}
