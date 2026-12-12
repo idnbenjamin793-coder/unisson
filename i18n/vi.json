@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -718,4 +718,6 @@
 "act.followBack":"Theo dõi lại",
 "act.empty":"Chưa có gì. Khi ai đó thích nội dung bạn đăng, nhận xét về nội dung đó hoặc theo dõi bạn, nội dung đó sẽ hiển thị ở đây.",
 "act.like1":"{name} và một người khác đã thích bài đăng của bạn",
-"act.slike1":"{name} và một người khác đã thích câu chuyện của bạn"}
+"act.slike1":"{name} và một người khác đã thích câu chuyện của bạn",
+"act.ment":"{name} đã đề cập đến bạn trong một bài đăng:",
+"act.mentc":"{name} đã đề cập đến bạn trong nhận xét:"}

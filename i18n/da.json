@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -718,4 +718,6 @@
 "act.followBack":"Følg tilbage",
 "act.empty":"Intet endnu. Når nogen kan lide det, du poster, kommenterer eller følger dig, vises det her.",
 "act.like1":"{name} og en anden person kunne lide dit indlæg",
-"act.slike1":"{name} og en anden person kunne lide din historie"}
+"act.slike1":"{name} og en anden person kunne lide din historie",
+"act.ment":"{name} nævnte dig i et indlæg:",
+"act.mentc":"{name} nævnte dig i en kommentar:"}

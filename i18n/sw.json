@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -718,4 +718,6 @@
 "act.followBack":"Fuata nyuma",
 "act.empty":"Hakuna chochote bado. Mtu anapopenda unachochapisha, kutoa maoni juu yake au kukufuata, inaonekana hapa.",
 "act.like1":"{name} na mtu mwingine mmoja alipenda chapisho lako",
-"act.slike1":"{name} na mtu mwingine mmoja alipenda hadithi yako"}
+"act.slike1":"{name} na mtu mwingine mmoja alipenda hadithi yako",
+"act.ment":"{name} alikutaja kwenye chapisho:",
+"act.mentc":"{name} alikutaja kwenye maoni:"}

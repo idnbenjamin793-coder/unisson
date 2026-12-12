@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -718,4 +718,6 @@
 "act.followBack":"Jälgi tagasi",
 "act.empty":"Veel mitte midagi. Kui kellelegi meeldib teie postitus, see kommenteerib või jälgib teid, kuvatakse see siin.",
 "act.like1":"Kasutajale {name} ja veel ühele inimesele meeldis teie postitus",
-"act.slike1":"Kasutajale {name} ja veel ühele inimesele meeldis teie lugu"}
+"act.slike1":"Kasutajale {name} ja veel ühele inimesele meeldis teie lugu",
+"act.ment":"{name} mainis teid postituses:",
+"act.mentc":"{name} mainis teid kommentaaris:"}

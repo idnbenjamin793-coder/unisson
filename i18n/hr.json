@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Govori svojim jezikom. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i razgovarajte naglas s cijelim svijetom: svatko govori svojim jezikom i čuje druge na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -718,4 +718,6 @@
 "act.followBack":"Slijedite natrag",
 "act.empty":"Još ništa. Kada se nekome sviđa ono što objavite, komentira ili vas prati, to se prikazuje ovdje.",
 "act.like1":"{name} i još jedna osoba svidjela se vašoj objavi",
-"act.slike1":"{name} i još jedna osoba svidjela vam se vaša priča"}
+"act.slike1":"{name} i još jedna osoba svidjela vam se vaša priča",
+"act.ment":"{name} vas je spomenuo u postu:",
+"act.mentc":"{name} vas je spomenuo u komentaru:"}

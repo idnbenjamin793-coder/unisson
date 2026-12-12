@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -718,4 +718,6 @@
 "act.followBack":"Segueix enrere",
 "act.empty":"Res encara. Quan a algú li agrada el que publiques, el comenta o et segueix, apareix aquí.",
 "act.like1":"A {name} i a una altra persona els ha agradat la teva publicació",
-"act.slike1":"A {name} i a una altra persona els ha agradat la teva història"}
+"act.slike1":"A {name} i a una altra persona els ha agradat la teva història",
+"act.ment":"{name} t'ha mencionat en una publicació:",
+"act.mentc":"{name} t'ha mencionat en un comentari:"}

@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -718,4 +718,6 @@
 "act.followBack":"Seguir de nuevo",
 "act.empty":"Nada todavía. Cuando a alguien le gusta lo que publicas, lo comenta o te sigue, aparece aquí.",
 "act.like1":"A {name} y a otra persona le gustó tu publicación",
-"act.slike1":"A {name} y a otra persona le gustó tu historia"}
+"act.slike1":"A {name} y a otra persona le gustó tu historia",
+"act.ment":"{name} te mencionó en una publicación:",
+"act.mentc":"{name} te mencionó en un comentario:"}

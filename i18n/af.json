@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -718,4 +718,6 @@
 "act.followBack":"Volg terug",
 "act.empty":"Nog niks nie. Wanneer iemand hou van wat jy plaas, kommentaar daarop lewer of jou volg, verskyn dit hier.",
 "act.like1":"{name} en een ander persoon het jou plasing gelaaik",
-"act.slike1":"{name} en een ander persoon het van jou storie gehou"}
+"act.slike1":"{name} en een ander persoon het van jou storie gehou",
+"act.ment":"{name} het jou in 'n plasing genoem:",
+"act.mentc":"{name} het jou in 'n opmerking genoem:"}

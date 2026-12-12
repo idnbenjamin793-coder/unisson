@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -718,4 +718,6 @@
 "act.followBack":"Teskari kuzatish",
 "act.empty":"Hali hech narsa. Kimgadir siz yozgan narsa yoqsa, unga fikr bildirsa yoki sizni kuzatsa, u shu yerda ko'rinadi.",
 "act.like1":"{name} va yana bir kishiga postingiz yoqdi",
-"act.slike1":"{name} va yana bir kishiga hikoyangiz yoqdi"}
+"act.slike1":"{name} va yana bir kishiga hikoyangiz yoqdi",
+"act.ment":"{name} sizni postda eslatib o‘tdi:",
+"act.mentc":"{name} fikrda sizni eslatib o‘tdi:"}

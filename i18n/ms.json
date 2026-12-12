@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -717,4 +717,6 @@
 "act.followBack":"Ikut balik",
 "act.empty":"Belum ada apa-apa. Apabila seseorang menyukai apa yang anda siarkan, mengulasnya atau mengikuti anda, ia dipaparkan di sini.",
 "act.like1":"{name} dan seorang lagi menyukai siaran anda",
-"act.slike1":"{name} dan seorang lagi menyukai cerita anda"}
+"act.slike1":"{name} dan seorang lagi menyukai cerita anda",
+"act.ment":"{name} menyebut anda dalam siaran:",
+"act.mentc":"{name} menyebut anda dalam ulasan:"}

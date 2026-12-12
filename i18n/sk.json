@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -718,4 +718,6 @@
 "act.followBack":"Nasledujte späť",
 "act.empty":"Zatiaľ nič. Keď sa niekomu páči váš príspevok, komentuje ho alebo vás sleduje, zobrazí sa tu.",
 "act.like1":"Používateľovi {name} a jednej ďalšej osobe sa páči váš príspevok",
-"act.slike1":"Používateľovi {name} a jednej ďalšej osobe sa páči váš príbeh"}
+"act.slike1":"Používateľovi {name} a jednej ďalšej osobe sa páči váš príbeh",
+"act.ment":"{name} sa o vás zmienil v príspevku:",
+"act.mentc":"{name} sa o vás zmienil v komentári:"}

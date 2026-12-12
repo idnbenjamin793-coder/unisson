@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -718,4 +718,6 @@
 "act.followBack":"Follow back",
 "act.empty":"Wala pa. Kapag may nag-like sa iyong pino-post, nagkomento dito o nag-follow sa iyo, makikita ito dito.",
 "act.like1":"Nagustuhan ni {name} at ng isa pang tao ang iyong post",
-"act.slike1":"Nagustuhan ni {name} at ng isa pang tao ang iyong kuwento"}
+"act.slike1":"Nagustuhan ni {name} at ng isa pang tao ang iyong kuwento",
+"act.ment":"Binanggit ka ni {name} sa isang post:",
+"act.mentc":"Binanggit ka ni {name} sa isang komento:"}

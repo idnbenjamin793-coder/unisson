@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -713,4 +713,6 @@
 "act.followBack":"Tindakake bali",
 "act.empty":"Durung ana apa-apa. Yen ana wong sing seneng karo apa sing sampeyan kirim, menehi komentar utawa ngetutake sampeyan, mula katon ing kene.",
 "act.like1":"{name} lan wong liya seneng karo kiriman sampeyan",
-"act.slike1":"{name} lan wong liya seneng karo crita sampeyan"}
+"act.slike1":"{name} lan wong liya seneng karo crita sampeyan",
+"act.ment":"{name} nyebutake sampeyan ing kiriman:",
+"act.mentc":"{name} nyebutake sampeyan ing komentar:"}

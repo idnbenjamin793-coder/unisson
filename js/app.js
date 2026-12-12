@@ -417,7 +417,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v43';
+const VERSION = 'v44';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -611,13 +611,19 @@ const TRC = new Map(), TRQ = new Map();
 let trSeq = 0;
 const trKey = (text, lang) => lang + '>' + S.me.lang + ':' + text;
 const trNote = lang => t('feed.translated', { lang: ll(lang, true) }) + ' · ' + t('feed.original');
-function tr(text, lang, cls = '') {
+// Un @nom dans un texte : un lien vers son profil. Sur du texte déjà échappé ; pas au milieu d'un mot, d'une adresse ou d'un lien.
+const MENT = /(^|[^\w.@\/-])@([a-z0-9._]{2,23}[a-z0-9_])(?![\w@])/gi;
+const mentHtml = raw => { const text = String(raw ?? ''); let out = '', at = 0; for (const m of text.matchAll(MENT)) { const i = m.index + m[1].length; out += esc(text.slice(at, i)) + `<a class="ment" href="#u/${m[2].toLowerCase()}" dir="ltr">@${esc(m[2])}</a>`; at = i + 1 + m[2].length; } return out + esc(text.slice(at)); };
+const mentionsOf = text => new Set([...String(text || '').matchAll(MENT)].map(m => m[2].toLowerCase()));
+// links : seulement là où le texte n'est pas déjà dans un lien (pas dans l'aperçu d'une conversation, par exemple)
+function tr(text, lang, cls = '', links = false) {
   if (!text) return { body: '', note: '' };
-  if (!S.set.feedTr || sameLang(lang, S.me.lang)) return { body: `<span class="${cls}" dir="auto">${esc(text)}</span>`, note: '' };
+  const h = x => links ? mentHtml(x) : esc(x), ml = links ? ' data-ml="1"' : '';
+  if (!S.set.feedTr || sameLang(lang, S.me.lang)) return { body: `<span class="${cls}" dir="auto">${h(text)}</span>`, note: '' };
   const id = 't' + (++trSeq), done = TRC.get(trKey(text, lang));
   TRQ.set(id, { text, lang });
   return {
-    body: `<span class="${cls}${done ? '' : ' pending'}" dir="auto" data-tr="${id}">${esc(done || text)}</span>`,
+    body: `<span class="${cls}${done ? '' : ' pending'}" dir="auto" data-tr="${id}"${ml}>${h(done || text)}</span>`,
     note: `<button class="trnote" data-act="trflip" data-for="${id}">${icon('translate')}<span>${esc(done ? trNote(lang) : t('feed.translating'))}</span></button>`,
   };
 }
@@ -628,7 +634,8 @@ function hydrate(root = document) {
     translate(q.text, q.lang, S.me.lang).then(out => {
       TRC.set(trKey(q.text, q.lang), out);
       if (el.dataset.state === 'orig') return;
-      el.textContent = out; el.classList.remove('pending');
+      if (el.dataset.ml) el.innerHTML = mentHtml(out); else el.textContent = out;
+      el.classList.remove('pending');
       const n = $(`[data-for="${id}"] span`); if (n) n.textContent = trNote(q.lang);
     }, () => { el.classList.remove('pending'); $(`[data-for="${id}"]`)?.remove(); });
   }
@@ -1119,7 +1126,7 @@ let justLiked = null; // la publication qu'on vient d'aimer : son cœur éclate 
 const demoTag = by => PEOPLE[by] ? `<span class="demotag" title="${esc(t('g.demoX'))}">${esc(t('g.demo'))}</span>` : '';
 function postHTML(p, solo = false) {
   const a = person(p.by), liked = !!S.likes[p.id], saved = !!S.saved[p.id];
-  const likes = (p.likes || 0) + board.likeCount(p.id) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext');
+  const likes = (p.likes || 0) + board.likeCount(p.id) + (liked ? 1 : 0), n = allComments(p).length, c = tr(p.text, p.lang || a.lang, 'ctext', true);
   const lang = p.lang || a.lang, other = !sameLang(lang, S.me.lang), id = esc(p.id);
   // « Écouter » : la légende lue comme un message vocal (une vidéo qui parle a déjà son bouton sur l'image)
   const hear = p.text && !p.speech?.length ? `<button class="pbtn hear" data-act="readcap" data-id="${id}" aria-label="${esc(t('vp.listen', { lang: langName(S.me.lang) }))}">${icon('volume')}<span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${esc(t('feed.listen'))}</span></button>` : '';
@@ -2116,7 +2123,7 @@ async function stReply(text, emoji) {
 /* ---------- Commentaires ---------- */
 function commentRows(p) {
   return allComments(p).map(c => {
-    const a = person(c.by), x = tr(c.text, c.lang || a.lang);
+    const a = person(c.by), x = tr(c.text, c.lang || a.lang, '', true);
     return `<div class="cm${c.by === S.me.user ? ' me' : ''}">${avatar(a, 32)}<div><p><a href="#u/${esc(c.by)}"><b>${esc(c.by)}</b></a> ${x.body}</p>${x.note}</div></div>`;
   }).join('') || `<p class="empty">${esc(t('cm.empty'))}</p>`;
 }
@@ -2169,7 +2176,7 @@ function profile(user) {
   const uid = mine ? S.me.id : net ? uidOf(user) : null, fans = uid && boardOn ? board.fansOf(uid) : new Map();
   const followers = mine ? fans.size : net ? fans.size + (S.follows[user] && !fans.has(S.me.id) ? 1 : 0) : p.followers + (S.follows[user] ? 1 : 0);
   const following = mine ? Object.values(S.follows).filter(Boolean).length : net ? (uid && boardOn ? board.followingOf(uid).length : 0) : 120 + (p.followers % 280);
-  const bio = mine ? { body: `<span dir="auto">${esc(S.me.bio || '')}</span>`, note: '' } : tr(p.bio || '', p.lang);
+  const bio = mine ? { body: `<span dir="auto">${mentHtml(S.me.bio || '')}</span>`, note: '' } : tr(p.bio || '', p.lang, '', true);
   const more = `<button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button>`;
   if (!mine && isBlocked(user)) {
     return shell({
@@ -2653,8 +2660,8 @@ function dmHTML(m, p, i, user, tail = '') {
   else if (m.kind === 'vid') inner = `<video class="dmvid" data-mid="${esc(m.mid)}" controls playsinline preload="metadata" style="aspect-ratio:${((m.w || 9) / (m.h || 16)).toFixed(3)}"></video>`;
   else if (m.kind === 'voice') inner = voiceHTML(m, p, i, user);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
-  else if (m.me) inner = `<p dir="auto">${esc(m.text)}</p>`;
-  else { const x = tr(m.text, m.lang || p.lang); inner = `<p>${x.body}</p>${x.note}`; }
+  else if (m.me) inner = `<p dir="auto">${mentHtml(m.text)}</p>`;
+  else { const x = tr(m.text, m.lang || p.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
   const to = m.me && (!m.kind || m.kind === 'voice') && m.text && !m.del ? `<small dir="auto" data-dmto="${i}"></small>` : '';
   const pend = m.me && m.pend ? `<small class="pend">${esc(t('ms.pending'))}</small>` : '';
   // une réponse à une story : la petite image de la story au-dessus
@@ -3046,8 +3053,8 @@ function gmHTML(m, i, prev) {
   if (m.kind === 'sys' || m.kind === 'add') return `<p class="gsys">${esc(gSys(m))}</p>`;
   let inner;
   if (m.kind === 'sticker') inner = stickerHTML(m);
-  else if (m.me) inner = `<p dir="auto">${esc(m.text)}</p>`;
-  else { const x = tr(m.text, m.lang); inner = `<p>${x.body}</p>${x.note}`; }
+  else if (m.me) inner = `<p dir="auto">${mentHtml(m.text)}</p>`;
+  else { const x = tr(m.text, m.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
   const head = !m.me && prev?.by !== m.by ? `<b class="gwho" style="color:${esc(person(m.by).color || '#888')}" dir="auto">${esc(m.name)}</b>` : '';
   return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}" data-i="${i}">${head}${inner}</div>`;
 }
@@ -3294,6 +3301,9 @@ function actAdd(e) {
 function actHook(k, x, c, d) {
   if (!boardOn || !S.me) return;
   if (k === 'like' && c && d && myPost(x)) return actAdd({ k: 'like', ref: x, uid: c, by: board.likes.get(x)?.get(c) || '', ts: d });
+  // cité (@moi) : dans une publication, ou dans un commentaire (sur ma publication, la ligne « a commenté » suffit)
+  if (k === 'post' && x?.uid && x.id && mentionsOf(x.text).has(S.me.user)) return actAdd({ k: 'ment', ref: x.id, uid: x.uid, by: x.by, ts: x.ts, text: (x.text || '').slice(0, 140), lang: x.lang });
+  if (k === 'comment' && c?.uid && !myPost(x) && mentionsOf(c.text).has(S.me.user)) return actAdd({ k: 'mentc', ref: x, uid: c.uid, by: c.by, ts: c.ts, cid: c.id, text: (c.text || '').slice(0, 140), lang: c.lang });
   if (k === 'comment' && c?.uid && myPost(x)) return actAdd({ k: 'com', ref: x, uid: c.uid, by: c.by, ts: c.ts, cid: c.id, text: (c.text || '').slice(0, 140), lang: c.lang });
   if (k === 'fan' && x === S.me.id && d === true) { const f = board.fansOf(x).get(c); if (f) actAdd({ k: 'fan', uid: c, by: f.by, ts: f.ts }); return; }
   if (k === 'slike' && c && myStory(x)) { const l = board.stLikes.get(x)?.get(c); if (l) actAdd({ k: 'slike', ref: x, uid: c, by: l.by, ts: l.ts }); return; }
@@ -3317,10 +3327,11 @@ function activityPage(again = false) {
     const who = `<b dir="auto">${nm(r.by)}</b>`, n = r.more?.length || 0;
     const many = k => tx(n > 1 ? k + '2' : n ? k + '1' : k, { name: who, n: fmtN(n) });
     const txt = r.k === 'like' ? many('act.like') : r.k === 'slike' ? many('act.slike')
-      : r.k === 'com' ? tx('act.com', { name: who }) : r.k === 'scom' ? tx('act.scom', { name: who }) : tx('act.fan', { name: who });
+      : r.k === 'com' ? tx('act.com', { name: who }) : r.k === 'ment' ? tx('act.ment', { name: who }) : r.k === 'mentc' ? tx('act.mentc', { name: who }) : r.k === 'scom' ? tx('act.scom', { name: who }) : tx('act.fan', { name: who });
     const quote = r.text ? `<span class="actq">${tr(r.text, r.lang).body}</span>` : '';
-    const href = r.k === 'fan' ? '#u/' + r.by : r.k === 'like' || r.k === 'com' ? '#post/' + r.ref : '#u/' + S.me.user;
-    const p = r.ref && (r.k === 'like' || r.k === 'com') ? findPost(r.ref) : null, st = r.ref && !p ? (S.stories || []).find(s => s.id === r.ref) : null;
+    const onPost = ['like', 'com', 'ment', 'mentc'].includes(r.k);
+    const href = r.k === 'fan' ? '#u/' + r.by : onPost ? '#post/' + r.ref : '#u/' + S.me.user;
+    const p = r.ref && onPost ? findPost(r.ref) : null, st = r.ref && !p ? (S.stories || []).find(s => s.id === r.ref) : null;
     const th = p ? `<a class="actth" href="${esc(href)}">${tileImg(p)}</a>` : st?.thumb ? `<a class="actth" href="${esc(href)}"><img src="${esc(st.thumb)}" alt=""></a>` : '';
     const back = r.k === 'fan' && !S.follows[r.by] && netTo(r.by) ? `<button class="btn small" data-act="follow" data-u="${esc(r.by)}">${esc(t('act.followBack'))}</button>` : '';
     return `<div class="actr${r.fresh ? ' new' : ''}"><a href="#u/${esc(r.by)}">${avatar(person(r.by), 44)}</a>
@@ -5022,7 +5033,8 @@ const ACT = {
     if (!span || !q || span.classList.contains('pending')) return;
     const orig = span.dataset.state !== 'orig';
     span.dataset.state = orig ? 'orig' : 'tr';
-    span.textContent = orig ? q.text : (TRC.get(trKey(q.text, q.lang)) || q.text);
+    const v = orig ? q.text : (TRC.get(trKey(q.text, q.lang)) || q.text);
+    if (span.dataset.ml) span.innerHTML = mentHtml(v); else span.textContent = v;
     $('span', el).textContent = orig ? t('feed.seeTr') : trNote(q.lang);
   },
   // suivre : un vrai compte le sait (publié dans l'espace partagé) et ses stories « abonnés » s'ouvrent pour moi

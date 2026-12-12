@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -718,4 +718,6 @@
 "act.followBack":"Sekite atgal",
 "act.empty":"Dar nieko. Kai kam patinka tai, ką paskelbiate, jį komentuoja arba seka, tai rodoma čia.",
 "act.like1":"{name} ir dar vienam asmeniui patiko jūsų įrašas",
-"act.slike1":"{name} ir dar vienam asmeniui patiko jūsų istorija"}
+"act.slike1":"{name} ir dar vienam asmeniui patiko jūsų istorija",
+"act.ment":"{name} paminėjo jus įraše:",
+"act.mentc":"{name} paminėjo jus komentare:"}

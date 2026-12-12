@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -718,4 +718,6 @@
 "act.followBack":"Volg terug",
 "act.empty":"Nog niets. Als iemand het leuk vindt wat je plaatst, erop reageert of je volgt, wordt dat hier weergegeven.",
 "act.like1":"{name} en één andere persoon vonden je bericht leuk",
-"act.slike1":"{name} en één andere persoon vonden je verhaal leuk"}
+"act.slike1":"{name} en één andere persoon vonden je verhaal leuk",
+"act.ment":"{name} heeft je genoemd in een bericht:",
+"act.mentc":"{name} heeft je genoemd in een reactie:"}

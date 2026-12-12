@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -718,4 +718,6 @@
 "act.followBack":"Kövess vissza",
 "act.empty":"Még semmi. Ha valakinek tetszik, amit közzétesz, megjegyzést fűz hozzá vagy követ, az itt jelenik meg.",
 "act.like1":"{name} és egy másik személynek tetszett a bejegyzésed",
-"act.slike1":"{name} és egy másik személynek tetszett a történeted"}
+"act.slike1":"{name} és egy másik személynek tetszett a történeted",
+"act.ment":"{name} megemlített egy bejegyzésben:",
+"act.mentc":"{name} megemlített egy megjegyzésben:"}

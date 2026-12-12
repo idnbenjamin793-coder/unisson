@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -718,4 +718,6 @@
 "act.followBack":"Ikuti kembali",
 "act.empty":"Belum ada apa-apa. Ketika seseorang menyukai postingan Anda, mengomentarinya, atau mengikuti Anda, hal itu akan muncul di sini.",
 "act.like1":"{name} dan satu orang lainnya menyukai postingan Anda",
-"act.slike1":"{name} dan satu orang lainnya menyukai cerita Anda"}
+"act.slike1":"{name} dan satu orang lainnya menyukai cerita Anda",
+"act.ment":"{name} menyebut Anda dalam sebuah pos:",
+"act.mentc":"{name} menyebut Anda dalam komentar:"}

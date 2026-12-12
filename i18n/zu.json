@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -718,4 +718,6 @@
 "act.followBack":"Landelela",
 "act.empty":"Akukho lutho okwamanje. Uma othile ethanda okuthumelayo, ebeka amazwana kukho noma ekulandela, kuvela lapha.",
 "act.like1":"{name} kanye nomunye umuntu oyedwa ukuthandile okuthunyelwe kwakho",
-"act.slike1":"{name} kanye nomunye umuntu oyedwa uthande indaba yakho"}
+"act.slike1":"{name} kanye nomunye umuntu oyedwa uthande indaba yakho",
+"act.ment":"U-{name} ukhulume ngawe eposini:",
+"act.mentc":"U-{name} ukhulume ngawe emazwaneni:"}

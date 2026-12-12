@@ -1,4 +1,4 @@
-{"_v":"20261210T1444-721",
+{"_v":"20261212T1749-723",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -718,4 +718,6 @@
 "act.followBack":"Seguir de volta",
 "act.empty":"Nada ainda. Quando alguém gosta do que você posta, comenta ou segue você, isso aparece aqui.",
 "act.like1":"{name} e mais uma pessoa curtiram sua postagem",
-"act.slike1":"{name} e mais uma pessoa gostaram da sua história"}
+"act.slike1":"{name} e mais uma pessoa gostaram da sua história",
+"act.ment":"{name} mencionou você em uma postagem:",
+"act.mentc":"{name} mencionou você em um comentário:"}
