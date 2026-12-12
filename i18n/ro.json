@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} și încă o persoană le-a plăcut povestea ta",
 "act.ment":"{name} v-a menționat într-o postare:",
 "act.mentc":"{name} v-a menționat într-un comentariu:",
-"fl.paused":"Un releu public trimite prea multe date: feedul este întrerupt pentru a vă proteja planul de date și se va relua de la sine."}
+"fl.paused":"Un releu public trimite prea multe date: feedul este întrerupt pentru a vă proteja planul de date și se va relua de la sine.",
+"mt.pausedT":"Întâlnirea este întreruptă",
+"mt.pausedX":"Chatul video aleatoriu va reveni odată ce va avea moderată reală. Până atunci, vorbește în direct cu prietenii tăi, tradus în timp real.",
+"mt.pausedGo":"Vorbește în direct"}

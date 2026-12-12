@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} və başqa bir şəxs hekayənizi bəyəndi",
 "act.ment":"{name} postda sizi qeyd etdi:",
 "act.mentc":"{name} şərhdə sizi qeyd etdi:",
-"fl.paused":"İctimai relay həddən artıq çox məlumat göndərir: data planınızı qorumaq üçün lentdə dayandırılıb və öz-özünə davam edəcək."}
+"fl.paused":"İctimai relay həddən artıq çox məlumat göndərir: data planınızı qorumaq üçün lentdə dayandırılıb və öz-özünə davam edəcək.",
+"mt.pausedT":"Görüş dayandırılıb",
+"mt.pausedX":"Təsadüfi video çat real moderasiyaya malik olduqdan sonra geri qayıdacaq. O vaxta qədər dostlarınızla canlı danışın, real vaxtda tərcümə edin.",
+"mt.pausedGo":"Canlı danışın"}

@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} en een ander persoon het van jou storie gehou",
 "act.ment":"{name} het jou in 'n plasing genoem:",
 "act.mentc":"{name} het jou in 'n opmerking genoem:",
-"fl.paused":"'n Publieke aflos stuur te veel data: die stroom word daarop onderbreek om jou dataplan te beskerm, en sal op sy eie hervat word."}
+"fl.paused":"'n Publieke aflos stuur te veel data: die stroom word daarop onderbreek om jou dataplan te beskerm, en sal op sy eie hervat word.",
+"mt.pausedT":"Ontmoeting word onderbreek",
+"mt.pausedX":"Ewekansige videoklets sal terugkom sodra dit werklike moderering het. Tot dan, praat regstreeks met jou vriende, intyds vertaal.",
+"mt.pausedGo":"Praat regstreeks"}

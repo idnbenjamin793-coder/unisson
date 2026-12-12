@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -716,4 +716,7 @@
 "act.slike1":"{name} lan wong liya seneng karo crita sampeyan",
 "act.ment":"{name} nyebutake sampeyan ing kiriman:",
 "act.mentc":"{name} nyebutake sampeyan ing komentar:",
-"fl.paused":"A relay umum ngirim data kakehan: feed wis ngaso ing kanggo nglindhungi rencana data, lan bakal nerusake dhewe."}
+"fl.paused":"A relay umum ngirim data kakehan: feed wis ngaso ing kanggo nglindhungi rencana data, lan bakal nerusake dhewe.",
+"mt.pausedT":"Ketemu wis ngaso",
+"mt.pausedX":"Obrolan video acak bakal bali yen wis moderat nyata. Nganti saiki, ngobrol langsung karo kanca-kanca, diterjemahake kanthi nyata.",
+"mt.pausedGo":"Dhiskusi langsung"}

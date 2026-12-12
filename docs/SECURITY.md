@@ -21,6 +21,8 @@ Clés publiques des autres : épinglées à la première rencontre (TOFU) ; un c
 
 ## Ce qui a changé dans la v45 (12 décembre 2026) : la Rencontre sans compte, et un plafond pour le fil
 
+**La Rencontre est en pause depuis la v46** : aucun bouton, aucune recherche, aucun message dans le hall (interrupteur `MEET_LAUNCHED`, `js/app.js`). Ce qui suit décrit le protocole tel qu'il sera à son retour.
+
 **La Rencontre** (`js/match.js`, testée par `tests/match.test.js`). Le « hall » où les personnes se cherchent est lisible
 par tous : sa clé se calcule depuis le code publié. Il ne contient donc plus rien de privé.
 1. **Pas de compte dans la Rencontre.** Chaque recherche tire deux clés jetables (échange ECDH et signature ECDSA, jamais
@@ -241,7 +243,7 @@ débloquer. Les signalements eux-mêmes passent toujours (sinon un compte bloqu�
 - Testé : `tests/admin.test.js` (code, signature, falsification, fusion, révocation) et à trois navigateurs sur les
   vrais relais : signalement reçu, publication supprimée, compte bloqué puis débloqué.
 
-**Avant un lancement public** (surtout la Rencontre, vidéo au hasard) : un vrai serveur de modération reste nécessaire.
+**Avant un lancement public** (surtout la Rencontre, vidéo au hasard, en pause depuis la v46) : un vrai serveur de modération reste nécessaire.
 
 ### 6 bis. Diagnostic du clavier dans les stories
 

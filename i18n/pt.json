@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} e mais uma pessoa gostaram da sua história",
 "act.ment":"{name} mencionou você em uma postagem:",
 "act.mentc":"{name} mencionou você em um comentário:",
-"fl.paused":"Um retransmissor público está enviando muitos dados: o feed está pausado nele para proteger seu plano de dados e será retomado sozinho."}
+"fl.paused":"Um retransmissor público está enviando muitos dados: o feed está pausado nele para proteger seu plano de dados e será retomado sozinho.",
+"mt.pausedT":"O Meet está pausado",
+"mt.pausedX":"O bate-papo por vídeo aleatório retornará assim que tiver moderação real. Até lá, converse ao vivo com seus amigos, traduzido em tempo real.",
+"mt.pausedGo":"Fale ao vivo"}

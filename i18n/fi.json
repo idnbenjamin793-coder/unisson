@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} ja yksi muu henkilö pitivät tarinastasi",
 "act.ment":"{name} mainitsi sinut viestissä:",
 "act.mentc":"{name} mainitsi sinut kommentissa:",
-"fl.paused":"Julkinen välitys lähettää liikaa dataa: syöte keskeytetään siinä datasuunnitelmasi suojaamiseksi ja jatkuu itsestään."}
+"fl.paused":"Julkinen välitys lähettää liikaa dataa: syöte keskeytetään siinä datasuunnitelmasi suojaamiseksi ja jatkuu itsestään.",
+"mt.pausedT":"Meet on keskeytetty",
+"mt.pausedX":"Satunnainen videokeskustelu palaa takaisin, kun se on todellista valvottua. Siihen asti puhu livenä ystäviesi kanssa reaaliajassa käännettynä.",
+"mt.pausedGo":"Puhu livenä"}

@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -721,4 +721,7 @@
 "act.slike1":"Nagustuhan ni {name} at ng isa pang tao ang iyong kuwento",
 "act.ment":"Binanggit ka ni {name} sa isang post:",
 "act.mentc":"Binanggit ka ni {name} sa isang komento:",
-"fl.paused":"Ang isang pampublikong relay ay nagpapadala ng masyadong maraming data: ang feed ay naka-pause dito upang protektahan ang iyong data plan, at magpapatuloy sa sarili nitong."}
+"fl.paused":"Ang isang pampublikong relay ay nagpapadala ng masyadong maraming data: ang feed ay naka-pause dito upang protektahan ang iyong data plan, at magpapatuloy sa sarili nitong.",
+"mt.pausedT":"Naka-pause ang meet",
+"mt.pausedX":"Babalik ang random na video chat kapag mayroon na itong tunay na moderation. Hanggang sa panahong iyon, makipag-usap nang live sa iyong mga kaibigan, na isinalin sa real time.",
+"mt.pausedGo":"Makipag-usap nang live"}

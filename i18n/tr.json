@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} ve bir kişi daha hikayenizi beğendi",
 "act.ment":"{name} bir yayında sizden bahsetti:",
 "act.mentc":"{name} bir yorumda sizden bahsetti:",
-"fl.paused":"Genel geçiş çok fazla veri gönderiyor: veri planınızı korumak için yayın duraklatıldı ve kendi kendine devam edecek."}
+"fl.paused":"Genel geçiş çok fazla veri gönderiyor: veri planınızı korumak için yayın duraklatıldı ve kendi kendine devam edecek.",
+"mt.pausedT":"Meet duraklatıldı",
+"mt.pausedX":"Gerçek denetim sağlandıktan sonra rastgele görüntülü sohbet geri gelecektir. O zamana kadar arkadaşlarınızla gerçek zamanlı olarak çevrilerek canlı konuşun.",
+"mt.pausedGo":"Canlı konuş"}

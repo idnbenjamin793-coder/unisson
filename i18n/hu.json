@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} és egy másik személynek tetszett a történeted",
 "act.ment":"{name} megemlített egy bejegyzésben:",
 "act.mentc":"{name} megemlített egy megjegyzésben:",
-"fl.paused":"Egy nyilvános közvetítő túl sok adatot küld: a hírcsatorna szüneteltetve van rajta az adatcsomag védelme érdekében, és magától folytatódik."}
+"fl.paused":"Egy nyilvános közvetítő túl sok adatot küld: a hírcsatorna szüneteltetve van rajta az adatcsomag védelme érdekében, és magától folytatódik.",
+"mt.pausedT":"A Meet szünetel",
+"mt.pausedX":"A véletlenszerű videocsevegés vissza fog térni, amint valódi moderálást kap. Addig is beszéljen élőben barátaival, valós időben lefordítva.",
+"mt.pausedGo":"Beszélj élőben"}

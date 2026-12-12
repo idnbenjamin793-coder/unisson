@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -721,4 +721,7 @@
 "act.slike1":"Používateľovi {name} a jednej ďalšej osobe sa páči váš príbeh",
 "act.ment":"{name} sa o vás zmienil v príspevku:",
 "act.mentc":"{name} sa o vás zmienil v komentári:",
-"fl.paused":"Verejný prenos odosiela príliš veľa údajov: informačný kanál je na ňom pozastavený, aby sa ochránil váš dátový plán, a obnoví sa sám."}
+"fl.paused":"Verejný prenos odosiela príliš veľa údajov: informačný kanál je na ňom pozastavený, aby sa ochránil váš dátový plán, a obnoví sa sám.",
+"mt.pausedT":"Meet je pozastavený",
+"mt.pausedX":"Náhodný videorozhovor sa vráti, keď bude mať skutočné moderovanie. Dovtedy sa rozprávajte naživo so svojimi priateľmi preložené v reálnom čase.",
+"mt.pausedGo":"Hovorte naživo"}

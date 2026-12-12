@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} og én annen person likte historien din",
 "act.ment":"{name} nevnte deg i et innlegg:",
 "act.mentc":"{name} nevnte deg i en kommentar:",
-"fl.paused":"Et offentlig relé sender for mye data: feeden settes på pause på den for å beskytte dataplanen din, og vil gjenopptas av seg selv."}
+"fl.paused":"Et offentlig relé sender for mye data: feeden settes på pause på den for å beskytte dataplanen din, og vil gjenopptas av seg selv.",
+"mt.pausedT":"Meet er satt på pause",
+"mt.pausedX":"Tilfeldig videochat kommer tilbake når den har reell moderering. Inntil da, snakk live med vennene dine, oversatt i sanntid.",
+"mt.pausedGo":"Snakk live"}

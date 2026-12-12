@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} dhe një person tjetër i pëlqeu historia juaj",
 "act.ment":"{name} ju përmendi në një postim:",
 "act.mentc":"{name} ju përmendi në një koment:",
-"fl.paused":"Një transmetim publik po dërgon shumë të dhëna: furnizimi është ndalur në të për të mbrojtur planin tuaj të të dhënave dhe do të rifillojë vetë."}
+"fl.paused":"Një transmetim publik po dërgon shumë të dhëna: furnizimi është ndalur në të për të mbrojtur planin tuaj të të dhënave dhe do të rifillojë vetë.",
+"mt.pausedT":"Takimi është ndërprerë",
+"mt.pausedX":"Biseda e rastësishme me video do të rikthehet pasi të ketë moderim të vërtetë. Deri atëherë, flisni drejtpërdrejt me miqtë tuaj, të përkthyer në kohë reale.",
+"mt.pausedGo":"Flisni drejtpërdrejt"}

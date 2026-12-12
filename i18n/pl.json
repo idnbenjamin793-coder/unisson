@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} i jeszcze jednej osobie spodobała się Twoja historia",
 "act.ment":"{name} wspomniał o Tobie w poście:",
 "act.mentc":"{name} wspomniał o Tobie w komentarzu:",
-"fl.paused":"Przekaźnik publiczny wysyła za dużo danych: transmisja danych jest na nim wstrzymywana, aby chronić Twój plan transmisji danych, i zostanie automatycznie wznowiona."}
+"fl.paused":"Przekaźnik publiczny wysyła za dużo danych: transmisja danych jest na nim wstrzymywana, aby chronić Twój plan transmisji danych, i zostanie automatycznie wznowiona.",
+"mt.pausedT":"Meet jest wstrzymane",
+"mt.pausedX":"Losowy czat wideo powróci, gdy będzie miał prawdziwą moderację. Do tego czasu rozmawiaj na żywo ze znajomymi, tłumaczonymi w czasie rzeczywistym.",
+"mt.pausedGo":"Rozmawiaj na żywo"}

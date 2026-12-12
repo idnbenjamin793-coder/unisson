@@ -12,6 +12,7 @@ const server = http.createServer((q, r) => {
   if (!f.startsWith(path.normalize(ROOT)) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(8765);
+const MEET = process.env.MEET === '1'; // la Rencontre est en pause (v46) : MEET=1 relance son scénario complet, sur localhost seulement
 const URL0 = process.env.BASE || 'http://localhost:8765/';  // BASE=https://… pour tester la version en ligne
 // espace partagé à part pour ce test : les publications de test n'arrivent pas chez les vrais utilisateurs
 const NS = 'e2e-' + Math.random().toString(36).slice(2, 10);
@@ -44,7 +45,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✔ ' : '  ✖ ') + msg); if 
 
 function inject(langs) {
   return `(() => {
-    try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); localStorage.setItem('un.demo', '1'); } catch (e) { /* page sans stockage */ }
+    try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); localStorage.setItem('un.demo', '1'); ${MEET ? "localStorage.setItem('mc.meet', '1');" : ''} } catch (e) { /* page sans stockage */ }
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
     window.__spoken = [];
     // coupure de connexion simulée : __wsBlock = true refuse toute nouvelle connexion ; __wsAll = celles qui existent
@@ -694,10 +695,23 @@ async function onboard(page, name, langCode, query) {
     ok(/secours|urgence|fumer/i.test(lens || ''), 'photo traduite (lue sur l’appareil) : « ' + (lens || '').replace(/\s+/g, ' ').slice(0, 90) + ' »');
     await shot(A, '17h-photo');
 
-    /* ---------- Rencontre : deux inconnus, vidéo et traduction instantanée ---------- */
-    console.log('Rencontre au hasard (vidéo traduite)');
+    /* ---------- Rencontre : en pause depuis la v46 ; le scénario complet se lance avec MEET=1 (localhost) ---------- */
     const callLive = pg => pg.waitForFunction(() => document.querySelector('.call.ph-live'), { timeout: 40000 });
     const videoOk = (pg, n = 1) => pg.waitForFunction(n => { const v = [...document.querySelectorAll('.tile video')]; return v.length === n && v.every(x => x.videoWidth > 0); }, { timeout: 25000 }, n).then(() => true, () => false);
+    if (!MEET) {
+      console.log('Rencontre en pause');
+      await A.goto(URL0 + '#meet'); await sleep(700);
+      ok(!!await A.$('.pausec') && !await A.$('.mhero') && !await A.$('#meetgo'), 'la page de la Rencontre dit qu’elle est en pause : aucun bouton pour lancer une recherche');
+      ok(!await A.$('.nav a.live') && !await A.$('a[href="#meet"]'), 'plus de bouton Rencontre dans la barre du bas');
+      await A.goto(URL0 + '#live'); await sleep(600);
+      ok(!await A.$('.meetcard') && !await A.$('a[href="#meet"]'), 'le Direct ne propose plus la Rencontre');
+      await A.goto(URL0 + '#home'); await sleep(600);
+      ok(!await A.$('a[href="#meet"]'), 'l’accueil non plus');
+      await A.goto(URL0 + '#settings'); await sleep(600);
+      ok(!await A.$('[data-set=meetBlur]'), 'les réglages de la Rencontre sont cachés');
+    }
+    if (MEET) {
+    console.log('Rencontre au hasard (vidéo traduite)');
     for (const P of [A, B]) {
       await P.goto(URL0 + '#meet'); await P.waitForSelector('.mhero');
     }
@@ -767,6 +781,7 @@ async function onboard(page, name, langCode, query) {
     ok(!!await A.$('.call.ph-search'), '« Suivant » relance la recherche');
     await click(A, '[data-act=meetstop]'); await click(B, '[data-act=meetstop]');
     await A.waitForSelector('.mhero');
+    } // fin de la Rencontre (MEET=1)
 
     /* ---------- Appel vidéo privé, par lien ---------- */
     console.log('Appel vidéo privé');

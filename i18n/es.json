@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -721,4 +721,7 @@
 "act.slike1":"A {name} y a otra persona le gustó tu historia",
 "act.ment":"{name} te mencionó en una publicación:",
 "act.mentc":"{name} te mencionó en un comentario:",
-"fl.paused":"Una retransmisión pública está enviando demasiados datos: la transmisión se detiene para proteger su plan de datos y se reanudará por sí sola."}
+"fl.paused":"Una retransmisión pública está enviando demasiados datos: la transmisión se detiene para proteger su plan de datos y se reanudará por sí sola.",
+"mt.pausedT":"La reunión está en pausa",
+"mt.pausedX":"El chat de vídeo aleatorio volverá una vez que tenga moderación real. Hasta entonces, habla en vivo con tus amigos, traducido en tiempo real.",
+"mt.pausedGo":"Hablar en vivo"}

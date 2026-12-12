@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} og en anden person kunne lide din historie",
 "act.ment":"{name} nævnte dig i et indlæg:",
 "act.mentc":"{name} nævnte dig i en kommentar:",
-"fl.paused":"Et offentligt relæ sender for mange data: feedet er sat på pause på det for at beskytte din dataplan og genoptages af sig selv."}
+"fl.paused":"Et offentligt relæ sender for mange data: feedet er sat på pause på det for at beskytte din dataplan og genoptages af sig selv.",
+"mt.pausedT":"Meet er sat på pause",
+"mt.pausedGo":"Tal live",
+"mt.pausedX":"Tilfældig videochat kommer tilbage, når den har reel moderering. Indtil da, snak live med dine venner, oversat i realtid."}

@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -721,4 +721,7 @@
 "act.slike1":"Osebi {name} in še eni osebi je bila vaša zgodba všeč",
 "act.ment":"{name} vas je omenil v objavi:",
 "act.mentc":"{name} vas je omenil v komentarju:",
-"fl.paused":"Javni posrednik pošilja preveč podatkov: vir je na njem zaustavljen, da zaščiti vaš podatkovni paket, in se bo nadaljeval sam."}
+"fl.paused":"Javni posrednik pošilja preveč podatkov: vir je na njem zaustavljen, da zaščiti vaš podatkovni paket, in se bo nadaljeval sam.",
+"mt.pausedT":"Meet je zaustavljen",
+"mt.pausedX":"Naključni video klepet se bo vrnil, ko bo dejansko moderiran. Do takrat pa se pogovarjajte v živo s prijatelji, prevedeno v realnem času.",
+"mt.pausedGo":"Pogovor v živo"}

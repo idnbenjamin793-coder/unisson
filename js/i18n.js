@@ -291,6 +291,7 @@ const FR = {
   'g.yes': 'Oui, effacer',
   // Rencontre (vidéo au hasard, traduite)
   'nav.meet': 'Rencontre', 'mt.title': 'Rencontre',
+  'mt.pausedT': 'La Rencontre est en pause', 'mt.pausedX': 'La vidéo avec une personne au hasard reviendra quand elle sera accompagnée d’une vraie modération. En attendant, parle en direct avec tes amis, traduit en temps réel.', 'mt.pausedGo': 'Parler en direct',
   'mt.cardSub': 'Appel vidéo au hasard avec quelqu’un du monde entier, traduit en direct.',
   'mt.online': '{n} en ligne',
   'mt.hero': 'Rencontre quelqu’un au hasard, n’importe où dans le monde.',
@@ -787,6 +788,7 @@ const EN = {
   'g.yes': 'Yes, delete',
   // Meet (random video chat, translated)
   'nav.meet': 'Meet', 'mt.title': 'Meet',
+  'mt.pausedT': 'Meet is paused', 'mt.pausedX': 'Random video chat will come back once it has real moderation. Until then, talk live with your friends, translated in real time.', 'mt.pausedGo': 'Talk live',
   'mt.cardSub': 'Random video call with someone from anywhere in the world, translated live.',
   'mt.online': '{n} online',
   'mt.hero': 'Meet someone at random, anywhere in the world.',

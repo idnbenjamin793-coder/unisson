@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} na mtu mwingine mmoja alipenda hadithi yako",
 "act.ment":"{name} alikutaja kwenye chapisho:",
 "act.mentc":"{name} alikutaja kwenye maoni:",
-"fl.paused":"Relay ya umma inatuma data nyingi sana: mipasho imesimamishwa juu yake ili kulinda mpango wako wa data, na itaendelea yenyewe."}
+"fl.paused":"Relay ya umma inatuma data nyingi sana: mipasho imesimamishwa juu yake ili kulinda mpango wako wa data, na itaendelea yenyewe.",
+"mt.pausedT":"Mkutano umesitishwa",
+"mt.pausedX":"Gumzo la video la nasibu litarudi pindi linapokuwa na udhibiti wa kweli. Hadi wakati huo, zungumza moja kwa moja na marafiki zako, iliyotafsiriwa kwa wakati halisi.",
+"mt.pausedGo":"Zungumza moja kwa moja"}

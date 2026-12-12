@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} og einum öðrum líkaði við söguna þína",
 "act.ment":"{name} minntist á þig í færslu:",
 "act.mentc":"{name} minntist á þig í athugasemd:",
-"fl.paused":"Almennt gengi er að senda of mikið af gögnum: straumnum er gert hlé á því til að vernda gagnaáætlunina þína og mun hefjast aftur af sjálfu sér."}
+"fl.paused":"Almennt gengi er að senda of mikið af gögnum: straumnum er gert hlé á því til að vernda gagnaáætlunina þína og mun hefjast aftur af sjálfu sér.",
+"mt.pausedT":"Hlé er gert á Meet",
+"mt.pausedX":"Tilviljunarkennd myndspjall mun koma aftur þegar það hefur raunverulega stjórn. Þangað til, talaðu í beinni við vini þína, þýtt í rauntíma.",
+"mt.pausedGo":"Talaðu í beinni"}

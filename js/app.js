@@ -417,7 +417,11 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v45';
+const VERSION = 'v46';
+// La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
+// Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
+const MEET_LAUNCHED = false;
+const MEET_ON = MEET_LAUNCHED || (() => { try { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('mc.meet') === '1'; } catch { return false; } })();
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -736,7 +740,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', activity: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: 'meet', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', activity: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
 }
 // Dock : les onglets (une icône et un mot) dans une barre flottante, et la Rencontre (vidéo au hasard, traduite)
 // à part, en gros bouton à droite. Les messages sont en haut du fil.
@@ -746,7 +750,7 @@ function navBar() {
   lastTab = cur;
   const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}"><b class="dki">${ic}</b><span>${esc(label)}</span>${cur === tab ? '<i class="dkdot"></i>' : ''}</a>`;
   return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${it('live', icon('waves'), t('nav.live'))}${it('me', avatar(meP(), 26), t('nav.me'))}</div>`
-    + `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''} title="${esc(t('nav.meet'))}"><span class="livebtn">${icon('shuffle')}</span><span class="lvl">${esc(t('nav.meet'))}</span></a></nav>`;
+    + (MEET_ON ? `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''} title="${esc(t('nav.meet'))}"><span class="livebtn">${icon('shuffle')}</span><span class="lvl">${esc(t('nav.meet'))}</span></a>` : '') + '</nav>';
 }
 // Toucher l'onglet où l'on est déjà remonte en haut de la page (comme partout)
 document.addEventListener('click', e => {
@@ -809,7 +813,7 @@ function render() {
     case 'msgs': return messages();
     case 'activity': return activityPage();
     case 'chat': return demoU(b) || netTo(b) || S.threads[b]?.length ? chat(b) : messages();
-    case 'meet': return meetScreen();
+    case 'meet': return MEET_ON ? meetScreen() : meetPaused();
     case 'vc': return b ? callScreen('vc', b) : liveHub();
     case 'vcall': return demoU(b) ? callScreen('demo', b) : messages();
     case 'cam': return camScreen(b === 'story' ? 'story' : demoU(b) ? b : '');
@@ -1115,7 +1119,7 @@ function duoCard() {
     <h2 class="kick">${esc(t('feed.bannerT'))}</h2>
     <div class="pair" aria-hidden="true"><span class="bl o" dir="auto">${say2(me)}</span><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span class="bl b" dir="auto">${say2(other)}</span></div>
     <p class="duox">${esc(t('feed.bannerX', { lang: ll(me, true) }))}</p>
-    <div class="duob"><a class="btn" href="#meet">${icon('shuffle')} ${esc(t('mt.title'))}</a><a class="btn soft" href="#live">${icon('waves')} ${esc(t('feed.try'))}</a></div>
+    <div class="duob">${MEET_ON ? `<a class="btn" href="#meet">${icon('shuffle')} ${esc(t('mt.title'))}</a>` : ''}<a class="btn${MEET_ON ? ' soft' : ''}" href="#live">${icon('waves')} ${esc(t('feed.try'))}</a></div>
   </section>`;
 }
 const ratio = p => p.w && p.h ? `${Math.max(0.8, Math.min(1.91, p.w / p.h)).toFixed(3)}` : '1';
@@ -2279,7 +2283,7 @@ function settings() {
       </section>
       <h4 class="sec">${esc(t('st.safety'))}</h4>
       <section class="grp">
-        ${tog('meetBlur', t('st.meetBlur'), t('st.meetBlurHint'))}
+        ${MEET_ON ? tog('meetBlur', t('st.meetBlur'), t('st.meetBlurHint')) : ''}
         ${tog('receipts', t('st.receipts'), t('st.receiptsHint'))}
         <div class="gi blks"><b class="lbl2">${esc(t('st.blocked'))}</b>
         ${Object.keys(S.blocked).length ? Object.entries(S.blocked).map(([id, b]) => `<div class="row blk">${avatar({ name: PEOPLE[id]?.name || b.name, color: PEOPLE[id]?.color || '#888' }, 36)}<span><b dir="auto">${esc(PEOPLE[id]?.name || b.name)}</b><small>${esc(ago(b.ts))}</small></span><button class="btn soft sm" data-act="unblock" data-u="${esc(id)}">${esc(t('rp.unblock'))}</button></div>`).join('') : `<p class="hint">${esc(t('st.noBlocked'))}</p>`}
@@ -3683,7 +3687,7 @@ function liveHub() {
       ${S.me.vf ? '' : `<button class="vxcard card" data-act="myvoice"><span class="mic2">${icon('mic')}</span><span><b>${esc(t('vx.cardT'))}</b><small>${esc(t('vx.cardX'))}</small></span>${icon('back', 'rot')}</button>`}
       <a class="toolc card" href="#face"><span class="mic2">${icon('users')}</span><span><b>${esc(t('ff.title'))}</b><small>${esc(t('ff.cardX'))}</small></span>${icon('back', 'rot')}</a>
       <a class="toolc card" href="#lens"><span class="mic2">${icon('camera')}</span><span><b>${esc(t('ln.title'))}</b><small>${esc(t('ln.cardX'))}</small></span>${icon('back', 'rot')}</a>
-      <a class="meetcard card" href="#meet"><span class="mic2">${icon('shuffle')}</span><span><b>${esc(t('mt.title'))}</b><small>${esc(t('mt.cardSub'))}</small></span>${icon('back', 'rot')}</a>
+      ${MEET_ON ? `<a class="meetcard card" href="#meet"><span class="mic2">${icon('shuffle')}</span><span><b>${esc(t('mt.title'))}</b><small>${esc(t('mt.cardSub'))}</small></span>${icon('back', 'rot')}</a>` : ''}
       ${DEMO ? `<a class="demo card" href="#demo/${esc(demoBuddy())}">${avatar(buddy, 52, 'ring live')}<span><b>${esc(t('lv.demo', { name: buddy.name.split(' ')[0] }))}</b><small>${esc(t('lv.demoSub', { name: buddy.name.split(' ')[0], lang: ll(buddy.lang, true) }))}</small></span>${icon('back', 'rot')}</a>` : ''}
       ${S.recent.length ? `<h4 class="sec pad">${esc(t('lv.recent'))}</h4>` + S.recent.map(r => `<a class="row" href="#room/${esc(r.code)}"><span class="rdot" style="--c:#2B3DF5">${icon('users')}</span><span><b>${esc(fmt(r.code))}</b><small>${esc((r.names || []).join(', ') || t('rm.private'))} · ${esc(ago(r.ts))}</small></span></a>`).join('') : ''}
       <h4 class="sec pad">${esc(t('lv.public'))}</h4>
@@ -4231,6 +4235,15 @@ function countUI() {
   el.textContent = t('mt.online', { n: HALL.count });
 }
 
+// La Rencontre est en pause : cette page répond aux anciens liens, aux raccourcis et aux onglets déjà ouverts.
+function meetPaused() {
+  shell({
+    head: topBar(esc(t('mt.title')), { back: true }),
+    body: `<div class="pad"><section class="pausec card"><span class="mic2">${icon('shuffle')}</span>
+      <h2>${esc(t('mt.pausedT'))}</h2><p>${esc(t('mt.pausedX'))}</p>
+      <a class="btn big" href="#live">${icon('waves')} ${esc(t('mt.pausedGo'))}</a></section></div>`,
+  });
+}
 // Accueil de la Rencontre : règles, langue, et c'est parti
 function meetScreen() {
   if (CALL?.mode === 'meet') return drawCall();
@@ -4302,6 +4315,7 @@ function vxAutoEnd(c) {
   if (r && r.sec >= 5) { S.me.vf = c.vxBase; setMyVf(r, { merge: true }); }
 }
 async function startMeet({ demo = false } = {}) {
+  if (!MEET_ON) return;
   endCall(true);
   const c = newCall('meet', 'meet');
   cleanup.forEach(f => f()); cleanup = []; // l'écran d'accueil se ferme (le hall reste : un appel est en cours)
@@ -5226,10 +5240,11 @@ const ACT = {
   // appels vidéo
   newvc: () => { location.hash = '#vc/' + newPrivate(true); },
   meetgo: () => {
+    if (!MEET_ON) return;
     if (!S.meetOk) { if (!$('#m18')?.checked) return; S.meetOk = Date.now(); save(); }
     startMeet();
   },
-  meetdemo: () => { if (!DEMO) return; if (CALL?.mode === 'meet') meetDemo(); else startMeet({ demo: true }); },
+  meetdemo: () => { if (!DEMO || !MEET_ON) return; if (CALL?.mode === 'meet') meetDemo(); else startMeet({ demo: true }); },
   invitefriends: () => invite('#home'),
   meetnext: () => meetNext(true),
   meetstop: () => { endCall(); render(); },

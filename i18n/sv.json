@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} och en annan person gillade din berättelse",
 "act.ment":"{name} nämnde dig i ett inlägg:",
 "act.mentc":"{name} nämnde dig i en kommentar:",
-"fl.paused":"Ett offentligt relä skickar för mycket data: flödet pausas på det för att skydda din dataplan och kommer att återupptas av sig själv."}
+"fl.paused":"Ett offentligt relä skickar för mycket data: flödet pausas på det för att skydda din dataplan och kommer att återupptas av sig själv.",
+"mt.pausedT":"Meet är pausat",
+"mt.pausedX":"Slumpmässig videochatt kommer tillbaka när den har riktig moderering. Tills dess, prata live med dina vänner, översatt i realtid.",
+"mt.pausedGo":"Prata live"}

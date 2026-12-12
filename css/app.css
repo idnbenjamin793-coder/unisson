@@ -1574,3 +1574,8 @@ html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0
 .actr .actth img, .actr .actth video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .actr .btn.small { flex: none; padding: 7px 12px; font-size: 13px; min-height: 0; }
 .actv .empty .i { width: 34px; height: 34px; color: var(--o); margin-bottom: 8px; }
+/* La Rencontre est en pause (MEET_LAUNCHED dans js/app.js) : une carte simple, au centre */
+.pausec { display: grid; justify-items: center; gap: 12px; padding: 30px 22px; text-align: center; margin-top: 18px; }
+.pausec h2 { margin: 0; font: 400 26px/1.15 var(--d); }
+.pausec p { margin: 0; color: var(--mut); max-width: 34ch; }
+.pausec .btn { margin-top: 6px; }

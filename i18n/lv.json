@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -681,4 +681,7 @@
 "act.slike1":"Lietotājam {name} un vēl vienai personai patika jūsu stāsts",
 "act.ment":"{name} pieminēja jūs ziņā:",
 "act.mentc":"{name} pieminēja jūs komentārā:",
-"fl.paused":"Publiskais relejs sūta pārāk daudz datu: plūsma tajā ir apturēta, lai aizsargātu jūsu datu plānu, un tā tiks atsākta pati."}
+"fl.paused":"Publiskais relejs sūta pārāk daudz datu: plūsma tajā ir apturēta, lai aizsargātu jūsu datu plānu, un tā tiks atsākta pati.",
+"mt.pausedT":"Meet ir apturēta",
+"mt.pausedX":"Ja video tērzēšana notiks pēc nejaušības principa, tā atgriezīsies, tiklīdz tai būs patiesa mērenība. Līdz tam runājiet tiešraidē ar draugiem, kas tulkoti reāllaikā.",
+"mt.pausedGo":"Runājiet tiešraidē"}

@@ -1,4 +1,4 @@
-{"_v":"20261212T1958-724",
+{"_v":"20261212T2025-727",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -721,4 +721,7 @@
 "act.slike1":"{name} en één andere persoon vonden je verhaal leuk",
 "act.ment":"{name} heeft je genoemd in een bericht:",
 "act.mentc":"{name} heeft je genoemd in een reactie:",
-"fl.paused":"Een openbaar relais verzendt te veel gegevens: de feed is gepauzeerd om uw data-abonnement te beschermen en wordt vanzelf hervat."}
+"fl.paused":"Een openbaar relais verzendt te veel gegevens: de feed is gepauzeerd om uw data-abonnement te beschermen en wordt vanzelf hervat.",
+"mt.pausedT":"Ontmoeting is onderbroken",
+"mt.pausedX":"Willekeurige videochat komt terug zodra er echte moderatie is. Praat tot die tijd live met je vrienden, vertaald in realtime.",
+"mt.pausedGo":"Praat live"}
