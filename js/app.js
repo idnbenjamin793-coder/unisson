@@ -417,7 +417,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v46';
+const VERSION = 'v47';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -740,17 +740,19 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', activity: 'home', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'home', chat: 'home', vcall: 'home', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', grp: 'home' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live' })[a] || 'home';
 }
-// Dock : les onglets (une icône et un mot) dans une barre flottante, et la Rencontre (vidéo au hasard, traduite)
-// à part, en gros bouton à droite. Les messages sont en haut du fil.
+// Dock : cinq entrées (une icône et un mot) dans une barre flottante : Accueil, Explorer, le Direct en gros bouton rond de
+// couleur au centre, puis Messages et Activité (leurs pastilles de nouveautés y sont). Mon profil : l'avatar en haut à droite de chaque page.
+// (La Rencontre, en pause, n'a plus de bouton ici : quand elle reviendra, sa carte est dans le Direct.)
+const meBtn = () => `<a class="ib mebtn" href="#me" aria-label="${esc(t('nav.me'))}" title="${esc(t('nav.me'))}">${avatar(meP(), 32)}</a>`;
 let lastTab = '';
 function navBar() {
   const cur = tabOf(location.hash.slice(1)), moved = cur !== lastTab;
   lastTab = cur;
   const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}"><b class="dki">${ic}</b><span>${esc(label)}</span>${cur === tab ? '<i class="dkdot"></i>' : ''}</a>`;
-  return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${it('live', icon('waves'), t('nav.live'))}${it('me', avatar(meP(), 26), t('nav.me'))}</div>`
-    + (MEET_ON ? `<a href="#meet" class="live ${cur === 'meet' ? 'on' : ''}" ${cur === 'meet' ? 'aria-current="page"' : ''} title="${esc(t('nav.meet'))}"><span class="livebtn">${icon('shuffle')}</span><span class="lvl">${esc(t('nav.meet'))}</span></a>` : '') + '</nav>';
+  const live = `<a href="#live" class="dkc${cur === 'live' ? ' on' : ''}" ${cur === 'live' ? 'aria-current="page"' : ''} aria-label="${esc(t('nav.live'))}" title="${esc(t('nav.live'))}"><b class="dkcb">${icon('waves')}</b><span>${esc(t('nav.live'))}</span></a>`;
+  return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${live}${it('msgs', icon('chat'), t('nav.msgs'))}${it('activity', icon('heart'), t('act.title'))}</div></nav>`;
 }
 // Toucher l'onglet où l'on est déjà remonte en haut de la page (comme partout)
 document.addEventListener('click', e => {
@@ -1276,7 +1278,7 @@ function feed() {
   shell({
     head: `<header class="top home"><button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
       <span class="mast">${WM}<small>${esc(today())}</small></span>
-      <a class="ib" href="#activity" aria-label="${esc(t('act.title'))}" title="${esc(t('act.title'))}">${icon('heart')}</a><a class="ib" href="#msgs" aria-label="${esc(t('nav.msgs'))}" title="${esc(t('nav.msgs'))}">${icon('chat')}</a></header>`,
+      ${meBtn()}</header>`,
     body: storiesBar() + composer() + duoCard() + (posts.length
       ? feedHTML(posts) + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t(DEMO ? 'feed.demo' : 'feed.public'))}</small></p>`
       : emptyFeed()),
@@ -2156,7 +2158,7 @@ function explore() {
   for (const p of tiles) { const L = p.lang || person(p.by).lang; if (!seen.has(tlOf(L))) seen.set(tlOf(L), langSelf(L)); }
   const langs = [...seen];
   shell({
-    head: `<header class="top"><label class="searchbar">${icon('search')}<input id="q" type="search" placeholder="${esc(t('ex.search'))}" aria-label="${esc(t('ex.search'))}" autocomplete="off"></label></header>`,
+    head: `<header class="top"><label class="searchbar">${icon('search')}<input id="q" type="search" placeholder="${esc(t('ex.search'))}" aria-label="${esc(t('ex.search'))}" autocomplete="off"></label>${meBtn()}</header>`,
     body: `<div id="res"></div><div id="eg"><div class="lfil" role="group" aria-label="${esc(t('ed.lang'))}">${[['', t('ex.all')], ...langs].map(([l, name], i) => `<button class="chip${i ? '' : ' on'}" data-act="exlang" data-l="${esc(l)}" aria-pressed="${!i}" dir="auto">${esc(name)}</button>`).join('')}</div>`
       + (tiles.length ? '' : `<p class="empty">${esc(t('ex.empty'))}</p>`)
       + `<div class="grid ex">${tiles.map((p, i) => { const L = p.lang || person(p.by).lang; return `<a href="#post/${esc(p.id)}" class="${i % 6 === 1 || i % 6 === 3 ? 'tall' : ''}" data-l="${esc(tlOf(L))}">${tileImg(p)}<span class="lc">${lc(L)}</span></a>`; }).join('')}</div></div>`,
@@ -2591,7 +2593,7 @@ function messages(keep = false) {
   const listHTML = () => all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`;
   const fanRow = f => `<a class="row" href="#chat/${esc(f.by)}">${avatar(f.p, 44)}<span><b dir="auto">${esc(f.p.name)}</b><small>@${esc(f.by)} · ${esc(ll(f.p.lang))}</small></span></a>`;
   shell({
-    head: topBar(esc(t('ms.title')), { back: true, right: `<button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>` }),
+    head: topBar(esc(t('ms.title')), { right: `<button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>${meBtn()}` }),
     body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>`
       + `<div class="msearch"><label class="searchbar">${icon('search')}<input id="msq" type="search" placeholder="${esc(t('ms.find'))}" aria-label="${esc(t('ms.find'))}" autocomplete="off" dir="auto"></label></div><div id="mres" aria-live="polite" hidden></div>`
       + `<div id="mlist">${listHTML()}</div>`,
@@ -3351,7 +3353,7 @@ function activityPage(again = false) {
   };
   const fresh = rows.filter(r => r.fresh), old = rows.filter(r => !r.fresh);
   shell({
-    head: topBar(esc(t('act.title')), { back: true }),
+    head: topBar(esc(t('act.title')), { right: meBtn() }),
     body: rows.length
       ? (fresh.length ? `<h4 class="sec pad">${esc(t('act.new'))}</h4>${fresh.map(row).join('')}` : '') + (old.length ? `<h4 class="sec pad">${esc(t('act.older'))}</h4>${old.map(row).join('')}` : '')
       : `<p class="empty">${icon('heart')}<br>${esc(t('act.empty'))}</p>`,
@@ -3675,7 +3677,7 @@ function liveHub() {
   const fmt = fmtCode;
   shell({
     cls: 'livev',
-    head: `<header class="top night"><h1 class="tt">${esc(t('lv.title'))}</h1><span class="sp"></span><span class="net" id="net"></span></header>`,
+    head: `<header class="top night"><h1 class="tt">${esc(t('lv.title'))}</h1><span class="sp"></span><span class="net" id="net"></span>${meBtn()}</header>`,
     body: `<section class="hero night">
         <h2>${esc(t('lv.hero'))}</h2><p>${esc(t('lv.heroSub'))}</p>
         <ol class="how"><li>${icon('mic')}<span>${esc(t('lv.how1'))}</span></li><li>${icon('translate')}<span>${esc(t('lv.how2'))}</span></li><li>${icon('volume')}<span>${esc(t('lv.how3'))}</span></li></ol>
