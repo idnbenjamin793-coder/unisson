@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -719,4 +719,5 @@
 "act.like1":"{name} dan seorang lagi menyukai siaran anda",
 "act.slike1":"{name} dan seorang lagi menyukai cerita anda",
 "act.ment":"{name} menyebut anda dalam siaran:",
-"act.mentc":"{name} menyebut anda dalam ulasan:"}
+"act.mentc":"{name} menyebut anda dalam ulasan:",
+"fl.paused":"Geganti awam menghantar terlalu banyak data: suapan dijeda padanya untuk melindungi pelan data anda dan akan disambung semula dengan sendirinya."}

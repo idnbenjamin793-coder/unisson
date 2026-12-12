@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -720,4 +720,5 @@
 "act.like1":"{name} va yana bir kishiga postingiz yoqdi",
 "act.slike1":"{name} va yana bir kishiga hikoyangiz yoqdi",
 "act.ment":"{name} sizni postda eslatib o‘tdi:",
-"act.mentc":"{name} fikrda sizni eslatib o‘tdi:"}
+"act.mentc":"{name} fikrda sizni eslatib o‘tdi:",
+"fl.paused":"Ommaviy reley juda koʻp maʼlumotlarni yubormoqda: maʼlumotlar rejangizni himoya qilish uchun tasma unda toʻxtatiladi va oʻz-oʻzidan davom etadi."}

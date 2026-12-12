@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -720,4 +720,5 @@
 "act.like1":"A {name} i a una altra persona els ha agradat la teva publicació",
 "act.slike1":"A {name} i a una altra persona els ha agradat la teva història",
 "act.ment":"{name} t'ha mencionat en una publicació:",
-"act.mentc":"{name} t'ha mencionat en un comentari:"}
+"act.mentc":"{name} t'ha mencionat en un comentari:",
+"fl.paused":"Una retransmissió pública està enviant massa dades: el feed s'hi posa en pausa per protegir el vostre pla de dades i es reprendrà per si sol."}

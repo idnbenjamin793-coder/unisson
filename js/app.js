@@ -5,7 +5,7 @@ import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
-import { Matcher } from './match.js';
+import { Matcher, SID } from './match.js';
 import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate } from './door.js';
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
@@ -417,7 +417,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v44';
+const VERSION = 'v45';
 // Journal sur l'appareil : ce qui arrive aux stories, au clavier et à la page (jamais de texte ni de contenu).
 // Sert aux bugs qu'on ne voit que sur un vrai téléphone : Réglages → Rapport de problème → Copier.
 const DBG = (() => { try { const l = JSON.parse(localStorage.getItem('un.dbg')); return Array.isArray(l) ? l.slice(-80) : []; } catch { return []; } })();
@@ -976,8 +976,16 @@ const netTo = user => { if (PEOPLE[user]) return null; const c = S.contacts[user
 // le compte de ce nom devient un contact : son nom est lié à lui sur cet appareil
 function addContact(user) { if (!S.contacts[user]) S.contacts[user] = contactOf(user); if (S.contacts[user]?.uid) board.bind(user, S.contacts[user].uid); }
 let netNew = 0, netT = 0;
+// Le fil reçoit trop de données d'un relais public : il est mis en pause chez lui (net.js, Budget), on le dit une fois.
+let floodSaid = false;
+function floodIn(x) {
+  dbg('flood ' + String(x?.url || '').replace(/^wss:\/\//, '').split('/')[0] + ' n=' + (x?.n || 1));
+  if (floodSaid) return; floodSaid = true;
+  toast(t('fl.paused'));
+}
 function netEvent(k, x, c, d) {
   if (!S.me) return;
+  if (k === 'flood') return floodIn(x);
   actHook(k, x, c, d);
   if (k === 'person') { if (boardOn && board.fansOf(S.me.id).has(x.uid)) fansSoon(); return seeProfile(x); }
   if (k === 'persongone') { for (const [u, n] of NETP) if (n.uid === x && !S.contacts[u]) NETP.delete(u); return; } // ce compte a été supprimé par son auteur
@@ -4199,7 +4207,8 @@ const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 const ANDROID = /Android/i.test(navigator.userAgent);
 const PHONE = IOS || ANDROID; // hors appels, la voix lue passe d'abord par la voix en ligne (voir Speaker.say)
 const flag = code => { if (/Windows/.test(navigator.userAgent)) return ''; const r = String(code || '').split('-')[1]; return r && /^[A-Z]{2}$/.test(r) ? String.fromCodePoint(...[...r].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : ''; };
-const meetMe = () => ({ id: S.me.id, name: S.me.name.split(' ')[0], user: '', lang: S.me.lang, color: S.me.color, avSmall: '', vf: myVf() });
+// Dans la Rencontre, l'identifiant est celui de la recherche en cours (jetable), jamais celui du compte : l'autre ne peut pas retrouver mon profil.
+const meetMe = () => ({ id: HALL.sid, name: S.me.name.split(' ')[0], user: '', lang: S.me.lang, color: S.me.color, avSmall: '', vf: myVf() });
 // Les autres personnes de l'appel : une seule dans la Rencontre et la démo, jusqu'à 5 dans un appel privé.
 // Chacun envoie son image et sa voix directement à chacun des autres : au-delà de 6, un téléphone ne suit plus.
 const MAXV = 6;
@@ -4210,7 +4219,7 @@ const firstName = p => !p?.name || p.name === '?' ? '…' : p.name.split(' ')[0]
 function ensureHall() {
   if (!HALL) {
     bus.start();
-    HALL = new Matcher(bus, { id: S.me.id, lang: S.me.lang }, { validLang, isBlocked, onMatch: m => onMatch(m), onCount: () => countUI() });
+    HALL = new Matcher(bus, { lang: S.me.lang }, { validLang, isBlocked, onMatch: m => onMatch(m), onCount: () => countUI() }); // identité jetable : le hall ne connaît pas mon compte
     HALL.attach();
   }
   HALL.otherLang = !!S.set.meetOther; HALL.me.lang = S.me.lang;
@@ -4397,7 +4406,7 @@ function startPeer(c, mm) {
   const id = mm.p.id, here = () => CALL === c && c.ms.get(id) === mm;
   const tracks = [c.sendVideo, ...(c.local?.getAudioTracks() || [])].filter(Boolean);
   mm.peer = new Peer({
-    polite: S.me.id > id,
+    polite: (c.room?.me?.id || S.me.id) > id, // l'identifiant du salon (jetable dans la Rencontre), pas celui du compte
     stream: tracks.length ? new MediaStream(tracks) : null,
     send: o => c.room?.send({ t: 'rtc', to: id, ...o }),
     onStream: s => { if (!here()) return; mm.remote = s; remoteUI(); },
@@ -4833,6 +4842,7 @@ async function callFlip() {
 // bloquée ici (plus de publications, messages, voix ni appels d'elle ; la Rencontre ne la propose plus).
 const REASONS = ['nudity', 'minor', 'harass', 'hate', 'violence', 'spam', 'other'];
 function blockUser(id, name) {
+  if (SID.test(id)) { HALL?.avoid(id, 24 * 3600e3); CALL?.room?.muted.add(id); return; } // une recherche de la Rencontre : évitée pour cette session, pas un compte
   S.blocked[id] = { name: String(name || id).slice(0, 40), ts: Date.now() }; save();
   R?.room.muted.add(id); CALL?.room?.muted.add(id);
   if (boardOn) fansSoon(); // mes stories « abonnés » repartent sans lui

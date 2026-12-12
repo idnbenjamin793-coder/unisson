@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -720,4 +720,5 @@
 "act.like1":"A {name} e a outra persoa gustoulles a túa publicación",
 "act.slike1":"A {name} e a outra persoa gustoulles a túa historia",
 "act.ment":"{name} mencionoute nunha publicación:",
-"act.mentc":"{name} mencionoute nun comentario:"}
+"act.mentc":"{name} mencionoute nun comentario:",
+"fl.paused":"Unha retransmisión pública está a enviar demasiados datos: a fonte está en pausa para protexer o teu plan de datos e reanudarase por si só."}

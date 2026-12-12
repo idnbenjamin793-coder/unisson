@@ -124,27 +124,94 @@ export function topicMatch(filter, topic) {
   }
   return f.length === t.length;
 }
+/* ---------- Plafond de réception ---------- */
+// Les relais publics laissent n'importe qui publier des milliers de messages « retenus » sur les sujets du fil :
+// chaque appareil qui s'abonne les reçoit tous (forfait, batterie, lenteur). Un groupe d'abonnements a donc un budget
+// d'octets par relais et par fenêtre de temps. Au-delà, ses abonnements sont coupés chez ce relais pour une pause de plus
+// en plus longue (1 h, 6 h, 24 h), gardée d'une ouverture de l'appli à l'autre ; le reste (salons, messages privés,
+// appels) continue. Un relais qui se reconnecte sans cesse en renvoyant tout l'historique est arrêté de la même façon.
+export class Budget {
+  constructor({ name = 'b', limit = 96e6, windowMs = 600000, pauses = [3600e3, 21600e3, 86400e3], store = null, now = Date.now, onTrip } = {}) {
+    Object.assign(this, { name, limit, windowMs, pauses, store, now, onTrip });
+    this.win = new Map();                   // relais → { at, bytes } : ce qui est arrivé dans la fenêtre en cours
+    this.filters = new Set(); this.timers = new Map();
+    this.st = {};                           // relais → { until, strikes, at } : pauses en cours, gardées entre deux ouvertures
+    try { this.st = JSON.parse(store?.getItem('mc.flood.' + name) || '{}') || {}; } catch { this.st = {}; }
+    if (!this.st || typeof this.st !== 'object' || Array.isArray(this.st)) this.st = {};
+  }
+  _save() { try { this.store?.setItem('mc.flood.' + this.name, JSON.stringify(this.st)); } catch { /* stockage plein ou absent */ } }
+  untilOf(url) { const u = this.st[url]?.until; return Number.isFinite(u) ? u : 0; }
+  paused(url) { return this.untilOf(url) > this.now(); }
+  // vrai = le message peut être traité ; faux = jeté (pause en cours, ou budget dépassé à l'instant)
+  charge(url, bytes) {
+    if (this.paused(url)) return false;
+    const t = this.now(); let w = this.win.get(url);
+    if (!w || t - w.at > this.windowMs) { w = { at: t, bytes: 0 }; this.win.set(url, w); }
+    w.bytes += bytes;
+    if (w.bytes <= this.limit) return true;
+    this.trip(url); return false;
+  }
+  trip(url) {
+    const t = this.now(), o = this.st[url] && typeof this.st[url] === 'object' ? this.st[url] : { strikes: 0, at: 0 };
+    if (t - (o.at || 0) > 7 * 86400e3) o.strikes = 0; // une semaine calme : on repart de zéro
+    o.strikes = (o.strikes || 0) + 1; o.at = t; o.until = t + this.pauses[Math.min(o.strikes, this.pauses.length) - 1];
+    this.st[url] = o; this.win.delete(url); this._save();
+    this.onTrip?.(url, o.until, o.strikes);
+  }
+}
+
 export class Bus {
   constructor(urls = BROKERS) {
-    this.handlers = new Map(); this.filters = new Map(); this.watchers = new Set();
+    this.handlers = new Map(); this.filters = new Map(); this.watchers = new Set(); this.budgets = new Map();
     this.clients = urls.map(b => new MqttClient(b.url, {
       user: b.user, pass: b.pass,
       onMessage: (t, p) => {
         this.handlers.get(t)?.forEach(fn => fn(p));
-        for (const [f, set] of this.filters) if (topicMatch(f, t)) set.forEach(fn => fn(t, p, b.url));
+        for (const [f, set] of this.filters) if (topicMatch(f, t)) {
+          const g = this.budgets.get(f);
+          if (g && !g.charge(b.url, t.length + p.length + 8)) continue; // ce relais envoie trop : jeté avant tout déchiffrement
+          set.forEach(fn => fn(t, p, b.url));
+        }
       },
       onState: () => this.watchers.forEach(fn => fn(this.online)),
     }));
   }
   // Abonnement avec jokers : fn(sujet, contenu, relais). Les messages « retenus » arrivent tout de suite.
-  onMatch(filter, fn) {
-    if (!this.filters.has(filter)) { this.filters.set(filter, new Set()); this.clients.forEach(c => c.subscribe(filter)); }
+  // Avec { budget } (voir budget() plus bas), l'abonnement a un plafond de réception par relais.
+  onMatch(filter, fn, { budget = null } = {}) {
+    if (!this.filters.has(filter)) {
+      this.filters.set(filter, new Set());
+      if (budget) { budget.filters.add(filter); this.budgets.set(filter, budget); }
+      this.clients.forEach(c => { if (!budget || !budget.paused(c.url)) c.subscribe(filter); });
+      if (budget) for (const c of this.clients) if (budget.paused(c.url)) this._resume(budget, c); // encore en pause d'une ouverture précédente
+    }
     this.filters.get(filter).add(fn);
     return () => {
       const set = this.filters.get(filter); if (!set) return;
       set.delete(fn);
-      if (!set.size) { this.filters.delete(filter); this.clients.forEach(c => c.unsubscribe(filter)); }
+      if (!set.size) {
+        this.filters.delete(filter); this.budgets.get(filter)?.filters.delete(filter); this.budgets.delete(filter);
+        this.clients.forEach(c => c.unsubscribe(filter));
+      }
     };
+  }
+  // Un plafond pour un groupe d'abonnements : au-delà, ils sont coupés chez ce relais, puis repris tout seuls à la fin de la pause.
+  budget(opts = {}) {
+    const g = new Budget({
+      ...opts,
+      onTrip: (url, until, strikes) => {
+        const c = this.clients.find(x => x.url === url);
+        if (c) { for (const f of g.filters) c.unsubscribe(f); this._resume(g, c); }
+        opts.onTrip?.(url, until, strikes);
+      },
+    });
+    return g;
+  }
+  _resume(g, c) {
+    clearTimeout(g.timers.get(c.url));
+    const wait = Math.min(2 ** 31 - 1, Math.max(0, g.untilOf(c.url) - g.now()) + 50);
+    const tm = setTimeout(() => { if (g.paused(c.url)) return this._resume(g, c); for (const f of g.filters) c.subscribe(f); }, wait);
+    tm.unref?.(); g.timers.set(c.url, tm);
   }
   // Redemander un message retenu déjà passé (il n'avait pas pu être traité) : un abonnement à ce seul sujet, le temps
   // que les relais le redonnent. Il passe par les abonnements habituels (les jokers qui couvrent ce sujet).
@@ -161,7 +228,7 @@ export class Bus {
   // Message « retenu » : le relais le garde et le donne à chaque nouvel abonné (contenu vide = effacé).
   retain(topic, payload, only = null) { let ok = false; for (const c of this.clients) if (!only || only(c.url)) ok = c.publish(topic, payload, true) || ok; return ok; }
   start() { this.clients.forEach(c => c.connect()); }
-  stop() { this.clients.forEach(c => c.close()); }
+  stop() { for (const g of new Set(this.budgets.values())) { g.timers.forEach(clearTimeout); g.timers.clear(); } this.clients.forEach(c => c.close()); }
   get online() { return this.clients.some(c => c.state === 'open'); }
   onState(fn) { this.watchers.add(fn); return () => this.watchers.delete(fn); }
   on(topic, fn) {

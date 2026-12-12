@@ -1,4 +1,4 @@
-# Sécurité : état réel (10 décembre 2026, v39)
+# Sécurité : état réel (12 décembre 2026, v45)
 
 Ce document dit ce qui est protégé, ce qui ne l'est pas, et ce qui a changé. Il ne remplace pas un audit externe.
 
@@ -18,6 +18,35 @@ Ce document dit ce qui est protégé, ce qui ne l'est pas, et ce qui a changé. 
 Tout message reçu est validé champ par champ (`cleanMsg`, `cleanPost`…) : longueurs, formats, types de fichiers ; les
 clés piégées sont retirées dès la lecture, et chaque filtre est éprouvé par un fuzz (`tests/fuzz.test.js`).
 Clés publiques des autres : épinglées à la première rencontre (TOFU) ; un changement de clé est refusé.
+
+## Ce qui a changé dans la v45 (12 décembre 2026) : la Rencontre sans compte, et un plafond pour le fil
+
+**La Rencontre** (`js/match.js`, testée par `tests/match.test.js`). Le « hall » où les personnes se cherchent est lisible
+par tous : sa clé se calcule depuis le code publié. Il ne contient donc plus rien de privé.
+1. **Pas de compte dans la Rencontre.** Chaque recherche tire deux clés jetables (échange ECDH et signature ECDSA, jamais
+   gardées) ; son identifiant est l'empreinte de ces deux clés (« z » + 24 chiffres hexadécimaux). Le hall, le salon et
+   l'appel ne portent plus l'identifiant du compte : l'autre personne ne peut pas retrouver ton profil, tes publications ni
+   ton @nom. Le prénom reste le seul élément montré.
+2. **Chaque message du hall est signé** par l'identité de la recherche, liée au message entier (type, destinataire,
+   langue…) : on ne peut pas parler à la place d'une autre recherche, modifier un message ou rejouer un message de plus
+   de deux minutes.
+3. **La clé du salon n'est plus écrite dans le hall.** Elle est tirée au hasard (26 caractères, ≈ 128 bits, comme les
+   salons à porte), puis **scellée avec le secret ECDH entre les deux recherches** : qui écoute le hall voit passer une
+   proposition, jamais la clé, donc jamais la conversation. La réponse prouve que l'autre personne a bien ouvert la clé.
+4. **Bloquer quelqu'un de la Rencontre** l'évite pour la session en cours, plus longtemps qu'un simple « Suivant » ; il
+   n'entre pas dans la liste des comptes bloqués (son identifiant est jetable).
+5. L'ancien hall (`meet-hall-v1`) n'est plus utilisé : une version plus ancienne de l'appli ne rencontre pas une v45 tant
+   qu'elle n'est pas rechargée.
+
+*Limite qui reste* : l'image et le son passent d'un appareil à l'autre ; l'autre personne voit donc l'adresse réseau (IP) de
+l'appareil, comme dans tout appel direct. Un relais TURN la cacherait (voir « Ce qui demande un budget »).
+
+**Plafond de réception du fil.** Les relais publics laissent n'importe qui publier des messages retenus sur les sujets du
+fil, et chaque appareil qui s'abonne les reçoit. Depuis la v45, le fil a un budget par relais : 96 Mo par fenêtre de
+10 minutes (un tiers si l'appareil est en économie de données). Au-delà, **ses abonnements sont coupés chez ce relais**
+pendant 1 h, puis 6 h, puis 24 h en cas de récidive (la pause est gardée d'une ouverture de l'appli à l'autre), un message le
+dit, et les messages reçus de ce relais ne sont plus déchiffrés. Les salons, les messages privés et les appels ne passent
+pas par ce plafond. Testé par `tests/flood.test.js`.
 
 ## Ce qui a changé dans la v39 (10 décembre 2026) : identité signée, contenu infalsifiable
 
@@ -110,8 +139,8 @@ demandes par minute et par salon au plus ; après un refus, le même compte ne p
 - **Anciens salons** (codes de 9 caractères) : leurs liens marchent comme avant, donc avec la faiblesse ci-dessous. Taper
   à la main un code d'une autre longueur que 6 ouvre aussi un salon de l'ancien type. Les boutons « Créer » ne font plus que
   des salons à porte. Couper les anciens salons est une décision à prendre (les vieux liens ne marcheraient plus).
-- Les appels lancés depuis une conversation (code de 12 caractères, envoyé en message privé ECDH) et la Rencontre au hasard
-  ne changent pas.
+- Les appels lancés depuis une conversation (code de 12 caractères, envoyé en message privé ECDH) ne changent pas.
+  La Rencontre au hasard a changé dans la v45 (voir plus haut).
 
 **La faiblesse d'avant, qui reste pour les anciens salons :**
 - Code : 9 caractères parmi 31 → environ 2,6 × 10¹³ possibilités (≈ 45 bits).

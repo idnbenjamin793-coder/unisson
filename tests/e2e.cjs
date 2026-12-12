@@ -750,7 +750,8 @@ async function onboard(page, name, langCode, query) {
     await B.click('.reasons input[value=spam]'); await B.click('.report .btn.danger');
     await B.waitForSelector('.call.ph-search', { timeout: 8000 }).catch(() => {});
     ok(!!await B.$('.call.ph-search'), 'après le signalement, on passe à quelqu’un d’autre');
-    ok(await B.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('un.v1')).blocked).length === 1), 'la personne signalée est bloquée');
+    // depuis la v45 la Rencontre ne connaît pas les comptes : la personne signalée est évitée pour la session, elle n'entre pas dans la liste des comptes bloqués
+    ok(await B.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('un.v1')).blocked).length === 0), 'la personne signalée (identité jetable) n’est pas rangée parmi les comptes bloqués');
     await A.waitForSelector('.call.ph-search', { timeout: 15000 }).catch(() => {});
     ok(!!await A.$('.call.ph-search'), 'de l’autre côté, l’appel se termine et la recherche reprend');
     await sleep(7000);
@@ -769,10 +770,8 @@ async function onboard(page, name, langCode, query) {
 
     /* ---------- Appel vidéo privé, par lien ---------- */
     console.log('Appel vidéo privé');
-    // la personne signalée pendant la Rencontre ne peut plus appeler : on la débloque d'abord (Réglages)
-    await B.goto(URL0 + '#settings'); await B.waitForSelector('.row.blk');
-    await B.$eval('.row.blk [data-act=unblock]', e => e.click()); await sleep(300);
-    ok((await B.$$('.row.blk')).length === 0, 'débloquer depuis les Réglages');
+    await B.goto(URL0 + '#settings'); await sleep(300);
+    ok((await B.$$('.row.blk')).length === 0, 'la personne signalée dans la Rencontre ne bloque pas un compte : rien à débloquer, l’appel privé entre les deux comptes reste possible');
     const vc = 'vc' + Math.random().toString(36).slice(2, 8);
     await A.goto(URL0 + '#vc/' + vc);
     const srA = await A.evaluate(() => window.__srStarts || 0);

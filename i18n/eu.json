@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -720,4 +720,5 @@
 "act.like1":"{name} eta beste pertsona bati zure mezua gustatu zaie",
 "act.slike1":"{name} eta beste pertsona bati zure istorioa gustatu zaie",
 "act.ment":"{name} erabiltzaileak argitalpen batean aipatu zaitu:",
-"act.mentc":"{name} erabiltzaileak iruzkin batean aipatu zaitu:"}
+"act.mentc":"{name} erabiltzaileak iruzkin batean aipatu zaitu:",
+"fl.paused":"Errelebo publiko bat datu gehiegi bidaltzen ari da: jarioa bertan pausatzen da zure datu-plana babesteko, eta bere kabuz hasiko da."}

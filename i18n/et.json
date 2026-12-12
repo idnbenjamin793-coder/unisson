@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -720,4 +720,5 @@
 "act.like1":"Kasutajale {name} ja veel ühele inimesele meeldis teie postitus",
 "act.slike1":"Kasutajale {name} ja veel ühele inimesele meeldis teie lugu",
 "act.ment":"{name} mainis teid postituses:",
-"act.mentc":"{name} mainis teid kommentaaris:"}
+"act.mentc":"{name} mainis teid kommentaaris:",
+"fl.paused":"Avalik relee saadab liiga palju andmeid: voog peatatakse selles, et kaitsta teie andmepaketti, ja see jätkub iseenesest."}

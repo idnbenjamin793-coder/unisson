@@ -135,8 +135,10 @@ run('message de salon', { t: 'say', id: 'x1', from: 'u1', lang: 'fr-FR', text: '
   if (o.user !== undefined) assert.ok(/^[\w.-]*$/.test(o.user));
 });
 run('porte d’un salon', { t: 'knock', id: 'k1', uid: 'u1', user: 'alice.t' }, cleanDoorMsg, o => { assert.ok(['knock', 'ok', 'no'].includes(o.t) && ID.test(o.id)); });
-run('hall de la Rencontre', { t: 'prop', id: 'h1', from: 'u1', lang: 'fr-FR', to: 'u2', room: 'abcdef12' }, m => cleanHall(m, opts.validLang), o => {
-  assert.ok(['seek', 'here', 'prop', 'ok'].includes(o.t)); if (o.room !== undefined) assert.match(o.room, /^[a-z0-9]{6,24}$/);
+run('hall de la Rencontre', { t: 'prop', id: 'h1', from: 'z' + 'a1'.repeat(12), lang: 'fr-FR', x: 0, ts: 1e12, to: 'z' + 'b2'.repeat(12), c: 'C'.repeat(72), k: 'K'.repeat(87), sk: 'S'.repeat(87), sig: 'G'.repeat(86) }, m => cleanHall(m, opts.validLang), o => {
+  assert.ok(['seek', 'here', 'prop', 'ok'].includes(o.t)); assert.match(o.from, /^z[0-9a-f]{24}$/);
+  if (o.c !== undefined) assert.match(o.c, /^[A-Za-z0-9_-]{40,200}$/); if (o.to !== undefined) assert.match(o.to, /^z[0-9a-f]{24}$/);
+  assert.match(o.k, /^[A-Za-z0-9_-]{86,88}$/); assert.match(o.sig, /^[A-Za-z0-9_-]{85,88}$/); assert.ok(Number.isFinite(o.ts));
 });
 run('liste de l’équipe', { by: 'u1', ts: now, users: { u9: { u: 'bad.t', ts: now, why: '' } }, posts: { p1: { u: 'bad.t', ts: now } }, revoke: {} }, o => cleanBans(o, 'u1'), o => {
   assert.equal(o.by, 'u1'); for (const [k, v] of Object.entries(o.users)) assert.ok(ID.test(k) && USER.test(v.u));

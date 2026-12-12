@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -720,4 +720,5 @@
 "act.like1":"{name} og einum öðrum líkaði við færsluna þína",
 "act.slike1":"{name} og einum öðrum líkaði við söguna þína",
 "act.ment":"{name} minntist á þig í færslu:",
-"act.mentc":"{name} minntist á þig í athugasemd:"}
+"act.mentc":"{name} minntist á þig í athugasemd:",
+"fl.paused":"Almennt gengi er að senda of mikið af gögnum: straumnum er gert hlé á því til að vernda gagnaáætlunina þína og mun hefjast aftur af sjálfu sér."}

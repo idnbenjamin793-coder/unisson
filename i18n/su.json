@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -720,4 +720,5 @@
 "act.like1":"{name} sareng hiji jalma sanés resep kana tulisan anjeun",
 "act.slike1":"{name} sareng hiji jalma sanés resep kana carita anjeun",
 "act.ment":"{name} nyebut anjeun dina pos:",
-"act.mentc":"{name} nyebatkeun anjeun dina koméntar:"}
+"act.mentc":"{name} nyebatkeun anjeun dina koméntar:",
+"fl.paused":"A relay publik ngirimkeun teuing data: feed direureuhkeun dina eta ngajaga rencana data anjeun, sarta bakal neruskeun sorangan."}

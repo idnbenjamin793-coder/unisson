@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -720,4 +720,5 @@
 "act.like1":"{name} și încă o persoană au apreciat postarea ta",
 "act.slike1":"{name} și încă o persoană le-a plăcut povestea ta",
 "act.ment":"{name} v-a menționat într-o postare:",
-"act.mentc":"{name} v-a menționat într-un comentariu:"}
+"act.mentc":"{name} v-a menționat într-un comentariu:",
+"fl.paused":"Un releu public trimite prea multe date: feedul este întrerupt pentru a vă proteja planul de date și se va relua de la sine."}

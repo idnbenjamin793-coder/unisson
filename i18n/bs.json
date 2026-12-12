@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -720,4 +720,5 @@
 "act.like1":"{name} i još jedna osoba lajkovali su vašu objavu",
 "act.slike1":"{name} i još jednoj osobi se svidjela vaša priča",
 "act.ment":"{name} vas je spomenuo u objavi:",
-"act.mentc":"{name} vas je spomenuo u komentaru:"}
+"act.mentc":"{name} vas je spomenuo u komentaru:",
+"fl.paused":"Javni relej šalje previše podataka: feed je na njemu pauziran radi zaštite vašeg podatkovnog plana i nastavit će se sam."}

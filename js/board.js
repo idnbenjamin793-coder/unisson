@@ -20,6 +20,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Relais qui gardent les gros messages : HiveMQ (jusqu'à 1 Mo) et shiftr (au moins 60 Ko). EMQX ne garde que ~1 Ko.
 export const KEEPS = url => !/emqx/.test(url);
 export const CHUNK = 48 * 1024;
+// Ce qu'un relais peut envoyer au fil en 10 minutes avant d'être mis en pause (≈ 1 700 comptes ; un tiers en économie de données).
+export const FEED_BUDGET = 96e6;
 export const MAX_MEDIA = 8 * 1024 * 1024;
 // Le son ajouté à une story (ma voix, ou un son du téléphone) : 30 secondes au plus, 2 Mo au plus
 export const SOUND_MS = 30000, MAX_SOUND = 2 * 1024 * 1024;
@@ -439,15 +441,21 @@ export class Board {
     this.sk = await sigKeys(this.store, this.keys);
     const P = this.prefix, me = this.me();
     if (me) { this.names.set(me.user, me.id); this.keep.add(me.id); this.tag = await idTag(me.id); this.tagOf = me.id; } // mon nom est à moi
+    // Plafond de réception du fil (voir Budget, net.js) : sur des relais publics, n'importe qui peut y déposer des milliers
+    // de messages retenus, et chaque appareil qui s'ouvre les recevrait tous. Au-delà, ce relais est mis en pause pour le fil
+    // (1 h, puis 6 h, puis 24 h) ; les salons, les messages privés et les appels ne passent pas par là.
+    const lite = !!globalThis.navigator?.connection?.saveData;
+    const flood = this.flood = this.bus.budget?.({ name: 'board', limit: lite ? FEED_BUDGET / 3 : FEED_BUDGET, store: this.store, onTrip: (url, until, n) => this.onEvent('flood', { url, until, n }) });
+    const lim = flood ? { budget: flood } : undefined;
     this.offs = [
       // les fiches d'abord : les relais les redonnent avant le reste, qui n'a alors presque jamais à attendre
-      this.bus.onMatch(P + '/p/+', (t, p, u) => this._profile(t.slice(P.length + 3), p, u)),
-      this.bus.onMatch(P + '/m/+', (t, p, u) => this._post(t.slice(P.length + 3), p, u)),
-      this.bus.onMatch(P + '/c/+/+', (t, p, u) => this._comment(t.slice(P.length + 3).split('/'), p, u)),
-      this.bus.onMatch(P + '/l/+/+', (t, p, u) => this._like(t.slice(P.length + 3).split('/'), p, u)),
-      this.bus.onMatch(P + '/s/+', (t, p, u) => this._story(t.slice(P.length + 3), p, u)),
-      this.bus.onMatch(P + '/f/+/+', (t, p, u) => this._fan(t.slice(P.length + 3).split('/'), p, u)),
-      this.bus.onMatch(P + '/ban/+', (t, p) => this._ban(t.slice(P.length + 5), p)),
+      this.bus.onMatch(P + '/p/+', (t, p, u) => this._profile(t.slice(P.length + 3), p, u), lim),
+      this.bus.onMatch(P + '/m/+', (t, p, u) => this._post(t.slice(P.length + 3), p, u), lim),
+      this.bus.onMatch(P + '/c/+/+', (t, p, u) => this._comment(t.slice(P.length + 3).split('/'), p, u), lim),
+      this.bus.onMatch(P + '/l/+/+', (t, p, u) => this._like(t.slice(P.length + 3).split('/'), p, u), lim),
+      this.bus.onMatch(P + '/s/+', (t, p, u) => this._story(t.slice(P.length + 3), p, u), lim),
+      this.bus.onMatch(P + '/f/+/+', (t, p, u) => this._fan(t.slice(P.length + 3).split('/'), p, u), lim),
+      this.bus.onMatch(P + '/ban/+', (t, p) => this._ban(t.slice(P.length + 5), p), lim),
     ];
     if (me) for (const st of await this.mine.stories()) { if (st.ck) await this._myKey(st); this.watchViews(st.id); }
     if (me) {

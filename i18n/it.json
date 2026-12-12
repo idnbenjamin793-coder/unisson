@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -720,4 +720,5 @@
 "act.like1":"{name} e un'altra persona hanno apprezzato il tuo post",
 "act.slike1":"A {name} e a un'altra persona è piaciuta la tua storia",
 "act.ment":"{name} ti ha menzionato in un post:",
-"act.mentc":"{name} ti ha menzionato in un commento:"}
+"act.mentc":"{name} ti ha menzionato in un commento:",
+"fl.paused":"Un relè pubblico sta inviando troppi dati: il feed è in pausa per proteggere il tuo piano dati e riprenderà da solo."}

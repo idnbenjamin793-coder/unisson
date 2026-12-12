@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -720,4 +720,5 @@
 "act.like1":"{name} và một người khác đã thích bài đăng của bạn",
 "act.slike1":"{name} và một người khác đã thích câu chuyện của bạn",
 "act.ment":"{name} đã đề cập đến bạn trong một bài đăng:",
-"act.mentc":"{name} đã đề cập đến bạn trong nhận xét:"}
+"act.mentc":"{name} đã đề cập đến bạn trong nhận xét:",
+"fl.paused":"Trạm chuyển tiếp công cộng đang gửi quá nhiều dữ liệu: nguồn cấp dữ liệu bị tạm dừng trên đó để bảo vệ gói dữ liệu của bạn và sẽ tự tiếp tục."}

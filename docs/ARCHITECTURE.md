@@ -39,7 +39,7 @@ reconnaissance vocale chez A.
 | `stt.js` + `stt.worker.js` | Whisper sur l'appareil (vidéos) | transformers.js (CDN) |
 | `ocr.js` + `ocr.worker.js` | lecture de texte sur photo | tesseract.js (CDN) |
 | `fx.js` | effets caméra | MediaPipe (CDN) |
-| `match.js` | la Rencontre (appariement au hasard) | `net.js` |
+| `match.js` | la Rencontre (appariement au hasard) : identité jetable signée par recherche, clé du salon scellée entre les deux personnes | `net.js`, `door.js` |
 | `door.js` | salons privés : code de 6 caractères pour frapper, vraie clé à part, envoyée en message privé à qui est accepté | `net.js` |
 | `seed.js` | 12 mots de récupération (BIP39) → identifiant (certifié depuis la v39 : empreinte des clés publiques), clés ECDH et de signature, sujet et clé de la sauvegarde chiffrée (HKDF) | `words.js` |
 | `words.js` | liste BIP39 anglaise de 2 048 mots (MIT), telle quelle | — |
@@ -100,6 +100,8 @@ Le fil s'abonne à **tous** les profils, publications, j'aime, abonnements et co
 `BENCHMARKS.md`) : **≈ 55 Ko par compte** (27 Ko sans vidéo) ; 1 000 comptes ≈ 55 Mo à chaque ouverture, 5 000 ≈ 274 Mo et
 10 s de traitement sur un PC. Plafond pratique de cette architecture : **1 000 à 2 000 comptes**. Le salon, lui, n'est pas en
 cause (47 000 messages par seconde traités, contre ≈ 150 pour 64 personnes qui parlent).
+
+**Plafond de réception (v45).** Le fil a un budget par relais (`Budget` dans `net.js`, `FEED_BUDGET` dans `board.js` : 96 Mo par fenêtre de 10 minutes, un tiers en économie de données). Au-delà, ses abonnements sont coupés chez ce relais (pause d'1 h, puis 6 h, puis 24 h, gardée d'une ouverture à l'autre), l'appli le dit une fois, et les salons, messages privés et appels continuent. Le plafond pratique reste 1 000 à 2 000 comptes, mais un excès ne vide plus le forfait.
 
 Étapes, chacune utile seule : (1) sans serveur : retirer la photo de profil des en-têtes et des commentaires, charger les
 miniatures de vidéos à la demande, ne s'abonner qu'aux personnes suivies et aux derniers jours (calcul : ≈ 13 Ko par compte,

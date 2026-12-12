@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -720,4 +720,5 @@
 "act.like1":"{name} və başqa bir şəxs postunuzu bəyəndi",
 "act.slike1":"{name} və başqa bir şəxs hekayənizi bəyəndi",
 "act.ment":"{name} postda sizi qeyd etdi:",
-"act.mentc":"{name} şərhdə sizi qeyd etdi:"}
+"act.mentc":"{name} şərhdə sizi qeyd etdi:",
+"fl.paused":"İctimai relay həddən artıq çox məlumat göndərir: data planınızı qorumaq üçün lentdə dayandırılıb və öz-özünə davam edəcək."}

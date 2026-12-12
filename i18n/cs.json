@@ -1,4 +1,4 @@
-{"_v":"20261212T1749-723",
+{"_v":"20261212T1958-724",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -720,4 +720,5 @@
 "act.like1":"{name} a jedné další osobě se líbí váš příspěvek",
 "act.slike1":"{name} a další osobě se líbil váš příběh",
 "act.ment":"{name} se o vás zmínil v příspěvku:",
-"act.mentc":"{name} se o vás zmínil v komentáři:"}
+"act.mentc":"{name} se o vás zmínil v komentáři:",
+"fl.paused":"Veřejný přenos odesílá příliš mnoho dat: zdroj je na něm pozastaven, aby byl chráněn váš datový plán, a obnoví se sám."}
