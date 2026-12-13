@@ -96,6 +96,10 @@ const I = {
 const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
 // la marque : « multichat » en caractères d'imprimerie, « chat » en italique, un point vermillon
 const WM = '<span class="wm" dir="ltr" translate="no">multi<em>chat</em></span>';
+// Le logo : deux guillemets qui se répondent (ivoire = mes mots, or = leur traduction) sur bleu nuit, comme l'icône de
+// l'appli sur l'écran d'accueil ou le bureau. Le même dessin que icon.svg (le fond reste sombre, même en mode jour).
+const QUOTE = 'M260 192C261.3 276.5 216.4 328 149.1 346.4C132 351.1 122.7 326.6 138.6 318.7C174.2 300.9 196.6 279.8 195.3 255.4Z';
+const LOGO = `<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#10162A"/><circle cx="194" cy="192" r="66" fill="#F6F1E7"/><path d="${QUOTE}" fill="#F6F1E7"/><g transform="rotate(180 256 256)"><circle cx="194" cy="192" r="66" fill="#E6B26C"/><path d="${QUOTE}" fill="#E6B26C"/></g></svg>`;
 // nom d'utilisateur refusé : on dit pourquoi, dans la langue de la personne
 function userBad(f, key) {
   f.user.setCustomValidity(t(key)); f.user.reportValidity();
@@ -438,7 +442,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v50';
+const VERSION = 'v51';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -872,7 +876,7 @@ function onboarding() {
   const other = OB.lang.startsWith('en') ? 'fr-FR' : 'en-US', otherName = other === 'fr-FR' ? 'Camille' : 'Jake';
   if (OB.step === 0) {
     app.innerHTML = `<section class="ob0">
-      <div class="brand">${WM}</div>
+      <div class="brand">${LOGO}${WM}</div>
       ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       <div class="duo big" aria-hidden="true">
         <div class="v o"><span class="bl" dir="auto">${say2(OB.lang)}</span><small>${esc(t('ob.n1', { lang: ll(OB.lang, true) }))}</small></div>
@@ -913,7 +917,7 @@ function onboarding() {
   } else {
     // nouvel arrivant : directement l'inscription (la langue devinée, modifiable), puis l'accueil
     app.innerHTML = `<section class="ob2">
-      <header class="obtop"><div class="brand">${WM}</div></header>
+      <header class="obtop"><div class="brand">${LOGO}${WM}</div></header>
       ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       ${OB.found ? '' : obHero()}
       <h1>${esc(t('ob.you'))}</h1>
@@ -1309,7 +1313,7 @@ function feed() {
   const posts = feedOrder([...MY, ...netList()].sort((a, b) => b.ts - a.ts).concat(POSTS).filter(p => !isBlocked(p.by)));
   shell({
     head: `<header class="top home"><button class="chip" data-act="mylang" aria-label="${esc(t('ed.lang'))}">${icon('globe')}${lc(S.me.lang)}</button>
-      <span class="mast">${WM}<small>${esc(today())}</small></span>
+      <span class="mast"><span class="brand">${LOGO}${WM}</span><small>${esc(today())}</small></span>
       ${meBtn()}</header>`,
     body: storiesBar() + composer() + duoCard() + (posts.length
       ? feedHTML(posts) + `<p class="end">${icon('check')} ${esc(t('feed.end'))}<br><small>${esc(t(DEMO ? 'feed.demo' : 'feed.public'))}</small></p>`
@@ -2378,6 +2382,7 @@ function settings() {
           : ADMIN_CANDIDATES.includes(S.me.user) ? `<button class="gi" data-act="adcode">${icon('users')}<span>${esc(t('ad.code'))}</span></button>` : ''}
         <button class="gi" data-act="dbgsheet">${icon('flag')}<span>${esc(t('st.dbg'))}</span></button>
       </section>
+      <div class="aboutl">${LOGO}${WM}</div>
       <p class="hint small gh">${esc(t('st.version', { v: VERSION }))} · ${esc(t('st.about'))} · ${esc(t('st.credits'))} <a href="img/credits.json" target="_blank" rel="noopener">credits</a></p>
     </div>`,
   });

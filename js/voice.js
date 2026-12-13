@@ -275,16 +275,23 @@ async function viaChrome(q, s, t, wait = 0) {
   return Promise.race([run, new Promise(r => setTimeout(() => r(null), wait))]);
 }
 const viaDevice = (q, s, t) => deviceOn ? viaChrome(q, s, t, 1200) : null;
-// Pendant un geste (toucher un bouton) : télécharge les paires de langues qui manquent sur l'appareil. pairs : [[de, vers], …]
+// Pendant un geste (toucher un bouton) : télécharge une paire de langues qui manque sur l'appareil. pairs : [[de, vers], …]
+// Une paire pèse des dizaines de Mo : seulement hors réseau mobile et hors économie de données, et une à la fois (un
+// téléchargement occupe l'appareil : pendant un test, il ralentissait l'allègement d'une vidéo en temps réel).
+export const canDownload = () => {
+  const c = globalThis.navigator?.connection;
+  return !c?.saveData && c?.type !== 'cellular' && !/^(slow-2g|2g|3g)$/.test(c?.effectiveType || '');
+};
+let dlBusy = false;
 export function prepareDevice(pairs) {
-  if (!deviceOn || !globalThis.Translator?.create) return;
+  if (!deviceOn || !globalThis.Translator?.create || dlBusy || !canDownload()) return;
   for (const [from, to] of pairs || []) {
-    const sl = devCode(tlOf(from)), tl = devCode(tlOf(to));
-    if (!sl || !tl || sl === tl || chromeTr.has(sl + '>' + tl)) continue;
+    const sl = devCode(tlOf(from)), tl = devCode(tlOf(to)), k = sl + '>' + tl;
+    if (!sl || !tl || sl === tl || chromeTr.has(k)) continue;
     chromeState(sl, tl).then(st => {
-      if (st !== 'downloadable' && st !== 'downloading') return;
-      chromeSt.delete(sl + '>' + tl);
-      chromeOf(sl, tl).then(() => chromeSt.set(sl + '>' + tl, { st: 'available', at: Date.now() }), () => {});
+      if ((st !== 'downloadable' && st !== 'downloading') || dlBusy || chromeTr.has(k)) return;
+      dlBusy = true; chromeSt.delete(k);
+      chromeOf(sl, tl).then(() => chromeSt.set(k, { st: 'available', at: Date.now() }), () => {}).finally(() => { dlBusy = false; });
     });
   }
 }

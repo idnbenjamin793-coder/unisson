@@ -51,7 +51,24 @@ test('codes de langue : hébreu et chinois traditionnel sous leur nom pour Chrom
   DEV.st.set('fr>he', 'downloadable'); DEV.st.set('fr>zh-Hant', 'downloadable');
   prepareDevice([['fr-FR', 'he-IL'], ['fr-FR', 'zh-TW']]);
   await sleep(20);
-  assert.ok(DEV.created.includes('fr>he') && DEV.created.includes('fr>zh-Hant'), DEV.created.join(' '));
+  assert.ok(DEV.created.includes('fr>he') && !DEV.created.includes('fr>zh-Hant'), 'une paire à la fois : ' + DEV.created.join(' '));
+  prepareDevice([['fr-FR', 'zh-TW']]); await sleep(20);
+  assert.ok(DEV.created.includes('fr>zh-Hant'), 'puis la suivante, au geste suivant : ' + DEV.created.join(' '));
+});
+
+test('jamais de téléchargement sur le réseau mobile ni en économie de données', async () => {
+  google();
+  DEV.st.set('fr>ko', 'downloadable');
+  const before = DEV.created.length, nav = globalThis.navigator;
+  for (const c of [{ type: 'cellular' }, { saveData: true }, { effectiveType: '3g' }]) {
+    Object.defineProperty(nav, 'connection', { value: c, configurable: true });
+    prepareDevice([['fr-FR', 'ko-KR']]); await sleep(20);
+    assert.equal(DEV.created.length, before, JSON.stringify(c));
+  }
+  Object.defineProperty(nav, 'connection', { value: { type: 'wifi', effectiveType: '4g' }, configurable: true });
+  prepareDevice([['fr-FR', 'ko-KR']]); await sleep(20);
+  assert.ok(DEV.created.includes('fr>ko'), 'en wifi : oui');
+  delete nav.connection;
 });
 
 test('appareil trop lent (premier chargement du modèle) : Google répond au bout de 1,2 s', async () => {

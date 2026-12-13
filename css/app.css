@@ -1614,3 +1614,12 @@ html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0
 .phb { display: block; width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: 500 16px/1.35 var(--f); text-align: start; cursor: pointer; }
 .phb:active { scale: .98; }
 .phbigt { margin: 18px 0 10px; font: 700 clamp(30px, 10vw, 56px)/1.2 var(--f); text-align: center; color: var(--ink); }
+/* Le logo (deux guillemets sur bleu nuit) : à côté du nom en haut de l'accueil, à l'inscription, en bas des réglages */
+.logo { display: block; flex: none; width: 30px; height: 30px; border-radius: 23%; box-shadow: 0 2px 8px rgba(16, 22, 42, .22); }
+.mast .brand { gap: 9px; }
+.ob0 .brand .logo { width: 46px; height: 46px; }
+.obtop .brand .logo { width: 34px; height: 34px; }
+.aboutl { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 26px 0 4px; }
+.aboutl .logo { width: 40px; height: 40px; }
+.aboutl .wm { font-size: 26px; }
+@media (max-width: 360px) { .mast .logo { width: 25px; height: 25px; } .mast .brand { gap: 7px; } .top.home .wm { font-size: 27px; } }

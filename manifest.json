@@ -9,9 +9,20 @@
   "background_color": "#0B1021",
   "theme_color": "#0B1021",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/logo-48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "icons/logo-72.png", "sizes": "72x72", "type": "image/png" },
+    { "src": "icons/logo-96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "icons/logo-144.png", "sizes": "144x144", "type": "image/png" },
+    { "src": "icons/logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/logo-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "icons/logo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/logo-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Direct traduit", "short_name": "Direct", "url": "./#live", "icons": [{ "src": "icons/logo-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Messages", "short_name": "Messages", "url": "./#msgs", "icons": [{ "src": "icons/logo-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Phrases prêtes", "short_name": "Phrases", "url": "./#phrases", "icons": [{ "src": "icons/logo-96.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

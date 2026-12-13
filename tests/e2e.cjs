@@ -47,6 +47,9 @@ function inject(langs) {
   return `(() => {
     try { localStorage.setItem('mc.board', ${JSON.stringify(NS)}); localStorage.setItem('un.demo', '1'); ${MEET ? "localStorage.setItem('mc.meet', '1');" : ''} } catch (e) { /* page sans stockage */ }
     Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(langs)} });
+    // La traduction sur l'appareil d'Edge (Translator) est retirée : sinon chaque toucher télécharge un modèle de langue
+    // pendant le test (lourd, et des traductions différentes de celles qu'il vérifie). Elle est testée à part (tests/device.test.js).
+    try { delete window.Translator; delete window.LanguageDetector; } catch (e) { /* rien */ }
     window.__spoken = [];
     // coupure de connexion simulée : __wsBlock = true refuse toute nouvelle connexion ; __wsAll = celles qui existent
     window.__wsAll = []; window.__wsBlock = false;
