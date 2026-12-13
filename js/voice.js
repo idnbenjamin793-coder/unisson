@@ -238,17 +238,57 @@ async function viaMyMemory(q, s, t) {
   const out = d?.responseData?.translatedText;
   return d?.responseStatus === 200 && out && !/MYMEMORY WARNING/i.test(out) ? out : null;
 }
-const chromeTr = new Map();
-async function viaChrome(q, s, t) {
-  const T = globalThis.Translator; if (!T) return null;
-  const sl = MM[s] || s, tl = MM[t] || t, k = sl + '>' + tl;
-  if (!chromeTr.has(k)) {
-    if (await T.availability({ sourceLanguage: sl, targetLanguage: tl }) !== 'available') return null;
-    chromeTr.set(k, await T.create({ sourceLanguage: sl, targetLanguage: tl }));
-  }
-  return chromeTr.get(k).translate(q);
+/* Traduction sur l'appareil : celle de Chrome (ordinateur depuis Chrome 138, Android depuis Chrome 161 ; pas l'iPhone).
+   Gratuite, privée (la phrase ne quitte pas l'appareil), et indépendante des adresses non officielles de Google. Elle passe
+   en premier quand la paire de langues est déjà téléchargée ; une paire se télécharge pendant un geste (prepareDevice),
+   comme Chrome l'exige. Coupée dans les réglages (setDevice(false)) : Google d'abord, comme avant. */
+const DEV = { ...MM, 'zh-CN': 'zh', 'zh-TW': 'zh-Hant' };
+const devCode = c => DEV[c] || c;
+const chromeTr = new Map(), chromeSt = new Map();
+let deviceOn = true;
+export const setDevice = on => { deviceOn = !!on; };
+async function chromeState(sl, tl) {
+  const k = sl + '>' + tl, c = chromeSt.get(k);
+  if (c && Date.now() - c.at < 60000) return c.st;
+  let st = 'unavailable';
+  try { st = await globalThis.Translator.availability({ sourceLanguage: sl, targetLanguage: tl }); } catch { /* paire inconnue */ }
+  chromeSt.set(k, { st, at: Date.now() });
+  return st;
 }
-export const translators = [viaGoogleRelay, viaMyMemory, viaChrome];
+function chromeOf(sl, tl) {
+  const k = sl + '>' + tl;
+  if (!chromeTr.has(k)) {
+    const p = globalThis.Translator.create({ sourceLanguage: sl, targetLanguage: tl });
+    chromeTr.set(k, p);
+    p.catch(() => { chromeTr.delete(k); chromeSt.delete(k); });
+  }
+  return chromeTr.get(k);
+}
+// wait : combien de temps on attend l'appareil (la toute première phrase charge le modèle) avant de passer à Google
+async function viaChrome(q, s, t, wait = 0) {
+  const T = globalThis.Translator; if (!T || q.length > 4000) return null;
+  const sl = devCode(s), tl = devCode(t);
+  if (!chromeTr.has(sl + '>' + tl) && await chromeState(sl, tl) !== 'available') return null;
+  const run = chromeOf(sl, tl).then(tr => tr.translate(q));
+  if (!wait) return run;
+  run.catch(() => {});
+  return Promise.race([run, new Promise(r => setTimeout(() => r(null), wait))]);
+}
+const viaDevice = (q, s, t) => deviceOn ? viaChrome(q, s, t, 1200) : null;
+// Pendant un geste (toucher un bouton) : télécharge les paires de langues qui manquent sur l'appareil. pairs : [[de, vers], …]
+export function prepareDevice(pairs) {
+  if (!deviceOn || !globalThis.Translator?.create) return;
+  for (const [from, to] of pairs || []) {
+    const sl = devCode(tlOf(from)), tl = devCode(tlOf(to));
+    if (!sl || !tl || sl === tl || chromeTr.has(sl + '>' + tl)) continue;
+    chromeState(sl, tl).then(st => {
+      if (st !== 'downloadable' && st !== 'downloading') return;
+      chromeSt.delete(sl + '>' + tl);
+      chromeOf(sl, tl).then(() => chromeSt.set(sl + '>' + tl, { st: 'available', at: Date.now() }), () => {});
+    });
+  }
+}
+export const translators = [viaDevice, viaGoogleRelay, viaMyMemory, viaChrome];
 // Chaque service seul : pour les mesures (tools/bench.mjs), pas pour l'application
 export const providers = { viaGoogle, viaGoogle5, viaMyMemory, viaChrome };
 
@@ -268,7 +308,7 @@ export function translate(text, from, to, { keep = true, info } = {}) {
     for (const f of translators) {
       try {
         const r = await f(q, s, t);
-        if (r && r.trim()) { if (info) info.via = f === viaGoogleRelay ? relayWon : f.name; return r.trim(); }
+        if (r && r.trim()) { if (info) info.via = f === viaGoogleRelay ? relayWon : f === viaDevice ? 'device' : f.name; return r.trim(); }
       } catch { /* service suivant */ }
     }
     throw new Error('translate');
@@ -277,6 +317,21 @@ export function translate(text, from, to, { keep = true, info } = {}) {
   mem.set(k, p);
   p.then(r => remember(k, r), () => mem.delete(k));
   return p;
+}
+
+// Remplit la mémoire de traduction en un seul appel (phrases prêtes) : ensuite, un toucher = la traduction déjà là,
+// même hors connexion. Rend le nombre de phrases ajoutées.
+export async function pretranslate(list, from, to) {
+  const s = tlOf(from), t = tlOf(to);
+  if (s === t || typeof fetch !== 'function') return 0;
+  const key = x => s + '>' + t + ':' + x;
+  const todo = [...new Set(list.map(x => String(x || '').trim()).filter(Boolean))].filter(x => !disk[key(x)] && !mem.has(key(x)));
+  if (!todo.length) return 0;
+  let out = null;
+  try { out = await viaGoogle5Many(todo.map(x => plain(x, from)), s, t); } catch { return 0; }
+  let n = 0;
+  todo.forEach((x, i) => { const v = String(out[i] || '').trim(); if (v) { mem.set(key(x), Promise.resolve(v)); remember(key(x), v); n++; } });
+  return n;
 }
 
 // Ouvre la connexion au service de traduction avant la première phrase (gagne ~0,1 à 0,3 s).

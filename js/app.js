@@ -1,12 +1,13 @@
 // Multichat — l'application.
 import { Bus, Room, normRoom, rid } from './net.js';
-import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp, Turns } from './voice.js';
+import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp, Turns, setDevice, prepareDevice, pretranslate } from './voice.js';
+import { qrSvg } from './qr.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
 import { Matcher, SID } from './match.js';
-import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate } from './door.js';
+import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate, RKEY } from './door.js';
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
 import { matches } from './search.js';
@@ -110,7 +111,7 @@ const COLORS = ['#3F50A8', '#1F6F72', '#6D5490', '#8E4C6B', '#3C6A94', '#8C6A3E'
 
 /* ---------- État (sur l'appareil) ---------- */
 const KEY = 'un.v1';
-const DEF = { voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false, receipts: true, feed: 'for', see: true, theme: 'auto', pal: 'blue' };
+const DEF = { device: true, voice: true, likeVoice: true, rate: 1, mode: 'hands', orig: true, feedTr: true, headset: false, meetOther: false, meetBlur: false, receipts: true, feed: 'for', see: true, theme: 'auto', pal: 'blue' };
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
@@ -154,6 +155,7 @@ function person(user) {
 /* ---------- Voix, réseau ---------- */
 const speaker = new Speaker();
 const bus = new Bus();
+setDevice(S.set.device !== false); // traduction sur l'appareil (Chrome) d'abord, quand la paire de langues y est
 // Téléphone : l'appli revient au premier plan, ou le réseau revient (wifi ↔ 4G) : les relais sont vérifiés tout de suite
 // (avant : jusqu'à 30 s d'attente, et une connexion morte pouvait passer pour ouverte), et l'écran reste allumé si une
 // conversation est en cours.
@@ -436,7 +438,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v49';
+const VERSION = 'v50';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -759,7 +761,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', saved: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', saved: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', phrases: 'live' })[a] || 'home';
 }
 // Dock : cinq entrées (une icône et un mot) dans une barre flottante : Accueil, Explorer, le Direct en gros bouton rond de
 // couleur au centre, puis Messages et Activité (leurs pastilles de nouveautés y sont). Mon profil : l'avatar en haut à droite de chaque page.
@@ -816,7 +818,15 @@ function render() {
   if (STC && Date.now() - STC.at > 800) closeCompose(true);
   cleanup.forEach(f => f()); cleanup = [];
   TRQ.clear();
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = decodeURIComponent(location.hash.slice(1));
+  // Un QR code montré en personne porte la vraie clé du salon (#room/<code>/<clé>) : on la garde sur l'appareil, puis on
+  // l'enlève de l'adresse (elle ne doit finir ni dans un favori, ni dans un lien recopié). La personne entre sans frapper.
+  const qk = h.match(/^(room|vc)\/([a-z0-9]{6})\/([a-z2-9]{26})$/);
+  if (qk && isDoor(qk[2]) && RKEY.test(qk[3])) {
+    if (!S.rooms[qk[2]]?.mine) { S.rooms[qk[2]] = { ...(S.rooms[qk[2]] || {}), k: qk[3], v: qk[1] === 'vc' ? 1 : 0, ts: Date.now(), by: 'qr' }; save(); }
+    h = qk[1] + '/' + qk[2];
+    history.replaceState(null, '', '#' + h);
+  }
   if (!S.me) {
     const m = h.match(/^(room|demo|vc|post)\/([\w.-]+)/); // ouvert après l'inscription
     if (m) pendingRoom = '#' + m[1] + '/' + m[2];
@@ -835,6 +845,7 @@ function render() {
     case 'activity': return activityPage();
     case 'chat': return demoU(b) || netTo(b) || S.threads[b]?.length ? chat(b) : messages();
     case 'meet': return MEET_ON ? meetScreen() : meetPaused();
+    case 'phrases': return phrasesPage();
     case 'vc': return b ? callScreen('vc', b) : liveHub();
     case 'vcall': return demoU(b) ? callScreen('demo', b) : messages();
     case 'cam': return camScreen(b === 'story' ? 'story' : demoU(b) ? b : '');
@@ -2312,6 +2323,7 @@ function settings() {
         <button class="gi pickl" data-act="mylang"><span class="lc">${lc(S.me.lang)}</span><span><b dir="auto">${esc(LANG[S.me.lang].name)}</b><small dir="auto">${esc(ll(S.me.lang))}</small></span>${icon('back', 'rot')}</button>
         ${tog('orig', t('st.orig'))}
         ${tog('feedTr', t('st.feedTr'))}
+        ${'Translator' in globalThis ? tog('device', t('st.device'), t('st.deviceHint')) : ''}
       </section>
       ${isAutoUi() ? `<p class="hint gh">${icon('translate')} ${esc(t('st.uiAuto'))}</p>` : ''}
       <h4 class="sec">${esc(t('st.look'))}</h4>
@@ -3746,6 +3758,7 @@ function liveHub() {
       ${S.me.vf ? '' : `<button class="vxcard card" data-act="myvoice"><span class="mic2">${icon('mic')}</span><span><b>${esc(t('vx.cardT'))}</b><small>${esc(t('vx.cardX'))}</small></span>${icon('back', 'rot')}</button>`}
       <a class="toolc card" href="#face"><span class="mic2">${icon('users')}</span><span><b>${esc(t('ff.title'))}</b><small>${esc(t('ff.cardX'))}</small></span>${icon('back', 'rot')}</a>
       <a class="toolc card" href="#lens"><span class="mic2">${icon('camera')}</span><span><b>${esc(t('ln.title'))}</b><small>${esc(t('ln.cardX'))}</small></span>${icon('back', 'rot')}</a>
+      <a class="toolc card" href="#phrases"><span class="mic2">${icon('chat')}</span><span><b>${esc(t('ph.title'))}</b><small>${esc(t('ph.cardX'))}</small></span>${icon('back', 'rot')}</a>
       ${MEET_ON ? `<a class="meetcard card" href="#meet"><span class="mic2">${icon('shuffle')}</span><span><b>${esc(t('mt.title'))}</b><small>${esc(t('mt.cardSub'))}</small></span>${icon('back', 'rot')}</a>` : ''}
       ${DEMO ? `<a class="demo card" href="#demo/${esc(demoBuddy())}">${avatar(buddy, 52, 'ring live')}<span><b>${esc(t('lv.demo', { name: buddy.name.split(' ')[0] }))}</b><small>${esc(t('lv.demoSub', { name: buddy.name.split(' ')[0], lang: ll(buddy.lang, true) }))}</small></span>${icon('back', 'rot')}</a>` : ''}
       ${S.recent.length ? `<h4 class="sec pad">${esc(t('lv.recent'))}</h4>` + S.recent.map(r => `<a class="row" href="#room/${esc(r.code)}"><span class="rdot" style="--c:#2B3DF5">${icon('users')}</span><span><b>${esc(fmt(r.code))}</b><small>${esc((r.names || []).join(', ') || t('rm.private'))} · ${esc(ago(r.ts))}</small></span></a>`).join('') : ''}
@@ -4031,7 +4044,7 @@ function roomEvent(k, p, m, x) {
   if (k === 'say') onSay(p, m);
   if (k === 'join' || k === 'leave' || k === 'update' || k === 'part') { peopleUI(); waitUI(); headUI(); }
 }
-function sys(text) { const m = { kind: 'sys', id: rid(), text }; R.msgs.push(m); appendMsg(m); }
+function sys(text) { const m = { kind: 'sys', id: rid(), text, at: Date.now() }; R.msgs.push(m); appendMsg(m); }
 function onSay(p, msg) {
   R.partials.delete(p.id); capsUI();
   const m = { kind: 'say', id: msg.id, mine: false, p: { id: p.id, name: p.name, color: p.color, av: p.av, lang: p.lang }, text: msg.text, lang: msg.lang, recvAt: Date.now() };
@@ -4101,7 +4114,7 @@ function typePart(v) {
 // first : l'instant du premier mot entendu (mesures de latence, voir metrics.js)
 function sayMine(text, typed, first) {
   text = typed ? text.trim() : polish(text, S.me.lang); if (!text || !R) return;
-  const m = { kind: 'say', id: rid(), mine: true, text, lang: S.me.lang, others: [] };
+  const m = { kind: 'say', id: rid(), mine: true, text, lang: S.me.lang, others: [], at: Date.now() };
   if (first) M.mark(m.id, 'first', { side: 'room-out', lang: S.me.lang, len: text.length }, first);
   M.mark(m.id, 'commit', { side: 'room-out', typed: typed ? 1 : undefined });
   R.msgs.push(m); appendMsg(m);
@@ -4213,6 +4226,7 @@ function drawRoom() {
     cls: 'roomv', nav: false,
     head: `<header class="top night"><button class="ib" data-act="back" aria-label="${esc(t('rm.leave'))}">${icon('back', 'flip')}</button>
       <div class="rt"><h1 class="tt">${esc(roomTitle(R.kind, R.id))}</h1><small id="rcount"></small></div><span class="sp"></span>
+      <button class="ib" data-act="keeptalk" data-k="room" aria-label="${esc(t('tk.keep'))}" title="${esc(t('tk.keep'))}">${icon('download')}</button>
       ${demo ? '' : `<button class="tbtn light" data-act="invite">${icon('link')} ${esc(t('rm.invite'))}</button>`}</header>`,
     body: `<div class="people" id="people"></div>
       <p class="rnet" id="rnet" hidden></p>
@@ -4252,14 +4266,26 @@ function drawRoom() {
   mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', up);
   mic.addEventListener('contextmenu', e => e.preventDefault());
 }
-async function invite(hash = R ? '#room/' + R.id : '') {
+// Inviter : un QR code à montrer à quelqu'un à côté de soi, et le lien à envoyer de loin.
+// Le QR code d'un salon à porte porte aussi sa vraie clé : la personne entre directement, sans frapper (c'est pour ça
+// qu'on ne le montre qu'en personne). Le lien, lui, ne la porte jamais : de loin, il faut toujours l'accord du créateur.
+function invite(hash = R ? '#room/' + R.id : '') {
   if (!hash) return;
   const url = location.origin + location.pathname + hash;
-  try {
-    if (navigator.share) { await navigator.share({ title: 'Multichat', text: t('rm.inviteText'), url }); return; }
-  } catch (e) { if (e?.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(t('rm.inviteText') + ' ' + url); toast(t('rm.copied')); }
-  catch { sheet(`<h3>${esc(t('rm.invite'))}</h3><input class="field" readonly value="${esc(url)}" aria-label="${esc(t('rm.invite'))}" dir="ltr">`); }
+  const [, , code] = hash.match(/^#(room|vc)\/(.+)$/) || [];
+  const key = code && isDoor(normRoom(code)) ? S.rooms[normRoom(code)]?.k : null;
+  const el = sheet(`<div class="qrs"><h3>${esc(t('qr.title'))}</h3>
+    <div class="qrbox">${qrSvg(key ? url + '/' + key : url, { label: t('qr.title') })}</div>
+    <p class="qrx">${esc(t('qr.scan'))}</p>
+    ${key ? `<p class="hint small">${icon('lock')} ${esc(t('qr.warn'))}</p>` : ''}
+    <div class="qrb">${navigator.share ? `<button class="btn" data-a="share">${icon('share')} ${esc(t('qr.share'))}</button>` : ''}<button class="btn soft" data-a="copy">${icon('link')} ${esc(t('qr.copy'))}</button></div>
+    ${key ? `<p class="hint small">${esc(t('qr.linkNote'))}</p>` : ''}</div>`, { cls: 'tall' });
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'share') { try { await navigator.share({ title: 'Multichat', text: t('rm.inviteText'), url }); } catch { /* annulé */ } return; }
+    try { await navigator.clipboard.writeText(t('rm.inviteText') + ' ' + url); toast(t('rm.copied')); }
+    catch { b.outerHTML = `<input class="field" readonly value="${esc(url)}" aria-label="${esc(t('qr.copy'))}" dir="ltr">`; }
+  });
 }
 
 /* ---------- Appels vidéo traduits : Rencontre (au hasard), appel privé, appel de démo ---------- */
@@ -4294,6 +4320,91 @@ function closeHall() { HALL?.close(); HALL = null; }
 function countUI() {
   const el = $('#mcount'); if (!el || !HALL) return;
   el.textContent = t('mt.online', { n: HALL.count });
+}
+
+/* ---------- Phrases prêtes (restaurant, taxi, hôtel, magasin, urgence) ---------- */
+// Écrites dans ma langue (l'interface) ; un toucher : traduite dans la langue de l'autre, dite à voix haute, montrée en
+// grand. Toutes les phrases sont traduites d'un coup à l'ouverture (un seul appel) et gardées : ensuite, un toucher
+// répond tout de suite, même hors connexion.
+const PH_CATS = ['basic', 'food', 'move', 'hotel', 'shop', 'help'], PH_N = 8;
+let PH = null;
+const phFrom = () => sameLang(uiLang(), S.me.lang) ? S.me.lang : uiLang();
+const phAll = () => PH_CATS.flatMap(c => Array.from({ length: PH_N }, (_, i) => t('ph.' + c + (i + 1))));
+function phrasesPage() {
+  PH ||= { cat: 'basic', to: S.phTo || S.faceOther || (tlOf(S.me.lang) === 'en' ? 'es-ES' : 'en-US'), last: null, ready: '' };
+  const toName = LANG[PH.to]?.name || PH.to;
+  shell({
+    head: topBar(esc(t('ph.title')), { back: true }),
+    body: `<div class="pad phr">
+      <button class="chip phto" data-act="phto">${icon('globe')} ${esc(t('ph.to', { lang: toName }))}</button>
+      <div class="phout" id="phout" aria-live="polite">${phOutHTML()}</div>
+      <div class="phcats" role="tablist">${PH_CATS.map(c => `<button class="chip${c === PH.cat ? ' on' : ''}" role="tab" aria-selected="${c === PH.cat}" data-act="phcat" data-c="${c}">${esc(t('ph.c_' + c))}</button>`).join('')}</div>
+      <div class="phlist">${Array.from({ length: PH_N }, (_, i) => { const k = PH.cat + (i + 1); return `<button class="phb" data-act="phsay" data-k="${k}" dir="auto">${esc(t('ph.' + k))}</button>`; }).join('')}</div>
+      <p class="hint small" id="phready">${PH.ready === PH.to ? `${icon('check')} ${esc(t('ph.ready'))}` : ''}</p>
+    </div>`,
+  });
+  const to = PH.to;
+  if (PH.ready !== to) pretranslate(phAll(), phFrom(), to).then(n => {
+    if (n >= 0 && PH?.to === to) { PH.ready = to; const r = $('#phready'); if (r) r.innerHTML = `${icon('check')} ${esc(t('ph.ready'))}`; }
+  }, () => {});
+}
+function phOutHTML() {
+  const l = PH?.last;
+  if (!l) return `<p class="hint">${esc(t('ph.tap'))}</p>`;
+  if (l.wait) return `<p class="phsrc" dir="auto">${esc(l.src)}</p><p class="phtr pending" dir="auto">…</p>`;
+  return `<p class="phtr" dir="auto" lang="${esc(tlOf(l.to))}">${esc(l.out)}</p><p class="phsrc" dir="auto">${esc(l.src)}</p>
+    <div class="phbtns"><button class="btn soft sm" data-act="phagain">${icon('volume')} ${esc(t('ph.again'))}</button><button class="btn soft sm" data-act="phshow">${esc(t('ph.show'))}</button></div>`;
+}
+function phDraw() { const o = $('#phout'); if (o) o.innerHTML = phOutHTML(); }
+function phSpeak() { const l = PH?.last; if (!l?.out) return; speaker.stop(); speaker.say(l.out, l.to, null, { cloud: PHONE }).catch(() => {}); }
+
+/* ---------- Garder la conversation (salon ou appel) ---------- */
+// Chaque phrase avec l'heure, qui l'a dite, et sa traduction. Rien n'est envoyé : partager, télécharger ou copier.
+function talkText(kind) {
+  const when = ts => { try { return new Date(ts).toLocaleTimeString(uiLang(), { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+  const out = [];
+  let title = '';
+  if (kind === 'room' && R) {
+    title = roomTitle(R.kind, R.id);
+    for (const m of R.msgs) {
+      if (m.kind === 'sys') { out.push(`— ${m.text}`); continue; }
+      if (m.kind !== 'say') continue;
+      out.push(`[${when(m.at || m.recvAt)}] ${m.mine ? S.me.name : m.p.name} · ${langName(m.lang)} : ${m.text}`);
+      const trs = m.mine ? m.others || [] : m.tr && m.tr !== m.text ? [{ lang: S.me.lang, text: m.tr }] : [];
+      for (const o of trs) out.push(`      → ${langName(o.lang)} : ${o.text}`);
+    }
+  } else if (kind === 'call' && CALL) {
+    title = CALL.mode === 'demo' ? person(CALL.id).name : t('call.private');
+    for (const l of CALL.log || []) {
+      out.push(`[${when(l.at)}] ${l.me ? S.me.name : l.name || '?'} · ${langName(l.lang)} : ${l.text}`);
+      if (l.tr && l.tr !== l.text) out.push(`      → ${langName(l.me ? l.tl : S.me.lang)} : ${l.tr}`);
+    }
+  }
+  if (!out.some(x => x.startsWith('['))) return '';
+  let date = ''; try { date = new Date().toLocaleDateString(uiLang(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch { /* rien */ }
+  return `Multichat · ${title}\n${date}\n\n` + out.join('\n') + '\n';
+}
+function keepTalk(kind) {
+  const text = talkText(kind);
+  if (!text) return toast(t('tk.empty'));
+  const name = 'multichat-' + new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-') + '.txt';
+  const el = sheet(`<h3>${esc(t('tk.keep'))}</h3><p class="hint">${esc(t('tk.x'))}</p><pre class="tkpre" dir="auto">${esc(text.length > 6000 ? text.slice(0, 6000) + '…' : text)}</pre>
+    <div class="qrb">${navigator.share ? `<button class="btn" data-a="share">${icon('share')} ${esc(t('tk.share'))}</button>` : ''}<button class="btn soft" data-a="save">${icon('download')} ${esc(t('tk.save'))}</button><button class="btn soft" data-a="copy">${icon('link')} ${esc(t('tk.copy'))}</button></div>`, { cls: 'tall' });
+  el.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'share') {
+      const file = typeof File === 'function' ? new File([text], name, { type: 'text/plain' }) : null;
+      try { if (file && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Multichat' }); else await navigator.share({ title: 'Multichat', text }); } catch { /* annulé */ }
+      return;
+    }
+    if (a === 'save') {
+      const u = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const l = document.createElement('a'); l.href = u; l.download = name; document.body.append(l); l.click(); l.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 10000);
+      return toast(t('tk.saved'));
+    }
+    try { await navigator.clipboard.writeText(text); toast(t('tk.copied')); } catch { toast('⚠'); }
+  });
 }
 
 // La Rencontre est en pause : cette page répond aux anciens liens, aux raccourcis et aux onglets déjà ouverts.
@@ -4342,7 +4453,7 @@ function newCall(mode, id) {
   let ac = null; // mesure du micro (créée pendant le clic, sinon le navigateur la laisse en pause)
   if (mode !== 'demo' && !IOS && canListen) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
   CALL = { ac, mode, id, key: mode === 'meet' ? 'meet' : mode + ':' + id, phase: 'start', lines: [], myPart: '', mic: true, cam: true, facing: 'user',
-    ms: new Map(), gone: new Set(), text: !canListen, panel: '' };
+    ms: new Map(), gone: new Set(), text: !canListen, panel: '', log: [] };
   const c = CALL; // sa file de lecture : les phrases de l'appel d'avant ne se lisent pas dans celui-ci
   c.turns = new Turns({ play: (line, out) => dub(c, line, out), idle: () => callBack(c) });
   return CALL;
@@ -4643,7 +4754,11 @@ function callType(v) {
   if (txt) c.typeIdle = setTimeout(() => { if (CALL === c && c.myType) { c.partLast = null; callPart(c, '', false, true); } }, 10e3);
   callPart(c, txt, false, true);
 }
-function pushLine(c, l) { c.lines.push(l); if (c.lines.length > 40) c.lines.splice(0, 10); subsUI(); }
+function pushLine(c, l) {
+  l.at ||= Date.now(); c.lines.push(l); if (c.lines.length > 40) c.lines.splice(0, 10);
+  c.log?.push(l); if (c.log?.length > 600) c.log.splice(0, 100); // pour « Garder la conversation »
+  subsUI();
+}
 function callSay(c, text, typed, first) {
   text = typed ? text.trim() : polish(text, S.me.lang); if (!text || !c.room) return;
   // sous ma phrase : sa traduction dans la langue d'une des autres personnes
@@ -4659,7 +4774,7 @@ function callSay(c, text, typed, first) {
 function callHear(c, mm, msg) {
   mm.partial = '';
   const same = sameLang(msg.lang, S.me.lang);
-  const line = { id: msg.id, me: false, from: mm.p.id, text: msg.text, lang: msg.lang, tr: same ? msg.text : undefined, recvAt: Date.now() };
+  const line = { id: msg.id, me: false, from: mm.p.id, name: mm.p.name, text: msg.text, lang: msg.lang, tr: same ? msg.text : undefined, recvAt: Date.now() };
   M.mark(msg.id, 'recv', { side: 'call-in', from: msg.lang, to: S.me.lang, len: msg.text.length });
   pushLine(c, line);
   const info = {};
@@ -4810,6 +4925,7 @@ function drawCall() {
       <div class="local ${c.cam ? '' : 'off'}" id="local"></div>
       <header class="ctop"><button class="ib" data-act="${meet ? 'meetstop' : 'callend'}" aria-label="${esc(t(meet ? 'mt.stop' : 'call.hangup'))}">${icon('back', 'flip')}</button>
         <div class="cwho" id="cwho">${whoHTML(c)}</div><span class="sp"></span>
+        ${meet ? '' : `<button class="ib" data-act="keeptalk" data-k="call" aria-label="${esc(t('tk.keep'))}" title="${esc(t('tk.keep'))}">${icon('download')}</button>`}
         ${live && !c.demo ? `<button class="ib" data-act="callreport" aria-label="${esc(t('rp.report'))}" title="${esc(t('rp.report'))}">${icon('flag')}</button>` : ''}
         ${!meet && c.phase === 'wait' ? '' : !meet && !c.demo ? `<button class="ib" data-act="vcinvite" data-id="${esc(c.id)}" aria-label="${esc(t('rm.invite'))}">${icon('link')}</button>` : ''}</header>
       <p class="cnet" id="cnet" hidden></p>
@@ -5314,6 +5430,20 @@ const ACT = {
   callgo: el => startCall(el.dataset.kind, el.dataset.id),
   callend: () => { endCall(); if (trail.length > 1) history.back(); else location.hash = '#live'; },
   vcinvite: el => invite('#vc/' + el.dataset.id),
+  keeptalk: el => keepTalk(el.dataset.k),
+  // phrases prêtes
+  phcat: el => { if (!PH) return; PH.cat = el.dataset.c; phrasesPage(); },
+  phto: () => langSheet(PH?.to, code => { if (!PH) return; PH.to = code; PH.last = null; S.phTo = code; save(); phrasesPage(); }),
+  phsay: el => {
+    if (!PH) return;
+    speaker.unlock(); speaker.rate = S.set.rate;
+    const src = t('ph.' + el.dataset.k), to = PH.to, l = PH.last = { src, to, wait: true };
+    phDraw();
+    translate(src, phFrom(), to).then(out => { if (PH?.last !== l) return; l.out = out; l.wait = false; phDraw(); phSpeak(); },
+      () => { if (PH?.last === l) { PH.last = null; phDraw(); } toast(t('rm.trFail')); });
+  },
+  phagain: () => { speaker.unlock(); phSpeak(); },
+  phshow: () => { const l = PH?.last; if (l?.out) sheet(`<p class="phbigt" dir="auto" lang="${esc(tlOf(l.to))}">${esc(l.out)}</p><p class="phsrc" dir="auto">${esc(l.src)}</p>`, { cls: 'tall' }); },
   sound: () => unmuteRemote(),
   talk: el => talkStart(el.dataset.id),
   exlang: el => {
@@ -5447,7 +5577,18 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   const fn = ACT[el.dataset.act]; if (!fn) return;
   e.preventDefault(); fn(el, e);
+  try { prepareDevice(devicePairs()); } catch { /* rien */ }
 });
+// Les paires de langues de ce qui est ouvert (salon, appel, Face à face, phrases prêtes), dans les deux sens
+function devicePairs() {
+  const me = S.me?.lang; if (!me) return [];
+  const langs = new Set();
+  if (R?.room?.people) for (const p of R.room.people.values()) langs.add(p.lang);
+  if (CALL?.ms) for (const mm of CALL.ms.values()) langs.add(mm.p.lang);
+  if (location.hash === '#face' && FF?.langs) FF.langs.forEach(l => langs.add(l));
+  if (location.hash === '#phrases' && PH?.to) langs.add(PH.to);
+  return [...langs].filter(l => l && !sameLang(l, me)).flatMap(l => [[l, me], [me, l]]);
+}
 document.addEventListener('input', e => { if (e.target.matches?.('.kbdf input')) typePart(e.target.value); else if (e.target.matches?.('.ctext input')) callType(e.target.value); });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return;
@@ -5464,6 +5605,7 @@ document.addEventListener('change', async e => {
     if (k === 'mode' || k === 'headset') return;
     if (k === 'meetOther') { if (HALL) HALL.otherLang = el.checked; return; }
     if (k === 'likeVoice') speaker.likeness = el.checked;
+    if (k === 'device') { setDevice(el.checked); return; }
     if (k !== 'rate') render();
     return;
   }

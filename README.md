@@ -100,6 +100,13 @@ Une vidéo filmée par quelqu'un garde son **son d'origine** : tant qu'on n'a pa
 - « Nouveau groupe » (en haut des messages) : un nom, des personnes avec qui on a déjà parlé (32 au plus). Le groupe a sa **propre clé** (AES-GCM, 256 bits, tirée au hasard), donnée à chaque membre dans un message privé chiffré (`kind: 'grp'`) ; ses messages sont chiffrés avec elle sur `/g/<groupe>/<message>` (retenus 14 jours : un membre ajouté plus tard voit les derniers messages). Chacun écrit dans sa langue et lit les autres traduits. Ajouter des personnes, quitter le groupe.
 - Limite : tout membre a la clé ; un membre pourrait écrire « au nom » d'un autre membre du groupe (pas de signature par personne).
 
+## Inviter par QR code, phrases prêtes, garder la conversation (v50)
+
+- **Inviter** (salon, appel) montre un **QR code** à faire scanner avec l'appareil photo : la personne arrive directement, dans sa langue (elle s'inscrit d'abord si elle n'a pas de compte). Celui d'un salon à porte porte aussi la vraie clé : on entre sans frapper, c'est pour ça qu'il ne se montre qu'en personne ; la clé est retirée de l'adresse dès l'arrivée. Le lien envoyé de loin, lui, demande toujours l'accord du créateur. QR code écrit ici (`js/qr.js`, aucune bibliothèque extérieure), vérifié par un vrai lecteur.
+- **Phrases prêtes** (Direct → « Phrases prêtes ») : politesse, restaurant, taxi et transports, hôtel, magasin, urgence et santé (8 phrases chacune). Un toucher : la phrase est traduite dans la langue de l'autre, dite à voix haute, et peut être montrée en grand. Toutes sont traduites d'un coup à l'ouverture et gardées : ensuite elles répondent tout de suite, même sans connexion.
+- **Garder la conversation** (bouton ⤓ en haut d'un salon ou d'un appel) : chaque phrase avec l'heure, qui l'a dite, sa langue et sa traduction ; partager, télécharger (.txt) ou copier. Rien n'est envoyé.
+- **Traduction sur l'appareil** (Chrome sur ordinateur, et Android récent ; pas l'iPhone) : quand la paire de langues y est, la phrase est traduite sans quitter l'appareil (gratuit, privé). La paire se télécharge toute seule pendant qu'on touche les boutons ; sinon, et si l'appareil tarde plus de 1,2 s, Google traduit. Réglages → « Traduire sur l'appareil quand c'est possible ».
+
 ## Face à face
 
 - Un seul téléphone posé entre deux personnes (Direct → « Face à face ») : la moitié du haut est tournée vers l'autre. Chacun choisit sa langue, touche son micro (ou écrit) : sa phrase apparaît en grand, traduite, du côté de l'autre (déjà pendant qu'il parle), et se lit à voix haute. Pas besoin de compte pour l'autre.

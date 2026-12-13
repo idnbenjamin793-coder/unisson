@@ -124,6 +124,11 @@ disparaissent seuls en 14 jours et 24 heures).
 - un **code de 6 caractères** (ex. `K7M-2X9`), dans le lien d'invitation. Il ne sert qu'à **frapper à la porte** ;
 - une **clé de 26 caractères** (≈ 128 bits) tirée au hasard, qui chiffre le salon. Elle n'est ni dans le lien ni dans le code.
 
+**QR code (v50).** « Inviter » montre aussi un QR code qui, lui, porte la vraie clé (`#room/<code>/<clé>`) : il est fait pour
+être montré **en personne**, et qui le scanne entre sans frapper (l'appli le dit à côté du code). La clé est gardée sur
+l'appareil qui scanne et **retirée de l'adresse** aussitôt (ni favori, ni lien recopié). Le lien à envoyer de loin ne la porte
+jamais.
+
 Qui ouvre le lien voit « Demander à entrer ». La demande (son identifiant de compte) arrive chez la créatrice, avec le nom et
 la photo pris dans **la fiche du compte** (clé épinglée), pas dans la demande : on ne peut pas se faire passer pour quelqu'un.
 Si elle accepte, la clé part **en message privé ECDH vers ce compte-là** : même si un autre a deviné le code et envoyé une

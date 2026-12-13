@@ -1588,3 +1588,29 @@ html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0
 .grid a.svgone img { opacity: .45; filter: grayscale(.6); }
 .grid a.svgone span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--mut); font-size: 11px; text-align: center; padding: 6px; }
 .grid a.svgone b { overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
+/* Inviter : le QR code (toujours sombre sur blanc, même la nuit : les appareils photo le lisent mieux) et le lien */
+.qrs { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.qrs h3 { margin: 0; }
+.qrbox { width: min(100%, 300px); aspect-ratio: 1; padding: 10px; border-radius: 20px; background: #fff; box-shadow: 0 6px 24px rgba(16, 22, 42, .18); }
+.qrbox svg { display: block; width: 100%; height: 100%; }
+.qrx { margin: 0; max-width: 34ch; }
+.qrb { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.qrb .field { width: 100%; }
+/* Garder la conversation : un aperçu du texte */
+.tkpre { max-height: 38vh; overflow: auto; margin: 10px 0 14px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); font: 13px/1.5 var(--f); white-space: pre-wrap; word-break: break-word; }
+/* Phrases prêtes */
+.phr { display: grid; gap: 14px; padding-bottom: 28px; }
+.phto { justify-self: start; }
+.phout { min-height: 132px; display: grid; align-content: center; gap: 8px; padding: 18px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.phtr { margin: 0; font: 700 clamp(22px, 6.4vw, 30px)/1.25 var(--f); color: var(--ink); }
+.phtr.pending { color: var(--mut); }
+.phsrc { margin: 0; color: var(--mut); font-size: 14px; }
+.phbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.phcats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+.phcats::-webkit-scrollbar { display: none; }
+.phcats .chip { flex: none; }
+.phcats .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.phlist { display: grid; gap: 8px; }
+.phb { display: block; width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: 500 16px/1.35 var(--f); text-align: start; cursor: pointer; }
+.phb:active { scale: .98; }
+.phbigt { margin: 18px 0 10px; font: 700 clamp(30px, 10vw, 56px)/1.2 var(--f); text-align: center; color: var(--ink); }

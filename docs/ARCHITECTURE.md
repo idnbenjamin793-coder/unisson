@@ -26,7 +26,8 @@ reconnaissance vocale chez A.
 | `app.js` (5 200 lignes) | écrans, état, assemblage de tout le reste | tous |
 | `look.js` | apparence (jour, nuit ou comme le téléphone ; ambiances de couleur), appliquée avant le premier affichage ; script classique, pas un module | — |
 | `splash.js` | l'ouverture : relief 3D du logo, ciel animé sur un canvas (le mouvement est en CSS) ; un toucher la passe ; script classique | — |
-| `voice.js` | langues, **traduction**, lecture à voix haute (`Speaker`), micro (`Listener`) | `idioms.js` |
+| `voice.js` | langues, **traduction** (sur l'appareil d'abord, puis Google), lecture à voix haute (`Speaker`), micro (`Listener`), phrases prêtes traduites d'un coup (`pretranslate`) | `idioms.js` |
+| `qr.js` | QR code (norme ISO/IEC 18004, mode octets, niveau M, versions 1 à 40) en SVG, pour « Inviter » ; écrit ici, la page n'accepte pas de script d'ailleurs | — |
 | `idioms.js` | expressions remplacées par leur sens avant traduction | — |
 | `net.js` | client MQTT, `Bus` (3 relais), `Room` (salon chiffré), validation des messages ; `parseNet` (lecture du JSON reçu, clés piégées retirées) et `Shape` (une forme attendue ne valide que du texte), utilisés par tous les filtres | `timbre.js` |
 | `board.js` | fil, stories, messages privés, amis proches et abonnés (messages retenus + ECDH) ; depuis la v39, tout ce qui est publié est signé (ECDSA, lié au sujet), effacements signés, empreinte de chaque morceau, un nom d'utilisateur = un compte | `net.js`, `seed.js` |
@@ -76,7 +77,7 @@ async function viaQuelqueChose(q, s, t) → string | null   // s, t : codes cour
 ```
 
 - Rend la traduction, ou `null` / une exception pour passer au suivant.
-- Ordre d'essai : `translators` dans `voice.js` (`[viaGoogleRelay, viaMyMemory, viaChrome]`).
+- Ordre d'essai : `translators` dans `voice.js` (`[viaDevice, viaGoogleRelay, viaMyMemory, viaChrome]`). `viaDevice` = la traduction de Chrome sur l'appareil, seulement si la paire est déjà téléchargée, et au plus 1,2 s (premier chargement du modèle) ; `prepareDevice()` télécharge les paires utiles pendant un geste (chaque toucher), comme Chrome l'exige ; `setDevice(false)` (réglage) remet Google en premier.
 - Délai : chaque service se coupe lui-même (8 s). Le relais Google commence par l'adresse la plus rapide ces derniers temps (moyenne glissante de ses temps de réponse ; une adresse en échec passe derrière) et lance l'autre si la première n'a pas répondu en 0,35 s (`HEDGE_MS`, v49 ; avant : 0,9 s). `warm()` ouvre la connexion de celle qui partira d'abord.
 - Voix en ligne (téléphones) : dès qu'une traduction est connue (y compris celle, faite d'avance, d'une phrase presque finie), `speaker.prefetch()` fait charger son son par un lecteur de réserve, débloqué au même geste que le lecteur principal ; quand vient son tour, il part sans attendre le réseau (≈ 0,15 à 0,45 s gagnées par phrase). Rien n'est préparé si la voix du système sera utilisée.
 
