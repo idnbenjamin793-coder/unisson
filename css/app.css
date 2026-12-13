@@ -1623,3 +1623,24 @@ html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0
 .aboutl .logo { width: 40px; height: 40px; }
 .aboutl .wm { font-size: 26px; }
 @media (max-width: 360px) { .mast .logo { width: 25px; height: 25px; } .mast .brand { gap: 7px; } .top.home .wm { font-size: 27px; } }
+/* Caméra : chaque rendu de couleur a sa pastille (l'idée de sa couleur), et son nom passe en grand quand on le choisit */
+.fxc { display: inline-flex; align-items: center; gap: 7px; }
+.fxc .sw { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.sw-none { background: conic-gradient(#E8E2D6 0 25%, #8FA6C9 0 50%, #D9A27A 0 75%, #6E8B72 0); }
+.sw-gold { background: linear-gradient(135deg, #FFD58A, #E8833A); }
+.sw-film { background: linear-gradient(135deg, #F1D8BE, #7FA7A4); }
+.sw-cine { background: linear-gradient(135deg, #F2A35E, #1F5D6E); }
+.sw-clair { background: linear-gradient(135deg, #FFFFFF, #CFE3F2); }
+.sw-velours { background: linear-gradient(135deg, #E2435C, #5B2A86); }
+.sw-brume { background: radial-gradient(circle at 35% 35%, #FFF6EE, #C8B6C9); }
+.sw-nuit { background: linear-gradient(135deg, #5C7AA8, #121A33); }
+.sw-bw { background: linear-gradient(135deg, #F4F4F4, #1C1C1C); }
+.sw-retro { background: linear-gradient(135deg, #F6C27A, #B8573A); }
+.fxname { position: absolute; z-index: 2; left: 50%; top: 40%; margin: 0; transform: translate(-50%, -50%); color: #fff; font: italic 400 clamp(30px, 9vw, 46px)/1.1 var(--d); text-shadow: 0 2px 14px rgba(0, 0, 0, .45); white-space: nowrap; pointer-events: none; opacity: 0; }
+.fxname.on { animation: fxname 1.3s var(--ease) both; }
+@keyframes fxname { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.96); } 18%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -54%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .fxname.on { animation-duration: 1.6s; } }
+/* Les petits messages (« Publié ! »…) ne prennent jamais le doigt : ils passaient sur le déclencheur de la caméra et
+   l'empêchaient de filmer pendant près de 3 secondes. Sur la caméra, ils s'affichent en haut. */
+.toast { pointer-events: none; }
+body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-top)); }

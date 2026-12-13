@@ -283,7 +283,7 @@ async function onboard(page, name, langCode, query) {
     // créer une publication
     await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
     const input = await A.$('.drop input'); await input.uploadFile(path.join(ROOT, 'img/e164.jpg'));
-    await A.waitForSelector('.filters'); await click(A, '[data-act=filter][data-f=f2]');
+    await A.waitForSelector('.filters'); await click(A, '[data-act=filter][data-f=gold]');
     await A.type('#cap', 'Mon premier post sur Multichat'); await A.type('#place', 'Bruges');
     await shot(A, '11-creer');
     await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(300);
@@ -299,10 +299,13 @@ async function onboard(page, name, langCode, query) {
     ok(await A.$eval('#camstage canvas', c => c.width !== 720), 'la caméra s’ouvre et l’image passe par les effets');
     await click(A, '[data-act=fxcolor][data-c=retro]');
     await click(A, '[data-act=camsticker]'); await click(A, '[data-act=camemoji]');
-    await click(A, '[data-act=fxface][data-f=dog]');
-    await A.waitForFunction(() => { const s = document.querySelector('#camstate'); return s && (s.hidden || /centre|center/i.test(s.textContent)); }, { timeout: 90000 }).catch(() => {});
+    await click(A, '[data-act=fxface][data-f=lips]');
+    await A.waitForFunction(() => { const s = document.querySelector('#camstate'); return s && (s.hidden || s.dataset.st === 'failed'); }, { timeout: 90000 }).catch(() => {});
     const faceSt = await A.$eval('#camstate', s => s.hidden ? 'ready' : s.textContent);
-    ok(faceSt === 'ready', 'le suivi du visage (filtres chien, chat…) se charge : ' + faceSt);
+    ok(faceSt === 'ready', 'le suivi du visage (effets réalistes : peau, rouge à lèvres, lunettes…) se charge : ' + faceSt);
+    await click(A, '[data-act=fxface][data-f=blur]');
+    await A.waitForFunction(() => { const s = document.querySelector('#camstate'); return s && (s.hidden || s.dataset.st === 'failed'); }, { timeout: 90000 }).catch(() => {});
+    ok(await A.$eval('#camstate', s => s.hidden), 'le flou d’arrière-plan (découpage de la personne) se charge');
     await sleep(800); await shot(A, '23-camera');
     await A.click('#shutter');
     await A.waitForSelector('.camprev img', { timeout: 6000 }).catch(() => {});
@@ -542,7 +545,8 @@ async function onboard(page, name, langCode, query) {
       await sleep(3000); await shot(A, '17c-video-allegee');
       const p1 = await A.$eval('.svbar', e => +e.getAttribute('aria-valuenow')).catch(() => 0);
       ok(p1 > 5 && p1 < 100, `la barre avance (${p1} %)`);
-      await A.waitForFunction(() => !document.querySelector('.sheet-wrap .svbar') && document.querySelector('#cap'), { timeout: 60000 }).catch(() => {});
+      // en temps réel : ~10 s seule ; bien plus quand les deux navigateurs du test travaillent en même temps (appels, transcription)
+      await A.waitForFunction(() => !document.querySelector('.sheet-wrap .svbar') && document.querySelector('#cap'), { timeout: 150000 }).catch(async () => console.log('    allègement encore en cours :', await A.$eval('.svbar', e => e.getAttribute('aria-valuenow') + ' %').catch(() => '?')));
       await A.type('#cap', 'Vidéo lourde');
       await A.click('[data-act=publish]');
       await A.waitForFunction(() => location.hash === '#home' && [...document.querySelectorAll('.post')].some(e => /lourde/.test(e.textContent)), { timeout: 120000 }).catch(() => {});

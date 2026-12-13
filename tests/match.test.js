@@ -44,8 +44,9 @@ test('à plusieurs : chacun est mis avec une seule personne, et les paires conco
   const bus = fakeBus();
   const all = Array.from({ length: 7 }, (_, i) => person(bus, i % 2 ? 'en-US' : 'es-MX'));
   await Promise.all(all.map(x => x.m.seek()));
-  // 3 paires en 2,5 s d'habitude ; jusqu'à 8 s quand la machine est chargée (tous les tests en même temps)
-  for (let i = 0; i < 80 && all.filter(x => x.got.length).length < 6; i++) await sleep(100);
+  // 3 paires en 2,5 s d'habitude ; davantage quand la machine est chargée (tous les tests en même temps) ou quand une
+  // personne occupée par sa propre proposition laisse passer celle d'une autre (elle la retente 8 s plus tard)
+  for (let i = 0; i < 200 && all.filter(x => x.got.length).length < 6; i++) await sleep(100);
   await sleep(400); // le temps qu'une éventuelle seconde mise en relation (une erreur) arrive aussi
   const bySid = new Map(all.map(x => [x.m.sid, x.got]));
   let matched = 0;
@@ -111,14 +112,13 @@ test('le compte des présents et des chercheurs', async () => {
   const bus = fakeBus();
   const a = person(bus, 'fr-FR'), b = person(bus, 'fr-FR', { otherLang: true });
   await a.m.attach(); await b.m.attach();
-  await sleep(150);
-  assert.equal(a.m.count, 2);
+  // on attend le résultat (3 s au plus) : chaque message du hall est signé et vérifié, plus lent quand tout tourne en même temps
+  const until = async f => { for (let i = 0; i < 60 && !f(); i++) await sleep(50); return f(); };
+  assert.ok(await until(() => a.m.count === 2), 'présents : ' + a.m.count);
   await b.m.seek();
-  await sleep(250);
-  assert.equal(a.m.seekers, 1);
+  assert.ok(await until(() => a.m.seekers === 1), 'chercheurs : ' + a.m.seekers);
   b.m.pause();
-  await sleep(150);
-  assert.equal(a.m.seekers, 0);
+  assert.ok(await until(() => a.m.seekers === 0), 'chercheurs après la pause : ' + a.m.seekers);
   a.m.close(); b.m.close();
 });
 
@@ -154,11 +154,13 @@ test('qui écoute le hall ne peut pas ouvrir la clé du salon, même avec sa pro
 
 test('une fausse réponse « ok » ne fait pas entrer dans le salon', async () => {
   const bus = fakeBus(), { topic, key } = await roomKeys(HALL);
-  const a = person(bus, 'fr-FR');
+  // A doit pouvoir proposer (le plus petit identifiant propose) : on la tire jusqu'à ce que le sien soit dans la moitié basse
+  let a = null;
+  for (let i = 0; i < 60; i++) { const x = person(bus, 'fr-FR'); await x.m.attach(); if (x.m.sid < 'z8') { a = x; break; } x.m.close(); }
   await a.m.seek();
   // un chercheur plus grand, pour que A lui propose ; on prend la main pour « répondre » à sa place
   let victim = null;
-  for (let i = 0; i < 40 && !victim; i++) { const id = await newIdentity(); if (id.sid > a.m.sid) victim = id; }
+  for (let i = 0; i < 200 && !victim; i++) { const id = await newIdentity(); if (id.sid > a.m.sid) victim = id; }
   const eve = await newIdentity();
   const say = async (ident, o) => bus.publish(topic, await seal(key, await signHall(ident, { id: 'i' + Math.random(), lang: 'en-US', x: 0, ts: Date.now(), ...o })));
   await say(victim, { t: 'seek' });

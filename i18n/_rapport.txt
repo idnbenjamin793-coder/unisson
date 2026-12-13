@@ -1,5 +1,5 @@
-af: 808/809
-am: 777/809
+af: 824/825
+am: 793/825
    cf.mineX (variable perdue) :
    cf.theirsX (variable perdue) :
    cf.new (variable perdue) :
@@ -31,20 +31,20 @@ am: 777/809
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-ar: 808/809
-az: 808/809
-bg: 807/809
+ar: 824/825
+az: 824/825
+bg: 823/825
    lv.r.tech (anglais resté) : Tech and AI (име на стая за чат)
-bn: 808/809
-bs: 808/809
-ca: 808/809
-cs: 808/809
-da: 808/809
-de: 807/809
+bn: 824/825
+bs: 824/825
+ca: 824/825
+cs: 824/825
+da: 824/825
+de: 823/825
    rp.details (pas traduit) : Details (optional)
-el: 807/809
+el: 823/825
    lv.r.cafe (anglais resté) : World café (όνομα ενός chat room)
-es: 808/809
+es: 824/825
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -85,37 +85,37 @@ es: 808/809
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-et: 808/809
-eu: 808/809
-fa: 807/809
+et: 824/825
+eu: 824/825
+fa: 823/825
    wd.empty (anglais resté) : هنوز حرفی نیست پیامی را که دریافت کرده‌اید فشار داده و نگه دارید، سپس "Learn the words" را فشار دهید.
-fi: 808/809
-gl: 808/809
-gu: 808/809
-hi: 808/809
-hr: 808/809
-hu: 808/809
-hy: 808/809
-id: 808/809
-is: 808/809
-it: 808/809
-iw: 809/809
-ja: 808/809
-jw: 803/809
+fi: 824/825
+gl: 824/825
+gu: 824/825
+hi: 824/825
+hr: 824/825
+hu: 824/825
+hy: 824/825
+id: 824/825
+is: 824/825
+it: 824/825
+iw: 825/825
+ja: 824/825
+jw: 819/825
    mic.ios (variable perdue) :
    mic.iosApp (variable perdue) :
    mic.and (variable perdue) :
    mic.andApp (variable perdue) :
    mic.pc (variable perdue) :
-ka: 808/809
-kk: 808/809
-km: 808/809
-kn: 808/809
-ko: 807/809
+ka: 824/825
+kk: 824/825
+km: 824/825
+kn: 824/825
+ko: 823/825
    lv.r.tech (anglais resté) : Tech and AI (대화방 이름)
-lo: 808/809
-lt: 808/809
-lv: 768/809
+lo: 824/825
+lt: 824/825
+lv: 784/825
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -156,34 +156,34 @@ lv: 768/809
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-mk: 808/809
-ml: 808/809
-mn: 807/809
+mk: 824/825
+ml: 824/825
+mn: 823/825
    rp.alsoBlock (variable perdue) : Мөн {0-г блоклох
-mr: 808/809
-ms: 807/809
+mr: 824/825
+ms: 823/825
    sc.all (variable perdue) :
-my: 807/809
+my: 823/825
    lv.r.cafe (anglais resté) : World café (စကားပြောခန်းအမည်)
-ne: 807/809
+ne: 823/825
    sk.miss (anglais resté) : I miss you
-nl: 808/809
-no: 808/809
-pa: 808/809
-pl: 808/809
-pt: 808/809
-ro: 808/809
-ru: 808/809
-si: 808/809
-sk: 808/809
-sl: 808/809
-sq: 808/809
-sr: 808/809
-su: 808/809
-sv: 808/809
-sw: 808/809
-ta: 808/809
-te: 768/809
+nl: 824/825
+no: 824/825
+pa: 824/825
+pl: 824/825
+pt: 824/825
+ro: 824/825
+ru: 824/825
+si: 824/825
+sk: 824/825
+sl: 824/825
+sq: 824/825
+sr: 824/825
+su: 824/825
+sv: 824/825
+sw: 824/825
+ta: 824/825
+te: 784/825
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -224,7 +224,7 @@ te: 768/809
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-th: 768/809
+th: 784/825
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -265,14 +265,14 @@ th: 768/809
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-tl: 808/809
-tr: 808/809
-uk: 806/809
+tl: 824/825
+tr: 824/825
+uk: 822/825
    lv.r.cafe (anglais resté) : World café (назва чату)
    lv.r.tech (anglais resté) : Tech and AI (назва чату)
-ur: 808/809
-uz: 808/809
-vi: 808/809
-zh-CN: 808/809
-zh-TW: 808/809
-zu: 808/809
+ur: 824/825
+uz: 824/825
+vi: 824/825
+zh-CN: 824/825
+zh-TW: 824/825
+zu: 824/825

@@ -39,7 +39,7 @@ reconnaissance vocale chez A.
 | `media.js` | IndexedDB (publications, médias, clés), enregistrement, compression | — |
 | `stt.js` + `stt.worker.js` | Whisper sur l'appareil (vidéos) | transformers.js (CDN) |
 | `ocr.js` + `ocr.worker.js` | lecture de texte sur photo | tesseract.js (CDN) |
-| `fx.js` | effets caméra | MediaPipe (CDN) |
+| `fx.js` | caméra : rendus de couleur (WebGL), effets réalistes sur le visage (maillage MediaPipe), flou d'arrière-plan (découpage MediaPipe), `gradeImage` pour les photos publiées | MediaPipe (CDN) |
 | `match.js` | la Rencontre (en pause depuis la v46 ; appariement au hasard) : identité jetable signée par recherche, clé du salon scellée entre les deux personnes | `net.js`, `door.js` |
 | `door.js` | salons privés : code de 6 caractères pour frapper, vraie clé à part, envoyée en message privé à qui est accepté | `net.js` |
 | `seed.js` | 12 mots de récupération (BIP39) → identifiant (certifié depuis la v39 : empreinte des clés publiques), clés ECDH et de signature, sujet et clé de la sauvegarde chiffrée (HKDF) | `words.js` |

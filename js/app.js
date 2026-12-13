@@ -5,7 +5,7 @@ import { qrSvg } from './qr.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
-import { FxCam, COLORS as FXC, FACES, EMOJIS } from './fx.js';
+import { FxCam, COLORS as FXC, FACES, EMOJIS, gradeImage } from './fx.js';
 import { Matcher, SID } from './match.js';
 import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate, RKEY } from './door.js';
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
@@ -442,7 +442,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v51';
+const VERSION = 'v52';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -2469,7 +2469,16 @@ async function vxHear() {
 
 /* ---------- Créer une publication ---------- */
 let CR = null;
-const FILTERS = ['', 'f1', 'f2', 'f3', 'f4', 'f5'];
+// Les filtres d'une photo à publier : les mêmes rendus que la caméra, appliqués à l'image elle-même (gradeImage) ; les
+// anciennes publications gardent leur ancien filtre (classes .f1 à .f5).
+function crThumbs() {
+  const cr = CR; if (!cr?.img || cr.video || cr.thumbsOf === cr.img) return;
+  cr.thumbsOf = cr.img; cr.thumbs = {};
+  for (const c of FXC) if (c.id) gradeImage(cr.img, c.id, 220, 0.82).then(u => {
+    if (CR !== cr || !u || cr.thumbsOf !== cr.img) return;
+    cr.thumbs[c.id] = u; const im = $(`.filters [data-f="${c.id}"] img`); if (im) im.src = u;
+  }, () => {});
+}
 function create() {
   CR = CR || { img: '', w: 0, h: 0, filter: '' };
   const pick = `<input type="file" accept="image/*,video/*" data-pick="post" hidden>`;
@@ -2478,9 +2487,9 @@ function create() {
     head: topBar(esc(t('cr.title')), { back: true, right: CR.img ? `<button class="tbtn" data-act="publish">${esc(t('cr.share'))}</button>` : '' }),
     nav: false,
     body: CR.img
-      ? `<div class="crimg" style="aspect-ratio:${ratio(CR)}">${CR.video ? `<video src="${CR.vurl}" autoplay loop muted playsinline></video>` : `<img src="${CR.img}" alt="" class="${CR.filter}">`}</div>
+      ? `<div class="crimg" style="aspect-ratio:${ratio(CR)}">${CR.video ? `<video src="${CR.vurl}" autoplay loop muted playsinline></video>` : `<img src="${CR.gimg || CR.img}" alt="">`}</div>
          ${CR.video ? `<section class="said2 pad" id="said2">${saidBox()}</section>` : ''}
-         ${CR.video ? '' : `<div class="filters">${FILTERS.map((f, i) => `<button class="${f === CR.filter ? 'on' : ''}" data-act="filter" data-f="${f}"><img src="${CR.img}" alt="" class="${f}"><span>${esc(t('cr.f' + i))}</span></button>`).join('')}</div>`}
+         ${CR.video ? '' : `<div class="filters">${FXC.map(f => `<button class="${f.id === (CR.grade || '') ? 'on' : ''}" data-act="filter" data-f="${f.id}"><img src="${(f.id && CR.thumbs?.[f.id]) || CR.img}" alt=""><span>${esc(t('cam.c_' + (f.id || 'none')))}</span></button>`).join('')}</div>`}
          <div class="pad stack"><textarea class="field" id="cap" rows="3" maxlength="1000" placeholder="${esc(t('cr.caption'))}" aria-label="${esc(t('cr.caption'))}" dir="auto">${esc(CR.text || '')}</textarea>
          <input class="field" id="place" maxlength="60" placeholder="${esc(t('cr.place'))}" aria-label="${esc(t('cr.place'))}" value="${esc(CR.place || '')}" dir="auto">
          <div class="btns"><label class="btn soft">${icon('image')} ${esc(t('cr.pick'))}${pick}</label><a class="btn soft" href="#cam">${icon('camera')} ${esc(t('cam.open'))}</a></div>
@@ -2488,6 +2497,7 @@ function create() {
       : `<div class="picks"><label class="drop">${icon('image')}<b>${esc(t('cr.pick'))}</b><small>${esc(t('cr.pickHint'))}</small>${pick}</label>`
         + `<a class="drop cam" href="#cam">${icon('camera')}<b>${esc(t('cam.open'))}</b><small>${icon('sparkle')} ${esc(t('cam.hint'))}</small></a></div>`,
   });
+  if (CR.img && !CR.video) crThumbs();
   // l'outil d'écriture a déjà servi ici : il écrit tout seul ce que je dis dans la vidéo
   if (CR.video && !CR.said?.length && !CR.auto && !CR.redub && canAuto && autoReady()) autoSaid();
   cleanup.push(() => {
@@ -3577,7 +3587,7 @@ function viewImage(mid) {
 
 /* ---------- Caméra à effets (photo, vidéo) ---------- */
 let CAM = null;
-const fxColors = sel => FXC.map(c => `<button class="fxc ${c.id === sel ? 'on' : ''}" data-act="fxcolor" data-c="${c.id}">${esc(t('cam.c_' + (c.id || 'none')))}</button>`).join('');
+const fxColors = sel => FXC.map(c => `<button class="fxc ${c.id === sel ? 'on' : ''}" role="radio" aria-checked="${c.id === sel}" data-act="fxcolor" data-c="${c.id}"><i class="sw sw-${c.id || 'none'}" aria-hidden="true"></i>${esc(t('cam.c_' + (c.id || 'none')))}</button>`).join('');
 const fxFaces = (sel, mid = '') => FACES.map((f, i) => `${i === Math.ceil(FACES.length / 2) ? mid : ''}<button class="fxf ${f.id === sel ? 'on' : ''}" data-act="fxface" data-f="${f.id}" aria-label="${esc(t('cam.f_' + (f.id || 'none')))}" title="${esc(t('cam.f_' + (f.id || 'none')))}">${f.e}</button>`).join('');
 function camScreen(user) {
   stopCam();
@@ -3597,7 +3607,7 @@ function camScreen(user) {
       <div class="cambottom">
         <div class="fxcolors" role="radiogroup" aria-label="${esc(t('cam.colors'))}">${fxColors('')}</div>
         <div class="fxfaces" id="fxfaces">${fxFaces('', `<button class="shutter" id="shutter" aria-label="${esc(t('cam.shoot'))}"><i></i></button>`)}</div>
-        <p class="camhint">${esc(t('cam.howto'))}</p>
+        <p class="camhint">${esc(t('cam.howto'))} · ${esc(t('cam.swipe'))}</p>
       </div>
     </section>`,
   });
@@ -3620,14 +3630,40 @@ async function startCam() {
     c.fx = new FxCam(stream, { mirror: c.facing === 'user', onFaceState: st => camState(st) });
     const stage = $('#camstage'); stage.innerHTML = ''; stage.append(c.fx.canvas);
     bindStickers(c.fx.canvas, c.fx);
+    bindSwipe(c.fx.canvas, c.fx);
     bindShutter();
   }
 }
 function camState(st) {
   const el = $('#camstate'); if (!el) return;
   el.hidden = st === 'ready';
-  el.textContent = st === 'loading' ? t('cam.loadingFace') : st === 'failed' ? t('cam.faceFail') : '';
-  if (st === 'failed') setTimeout(() => { if (el.textContent === t('cam.faceFail')) el.hidden = true; }, 4000);
+  el.dataset.st = st;
+  el.textContent = st === 'loading' ? t('cam.loadingFx') : st === 'failed' ? t('cam.fxFail') : '';
+  if (st === 'failed') setTimeout(() => { if (el.textContent === t('cam.fxFail')) el.hidden = true; }, 4000);
+}
+// Le nom du rendu ou de l'effet choisi, en grand au milieu de l'image, un instant (comme sur Snapchat)
+function fxName(text) {
+  const st = $('#camstage'); if (!st || !text) return;
+  let el = $('.fxname', st);
+  if (!el) { el = document.createElement('p'); el.className = 'fxname'; el.setAttribute('aria-live', 'polite'); st.append(el); }
+  el.textContent = text; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+// Glisser le doigt sur l'image vers la gauche ou la droite : rendu suivant ou précédent
+function bindSwipe(canvas, fx) {
+  let s = null;
+  canvas.addEventListener('pointerdown', e => { if (e.isPrimary && !fx.stickerAt(...Object.values(fx.toImage(e.clientX, e.clientY)))) s = { x: e.clientX, y: e.clientY, at: Date.now() }; });
+  canvas.addEventListener('pointerup', e => {
+    if (!s) return; const dx = e.clientX - s.x, dy = e.clientY - s.y, quick = Date.now() - s.at < 700; s = null;
+    if (!quick || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const ids = FXC.map(c => c.id), i = ids.indexOf(fx.color), n = (i + (dx < 0 ? 1 : -1) + ids.length) % ids.length;
+    pickColor(fx, ids[n]);
+  });
+  canvas.addEventListener('pointercancel', () => { s = null; });
+}
+function pickColor(fx, id) {
+  fx.setColor(id);
+  $$('.fxc').forEach(b => { const on = b.dataset.c === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: CALM ? 'auto' : 'smooth' }); });
+  fxName(t('cam.c_' + (id || 'none')));
 }
 // glisser un sticker pour le déplacer, double-clic pour l'enlever
 function bindStickers(canvas, fx) {
@@ -5012,7 +5048,7 @@ function searchUI() {
 }
 async function ensureFx(c) {
   if (c.fx || !c.local) return c.fx;
-  c.fx = new FxCam(c.local, { mirror: false, onFaceState: st => { if (st === 'loading') toast(t('cam.loadingFace')); if (st === 'failed') toast(t('cam.faceFail')); } });
+  c.fx = new FxCam(c.local, { mirror: false, onFaceState: st => { if (st === 'loading') toast(t('cam.loadingFx')); if (st === 'failed') toast(t('cam.fxFail')); } });
   c.sendVideo = c.fx.captureStream(24).getVideoTracks()[0];
   c.sendVideo.enabled = c.cam;
   for (const mm of c.ms.values()) await mm.peer?.replace('video', c.sendVideo);
@@ -5281,7 +5317,12 @@ const ACT = {
     closeSheet(); toast(t('st.tasteDone'));
     if (location.hash === '#settings') render();
   },
-  filter: el => { CR.filter = el.dataset.f; CR.text = $('#cap')?.value; CR.place = $('#place')?.value; create(); },
+  filter: el => {
+    const cr = CR, id = el.dataset.f; if (!cr) return;
+    cr.grade = id; cr.gimg = ''; cr.text = $('#cap')?.value; cr.place = $('#place')?.value;
+    cr.gp = id ? gradeImage(cr.img, id, 0, 0.9).then(u => { if (CR === cr && cr.grade === id && u) { cr.gimg = u; const im = $('.crimg img'); if (im) im.src = u; } }, () => {}) : null;
+    create();
+  },
   publish: async () => {
     if (!CR?.img) return;
     const cr = CR;
@@ -5293,7 +5334,9 @@ const ACT = {
       if (CR !== cr || !$('#cap')) return;
     }
     const text = $('#cap').value.trim(), place = $('#place').value.trim();
-    const p = { id: board.newId('m'), mine: true, by: S.me.user, img: CR.img, w: CR.w, h: CR.h, filter: CR.video ? '' : CR.filter, text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
+    if (cr.grade && !cr.gimg && cr.gp) await cr.gp; // le rendu choisi finit de s'appliquer à la photo
+    if (CR !== cr || !$('#cap')) return;
+    const p = { id: board.newId('m'), mine: true, by: S.me.user, img: CR.gimg || CR.img, w: CR.w, h: CR.h, filter: '', text, place, lang: S.me.lang, ts: Date.now(), likes: 0, comments: [] };
     if (CR.video) p.video = CR.video;
     if (CR.video && CR.said?.length) p.speech = CR.said;
     const sh = await shareable(p).catch(() => null);
@@ -5397,13 +5440,13 @@ const ACT = {
   // caméra à effets (et effets pendant un appel)
   fxcolor: async el => {
     const fx = CAM ? CAM.fx : CALL ? await ensureFx(CALL) : null; if (!fx) return;
-    fx.setColor(el.dataset.c);
-    $$('.fxc').forEach(b => b.classList.toggle('on', b.dataset.c === el.dataset.c));
+    pickColor(fx, el.dataset.c);
   },
   fxface: async el => {
     const fx = CAM ? CAM.fx : CALL ? await ensureFx(CALL) : null; if (!fx) return;
     $$('.fxf').forEach(b => b.classList.toggle('on', b.dataset.f === el.dataset.f));
     fx.setFace(el.dataset.f);
+    fxName(t('cam.f_' + (el.dataset.f || 'none')));
   },
   camsticker: () => { const el = $('#emotray'); if (el) el.hidden = !el.hidden; },
   camemoji: el => { CAM?.fx?.addSticker(el.dataset.e); const tr = $('#emotray'); if (tr) tr.hidden = true; },
