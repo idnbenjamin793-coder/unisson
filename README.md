@@ -79,6 +79,14 @@ L'ordre du fil se calcule **sur l'appareil** (`js/taste.js`) ; ce que je regarde
 
 Une vidéo filmée par quelqu'un garde son **son d'origine** : tant qu'on n'a pas demandé la traduction, on l'entend (celle qui est le plus à l'écran, une seule à la fois). Son bouton coupe le son du fil, ou le donne à cette vidéo-là ; le choix est gardé. Silence pendant une story, une traduction ou la lecture d'une légende. Les navigateurs n'autorisent le son qu'après un premier toucher sur la page (sur iPhone, parfois seulement pendant un toucher : la vidéo reste muette et son bouton remet le son).
 
+## Notre moteur de traduction, sur l'appareil (v53)
+
+- Réglages → **« Traduction Multichat (sur l'appareil) »** : notre moteur traduit sur le téléphone ou l'ordinateur lui-même. Les phrases ne partent ni chez Google ni ailleurs, et ça marche **sans connexion**. Chaque langue se télécharge une fois (≈ 200 Mo pour une langue reliée directement à la tienne, ≈ 400 Mo pour une langue qui passe par l'anglais), en wifi ou après accord.
+- 20 langues avec le français (afrikaans, allemand, anglais, arabe, chinois, danois, espagnol, finnois, hindi, hongrois, indonésien, italien, néerlandais, roumain, russe, suédois, tchèque, ukrainien, vietnamien, xhosa). Pas encore l'hébreu : aucun bon modèle libre n'existe pour le navigateur ; il reste traduit par internet.
+- Il sert partout : messages, publications, commentaires, et la **traduction de l'oral** (Direct, appels). Ses modèles se chargent d'avance quand quelqu'un arrive dans une conversation.
+- **« Traduire seulement sur l'appareil »** : aucune phrase n'est envoyée sur internet pour être traduite, et la voix lue est celle de l'appareil. Une langue non téléchargée n'est pas traduite. La reconnaissance de la voix reste celle du navigateur.
+- Ce qui est à nous : le moteur (`js/mt.js`, `js/mt.worker.js`), le choix du chemin entre langues, nos expressions toutes faites (`js/idioms.js`), le découpage, la gestion des langues, le secours. Les modèles eux-mêmes sont libres (OPUS-MT, université d'Helsinki, CC-BY 4.0) : entraîner les nôtres demanderait des données et une puissance de calcul hors de portée pour l'instant. Mesures : `docs/BENCHMARKS.md`.
+
 ## Traduction instantanée, pendant qu'on parle
 
 - Dans le Direct et les appels, les sous-titres de l'autre **se traduisent pendant qu'il parle** : au plus une demande à la fois par personne, au moins toutes les 0,7 s, sur la phrase en cours ; la phrase finie est ensuite traduite et lue à voix haute comme avant. Les traductions partielles ne sont pas gardées en mémoire (et n'ont pas de point final : la phrase n'est pas finie).

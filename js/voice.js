@@ -295,7 +295,22 @@ export function prepareDevice(pairs) {
     });
   }
 }
-export const translators = [viaDevice, viaGoogleRelay, viaMyMemory, viaChrome];
+// Notre moteur (js/mt.js), branché par l'appli : d'abord, quand la langue est téléchargée sur l'appareil. Il a 1,5 s pour
+// répondre (le temps de charger ses modèles au premier mot) ; au-delà, le service suivant répond pendant qu'il finit.
+// strict (« Jamais Google ») : aucune phrase ne part chez Google ni MyMemory ; sans langue téléchargée, pas de traduction.
+let ownEngine = null, strict = false;
+export const setOwn = fn => { ownEngine = typeof fn === 'function' ? fn : null; };
+export const setStrict = on => { strict = !!on; };
+export const isStrict = () => strict;
+const viaOwn = (q, s, t) => {
+  if (!ownEngine) return null;
+  const run = Promise.resolve(ownEngine(q, s, t));
+  if (strict) return run;
+  run.catch(() => {});
+  return Promise.race([run, new Promise(r => setTimeout(() => r(null), 1500))]);
+};
+const ONLINE = new Set([viaGoogleRelay, viaMyMemory]);
+export const translators = [viaOwn, viaDevice, viaGoogleRelay, viaMyMemory, viaChrome];
 // Chaque service seul : pour les mesures (tools/bench.mjs), pas pour l'application
 export const providers = { viaGoogle, viaGoogle5, viaMyMemory, viaChrome };
 
@@ -313,9 +328,10 @@ export function translate(text, from, to, { keep = true, info } = {}) {
   const q = plain(text, from);
   const p = (async () => {
     for (const f of translators) {
+      if (strict && ONLINE.has(f)) continue;
       try {
         const r = await f(q, s, t);
-        if (r && r.trim()) { if (info) info.via = f === viaGoogleRelay ? relayWon : f === viaDevice ? 'device' : f.name; return r.trim(); }
+        if (r && r.trim()) { if (info) info.via = f === viaGoogleRelay ? relayWon : f === viaDevice ? 'device' : f === viaOwn ? 'multichat' : f.name; return r.trim(); }
       } catch { /* service suivant */ }
     }
     throw new Error('translate');
@@ -330,7 +346,7 @@ export function translate(text, from, to, { keep = true, info } = {}) {
 // même hors connexion. Rend le nombre de phrases ajoutées.
 export async function pretranslate(list, from, to) {
   const s = tlOf(from), t = tlOf(to);
-  if (s === t || typeof fetch !== 'function') return 0;
+  if (s === t || typeof fetch !== 'function' || strict) return 0; // « Jamais Google » : rien n'est envoyé d'avance
   const key = x => s + '>' + t + ':' + x;
   const todo = [...new Set(list.map(x => String(x || '').trim()).filter(Boolean))].filter(x => !disk[key(x)] && !mem.has(key(x)));
   if (!todo.length) return 0;
@@ -400,6 +416,7 @@ export class Speaker {
     // voix en ligne préparée d'avance : deux lecteurs de plus, débloqués au même geste que le premier (l'iPhone ne laisse
     // jouer que ceux-là) ; pre : adresse du son → lecteur qui l'a déjà chargé
     this.pool = []; this.pre = new Map();
+    this.localOnly = false; // « Jamais Google » : la voix de l'appareil seulement
     // voix ressemblante : la voix de chaque personne (hauteur, débit), par clé (son id ou son @nom)
     this.profiles = new Map(); this.likeness = true;
     this.synth = globalThis.speechSynthesis || null;
@@ -424,7 +441,7 @@ export class Speaker {
     } catch { /* rien */ }
   }
   // Cette phrase sera-t-elle lue par la voix en ligne ? (téléphone sans voix pour cette langue, iPhone en appel…)
-  willCloud(lang, key, cloud = false) { return !!(cloud || this.preferCloud || !this.tune(lang, key).v); }
+  willCloud(lang, key, cloud = false) { return !this.localOnly && !!(cloud || this.preferCloud || !this.tune(lang, key).v); }
   // Prépare le son en ligne d'une phrase pas encore lue : quand vient son tour, il démarre sans attendre le réseau.
   // Rend vrai si un lecteur s'en charge (ou s'en chargeait déjà).
   prefetch(text, lang, key = '', { cloud = false } = {}) {
@@ -503,6 +520,7 @@ export class Speaker {
     k.onstart = () => { if (!fired) { fired = true; try { onstart?.(); } catch { /* rien */ } } };
     for (const c of chunks(text, 180)) {
       if (g !== this.gen) return;
+      if (this.localOnly) { const w = v || this.voiceFor(lang, key, k.vf); if (w) await this._utter(c, w, lang, k); continue; }
       if (v && !this.preferCloud && !cloud) {
         if (await this._utter(c, v, lang, k) === 'mute' && g === this.gen) await this._cloud(c, lang, k);
       } else if (await this._cloud(c, lang, k) === 'fail' && g === this.gen) {

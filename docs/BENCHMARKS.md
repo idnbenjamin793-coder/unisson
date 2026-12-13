@@ -108,6 +108,28 @@ Les horloges de deux téléphones ne sont pas comparables : on ne calcule pas d'
 entre deux appareils ; le banc ci-dessus le fait dans une seule page.
 
 
+## Notre moteur de traduction (13 décembre 2026, v53)
+
+Modèles libres OPUS-MT (version allégée q8), même corpus que le banc de qualité (`tools/quality-corpus.mjs`, 20 phrases,
+références écrites par l'assistant de développement : outil de comparaison, pas note absolue). Qualité mesurée sous Node
+(transformers.js 4.3.2, processeur) ; Google : banc du 9 décembre.
+
+| Sens | chrF moteur Multichat | chrF Google | Chemin |
+|---|---|---|---|
+| français → espagnol | 80,1 | 80,6 | direct |
+| anglais → français | 72,8 | 74,0 | direct |
+| espagnol → français | 66,9 | ≈ 70 | direct |
+| français → anglais | 68,7 | 81,3 | direct |
+| hébreu → français | 43,0 | 69,3 | multilingue (non retenu) |
+| français → hébreu | inutilisable | 72,8 | multilingue (non retenu) |
+
+Dans le navigateur (Edge 159, WebAssembly, ce PC) : téléchargement de français ↔ espagnol (2 modèles, ≈ 204 Mo) en
+**92 s** ; ensuite **0,22 à 0,39 s par phrase** une fois le moteur chargé. La toute première phrase attend le chargement
+des modèles (1 à 2 s) : Google répond à sa place pendant ce temps (sauf « seulement sur l'appareil »). Pas encore mesuré
+sur un vrai téléphone.
+
+Conclusion : l'hébreu n'a pas de bon modèle libre prêt pour le navigateur ; il reste traduit par internet.
+
 ## Ajouts du 9 décembre 2026 : charge, réseau dégradé, qualité
 
 Trois bancs de plus, tous reproductibles et écrits dans `docs/bench/`. Même réserve que plus haut : un seul PC, un seul réseau,

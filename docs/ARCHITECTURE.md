@@ -38,6 +38,7 @@ reconnaissance vocale chez A.
 | `timbre.js` | voix ressemblante (hauteur, débit) | — |
 | `media.js` | IndexedDB (publications, médias, clés), enregistrement, compression | — |
 | `stt.js` + `stt.worker.js` | Whisper sur l'appareil (vidéos) | transformers.js (CDN) |
+| `mt.js` + `mt.worker.js` | **notre moteur de traduction**, sur l'appareil : chemins entre langues (direct, sinon par l'anglais), téléchargement des langues à la demande, découpage en phrases, mise en veille ; modèles libres OPUS-MT aux versions figées | transformers.js (CDN), modèles OPUS-MT (Hugging Face) |
 | `ocr.js` + `ocr.worker.js` | lecture de texte sur photo | tesseract.js (CDN) |
 | `fx.js` | caméra : rendus de couleur (WebGL), effets réalistes sur le visage (maillage MediaPipe), flou d'arrière-plan (découpage MediaPipe), `gradeImage` pour les photos publiées | MediaPipe (CDN) |
 | `match.js` | la Rencontre (en pause depuis la v46 ; appariement au hasard) : identité jetable signée par recherche, clé du salon scellée entre les deux personnes | `net.js`, `door.js` |
@@ -77,7 +78,7 @@ async function viaQuelqueChose(q, s, t) → string | null   // s, t : codes cour
 ```
 
 - Rend la traduction, ou `null` / une exception pour passer au suivant.
-- Ordre d'essai : `translators` dans `voice.js` (`[viaDevice, viaGoogleRelay, viaMyMemory, viaChrome]`). `viaDevice` = la traduction de Chrome sur l'appareil, seulement si la paire est déjà téléchargée, et au plus 1,2 s (premier chargement du modèle) ; `prepareDevice()` télécharge les paires utiles pendant un geste (chaque toucher), comme Chrome l'exige ; `setDevice(false)` (réglage) remet Google en premier.
+- Ordre d'essai : `translators` dans `voice.js` (`[viaOwn, viaDevice, viaGoogleRelay, viaMyMemory, viaChrome]`). `viaOwn` = notre moteur (`js/mt.js`, branché par `setOwn`), seulement pour une langue téléchargée ; il a 1,5 s pour répondre (chargement de ses modèles au premier mot ; ils se chargent d'avance quand quelqu'un arrive dans une conversation), sinon le service suivant répond. `setStrict(true)` (« Traduire seulement sur l'appareil ») : Google et MyMemory ne sont jamais appelés, la voix lue est celle de l'appareil (`speaker.localOnly`), et une langue non téléchargée n'est pas traduite. `viaDevice` = la traduction de Chrome sur l'appareil, seulement si la paire est déjà téléchargée, et au plus 1,2 s (premier chargement du modèle) ; `prepareDevice()` télécharge les paires utiles pendant un geste (chaque toucher), comme Chrome l'exige ; `setDevice(false)` (réglage) remet Google en premier.
 - Délai : chaque service se coupe lui-même (8 s). Le relais Google commence par l'adresse la plus rapide ces derniers temps (moyenne glissante de ses temps de réponse ; une adresse en échec passe derrière) et lance l'autre si la première n'a pas répondu en 0,35 s (`HEDGE_MS`, v49 ; avant : 0,9 s). `warm()` ouvre la connexion de celle qui partira d'abord.
 - Voix en ligne (téléphones) : dès qu'une traduction est connue (y compris celle, faite d'avance, d'une phrase presque finie), `speaker.prefetch()` fait charger son son par un lecteur de réserve, débloqué au même geste que le lecteur principal ; quand vient son tour, il part sans attendre le réseau (≈ 0,15 à 0,45 s gagnées par phrase). Rien n'est préparé si la voix du système sera utilisée.
 

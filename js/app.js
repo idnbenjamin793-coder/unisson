@@ -2,6 +2,8 @@
 import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp, Turns, setDevice, prepareDevice, pretranslate } from './voice.js';
 import { qrSvg } from './qr.js';
+import { setOwn, setStrict, canDownload } from './voice.js';
+import { packsFor, modelsFor, packReady, isInstalled, install as mtInstall, remove as mtRemove, translateOwn, warmOwn, route as mtRoute, MB_PER_MODEL } from './mt.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
@@ -160,6 +162,8 @@ function person(user) {
 const speaker = new Speaker();
 const bus = new Bus();
 setDevice(S.set.device !== false); // traduction sur l'appareil (Chrome) d'abord, quand la paire de langues y est
+// notre moteur (js/mt.js) : en premier pour les langues téléchargées ; « seulement sur l'appareil » : rien ne part sur internet
+setOwn(translateOwn); setStrict(!!S.set.mtStrict); speaker.localOnly = !!S.set.mtStrict;
 // Téléphone : l'appli revient au premier plan, ou le réseau revient (wifi ↔ 4G) : les relais sont vérifiés tout de suite
 // (avant : jusqu'à 30 s d'attente, et une connexion morte pouvait passer pour ouverte), et l'écran reste allumé si une
 // conversation est en cours.
@@ -442,7 +446,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v52';
+const VERSION = 'v53';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -765,7 +769,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', saved: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', phrases: 'live' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', saved: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', phrases: 'live', mt: 'me' })[a] || 'home';
 }
 // Dock : cinq entrées (une icône et un mot) dans une barre flottante : Accueil, Explorer, le Direct en gros bouton rond de
 // couleur au centre, puis Messages et Activité (leurs pastilles de nouveautés y sont). Mon profil : l'avatar en haut à droite de chaque page.
@@ -850,6 +854,7 @@ function render() {
     case 'chat': return demoU(b) || netTo(b) || S.threads[b]?.length ? chat(b) : messages();
     case 'meet': return MEET_ON ? meetScreen() : meetPaused();
     case 'phrases': return phrasesPage();
+    case 'mt': return mtPage();
     case 'vc': return b ? callScreen('vc', b) : liveHub();
     case 'vcall': return demoU(b) ? callScreen('demo', b) : messages();
     case 'cam': return camScreen(b === 'story' ? 'story' : demoU(b) ? b : '');
@@ -2328,6 +2333,7 @@ function settings() {
         ${tog('orig', t('st.orig'))}
         ${tog('feedTr', t('st.feedTr'))}
         ${'Translator' in globalThis ? tog('device', t('st.device'), t('st.deviceHint')) : ''}
+        <a class="gi pickl" href="#mt"><span class="lc">${icon('translate')}</span><span><b>${esc(t('st.mt'))}</b><small>${esc(t('st.mtX'))}</small></span>${icon('back', 'rot')}</a>
       </section>
       ${isAutoUi() ? `<p class="hint gh">${icon('translate')} ${esc(t('st.uiAuto'))}</p>` : ''}
       <h4 class="sec">${esc(t('st.look'))}</h4>
@@ -4072,6 +4078,7 @@ function roomEvent(k, p, m, x) {
   if (k === 'sent') { const mm = R.msgs.find(y => y.id === p); if (mm?.pend) { mm.pend = false; updateMsg(mm); } return; } // la phrase gardée est partie
   if (k === 'join' || k === 'update') speaker.setProfile(p.id, p.vf);
   if (k === 'join' || k === 'part') warm(S.me.lang);
+  if (k === 'join') warmOwn(p.lang, S.me.lang);
   // Quelqu'un a marqué une pause : sa phrase est sans doute finie. On la traduit dès maintenant,
   // pour que la traduction soit prête (en cache) quand la phrase arrive pour de bon.
   // Sur téléphone, la voix en ligne de cette traduction est aussi demandée tout de suite : elle partira sans attendre le réseau.
@@ -4084,6 +4091,34 @@ function roomEvent(k, p, m, x) {
   if (k === 'part') { if (m) R.partials.set(p.id, { p, text: m, at: Date.now(), ty: !!x?.typed }); else R.partials.delete(p.id); capsUI(); }
   if (k === 'say') onSay(p, m);
   if (k === 'join' || k === 'leave' || k === 'update' || k === 'part') { peopleUI(); waitUI(); headUI(); }
+}
+/* ---------- Traduction Multichat : notre moteur, sur l'appareil (js/mt.js) ---------- */
+let MTDL = null; // téléchargement en cours : { l, pct }
+// les langues les plus parlées d'abord (après celles déjà sur l'appareil), puis les autres par leur nom
+const MT_FIRST = ['en', 'es', 'de', 'it', 'ar', 'ru', 'zh', 'hi', 'nl', 'uk', 'vi', 'id'];
+function mtPage() {
+  const me = S.me.lang, rank = l => (packReady(me, l) ? -100 : 0) + (MT_FIRST.includes(l) ? MT_FIRST.indexOf(l) : 50);
+  const packs = packsFor(me).sort((a, b) => rank(a) - rank(b) || langName(a).localeCompare(langName(b), uiLang()));
+  const row = l => {
+    const ms = modelsFor(me, l), ok = packReady(me, l), dl = MTDL?.l === l, todo = ms.filter(m => !isInstalled(m)).length;
+    const via = (mtRoute(me, l) || []).length > 1 && !ok && !dl ? ' · ' + t('mt2.via') : '';
+    const st = (ok ? t('mt2.ready') : dl ? t('mt2.loading', { pct: MTDL.pct || 0 }) : t('mt2.size', { mb: fmtN(todo * MB_PER_MODEL) })) + via;
+    return `<div class="gi mtrow${ok ? ' ok' : ''}" data-l="${esc(l)}"><span class="lc">${esc(l.toUpperCase())}</span>
+      <span class="mtl"><b>${esc(langName(l))}</b><small>${esc(st)}</small>${dl ? `<i class="mtbar" style="--p:${(MTDL.pct || 0) / 100}"></i>` : ''}</span>
+      ${ok ? `<button class="btn soft sm" data-act="mtdel" data-l="${esc(l)}">${esc(t('mt2.del'))}</button>`
+        : `<button class="btn sm" data-act="mtget" data-l="${esc(l)}" ${MTDL ? 'disabled' : ''}>${icon('download')} ${esc(t('mt2.get'))}</button>`}</div>`;
+  };
+  shell({
+    head: topBar(esc(t('mt2.title')), { back: true }),
+    body: `<div class="pad set mtp">
+      <section class="card mthero">${LOGO}<div><h2>${esc(t('mt2.heroT'))}</h2><p>${esc(t('mt2.heroX'))}</p></div></section>
+      <h4 class="sec">${esc(t('mt2.langs', { lang: langName(me) }))}</h4>
+      ${packs.length ? `<section class="grp">${packs.map(row).join('')}</section>` : `<p class="hint">${esc(t('mt2.none'))}</p>`}
+      <section class="grp"><label class="tog gi"><span><b>${esc(t('mt2.strict'))}</b><small>${esc(t('mt2.strictX'))}</small></span><input type="checkbox" data-set="mtStrict" ${S.set.mtStrict ? 'checked' : ''}><i></i></label></section>
+      <p class="hint small gh">${esc(t('mt2.quality'))}</p>
+      <p class="hint small gh">${esc(t('mt2.credits'))}</p>
+    </div>`,
+  });
 }
 function sys(text) { const m = { kind: 'sys', id: rid(), text, at: Date.now() }; R.msgs.push(m); appendMsg(m); }
 function onSay(p, msg) {
@@ -4587,6 +4622,7 @@ function callEvent(c, k, p, m, x) {
   if (k === 'sent') { const l = c.lines.find(y => y.id === p); if (l?.pend) { l.pend = false; subsUI(); } return; }
   if (CALL !== c) return;
   if (k === 'join' || k === 'update') speaker.setProfile(p.id, p.vf);
+  if (k === 'join') warmOwn(p.lang, S.me.lang);
   if (k === 'join') {
     if (c.ms.has(p.id) || c.gone.has(p.id) || isBlocked(p.id)) return;
     if (c.mode !== 'vc' && (c.ms.size || (c.partnerId && p.id !== c.partnerId))) return; // Rencontre et démo : à deux
@@ -5479,6 +5515,28 @@ const ACT = {
   callend: () => { endCall(); if (trail.length > 1) history.back(); else location.hash = '#live'; },
   vcinvite: el => invite('#vc/' + el.dataset.id),
   keeptalk: el => keepTalk(el.dataset.k),
+  // notre moteur : télécharger une langue (en wifi, ou après accord), la retirer
+  mtget: async el => {
+    const l = el.dataset.l, me = S.me.lang; if (MTDL || !l) return;
+    const ms = modelsFor(me, l), mb = ms.filter(m => !isInstalled(m)).length * MB_PER_MODEL;
+    if (!canDownload() && !await ask(t('mt2.cellular', { mb: fmtN(mb) }), t('mt2.getAnyway'))) return;
+    MTDL = { l, pct: 0 }; mtPage();
+    try {
+      await mtInstall(ms, pct => {
+        if (!MTDL) return; MTDL.pct = pct;
+        const r = $(`.mtrow[data-l="${l}"]`); if (!r) return;
+        $('small', r).textContent = t('mt2.loading', { pct }); $('.mtbar', r)?.style.setProperty('--p', pct / 100);
+      });
+      toast(t('mt2.done', { lang: langName(l) }));
+    } catch { toast(t('mt2.fail')); }
+    MTDL = null; TRC.clear();
+    if (location.hash === '#mt') mtPage();
+  },
+  mtdel: async el => {
+    const l = el.dataset.l, me = S.me.lang, still = packsFor(me).filter(x => x !== l && packReady(me, x)).flatMap(x => modelsFor(me, x));
+    await mtRemove(modelsFor(me, l), still); TRC.clear();
+    if (location.hash === '#mt') mtPage();
+  },
   // phrases prêtes
   phcat: el => { if (!PH) return; PH.cat = el.dataset.c; phrasesPage(); },
   phto: () => langSheet(PH?.to, code => { if (!PH) return; PH.to = code; PH.last = null; S.phTo = code; save(); phrasesPage(); }),
@@ -5654,6 +5712,7 @@ document.addEventListener('change', async e => {
     if (k === 'meetOther') { if (HALL) HALL.otherLang = el.checked; return; }
     if (k === 'likeVoice') speaker.likeness = el.checked;
     if (k === 'device') { setDevice(el.checked); return; }
+    if (k === 'mtStrict') { setStrict(el.checked); speaker.localOnly = el.checked; TRC.clear(); return; }
     if (k !== 'rate') render();
     return;
   }

@@ -39,7 +39,8 @@ Toutes depuis jsDelivr, **version exacte épinglée** (vérifié le 8/12/2026).
 | tesseract.js | 6.0.1 | Apache-2.0 | lire le texte d'une photo, sur l'appareil | `js/ocr.js`, `js/ocr.worker.js` |
 | tesseract.js-core | 6.1.2 (était `@6`, non épinglé) | Apache-2.0 | moteur de tesseract.js (WebAssembly) | `js/ocr.js` |
 | Données de langue Tesseract (`@tesseract.js-data`) | fixée par tesseract.js 6.0.1 | Apache-2.0 | | |
-| @huggingface/transformers (transformers.js) | 4.3.2 | Apache-2.0 | faire tourner Whisper dans le navigateur | `js/stt.worker.js` |
+| @huggingface/transformers (transformers.js) | 4.3.2 | Apache-2.0 | faire tourner Whisper et notre moteur de traduction dans le navigateur | `js/stt.worker.js`, `js/mt.worker.js` |
+| Modèles de traduction OPUS-MT (Helsinki-NLP, version ONNX Xenova/opus-mt-*, 59 sens de traduction, version allégée q8 ≈ 102 Mo chacun) | une révision figée par modèle (`MODELS` dans `js/mt.js`) | **CC-BY 4.0** (citer : Jörg Tiedemann et Santhosh Thottingal, « OPUS-MT — Building open translation services for the World », EAMT 2020 ; université d'Helsinki) | notre moteur de traduction, sur l'appareil, seulement pour les langues que la personne télécharge | `js/mt.js`, `js/mt.worker.js` |
 | Modèle Whisper base (onnx-community/whisper-base) | révision `27a07b4b` (était « la dernière ») | MIT (OpenAI) | écrire ce qui est dit dans une vidéo, sur l'appareil | `js/stt.worker.js` |
 | Modèle CLIP ViT-B/32 (Xenova/clip-vit-base-patch32, partie « image », version 4 bits, ≈ 63 Mo) | révision `6b7c5237` | MIT (OpenAI) | ce que montre une photo ou une vidéo, sur l'appareil de celui qui publie | `js/see.worker.js` |
 | Modèle CLIP ViT-B/32, partie « texte » | même révision | MIT (OpenAI) | seulement chez nous, une fois, pour préparer `js/topics.js` (jamais chez les utilisateurs) | `tools/see-build.cjs` |

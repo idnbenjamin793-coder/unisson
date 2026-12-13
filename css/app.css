@@ -1644,3 +1644,13 @@ html.night .btn.danger.soft { color: #F0745A; background: color-mix(in srgb, #F0
    l'empêchaient de filmer pendant près de 3 secondes. Sur la caméra, ils s'affichent en haut. */
 .toast { pointer-events: none; }
 body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-top)); }
+/* Traduction Multichat : notre moteur sur l'appareil, une ligne par langue (taille, téléchargement, prête) */
+.mthero { display: flex; gap: 14px; align-items: flex-start; padding: 16px; margin-bottom: 8px; }
+.mthero .logo { width: 44px; height: 44px; }
+.mthero h2 { margin: 0 0 4px; font: 400 22px/1.15 var(--d); }
+.mthero p { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
+.mtrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.mtl { display: grid; gap: 2px; min-width: 0; }
+.mtl small { color: var(--mut); }
+.mtrow.ok .lc { background: color-mix(in srgb, var(--o) 20%, transparent); color: var(--ink); }
+.mtbar { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: linear-gradient(to right, var(--o) calc(var(--p, 0) * 100%), color-mix(in srgb, var(--ink) 12%, transparent) 0); }

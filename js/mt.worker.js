@@ -1,0 +1,36 @@
+// Notre moteur de traduction, à part de l'écran : il charge les modèles et traduit, une phrase après l'autre.
+// Rien ne quitte l'appareil : seuls les modèles se téléchargent (une fois ; le navigateur les garde ensuite).
+const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+let lib = null;
+const pipes = new Map();
+const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; return m; }).catch(e => { lib = null; throw e; }));
+// un modèle = un sens de traduction (« fr-en ») ; rev : sa version exacte ; progress : où en est le téléchargement
+function load(name, rev, id) {
+  if (!pipes.has(name)) {
+    const files = new Map();
+    const progress = e => {
+      if (e.status !== 'progress' || !e.total) return;
+      files.set(e.file, [e.loaded, e.total]);
+      let a = 0, b = 0; for (const [l, t] of files.values()) { a += l; b += t; }
+      self.postMessage({ id, type: 'progress', pct: Math.min(99, Math.floor(a / Math.max(b, 95e6) * 100)) }); // ≈ 100 Mo par modèle
+    };
+    const p = tf().then(({ pipeline }) => pipeline('translation', 'Xenova/opus-mt-' + name, { revision: rev, dtype: 'q8', device: 'wasm', progress_callback: progress }));
+    p.catch(() => pipes.delete(name));
+    pipes.set(name, p);
+  }
+  return pipes.get(name);
+}
+// une demande à la fois : le moteur ne traduit pas deux phrases en même temps
+let chain = Promise.resolve();
+self.onmessage = ({ data }) => { chain = chain.then(() => work(data)); };
+async function work(m) {
+  try {
+    const run = await load(m.name, m.rev, m.id);
+    if (m.op === 'tr') {
+      const out = await run(m.text, { max_new_tokens: 256 });
+      self.postMessage({ id: m.id, type: 'done', ok: true, text: String(out?.[0]?.translation_text || '').trim() });
+    } else self.postMessage({ id: m.id, type: 'done', ok: true });
+  } catch (e) {
+    self.postMessage({ id: m.id, type: 'done', ok: false, err: String(e?.message || e) });
+  }
+}
