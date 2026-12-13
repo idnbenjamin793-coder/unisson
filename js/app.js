@@ -3,7 +3,7 @@ import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp, Turns, setDevice, prepareDevice, pretranslate } from './voice.js';
 import { qrSvg } from './qr.js';
 import { setOwn, setStrict, canDownload } from './voice.js';
-import { packsFor, modelsFor, packReady, isInstalled, install as mtInstall, remove as mtRemove, translateOwn, warmOwn, route as mtRoute, MB_PER_MODEL } from './mt.js';
+import { packsFor, modelsFor, packReady, isInstalled, install as mtInstall, remove as mtRemove, translateOwn, warmOwn, isWarm, warmLast, route as mtRoute, MB_PER_MODEL } from './mt.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
@@ -163,7 +163,8 @@ const speaker = new Speaker();
 const bus = new Bus();
 setDevice(S.set.device !== false); // traduction sur l'appareil (Chrome) d'abord, quand la paire de langues y est
 // notre moteur (js/mt.js) : en premier pour les langues téléchargées ; « seulement sur l'appareil » : rien ne part sur internet
-setOwn(translateOwn); setStrict(!!S.set.mtStrict); speaker.localOnly = !!S.set.mtStrict;
+setOwn(translateOwn, isWarm); setStrict(!!S.set.mtStrict); speaker.localOnly = !!S.set.mtStrict;
+if (!navigator.connection?.saveData) setTimeout(() => warmLast(), 3000); // notre moteur démarre en arrière-plan (langue déjà téléchargée)
 // Téléphone : l'appli revient au premier plan, ou le réseau revient (wifi ↔ 4G) : les relais sont vérifiés tout de suite
 // (avant : jusqu'à 30 s d'attente, et une connexion morte pouvait passer pour ouverte), et l'écran reste allumé si une
 // conversation est en cours.
@@ -446,7 +447,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v53';
+const VERSION = 'v54';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;

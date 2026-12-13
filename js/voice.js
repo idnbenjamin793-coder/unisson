@@ -295,11 +295,12 @@ export function prepareDevice(pairs) {
     });
   }
 }
-// Notre moteur (js/mt.js), branché par l'appli : d'abord, quand la langue est téléchargée sur l'appareil. Il a 1,5 s pour
-// répondre (le temps de charger ses modèles au premier mot) ; au-delà, le service suivant répond pendant qu'il finit.
+// Notre moteur (js/mt.js), branché par l'appli : d'abord, quand la langue est téléchargée sur l'appareil. Démarré, il a
+// 1,5 s pour répondre ; pas encore démarré (juste après l'ouverture de l'appli), il a 10 s pour charger ses modèles : la
+// première phrase attend un peu, mais ne part pas sur internet. Au-delà, le service suivant répond pendant qu'il finit.
 // strict (« Jamais Google ») : aucune phrase ne part chez Google ni MyMemory ; sans langue téléchargée, pas de traduction.
-let ownEngine = null, strict = false;
-export const setOwn = fn => { ownEngine = typeof fn === 'function' ? fn : null; };
+let ownEngine = null, ownWarm = () => true, strict = false;
+export const setOwn = (fn, warm) => { ownEngine = typeof fn === 'function' ? fn : null; ownWarm = typeof warm === 'function' ? warm : () => true; };
 export const setStrict = on => { strict = !!on; };
 export const isStrict = () => strict;
 const viaOwn = (q, s, t) => {
@@ -307,7 +308,7 @@ const viaOwn = (q, s, t) => {
   const run = Promise.resolve(ownEngine(q, s, t));
   if (strict) return run;
   run.catch(() => {});
-  return Promise.race([run, new Promise(r => setTimeout(() => r(null), 1500))]);
+  return Promise.race([run, new Promise(r => setTimeout(() => r(null), ownWarm(s, t) ? 1500 : 10000))]);
 };
 const ONLINE = new Set([viaGoogleRelay, viaMyMemory]);
 export const translators = [viaOwn, viaDevice, viaGoogleRelay, viaMyMemory, viaChrome];

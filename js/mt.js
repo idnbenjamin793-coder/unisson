@@ -61,7 +61,7 @@ export const packReady = (me, l) => modelsFor(me, l).every(isInstalled);
 
 /* ---------- Le moteur (un worker, endormi après 3 minutes sans travail : il libère la mémoire) ---------- */
 let W = null, seq = 0, nap = 0;
-const waits = new Map();
+const waits = new Map(), loaded = new Set(); // loaded : modèles déjà prêts dans le moteur en marche
 let makeWorker = () => new Worker(new URL('./mt.worker.js', import.meta.url), { type: 'module' });
 export const _setWorker = f => { makeWorker = f; W = null; }; // pour les tests
 function worker() {
@@ -73,13 +73,13 @@ function worker() {
     waits.delete(data.id);
     if (data.ok) w.res(data); else w.rej(new Error(data.err || 'mt'));
   };
-  W.onerror = () => { for (const w of waits.values()) w.rej(new Error('mt')); waits.clear(); W = null; };
+  W.onerror = () => { for (const w of waits.values()) w.rej(new Error('mt')); waits.clear(); W = null; loaded.clear(); };
   return W;
 }
 const call = (msg, onProgress) => new Promise((res, rej) => { const id = ++seq; waits.set(id, { res, rej, onProgress }); worker().postMessage({ ...msg, id }); });
 function later() {
   clearTimeout(nap);
-  nap = setTimeout(() => { if (!waits.size && W) { W.terminate(); W = null; } }, 180000);
+  nap = setTimeout(() => { if (!waits.size && W) { W.terminate(); W = null; loaded.clear(); } }, 180000);
   nap.unref?.();
 }
 
@@ -89,7 +89,7 @@ export async function install(models, onProgress) {
   for (let i = 0; i < todo.length; i++) {
     const m = todo[i];
     await call({ op: 'load', name: m, rev: MODELS[m] }, p => onProgress?.(Math.floor((i + p / 100) / todo.length * 100)));
-    inst[m] = MODELS[m]; keep();
+    inst[m] = MODELS[m]; keep(); loaded.add(m);
     onProgress?.(Math.floor((i + 1) / todo.length * 100));
   }
   later();
@@ -103,14 +103,14 @@ export async function remove(models, still = []) {
     const c = await caches.open('transformers-cache');
     for (const r of await c.keys()) if (gone.some(m => r.url.includes('/Xenova/opus-mt-' + m + '/'))) await c.delete(r);
   } catch { /* rien à effacer */ }
-  if (W) { W.terminate(); W = null; }
+  if (W) { W.terminate(); W = null; loaded.clear(); }
 }
 
 // Les longs textes sont traduits phrase par phrase (un modèle de traduction travaille mieux sur des phrases courtes)
 export const pieces = text => String(text).match(/[^.!?。！？\n]+[.!?。！？]*\s*|\n+/g)?.map(x => x) || [String(text)];
 async function one(text, r) {
   let x = text;
-  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], text: x })).text; if (!x) return ''; }
+  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], text: x })).text; loaded.add(m); if (!x) return ''; }
   return x;
 }
 // La traduction par notre moteur : null si la langue n'est pas installée (on passe alors au service suivant)
@@ -125,12 +125,23 @@ export async function translateOwn(q, s, t) {
   }
   later();
   const res = out.join('').trim();
+  if (res) try { globalThis.localStorage?.setItem(LAST, code(s) + '>' + code(t)); } catch { /* plein */ }
   return res || null;
+}
+// À l'ouverture de l'appli : le moteur démarre en arrière-plan avec la dernière langue utilisée (dans les deux sens),
+// pour être prêt quand la première phrase arrive (le démarrage à froid prend plusieurs secondes)
+const LAST = 'mc.mtlast';
+export function warmLast() {
+  let v = ''; try { v = globalThis.localStorage?.getItem(LAST) || ''; } catch { v = ''; }
+  const [s, t] = v.split('>');
+  if (s && t) { warmOwn(s, t); warmOwn(t, s); }
 }
 // Une conversation commence avec quelqu'un : ses modèles se chargent d'avance (depuis l'appareil, rien à télécharger)
 export function warmOwn(s, t) {
   const r = route(s, t);
   if (!r?.length || !r.every(isInstalled)) return;
-  for (const m of r) call({ op: 'load', name: m, rev: MODELS[m] }).catch(() => {});
+  for (const m of r) call({ op: 'load', name: m, rev: MODELS[m] }).then(() => loaded.add(m), () => {});
   later();
 }
+// Le moteur est-il déjà démarré pour ce chemin ? (sinon, la première phrase attend qu'il démarre : quelques secondes)
+export const isWarm = (s, t) => { const r = route(s, t); return !!r && r.every(m => loaded.has(m)); };

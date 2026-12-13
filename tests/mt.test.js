@@ -83,7 +83,7 @@ test('« seulement sur l’appareil » : jamais Google ; sans la langue, pas de 
   } finally { setStrict(false); globalThis.fetch = real; }
 });
 
-test('moteur lent (premier chargement) : au bout de 1,5 s, le service suivant répond ; en mode strict, on attend le moteur', async () => {
+test('moteur démarré mais lent : au bout de 1,5 s, le service suivant répond ; en mode strict, on attend le moteur', async () => {
   const real = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => [[['google']]] });
   slow = 2500;
@@ -94,6 +94,21 @@ test('moteur lent (premier chargement) : au bout de 1,5 s, le service suivant r�
     setStrict(true);
     assert.equal(await translate('Lent mais strict', 'fr-FR', 'es-ES'), '[fr-es] Lent mais strict');
   } finally { slow = 0; setStrict(false); globalThis.fetch = real; }
+});
+
+test('moteur pas encore démarré : la première phrase l’attend (10 s au plus) au lieu de partir sur internet', async () => {
+  const real = globalThis.fetch, calls = [];
+  globalThis.fetch = async u => { calls.push(String(u)); return { ok: true, status: 200, json: async () => [[['google']]] }; };
+  const { setOwn: so, translate: tr } = await import('../js/voice.js');
+  so(MT.translateOwn, () => false); // « pas démarré »
+  slow = 2500;
+  try {
+    const t0 = Date.now();
+    assert.equal(await tr('Première phrase après l’ouverture', 'fr-FR', 'es-ES'), '[fr-es] Première phrase après l’ouverture');
+    assert.ok(Date.now() - t0 >= 2400, 'elle a attendu le moteur');
+    assert.equal(calls.length, 0, 'rien n’est parti sur internet');
+  } finally { slow = 0; so(MT.translateOwn); globalThis.fetch = real; }
+  assert.equal(MT.isWarm('fr', 'es'), true, 'après une traduction, le moteur est démarré pour ce chemin');
 });
 
 test('retirer une langue garde les modèles qu’une autre langue utilise encore', async () => {

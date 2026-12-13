@@ -124,9 +124,10 @@ références écrites par l'assistant de développement : outil de comparaison, 
 | français → hébreu | inutilisable | 72,8 | multilingue (non retenu) |
 
 Dans le navigateur (Edge 159, WebAssembly, ce PC) : téléchargement de français ↔ espagnol (2 modèles, ≈ 204 Mo) en
-**92 s** ; ensuite **0,22 à 0,39 s par phrase** une fois le moteur chargé. La toute première phrase attend le chargement
-des modèles (1 à 2 s) : Google répond à sa place pendant ce temps (sauf « seulement sur l'appareil »). Pas encore mesuré
-sur un vrai téléphone.
+**92 s** ; ensuite **0,22 à 0,39 s par phrase** une fois le moteur chargé. Démarrage à froid (bibliothèque, moteur de calcul et deux modèles) : **≈ 6 à 7 s** sur ce PC. Depuis la v54, le moteur
+démarre en arrière-plan à l'ouverture de l'appli avec la dernière langue utilisée, et la première phrase l'attend jusqu'à
+10 s au lieu de partir chez Google (en ligne, avec la v53, les trois premières phrases étaient parties chez Google).
+Pas encore mesuré sur un vrai téléphone.
 
 Conclusion : l'hébreu n'a pas de bon modèle libre prêt pour le navigateur ; il reste traduit par internet.
 
