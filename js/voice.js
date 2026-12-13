@@ -191,24 +191,35 @@ async function viaGoogle5Many(list, s, t) {
 }
 const viaGoogle5 = async (q, s, t) => (await viaGoogle5Many([q], s, t))[0];
 
-// Les deux adresses Google en relais : si la première tarde (> 0,9 s) ou refuse, la seconde part aussi,
-// et la plus rapide gagne. Une adresse qui répond « trop de demandes » est mise de côté 2 minutes.
+// Les deux adresses Google en relais. Celle qui a répondu le plus vite ces derniers temps part d'abord ; si elle tarde
+// (> 0,35 s, alors qu'une réponse normale prend 0,1 à 0,2 s) ou refuse, l'autre part aussi, et la première réponse gagne.
+// Avant, la seconde n'attendait pas moins de 0,9 s : dans les vraies conversations, une traduction sur huit dépassait la seconde.
+// Une adresse qui répond « trop de demandes » est mise de côté 2 minutes.
 const GOOGLE = [viaGoogle, viaGoogle5];
+export const HEDGE_MS = 350;
 const cool = new Map();
+const lat = new Map(); // adresse → temps de réponse récent (moyenne glissante, ms)
 let relayWon = ''; // quelle adresse Google a répondu la dernière (pour les mesures)
+// la plus rapide d'abord ; une adresse jamais mesurée passe avant une lente (on la découvre), l'adresse habituelle d'abord au départ
+const speedOf = f => lat.has(f) ? lat.get(f) : f === viaGoogle ? 0 : 1;
+export const relayOrder = () => [...GOOGLE].sort((a, b) => speedOf(a) - speedOf(b)).map(f => f.name);
+function measured(f, ms) { lat.set(f, lat.has(f) ? lat.get(f) * 0.6 + ms * 0.4 : ms); }
 function viaGoogleRelay(q, s, t) {
-  const ok = GOOGLE.filter(f => !((cool.get(f) || 0) > Date.now()));
-  const list = ok.length ? ok : GOOGLE;
+  const byspeed = [...GOOGLE].sort((a, b) => speedOf(a) - speedOf(b));
+  const ok = byspeed.filter(f => !((cool.get(f) || 0) > Date.now()));
+  const list = ok.length ? ok : byspeed;
   return new Promise((resolve, reject) => {
     let i = 0, pending = 0, done = false, timer;
     const next = () => {
       if (done || i >= list.length) return;
-      const f = list[i++]; pending++;
-      clearTimeout(timer); timer = setTimeout(next, 900);
+      const f = list[i++], t0 = Date.now(); pending++;
+      clearTimeout(timer); timer = setTimeout(next, HEDGE_MS);
       f(q, s, t).then(r => {
         if (!r || !r.trim()) throw new Error('vide');
+        measured(f, Date.now() - t0); // même arrivée seconde : sa vitesse compte pour la prochaine fois
         if (!done) { done = true; relayWon = f.name; clearTimeout(timer); resolve(r); }
       }).catch(e => {
+        measured(f, 3000); // une adresse qui échoue passe derrière
         // 429/403 = trop de demandes. Dans un navigateur, ce refus arrive souvent comme « Failed to fetch »
         // (pas d'en-tête CORS sur la réponse d'erreur) : on met aussi cette adresse de côté un moment.
         if (/\b(429|403)\b/.test(e?.message || '')) cool.set(f, Date.now() + 120000);
@@ -270,13 +281,18 @@ export function translate(text, from, to, { keep = true, info } = {}) {
 
 // Ouvre la connexion au service de traduction avant la première phrase (gagne ~0,1 à 0,3 s).
 let lastCall = 0;
+// Celle des deux adresses qui partira d'abord (la plus rapide ces derniers temps).
 export function warm(to) {
-  if (Date.now() - lastCall < 45000 || typeof fetch !== 'function' || (cool.get(viaGoogle) || 0) > Date.now()) return;
+  if (Date.now() - lastCall < 45000 || typeof fetch !== 'function') return;
+  const first = [...GOOGLE].sort((a, b) => speedOf(a) - speedOf(b)).find(f => !((cool.get(f) || 0) > Date.now()));
+  if (!first) return;
   lastCall = Date.now();
-  const t = tlOf(to || 'fr-FR');
-  fetch(`${GTX}&sl=${t === 'en' ? 'fr' : 'en'}&tl=${t}&q=ok`, { signal: timeout(5000) })
-    .then(r => { if (r.status === 429 || r.status === 403) cool.set(viaGoogle, Date.now() + 120000); })
-    .catch(e => { if (e?.name === 'TypeError') cool.set(viaGoogle, Date.now() + 60000); });
+  const t = tlOf(to || 'fr-FR'), s = t === 'en' ? 'fr' : 'en';
+  const req = first === viaGoogle5
+    ? fetch(`${G5}&sl=${s}&tl=${t}`, { method: 'POST', body: new URLSearchParams({ q: 'ok' }), signal: timeout(5000) })
+    : fetch(`${GTX}&sl=${s}&tl=${t}&q=ok`, { signal: timeout(5000) });
+  req.then(r => { if (r.status === 429 || r.status === 403) cool.set(first, Date.now() + 120000); })
+    .catch(e => { if (e?.name === 'TypeError') cool.set(first, Date.now() + 60000); });
 }
 
 // Traduit une liste de phrases (pour l'interface) : chaque phrase séparément, en quelques appels.
@@ -296,6 +312,8 @@ export async function translateMany(list, from, to) {
 }
 
 /* ---------- Lecture à voix haute ---------- */
+const ttsUrl = (text, lang) => `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tlOf(lang))}&q=${encodeURIComponent(text)}`;
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const ALIAS = { he: ['he', 'iw'], nb: ['nb', 'no'], fil: ['fil', 'tl'], jv: ['jv', 'jw'], yue: ['yue', 'zh-hk'] };
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 function chunks(text, max) {
@@ -317,6 +335,9 @@ export class Speaker {
     // preferCloud : voix en ligne d'abord (appel sur iPhone) ; synthDead : la voix du système ne démarre pas ici
     // mutes : combien de fois de suite elle n'a pas démarré (une fois peut être un démarrage lent, deux non)
     this.preferCloud = false; this.synthDead = false; this.gen = 0; this.mutes = 0; this.warm = false;
+    // voix en ligne préparée d'avance : deux lecteurs de plus, débloqués au même geste que le premier (l'iPhone ne laisse
+    // jouer que ceux-là) ; pre : adresse du son → lecteur qui l'a déjà chargé
+    this.pool = []; this.pre = new Map();
     // voix ressemblante : la voix de chaque personne (hauteur, débit), par clé (son id ou son @nom)
     this.profiles = new Map(); this.likeness = true;
     this.synth = globalThis.speechSynthesis || null;
@@ -330,9 +351,34 @@ export class Speaker {
     try { if (this.synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; this.synth.speak(u); } } catch { /* rien */ }
     try {
       this.audio = this.audio || new Audio();
-      this.audio.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      this.audio.src = SILENT_WAV; this.audio._url = '';
       this.audio.play().catch(() => {});
+      for (let i = 0; i < 2; i++) {
+        const a = this.pool[i] || (this.pool[i] = new Audio());
+        if (a._ok || a._busy) continue;
+        a.src = SILENT_WAV; a._url = '';
+        a.play().then(() => { a._ok = true; }, () => {});
+      }
     } catch { /* rien */ }
+  }
+  // Cette phrase sera-t-elle lue par la voix en ligne ? (téléphone sans voix pour cette langue, iPhone en appel…)
+  willCloud(lang, key, cloud = false) { return !!(cloud || this.preferCloud || !this.tune(lang, key).v); }
+  // Prépare le son en ligne d'une phrase pas encore lue : quand vient son tour, il démarre sans attendre le réseau.
+  // Rend vrai si un lecteur s'en charge (ou s'en chargeait déjà).
+  prefetch(text, lang, key = '', { cloud = false } = {}) {
+    try {
+      if (!text || typeof Audio === 'undefined' || !this.willCloud(lang, key, cloud)) return false;
+      const first = chunks(text, 180)[0]; if (!first) return false;
+      const url = ttsUrl(first, lang);
+      if (this.pre.has(url)) return true;
+      const held = new Set(this.pre.values());
+      const a = this.pool.find(x => x._ok && !x._busy && !held.has(x));
+      if (!a) return false;
+      a.preload = 'auto'; a.src = url; a._url = url;
+      try { a.load(); } catch { /* rien */ }
+      this.pre.set(url, a);
+      return true;
+    } catch { return false; }
   }
   setProfile(key, vf) {
     const v = cleanVf(vf);
@@ -369,6 +415,8 @@ export class Speaker {
     q.forEach(i => i.res());
     try { this.synth?.cancel(); } catch { /* rien */ }
     try { this.audio?.pause(); } catch { /* rien */ }
+    try { this.cur?.pause(); } catch { /* rien */ }
+    this.pre.clear(); // ce qui était préparé ne sera plus lu
     this._abort?.();
   }
   async _next() {
@@ -433,15 +481,19 @@ export class Speaker {
   // une seule voix par langue : pour une voix grave, on la ralentit sans garder la hauteur (elle devient plus grave)
   _cloud(text, lang, { rk = 1, shift = 1, onstart } = {}) {
     return new Promise(res => {
-      const a = this.audio || (this.audio = new Audio());
+      const url = ttsUrl(text, lang);
+      // déjà préparé par un autre lecteur ? il part tout de suite ; sinon, le lecteur habituel
+      let a = this.pre.get(url);
+      if (a) this.pre.delete(url); else a = this.audio || (this.audio = new Audio());
+      a._busy = true; this.cur = a;
       let done = false, played = false;
-      const end = r => { if (!done) { done = true; clearTimeout(t); a.onended = a.onerror = a.onplaying = null; this._abort = null; res(r); } };
+      const end = r => { if (!done) { done = true; clearTimeout(t); a._busy = false; a.onended = a.onerror = a.onplaying = null; this._abort = null; res(r); } };
       // jamais commencé (réseau trop lent, son refusé) : comme un échec, la voix du système prend le relais
       const t = setTimeout(() => { if (!played) try { a.pause(); } catch { /* rien */ } end(played ? undefined : 'fail'); }, 5000 + text.length * 120);
       this._abort = end;
       a.onplaying = () => { played = true; onstart?.(); };
       a.onended = () => end(); a.onerror = () => end('fail');
-      a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tlOf(lang))}&q=${encodeURIComponent(text)}`;
+      if (a._url !== url) { a.src = url; a._url = url; }
       const keep = shift === 1;
       try { a.preservesPitch = keep; a.mozPreservesPitch = keep; a.webkitPreservesPitch = keep; } catch { /* rien */ }
       a.playbackRate = Math.min(2, Math.max(0.5, this.rate * rk * shift));

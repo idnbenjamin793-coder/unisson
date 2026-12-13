@@ -77,7 +77,8 @@ async function viaQuelqueChose(q, s, t) → string | null   // s, t : codes cour
 
 - Rend la traduction, ou `null` / une exception pour passer au suivant.
 - Ordre d'essai : `translators` dans `voice.js` (`[viaGoogleRelay, viaMyMemory, viaChrome]`).
-- Délai : chaque service se coupe lui-même (8 s). Le relais Google lance la 2e adresse si la 1re n'a pas répondu en 0,9 s.
+- Délai : chaque service se coupe lui-même (8 s). Le relais Google commence par l'adresse la plus rapide ces derniers temps (moyenne glissante de ses temps de réponse ; une adresse en échec passe derrière) et lance l'autre si la première n'a pas répondu en 0,35 s (`HEDGE_MS`, v49 ; avant : 0,9 s). `warm()` ouvre la connexion de celle qui partira d'abord.
+- Voix en ligne (téléphones) : dès qu'une traduction est connue (y compris celle, faite d'avance, d'une phrase presque finie), `speaker.prefetch()` fait charger son son par un lecteur de réserve, débloqué au même geste que le lecteur principal ; quand vient son tour, il part sans attendre le réseau (≈ 0,15 à 0,45 s gagnées par phrase). Rien n'est préparé si la voix du système sera utilisée.
 
 ### Brancher une API payante plus tard (sans toucher au reste)
 

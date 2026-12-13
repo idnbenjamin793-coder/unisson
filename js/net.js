@@ -71,7 +71,7 @@ export class MqttClient {
     ws.onmessage = e => this._data(new Uint8Array(e.data));
     ws.onerror = () => { try { ws.close(); } catch { /* déjà fermé */ } };
     ws.onclose = () => {
-      clearInterval(this.ping); clearTimeout(this.cto);
+      clearInterval(this.ping); clearTimeout(this.cto); clearTimeout(this.pto);
       if (this.ws === ws) this.ws = null;
       this._set('down');
       if (!this.closed) this._again();
@@ -85,6 +85,7 @@ export class MqttClient {
     this.rt = setTimeout(() => { if (!this.closed) this._open(); }, d);
   }
   _data(chunk) {
+    this.lastRx = Date.now();
     const all = new Uint8Array(this.buf.length + chunk.length);
     all.set(this.buf); all.set(chunk, this.buf.length);
     const { packets, rest } = parse(all);
@@ -96,7 +97,7 @@ export class MqttClient {
     if (type === 2) { // CONNACK
       if (body[1] !== 0) { try { this.ws.close(); } catch { /* rien */ } return; }
       clearTimeout(this.cto); this.retry = 0; this._set('open');
-      clearInterval(this.ping); this.ping = setInterval(() => this._send(PING), 30000);
+      clearInterval(this.ping); this.ping = setInterval(() => this._probe(8000), 30000);
       for (const t of this.subs) this._send(encSubscribe(this._id(), t));
     } else if (type === 3) {
       const { topic, payload } = readPublish(h, body);
@@ -104,11 +105,36 @@ export class MqttClient {
     }
   }
   _send(b) { const ws = this.ws; if (ws && ws.readyState === 1) { ws.send(b); return true; } return false; }
+  // Le relais répond-il encore ? Un téléphone qui sort de veille, ou qui passe du wifi au réseau mobile, garde souvent
+  // une connexion morte qui a l'air ouverte : sans réponse au « ping » dans le délai, on en ouvre une autre.
+  _probe(ms) {
+    if (this.state !== 'open') return;
+    const sent = Date.now();
+    this._send(PING);
+    clearTimeout(this.pto);
+    this.pto = setTimeout(() => { if (this.state === 'open' && !(this.lastRx > sent)) this._drop(); }, ms);
+  }
+  // Abandonne cette connexion tout de suite (sans attendre que le navigateur s'en aperçoive) et en rouvre une.
+  _drop() {
+    const ws = this.ws;
+    if (ws) { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; try { ws.close(); } catch { /* déjà fermée */ } }
+    this.ws = null; clearInterval(this.ping); clearTimeout(this.cto); clearTimeout(this.pto);
+    this._set('down');
+    if (!this.closed) { clearTimeout(this.rt); this.retry = 0; this._open(); }
+  }
+  // L'appli revient au premier plan, ou le réseau revient : on vérifie tout de suite au lieu d'attendre la prochaine
+  // tentative (jusqu'à 30 s après plusieurs échecs) ou le prochain « ping » (30 s).
+  wake() {
+    if (this.closed) return;
+    if (this.state === 'open') return this._probe(4000);
+    if (this.state === 'connecting' && this.ws) return;
+    clearTimeout(this.rt); this.retry = 0; this._open();
+  }
   subscribe(t) { this.subs.add(t); if (this.state === 'open') this._send(encSubscribe(this._id(), t)); }
   unsubscribe(t) { this.subs.delete(t); if (this.state === 'open') this._send(encUnsubscribe(this._id(), t)); }
   publish(t, payload, retain = false) { return this.state === 'open' && this._send(encPublish(t, payload, retain)); }
   close() {
-    this.closed = true; clearTimeout(this.rt); clearTimeout(this.cto); clearInterval(this.ping);
+    this.closed = true; clearTimeout(this.rt); clearTimeout(this.cto); clearTimeout(this.pto); clearInterval(this.ping);
     if (this.ws) { this._send(DISCONNECT); try { this.ws.close(); } catch { /* rien */ } }
     this._set('idle');
   }
@@ -228,6 +254,8 @@ export class Bus {
   // Message « retenu » : le relais le garde et le donne à chaque nouvel abonné (contenu vide = effacé).
   retain(topic, payload, only = null) { let ok = false; for (const c of this.clients) if (!only || only(c.url)) ok = c.publish(topic, payload, true) || ok; return ok; }
   start() { this.clients.forEach(c => c.connect()); }
+  // retour au premier plan, réseau revenu : chaque relais est vérifié (ou rappelé) tout de suite
+  wake() { this.clients.forEach(c => c.wake()); }
   stop() { for (const g of new Set(this.budgets.values())) { g.timers.forEach(clearTimeout); g.timers.clear(); } this.clients.forEach(c => c.close()); }
   get online() { return this.clients.some(c => c.state === 'open'); }
   onState(fn) { this.watchers.add(fn); return () => this.watchers.delete(fn); }

@@ -154,6 +154,25 @@ function person(user) {
 /* ---------- Voix, réseau ---------- */
 const speaker = new Speaker();
 const bus = new Bus();
+// Téléphone : l'appli revient au premier plan, ou le réseau revient (wifi ↔ 4G) : les relais sont vérifiés tout de suite
+// (avant : jusqu'à 30 s d'attente, et une connexion morte pouvait passer pour ouverte), et l'écran reste allumé si une
+// conversation est en cours.
+const backOn = () => { if (document.hidden) return; bus.wake(); awake(); };
+document.addEventListener('visibilitychange', backOn);
+addEventListener('online', backOn); addEventListener('pageshow', backOn); addEventListener('focus', backOn);
+// Pendant le Direct ou un appel, l'écran du téléphone ne s'éteint pas : en veille, le micro et la voix s'arrêtent.
+// Le navigateur rend ce verrou quand la page passe derrière ; il est repris au retour (backOn).
+let WL = null, wlBusy = false;
+async function awake() {
+  const want = !!(R || CALL) && !document.hidden;
+  if (wlBusy || !navigator.wakeLock || want === !!WL) return;
+  wlBusy = true;
+  try {
+    if (want) { const w = await navigator.wakeLock.request('screen'); WL = w; w.addEventListener?.('release', () => { if (WL === w) WL = null; }); }
+    else { const w = WL; WL = null; await w?.release(); }
+  } catch { WL = null; } finally { wlBusy = false; }
+  if (want !== (!!(R || CALL) && !document.hidden)) awake(); // ça a changé pendant la demande
+}
 
 /* ---------- Voix ressemblante (js/timbre.js) ---------- */
 // Chaque personne a un profil de voix { f0 : hauteur en Hz, sr : syllabes par seconde }. Ses phrases traduites
@@ -417,7 +436,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v48';
+const VERSION = 'v49';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -3989,7 +4008,7 @@ function heardR() {
 }
 function leaveRoom() {
   if (!R) return;
-  const r = R; R = null; r.ended = true;
+  const r = R; R = null; r.ended = true; awake();
   r.listener?.stop(); speaker.stop(); r.room.leave(); r.stopSweep?.(); r.offNet?.(); clearTimeout(r.partTimer); clearTimeout(r.typeIdle);
 }
 addEventListener('pagehide', () => { if (R) R.room.leave(); });
@@ -4001,7 +4020,8 @@ function roomEvent(k, p, m, x) {
   if (k === 'join' || k === 'part') warm(S.me.lang);
   // Quelqu'un a marqué une pause : sa phrase est sans doute finie. On la traduit dès maintenant,
   // pour que la traduction soit prête (en cache) quand la phrase arrive pour de bon.
-  if (k === 'part' && m && x?.st && !sameLang(p.lang, S.me.lang) && !R.room.muted.has(p.id)) translate(polish(m, p.lang), p.lang, S.me.lang).catch(() => {});
+  // Sur téléphone, la voix en ligne de cette traduction est aussi demandée tout de suite : elle partira sans attendre le réseau.
+  if (k === 'part' && m && x?.st && !sameLang(p.lang, S.me.lang) && !R.room.muted.has(p.id)) translate(polish(m, p.lang), p.lang, S.me.lang).then(out => { if (S.set.voice) speaker.prefetch(out, S.me.lang, p.id); }, () => {});
   if (k === 'join') {
     sys(t('rm.joined', { name: p.name, lang: ll(p.lang, true) }));
     if (R.kind === 'room') { const r = S.recent.find(x => x.code === R.id); if (r && !r.names.includes(p.name)) { r.names = [...r.names, p.name].slice(-4); save(); } }
@@ -4020,7 +4040,7 @@ function onSay(p, msg) {
   const info = {};
   const trp = sameLang(msg.lang, S.me.lang) ? Promise.resolve(msg.text) : translate(msg.text, msg.lang, S.me.lang, { info });
   trp.then(out => { M.mark(msg.id, 'tx', { via: info.via || 'same' }); if (!S.set.voice) M.finish(msg.id); m.tr = out; updateMsg(m); }, () => { M.finish(msg.id, 'txfail'); m.tr = null; m.fail = true; updateMsg(m); });
-  if (S.set.voice) R.turns.add(trp, m);
+  if (S.set.voice) { R.turns.add(trp, m); trp.then(out => speaker.prefetch(out, S.me.lang, m.p.id), () => {}); } // préparée pendant que la précédente est lue
 }
 // Plus rien à lire : le micro, coupé pendant la lecture, repart. C'est la dernière phrase de la file qui le rend,
 // qu'elle ait été lue, sautée (en retard, ou j'ai parlé depuis) ou jamais traduite : sinon il restait coupé.
@@ -4186,6 +4206,7 @@ function micUI() {
   l.textContent = label;
 }
 function drawRoom() {
+  awake();
   if (!R) return;
   const demo = R.kind === 'demo', code = R.id, pub = PUBLIC_ROOMS.some(r => normRoom(r.id) === R.id);
   shell({
@@ -4437,7 +4458,7 @@ function callEvent(c, k, p, m, x) {
   if (k === 'part') {
     if (m && !x?.typed) { if (!mm.talkOn) { mm.talkOn = true; mm.talkFrom = Date.now(); } } else if (!m) endTalk(mm); // taper n'est pas parler
     mm.partial = m || ''; mm.partialTy = !!(m && x?.typed);
-    if (m && x?.st && !sameLang(p.lang, S.me.lang)) translate(polish(m, p.lang), p.lang, S.me.lang).catch(() => {});
+    if (m && x?.st && !sameLang(p.lang, S.me.lang)) translate(polish(m, p.lang), p.lang, S.me.lang).then(out => { if (S.set.voice) speaker.prefetch(out, S.me.lang, p.id); }, () => {});
     subsUI();
   }
   if (k === 'say') { endTalk(mm); callHear(c, mm, m); }
@@ -4647,7 +4668,7 @@ function callHear(c, mm, msg) {
   trp.then(out => { M.mark(msg.id, 'tx', { via: info.via || 'same' }); if (!spoken) M.finish(msg.id); line.tr = out; subsUI(); }, () => { M.finish(msg.id, 'txfail'); line.fail = true; subsUI(); });
   // même langue : on entend déjà la vraie voix ; sinon (ou démo, message écrit, ou téléphone dont la vraie
   // voix ne passe pas) on lit la traduction
-  if (spoken) c.turns.add(trp, line);
+  if (spoken) { c.turns.add(trp, line); trp.then(out => speaker.prefetch(out, S.me.lang, line.from || 'p'), () => {}); }
 }
 // Plus rien à lire : la vidéo de l'autre reprend sa voix et mon micro repart. C'est la dernière phrase de la file qui
 // le rend, qu'elle ait été lue, sautée ou jamais traduite : sinon la vidéo restait à 20 % et le micro coupé.
@@ -4723,7 +4744,7 @@ async function startCall(kind, id, opts = {}) {
 }
 function endCall(keepHall = false) {
   const c = CALL; if (!c) return;
-  CALL = null;
+  CALL = null; awake();
   if (c.dmUser && !c.met) callNo(c.dmUser, c.dmCode), dmControl(c.dmUser, { kind: 'callno', code: c.dmCode }); // personne n'a répondu
   else if (c.dmUser) { const x = (S.threads[c.dmUser] || []).find(y => y.kind === 'call' && y.code === c.dmCode); if (x) { x.done = true; x.dur = Date.now() - (c.metAt || Date.now()); save(); } }
   clearTimeout(c.noShow); clearTimeout(c.veilT); clearInterval(c.searchT); clearTimeout(c.partTimer);
@@ -4779,6 +4800,7 @@ function panelHTML(c) {
   return `<div class="fxcolors">${fxColors(c.fx?.color || '')}</div><div class="fxfaces">${fxFaces(c.fx?.face || '')}</div>`;
 }
 function drawCall() {
+  awake();
   const c = CALL; if (!c) return;
   const meet = c.mode === 'meet', live = c.phase === 'live';
   shell({

@@ -1003,7 +1003,7 @@ a.ib[href="#msgs"] { position: relative; }
 .cwho small { font-size: 12px; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cwho .mut { width: 18px; height: 18px; color: #FFB4A8; }
 .cnet, .cerr { position: absolute; z-index: 4; top: calc(64px + env(safe-area-inset-top)); inset-inline-start: 12px; max-width: 58%; margin: 0; background: rgba(0, 0, 0, .6); border-radius: 12px; padding: 8px 10px; font-size: 12.5px; }
-.cerr { top: auto; bottom: calc(170px + env(safe-area-inset-bottom)); max-width: none; inset-inline-end: 12px; color: #FFE08A; }
+.cerr { top: calc(112px + env(safe-area-inset-top)); color: #FFE08A; } /* en haut, sous l’en-tête : plus jamais sur les sous-titres traduits */
 .subs { position: absolute; z-index: 3; inset-inline: 0; bottom: calc(96px + env(safe-area-inset-bottom)); padding: 0 14px; display: grid; gap: 6px; pointer-events: none; }
 .subs .sub { justify-self: center; max-width: 92%; text-align: center; display: grid; gap: 2px; padding: 7px 12px; border-radius: 14px; background: rgba(0, 0, 0, .58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: sin .2s ease; }
 @keyframes sin { from { opacity: 0; transform: translateY(6px); } }

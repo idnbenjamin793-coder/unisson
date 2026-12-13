@@ -144,7 +144,8 @@ Une vidéo filmée par quelqu'un garde son **son d'origine** : tant qu'on n'a pa
 Ce qui rend le Direct rapide et juste :
 
 - **Pas d'attente du navigateur** : dès que la phrase ne bouge plus pendant 0,6 s, elle part (0,45 s pour une longue phrase ; le navigateur attend souvent 1 à 2 s de silence). Dès 0,25 s de pause, les autres commencent déjà à la traduire.
-- **Deux adresses Google en relais** : si la première est lente (plus de 0,9 s) ou bloquée, la seconde répond.
+- **Deux adresses Google en relais** : la plus rapide ces derniers temps part d'abord ; si elle tarde (plus de 0,35 s, depuis la v49 : avant 0,9 s) ou est bloquée, l'autre répond.
+- **Sur téléphone (v49)** : la voix en ligne de chaque traduction est préparée d'avance (elle part sans attendre le réseau) ; l'écran reste allumé pendant le Direct et les appels ; en revenant sur l'appli ou en changeant de réseau (wifi ↔ 4G), les relais sont vérifiés et rappelés tout de suite (avant : jusqu'à 30 s d'attente, et une connexion morte pouvait passer pour ouverte).
 - **Expressions toutes faites** (`js/idioms.js`) : « J'ai la flemme », « Break a leg », « Ich verstehe nur Bahnhof », « 猫の手も借りたい »… sont remplacées par leur sens avant la traduction, en 14 langues (français, anglais, espagnol, allemand, italien, portugais, russe, japonais, chinois, arabe, hébreu, hindi, coréen, turc). Sinon la traduction se fait mot à mot.
 - **Ponctuation remise** : majuscule, point, et « ? » quand la phrase est une question (sinon elle serait traduite comme une affirmation).
 
