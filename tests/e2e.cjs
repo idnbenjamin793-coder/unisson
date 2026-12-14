@@ -718,8 +718,9 @@ async function onboard(page, name, langCode, query) {
       ok(!await A.$('[data-set=meetBlur]'), 'les réglages de la Rencontre sont cachés');
       // notre moteur de traduction : la liste des langues à télécharger (le téléchargement lui-même est essayé à part : ≈ 200 Mo)
       await A.goto(URL0 + '#mt'); await A.waitForSelector('.mtrow', { timeout: 8000 }).catch(() => {});
-      const mtl = await A.$$eval('.mtrow', l => l.map(e => e.dataset.l)).catch(() => []);
+      const mtl = await A.$$eval('.mtrow[data-l]', l => l.map(e => e.dataset.l)).catch(() => []);
       ok(mtl.length >= 15 && mtl[0] === 'en' && !!await A.$('input[data-set=mtStrict]'), 'Traduction Multichat : ' + mtl.length + ' langues à télécharger (l’anglais d’abord), et « seulement sur l’appareil »');
+      ok(!!await A.$('.mtrow[data-k=fast] [data-act=asrget]') && !!await A.$('.mtrow[data-k=exact] [data-act=asrget]'), 'et « Écrire ta voix sur l’appareil » : Rapide ou Précis, à télécharger (essayé à part avec un faux micro qui parle)');
     }
     if (MEET) {
     console.log('Rencontre au hasard (vidéo traduite)');

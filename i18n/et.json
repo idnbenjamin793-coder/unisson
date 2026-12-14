@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -843,4 +843,15 @@
 "mt2.quality":"Mõõdetud kvaliteet: lähedane Google'ile prantsuse, inglise ja hispaania keele vahel; veidi madalam prantsuse keelest inglise keelde. Teisi keeli pole veel mõõdetud.",
 "mt2.credits":"Tasuta OPUS-MT mudelid (Helsingi Ülikool, CC-BY 4.0 litsents), mida seadmes käitab transformers.js.",
 "mt2.via":"käib läbi inglise keele",
-"mt2.strictX":"Interneti kaudu ei saadeta ühtegi lauset tõlkimiseks ja hääl, mida kuulete, on seadme enda hääl. Keelt, mida alla ei laadita, ei tõlgita. Kõnetuvastus on endiselt brauseri oma."}
+"asr.sec":"Seadmesse oma hääle kirjutamine",
+"asr.x":"Whisper kirjutab teie öeldu otse teie seadmesse: teie hääl ei liigu kunagi Interneti kaudu (brauser käib Google'i, Apple'i või Microsofti kaudu). Lause kirjutatakse pärast lühikest pausi, mitte rääkimise ajal. See töötab ka Firefoxis.",
+"asr.fast":"Kiire",
+"asr.fastX":"Arvutis umbes 1,5 s lause kohta, veidi vähem täpne",
+"asr.exact":"Täpne",
+"asr.exactX":"Umbes 3 s lause kohta arvutis; sama tööriist kirjutab teie videoid",
+"asr.use":"Kasutage",
+"asr.inUse":"Kasutatakse teie hääle kirjutamiseks",
+"asr.on":"Kirjutage seadmesse minu hääl",
+"asr.onX":"Reaalajas kõned ja näost näkku. Telefoni puhul oodake kaks kuni kolm korda kauem.",
+"asr.done":"Teie hääl kirjutatakse seadmesse",
+"mt2.strictX":"Interneti kaudu ei saadeta ühtegi lauset tõlkimiseks ja hääl, mida kuulete, on seadme enda hääl. Keelt, mida alla ei laadita, ei tõlgita. Kui soovite, et teie hääl ka seadmesse kirjutataks, laadige alla ülaltoodud jaotis „Hääle kirjutamine seadmesse”."}

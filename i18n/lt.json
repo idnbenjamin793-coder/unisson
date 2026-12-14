@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -843,4 +843,15 @@
 "mt2.quality":"Išmatuota kokybė: artima „Google“ tarp prancūzų, anglų ir ispanų kalbų; šiek tiek žemesnė iš prancūzų į anglų. Kitos kalbos dar nebuvo išmatuotos.",
 "mt2.credits":"Nemokami OPUS-MT modeliai (Helsinkio universitetas, CC-BY 4.0 licencija), kuriuos įrenginyje paleidžia transformers.js.",
 "mt2.via":"eina per anglų kalbą",
-"mt2.strictX":"Internetu nesiunčiamas joks sakinys, kurį reikia išversti, o girdimas balsas yra paties įrenginio. Kalba, kuri neatsisiųsta, nėra verčiama. Kalbos atpažinimas vis dar yra naršyklės."}
+"asr.sec":"Rašykite savo balsą įrenginyje",
+"asr.x":"„Whisper“ rašo tai, ką sakote tiesiai į įrenginį: jūsų balsas niekada neskleidžiamas internetu (naršyklė eina per „Google“, „Apple“ ar „Microsoft“). Sakinys rašomas po trumpos pauzės, o ne jums kalbant. Jis taip pat veikia Firefox.",
+"asr.fast":"Greitai",
+"asr.fastX":"Kompiuteryje apie 1,5 s už sakinį, šiek tiek mažiau tikslus",
+"asr.exact":"Tikslus",
+"asr.exactX":"Apie 3 s vienam sakiniui kompiuteryje; ta pati priemonė rašo jūsų vaizdo įrašus",
+"asr.use":"Naudokite",
+"asr.inUse":"Naudojamas jūsų balsui rašyti",
+"asr.on":"Rašykite mano balsą įrenginyje",
+"asr.onX":"Tiesiogiai skambučiai ir akis į akį. Telefone tikitės du ar tris kartus ilgiau.",
+"asr.done":"Jūsų balsas bus įrašytas įrenginyje",
+"mt2.strictX":"Internetu nesiunčiamas joks sakinys, kurį reikia išversti, o girdimas balsas yra paties įrenginio. Kalba, kuri neatsisiųsta, nėra verčiama. Jei norite, kad jūsų balsas būtų įrašytas ir įrenginyje, atsisiųskite aukščiau esančią parinktį „Balso rašymas įrenginyje“."}

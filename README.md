@@ -87,6 +87,14 @@ Une vidéo filmée par quelqu'un garde son **son d'origine** : tant qu'on n'a pa
 - **« Traduire seulement sur l'appareil »** : aucune phrase n'est envoyée sur internet pour être traduite, et la voix lue est celle de l'appareil. Une langue non téléchargée n'est pas traduite. La reconnaissance de la voix reste celle du navigateur.
 - Ce qui est à nous : le moteur (`js/mt.js`, `js/mt.worker.js`), le choix du chemin entre langues, nos expressions toutes faites (`js/idioms.js`), le découpage, la gestion des langues, le secours. Les modèles eux-mêmes sont libres (OPUS-MT, université d'Helsinki, CC-BY 4.0) : entraîner les nôtres demanderait des données et une puissance de calcul hors de portée pour l'instant. Mesures : `docs/BENCHMARKS.md`.
 
+## Notre reconnaissance de la voix, sur l'appareil (v55)
+
+- Réglages → Traduction Multichat → **« Écrire ta voix sur l'appareil »** : Whisper écrit ce que tu dis directement sur ton appareil. Ta voix ne part plus sur internet (la reconnaissance du navigateur, elle, passe par Google, Apple ou Microsoft), et ça marche aussi dans Firefox, qui n'en a pas.
+- Deux choix : **Rapide** (≈ 41 Mo, ≈ 1,5 s par phrase sur un ordinateur, un peu moins juste) ou **Précis** (≈ 80 Mo, ≈ 3 s, le même outil qui écrit les vidéos).
+- Notre détecteur de parole découpe les phrases : la phrase s'écrit après une courte pause (0,5 s), pas pendant qu'on parle ; une très longue phrase part en morceaux.
+- Avec notre moteur de traduction et la voix de l'appareil, **tout l'oral se fait alors sans internet ni Google** : la voix est écrite, traduite et lue sur l'appareil. Seul le transport des phrases entre les personnes passe encore par les relais (chiffré).
+- Limite : plus lent que la reconnaissance du navigateur, qui écrit pendant qu'on parle. À essayer sur un vrai téléphone.
+
 ## Traduction instantanée, pendant qu'on parle
 
 - Dans le Direct et les appels, les sous-titres de l'autre **se traduisent pendant qu'il parle** : au plus une demande à la fois par personne, au moins toutes les 0,7 s, sur la phrase en cours ; la phrase finie est ensuite traduite et lue à voix haute comme avant. Les traductions partielles ne sont pas gardées en mémoire (et n'ont pas de point final : la phrase n'est pas finie).

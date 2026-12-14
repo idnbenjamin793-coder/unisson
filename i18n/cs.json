@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -843,4 +843,15 @@
 "mt2.quality":"Měřená kvalita: blízko Googlu mezi francouzštinou, angličtinou a španělštinou; trochu nižší z francouzštiny do angličtiny. Jiné jazyky zatím změřeny nebyly.",
 "mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki, licence CC-BY 4.0), provozované na zařízení pomocí transformers.js.",
 "mt2.via":"prochází angličtinou",
-"mt2.strictX":"Přes internet není odeslána žádná věta k překladu a hlas, který slyšíte, je vlastní zařízení. Jazyk, který není stažen, není přeložen. Rozpoznávání řeči je stále věcí prohlížeče."}
+"asr.sec":"Zapisování hlasu do zařízení",
+"asr.x":"Whisper zapisuje, co říkáte, přímo na vašem zařízení: váš hlas nikdy nepřechází přes internet (prohlížeč jde přes Google, Apple nebo Microsoft). Věta je napsána po krátké pauze, ne když mluvíte. Funguje to i ve Firefoxu.",
+"asr.fast":"Rychle",
+"asr.fastX":"Asi 1,5 s na větu na počítači, o něco méně přesné",
+"asr.exact":"Přesný",
+"asr.exactX":"Asi 3 s na větu na počítači; stejný nástroj píše vaše videa",
+"asr.use":"Použití",
+"asr.inUse":"Používá se k psaní vašeho hlasu",
+"asr.on":"Napište můj hlas do zařízení",
+"asr.onX":"Naživo, hovory a tváří v tvář. U telefonu počítejte s dvakrát až třikrát delší dobou.",
+"asr.done":"Váš hlas bude zapsán na zařízení",
+"mt2.strictX":"Přes internet není odeslána žádná věta k překladu a hlas, který slyšíte, je vlastní zařízení. Jazyk, který není stažen, není přeložen. Chcete-li, aby byl váš hlas zapsán i na zařízení, stáhněte si výše „Zápis vašeho hlasu na zařízení“."}

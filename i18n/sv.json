@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -843,4 +843,15 @@
 "mt2.quality":"Uppmätt kvalitet: nära Google mellan franska, engelska och spanska; lite lägre från franska till engelska. Andra språk har inte mätts ännu.",
 "mt2.credits":"Gratis OPUS-MT-modeller (Helsingfors universitet, CC-BY 4.0-licens), körs på enheten av transformers.js.",
 "mt2.via":"går igenom engelska",
-"mt2.strictX":"Ingen mening skickas över internet för att översättas, och rösten du hör är enhetens egen. Ett språk som inte laddas ner översätts inte. Taligenkänning är fortfarande webbläsarens."}
+"asr.sec":"Skriver din röst på enheten",
+"asr.x":"Whisper skriver vad du säger direkt på din enhet: din röst går aldrig över internet (webbläsarens går via Google, Apple eller Microsoft). Meningen skrivs efter en kort paus, inte medan du talar. Det fungerar även i Firefox.",
+"asr.fast":"Snabb",
+"asr.fastX":"Cirka 1,5 s per mening på en dator, lite mindre exakt",
+"asr.exact":"Exakt",
+"asr.exactX":"Cirka 3 s per mening på en dator; samma verktyg skriver dina videor",
+"asr.use":"Använda",
+"asr.inUse":"Används för att skriva din röst",
+"asr.on":"Skriv min röst på enheten",
+"asr.onX":"I Live, samtal och ansikte mot ansikte. Förvänta dig två till tre gånger längre på en telefon.",
+"asr.done":"Din röst kommer att skrivas på enheten",
+"mt2.strictX":"Ingen mening skickas över internet för att översättas, och rösten du hör är enhetens egen. Ett språk som inte laddas ner översätts inte. För att din röst ska kunna skrivas på enheten också, ladda ner \"Skriva din röst på enheten\" ovan."}

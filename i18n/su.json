@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -843,4 +843,15 @@
 "mt2.quality":"Kualitas diukur: deukeut ka Google antara Perancis, Inggris jeung Spanyol; saeutik handap ti Perancis ka Inggris. Basa séjén teu acan diukur.",
 "mt2.credits":"Modél OPUS-MT gratis (Universitas Helsinki, lisénsi CC-BY 4.0), dijalankeun dina alat ku transformers.js.",
 "mt2.via":"ngaliwatan basa Inggris",
-"mt2.strictX":"Henteu aya kalimah anu dikirimkeun kana internét pikeun ditarjamahkeun, sareng sora anu anjeun kadéngé nyaéta alat sorangan. Basa anu henteu diunduh henteu ditarjamahkeun. Pangenal ucapan masih aya dina browser."}
+"asr.sec":"Nulis sora anjeun dina alat",
+"asr.x":"Whisper nyerat naon anu anjeun ucapkeun langsung dina alat anjeun: sora anjeun henteu kantos ngalangkungan internét (panyungsi ngalangkungan Google, Apple atanapi Microsoft). Kalimah ditulis sanggeus jeda pondok, teu bari anjeun nyarita. Éta ogé dianggo dina Firefox.",
+"asr.fast":"Gancang",
+"asr.fastX":"Ngeunaan 1,5 s per kalimah dina komputer, saeutik kirang akurat",
+"asr.exact":"Akurat",
+"asr.exactX":"Ngeunaan 3 s per kalimah dina komputer; alat nu sarua nulis video Anjeun",
+"asr.use":"Paké",
+"asr.inUse":"Dipaké pikeun nulis sora anjeun",
+"asr.on":"Tulis sora kuring dina alat",
+"asr.onX":"Dina Live, nelepon jeung nyanghareupan. Dina telepon, nyangka dua nepi ka tilu kali deui.",
+"asr.done":"Sora anjeun bakal diserat dina alat",
+"mt2.strictX":"Henteu aya kalimah anu dikirimkeun kana internét pikeun ditarjamahkeun, sareng sora anu anjeun kadéngé nyaéta alat sorangan. Basa anu henteu diunduh henteu ditarjamahkeun. Pikeun sora anjeun ogé ditulis dina alat, unduh \"Nulis sora anjeun dina alat\" di luhur."}

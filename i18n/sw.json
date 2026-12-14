@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -843,4 +843,15 @@
 "mt2.quality":"Ubora uliopimwa: karibu na Google kati ya Kifaransa, Kiingereza na Kihispania; chini kidogo kutoka Kifaransa hadi Kiingereza. Lugha zingine bado hazijapimwa.",
 "mt2.credits":"Miundo ya bure ya OPUS-MT (Chuo Kikuu cha Helsinki, CC-BY 4.0 leseni), huendeshwa kwenye kifaa na transfoma.js.",
 "mt2.via":"inapitia Kiingereza",
-"mt2.strictX":"Hakuna sentensi inayotumwa kwenye mtandao ili kutafsiriwa, na sauti unayosikia ni ya kifaa chenyewe. Lugha ambayo haijapakuliwa haitafsiriwi. Utambuzi wa usemi bado ni wa kivinjari."}
+"asr.sec":"Kuandika sauti yako kwenye kifaa",
+"asr.x":"Whisper huandika unachosema moja kwa moja kwenye kifaa chako: sauti yako haipitii mtandaoni (kivinjari hupitia Google, Apple au Microsoft). Sentensi imeandikwa baada ya pause fupi, sio wakati unazungumza. Pia inafanya kazi katika Firefox.",
+"asr.fast":"Haraka",
+"asr.fastX":"Takriban s 1.5 kwa kila sentensi kwenye kompyuta, sahihi kidogo",
+"asr.exact":"Sahihi",
+"asr.exactX":"Takriban 3 s kwa sentensi kwenye kompyuta; chombo sawa huandika video zako",
+"asr.use":"Tumia",
+"asr.inUse":"Inatumika kuandika sauti yako",
+"asr.on":"Andika sauti yangu kwenye kifaa",
+"asr.onX":"Katika Moja kwa Moja, simu na Ana kwa ana. Kwenye simu, tarajia mara mbili hadi tatu zaidi.",
+"asr.done":"Sauti yako itaandikwa kwenye kifaa",
+"mt2.strictX":"Hakuna sentensi inayotumwa kwenye mtandao ili kutafsiriwa, na sauti unayosikia ni ya kifaa chenyewe. Lugha ambayo haijapakuliwa haitafsiriwi. Ili sauti yako iandikwe kwenye kifaa pia, pakua \"Kuandika sauti yako kwenye kifaa\" hapo juu."}

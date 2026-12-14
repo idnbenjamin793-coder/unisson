@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -843,4 +843,15 @@
 "mt2.quality":"Gemeten kwaliteit: dicht bij Google tussen Frans, Engels en Spaans; iets lager van Frans naar Engels. Andere talen zijn nog niet gemeten.",
 "mt2.credits":"Gratis OPUS-MT-modellen (Universiteit van Helsinki, CC-BY 4.0-licentie), uitgevoerd op het apparaat door transformers.js.",
 "mt2.via":"gaat via Engels",
-"mt2.strictX":"Er wordt geen zin over het internet verzonden om te worden vertaald, en de stem die u hoort is die van het apparaat. Een taal die niet is gedownload, wordt niet vertaald. Spraakherkenning is nog steeds van de browser."}
+"asr.sec":"Schrijf uw stem op het apparaat",
+"asr.x":"Whisper schrijft wat je zegt rechtstreeks op je apparaat: je stem gaat nooit over internet (de browser gaat via Google, Apple of Microsoft). De zin wordt na een korte pauze geschreven, niet terwijl u spreekt. Het werkt ook in Firefox.",
+"asr.fast":"Snel",
+"asr.fastX":"Ongeveer 1,5 s per zin op een computer, iets minder nauwkeurig",
+"asr.exact":"Nauwkeurig",
+"asr.exactX":"Ongeveer 3 s per zin op een computer; dezelfde tool schrijft je video's",
+"asr.use":"Gebruik",
+"asr.inUse":"Gebruikt om je stem te schrijven",
+"asr.on":"Schrijf mijn stem op het apparaat",
+"asr.onX":"In Live, bellen en Face to face. Op een telefoon kunt u twee tot drie keer langer verwachten.",
+"asr.done":"Uw stem wordt op het apparaat geschreven",
+"mt2.strictX":"Er wordt geen zin over het internet verzonden om te worden vertaald, en de stem die u hoort is die van het apparaat. Een taal die niet is gedownload, wordt niet vertaald. Als u wilt dat uw stem ook op het apparaat wordt geschreven, downloadt u hierboven 'Uw stem op het apparaat schrijven'."}

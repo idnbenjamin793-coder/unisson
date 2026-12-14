@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -842,4 +842,15 @@
 "mt2.quality":"Kualiti yang diukur: dekat dengan Google antara Perancis, Inggeris dan Sepanyol; sedikit lebih rendah daripada bahasa Perancis ke bahasa Inggeris. Bahasa lain belum diukur lagi.",
 "mt2.credits":"Model OPUS-MT percuma (University of Helsinki, lesen CC-BY 4.0), dijalankan pada peranti oleh transformers.js.",
 "mt2.via":"melalui bahasa Inggeris",
-"mt2.strictX":"Tiada ayat dihantar melalui internet untuk diterjemahkan dan suara yang anda dengar adalah milik peranti itu sendiri. Bahasa yang tidak dimuat turun tidak diterjemahkan. Pengecaman pertuturan masih dimiliki oleh penyemak imbas."}
+"asr.sec":"Menulis suara anda pada peranti",
+"asr.x":"Whisper menulis apa yang anda katakan secara langsung pada peranti anda: suara anda tidak pernah melalui Internet (penyemak imbas melalui Google, Apple atau Microsoft). Ayat itu ditulis selepas berhenti seketika, bukan semasa anda bercakap. Ia juga berfungsi dalam Firefox.",
+"asr.fast":"Cepat",
+"asr.fastX":"Kira-kira 1.5 s setiap ayat pada komputer, kurang tepat sedikit",
+"asr.exact":"Tepat",
+"asr.exactX":"Kira-kira 3 s setiap ayat pada komputer; alat yang sama menulis video anda",
+"asr.use":"Guna",
+"asr.inUse":"Digunakan untuk menulis suara anda",
+"asr.on":"Tulis suara saya pada peranti",
+"asr.onX":"Dalam Live, panggilan dan Bersemuka. Pada telefon, jangkakan dua hingga tiga kali lebih lama.",
+"asr.done":"Suara anda akan ditulis pada peranti",
+"mt2.strictX":"Tiada ayat dihantar melalui internet untuk diterjemahkan dan suara yang anda dengar adalah milik peranti itu sendiri. Bahasa yang tidak dimuat turun tidak diterjemahkan. Untuk suara anda ditulis pada peranti juga, muat turun \"Menulis suara anda pada peranti\" di atas."}

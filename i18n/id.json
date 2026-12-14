@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -843,4 +843,15 @@
 "mt2.loading":"Mengunduh: {pct}%",
 "mt2.getAnyway":"Tetap unduh",
 "mt2.via":"melewati bahasa Inggris",
-"mt2.strictX":"Tidak ada kalimat yang dikirim melalui internet untuk diterjemahkan, dan suara yang Anda dengar adalah milik perangkat tersebut. Bahasa yang tidak diunduh tidak diterjemahkan. Pengenalan ucapan masih menjadi milik browser."}
+"asr.sec":"Menulis suara Anda di perangkat",
+"asr.x":"Whisper menulis apa yang Anda ucapkan langsung di perangkat Anda: suara Anda tidak pernah terdengar melalui internet (browser melalui Google, Apple, atau Microsoft). Kalimat tersebut ditulis setelah jeda singkat, bukan saat Anda berbicara. Ini juga berfungsi di Firefox.",
+"asr.fast":"Cepat",
+"asr.fastX":"Sekitar 1,5 detik per kalimat di komputer, sedikit kurang akurat",
+"asr.exact":"Tepat",
+"asr.exactX":"Sekitar 3 detik per kalimat di komputer; alat yang sama menulis video Anda",
+"asr.use":"Menggunakan",
+"asr.inUse":"Digunakan untuk menulis suaramu",
+"asr.on":"Tulis suara saya di perangkat",
+"asr.onX":"Dalam Live, panggilan dan tatap muka. Di telepon, diperkirakan dua hingga tiga kali lebih lama.",
+"asr.done":"Suara Anda akan tertulis di perangkat",
+"mt2.strictX":"Tidak ada kalimat yang dikirim melalui internet untuk diterjemahkan, dan suara yang Anda dengar adalah milik perangkat tersebut. Bahasa yang tidak diunduh tidak diterjemahkan. Agar suara Anda juga dapat ditulis di perangkat, unduh “Menulis suara Anda di perangkat” di atas."}

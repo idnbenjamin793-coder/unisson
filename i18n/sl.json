@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -843,4 +843,15 @@
 "mt2.quality":"Izmerjena kakovost: blizu Googlu med francoščino, angleščino in španščino; malo nižje iz francoščine v angleščino. Ostali jeziki še niso bili izmerjeni.",
 "mt2.credits":"Brezplačni modeli OPUS-MT (Univerza v Helsinkih, licenca CC-BY 4.0), ki jih na napravi izvaja transformers.js.",
 "mt2.via":"gre skozi angleščino",
-"mt2.strictX":"Noben stavek se ne pošlje po internetu v prevod, glas, ki ga slišite, pa je last naprave. Jezik, ki ni prenesen, ni preveden. Prepoznavanje govora je še vedno v brskalniku."}
+"asr.sec":"Pisanje vašega glasu na napravi",
+"asr.x":"Whisper zapiše, kar izgovorite, neposredno v vašo napravo: vaš glas nikoli ne gre prek interneta (brskalnik gre prek Googla, Applea ali Microsofta). Stavek je napisan po kratkem premoru, ne med govorjenjem. Deluje tudi v Firefoxu.",
+"asr.fast":"Hitro",
+"asr.fastX":"Približno 1,5 s na stavek na računalniku, malo manj natančno",
+"asr.exact":"Natančno",
+"asr.exactX":"Približno 3 s na stavek na računalniku; isto orodje piše vaše videoposnetke",
+"asr.use":"Uporaba",
+"asr.inUse":"Uporablja se za pisanje vašega glasu",
+"asr.on":"Napiši moj glas na napravi",
+"asr.onX":"V živo, klici in iz oči v oči. Pri telefonu pričakujte dva do trikrat dlje.",
+"asr.done":"Vaš glas bo zapisan na napravi",
+"mt2.strictX":"Noben stavek se ne pošlje po internetu v prevod, glas, ki ga slišite, pa je last naprave. Jezik, ki ni prenesen, ni preveden. Če želite, da bo vaš glas zapisan tudi v napravi, prenesite »Pisanje vašega glasu v napravo« zgoraj."}

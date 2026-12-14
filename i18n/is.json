@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -843,4 +843,15 @@
 "mt2.quality":"Mæld gæði: nálægt Google á milli frönsku, ensku og spænsku; aðeins lægra frá frönsku yfir í ensku. Önnur tungumál hafa ekki verið mæld ennþá.",
 "mt2.credits":"Ókeypis OPUS-MT módel (Helsinki-háskóli, CC-BY 4.0 leyfi), keyrð á tækinu af transformers.js.",
 "mt2.via":"fer í gegnum ensku",
-"mt2.strictX":"Engin setning er send yfir netið til að þýða, og röddin sem þú heyrir er eigin rödd tækisins. Tungumál sem ekki er hlaðið niður er ekki þýtt. Talgreining er enn vafrans."}
+"asr.sec":"Að skrifa rödd þína í tækið",
+"asr.x":"Whisper skrifar það sem þú segir beint á tækið þitt: rödd þín fer aldrei í gegnum netið (vafrarinn fer í gegnum Google, Apple eða Microsoft). Setningin er skrifuð eftir stutta hlé, ekki á meðan þú talar. Það virkar líka í Firefox.",
+"asr.fast":"Hratt",
+"asr.fastX":"Um 1,5 s á setningu í tölvu, aðeins minna nákvæm",
+"asr.exact":"Nákvæmt",
+"asr.exactX":"Um það bil 3 s í hverja setningu í tölvu; sama tól skrifar myndböndin þín",
+"asr.use":"Notaðu",
+"asr.inUse":"Notað til að skrifa röddina þína",
+"asr.on":"Skrifaðu röddina mína á tækið",
+"asr.onX":"Í beinni, símtöl og augliti til auglitis. Í síma skaltu búast við tvisvar til þrisvar sinnum lengri tíma.",
+"asr.done":"Rödd þín verður skrifuð á tækið",
+"mt2.strictX":"Engin setning er send yfir netið til að þýða, og röddin sem þú heyrir er eigin rödd tækisins. Tungumál sem ekki er hlaðið niður er ekki þýtt. Til að rödd þín sé skrifuð á tækið líka skaltu hlaða niður „Að skrifa rödd þína í tækið“ hér að ofan."}

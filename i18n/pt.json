@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -843,4 +843,15 @@
 "mt2.quality":"Qualidade medida: próxima do Google entre francês, inglês e espanhol; um pouco mais baixo do francês para o inglês. Outros idiomas ainda não foram medidos.",
 "mt2.credits":"Modelos OPUS-MT gratuitos (Universidade de Helsinque, licença CC-BY 4.0), executados no dispositivo por transformers.js.",
 "mt2.via":"passa pelo inglês",
-"mt2.strictX":"Nenhuma frase é enviada pela internet para ser traduzida, e a voz que você ouve é a do próprio aparelho. Um idioma que não é baixado não é traduzido. O reconhecimento de fala ainda é do navegador."}
+"asr.sec":"Escrevendo sua voz no dispositivo",
+"asr.x":"O Whisper escreve o que você diz diretamente no seu dispositivo: sua voz nunca passa pela internet (a do navegador passa pelo Google, Apple ou Microsoft). A frase é escrita após uma breve pausa, não enquanto você fala. Também funciona no Firefox.",
+"asr.fast":"Rápido",
+"asr.fastX":"Cerca de 1,5 s por frase em um computador, um pouco menos preciso",
+"asr.exact":"Preciso",
+"asr.exactX":"Cerca de 3 segundos por frase em um computador; a mesma ferramenta grava seus vídeos",
+"asr.use":"Usar",
+"asr.inUse":"Usado para escrever sua voz",
+"asr.on":"Escreva minha voz no dispositivo",
+"asr.onX":"Ao vivo, ligações e cara a cara. Em um telefone, espere duas a três vezes mais.",
+"asr.done":"Sua voz será escrita no dispositivo",
+"mt2.strictX":"Nenhuma frase é enviada pela internet para ser traduzida, e a voz que você ouve é a do próprio aparelho. Um idioma que não é baixado não é traduzido. Para que sua voz também seja escrita no aparelho, baixe “Escrever sua voz no aparelho” acima."}

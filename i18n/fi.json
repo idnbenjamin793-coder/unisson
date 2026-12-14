@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -843,4 +843,15 @@
 "mt2.quality":"Mitattu laatu: lähellä Googlea ranskan, englannin ja espanjan välillä; hieman alhaisempi ranskasta englanniksi. Muita kieliä ei ole vielä mitattu.",
 "mt2.credits":"Ilmaiset OPUS-MT-mallit (Helsingin yliopisto, CC-BY 4.0 -lisenssi), joita laitteessa ajaa transformers.js.",
 "mt2.via":"menee englannin läpi",
-"mt2.strictX":"Internetissä ei lähetetä käännettäväksi mitään lausetta, ja kuulemasi ääni on laitteen oma. Kieltä, jota ei ole ladattu, ei käännetä. Puheentunnistus on edelleen selaimen."}
+"asr.sec":"Äänesi kirjoittaminen laitteeseen",
+"asr.x":"Whisper kirjoittaa sanomasi suoraan laitteellesi: äänesi ei koskaan kulje Internetissä (selain kulkee Googlen, Applen tai Microsoftin kautta). Lause kirjoitetaan lyhyen tauon jälkeen, ei puhuessasi. Toimii myös Firefoxissa.",
+"asr.fast":"Nopeasti",
+"asr.fastX":"Noin 1,5 s per lause tietokoneella, hieman vähemmän tarkka",
+"asr.exact":"Tarkka",
+"asr.exactX":"Noin 3 s lausetta kohti tietokoneella; sama työkalu kirjoittaa videosi",
+"asr.use":"Käyttää",
+"asr.inUse":"Käytetään äänen kirjoittamiseen",
+"asr.on":"Kirjoita ääneni laitteeseen",
+"asr.onX":"Livenä puhelut ja kasvotusten. Odota puhelimessa kaksi tai kolme kertaa pidempään.",
+"asr.done":"Äänesi kirjoitetaan laitteeseen",
+"mt2.strictX":"Internetissä ei lähetetä käännettäväksi mitään lausetta, ja kuulemasi ääni on laitteen oma. Kieltä, jota ei ole ladattu, ei käännetä. Jos haluat, että äänesi kirjoitetaan myös laitteeseen, lataa yllä oleva kohta \"Äänen kirjoittaminen laitteeseen\"."}

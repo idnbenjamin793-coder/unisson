@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -838,4 +838,15 @@
 "mt2.quality":"Kualitas sing diukur: cedhak karo Google antarane Prancis, Inggris lan Spanyol; sethitik ngisor saka Prancis kanggo Inggris. Basa liya durung diukur.",
 "mt2.credits":"Model OPUS-MT gratis (Universitas Helsinki, lisensi CC-BY 4.0), mbukak ing piranti dening transformers.js.",
 "mt2.via":"liwat Inggris",
-"mt2.strictX":"Ora ana ukara sing dikirim liwat internet kanggo diterjemahake, lan swara sing sampeyan krungu yaiku piranti kasebut dhewe. Basa sing ora diundhuh ora diterjemahake. Pangenalan ucapan isih dadi browser."}
+"asr.sec":"Nulis swara sampeyan ing piranti",
+"asr.x":"Whisper nulis apa sing sampeyan ucapake langsung ing piranti sampeyan: swara sampeyan ora tau liwat internet (browser liwat Google, Apple utawa Microsoft). Ukara kasebut ditulis sawise ngaso, ora nalika sampeyan ngomong. Uga dianggo ing Firefox.",
+"asr.fast":"Cepet",
+"asr.fastX":"Udakara 1,5 s saben ukara ing komputer, rada kurang akurat",
+"asr.exact":"Akurat",
+"asr.exactX":"Udakara 3 s saben ukara ing komputer; alat sing padha nulis video sampeyan",
+"asr.use":"Gunakake",
+"asr.inUse":"Digunakake kanggo nulis swara sampeyan",
+"asr.on":"Tulis swaraku ing piranti",
+"asr.onX":"Ing Live, telpon lan pasuryan. Ing telpon, ngarepake loro nganti telu luwih suwe.",
+"asr.done":"Swara sampeyan bakal ditulis ing piranti",
+"mt2.strictX":"Ora ana ukara sing dikirim liwat internet kanggo diterjemahake, lan swara sing sampeyan krungu yaiku piranti kasebut dhewe. Basa sing ora diundhuh ora diterjemahake. Supaya swara sampeyan uga ditulis ing piranti, download \"Nulis swara sampeyan ing piranti\" ing ndhuwur."}

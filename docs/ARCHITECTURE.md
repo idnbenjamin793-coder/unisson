@@ -38,6 +38,7 @@ reconnaissance vocale chez A.
 | `timbre.js` | voix ressemblante (hauteur, débit) | — |
 | `media.js` | IndexedDB (publications, médias, clés), enregistrement, compression | — |
 | `stt.js` + `stt.worker.js` | Whisper sur l'appareil (vidéos) | transformers.js (CDN) |
+| `asr.js` + `asr.worker.js` | **notre reconnaissance de la voix**, sur l'appareil : notre détecteur de parole (`Vad` : tranches de 20 ms, bruit de fond appris, phrase après 500 ms de silence, longue phrase coupée à une petite pause après 7 s), son du micro ramené à 16 kHz, Whisper « Rapide » (tiny) ou « Précis » (base) ; `OwnListener` a le même fonctionnement que `Listener` (voice.js), et l'appli choisit l'un ou l'autre (`makeListener`) | transformers.js (CDN), modèles Whisper (Hugging Face) |
 | `mt.js` + `mt.worker.js` | **notre moteur de traduction**, sur l'appareil : chemins entre langues (direct, sinon par l'anglais), téléchargement des langues à la demande, découpage en phrases, mise en veille ; modèles libres OPUS-MT aux versions figées | transformers.js (CDN), modèles OPUS-MT (Hugging Face) |
 | `ocr.js` + `ocr.worker.js` | lecture de texte sur photo | tesseract.js (CDN) |
 | `fx.js` | caméra : rendus de couleur (WebGL), effets réalistes sur le visage (maillage MediaPipe), flou d'arrière-plan (découpage MediaPipe), `gradeImage` pour les photos publiées | MediaPipe (CDN) |

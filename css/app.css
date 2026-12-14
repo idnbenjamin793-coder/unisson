@@ -1654,3 +1654,5 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 .mtl small { color: var(--mut); }
 .mtrow.ok .lc { background: color-mix(in srgb, var(--o) 20%, transparent); color: var(--ink); }
 .mtbar { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: linear-gradient(to right, var(--o) calc(var(--p, 0) * 100%), color-mix(in srgb, var(--ink) 12%, transparent) 0); }
+.mtbtns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.mtl .mtst { color: var(--ink); opacity: .75; }

@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -843,4 +843,15 @@
 "mt2.quality":"Gemeet kwaliteit: naby Google tussen Frans, Engels en Spaans; 'n bietjie laer van Frans na Engels. Ander tale is nog nie gemeet nie.",
 "mt2.credits":"Gratis OPUS-MT-modelle (Universiteit van Helsinki, CC-BY 4.0-lisensie), loop op die toestel deur transformers.js.",
 "mt2.via":"gaan deur Engels",
-"mt2.strictX":"Geen sin word oor die internet gestuur om vertaal te word nie, en die stem wat jy hoor is die toestel se eie. 'n Taal wat nie afgelaai is nie, word nie vertaal nie. Spraakherkenning is steeds die blaaier s'n."}
+"asr.sec":"Skryf jou stem op die toestel",
+"asr.x":"Fluister skryf wat jy sê direk op jou toestel: jou stem gaan nooit oor die internet nie (die blaaier s'n gaan deur Google, Apple of Microsoft). Die sin word na 'n kort pouse geskryf, nie terwyl jy praat nie. Dit werk ook in Firefox.",
+"asr.fast":"Vinnig",
+"asr.fastX":"Sowat 1,5 s per sin op 'n rekenaar, 'n bietjie minder akkuraat",
+"asr.exact":"Akkuraat",
+"asr.exactX":"Ongeveer 3 s per sin op 'n rekenaar; dieselfde instrument skryf jou video's",
+"asr.use":"Gebruik",
+"asr.inUse":"Word gebruik om jou stem te skryf",
+"asr.on":"Skryf my stem op die toestel",
+"asr.onX":"In Regstreeks, oproepe en van aangesig tot aangesig. Op 'n foon, verwag twee tot drie keer langer.",
+"asr.done":"Jou stem sal op die toestel geskryf word",
+"mt2.strictX":"Geen sin word oor die internet gestuur om vertaal te word nie, en die stem wat jy hoor is die toestel se eie. 'n Taal wat nie afgelaai is nie, word nie vertaal nie. Vir jou stem om ook op die toestel geskryf te word, laai \"Skryf jou stem op die toestel\" hierbo af."}

@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -803,4 +803,15 @@
 "mt2.quality":"Izmērītā kvalitāte: tuvu Google starp franču, angļu un spāņu valodu; nedaudz zemāks no franču valodas uz angļu valodu. Citas valodas vēl nav izmērītas.",
 "mt2.credits":"Bezmaksas OPUS-MT modeļi (Helsinku Universitāte, CC-BY 4.0 licence), ko ierīcē darbina transformers.js.",
 "mt2.via":"iet caur angļu valodu",
-"mt2.strictX":"Internetā netiek sūtīts neviens teikums tulkošanai, un balss, ko dzirdat, ir pašas ierīces balss. Valoda, kas nav lejupielādēta, netiek tulkota. Runas atpazīšana joprojām ir pārlūkprogramma."}
+"asr.sec":"Ierakstiet savu balsi ierīcē",
+"asr.x":"Whisper ieraksta jūsu teikto tieši jūsu ierīcē: jūsu balss nekad netiek pārraidīta internetā (pārlūkprogramma iet caur Google, Apple vai Microsoft). Teikums tiek uzrakstīts pēc nelielas pauzes, nevis runājot. Tas darbojas arī pārlūkprogrammā Firefox.",
+"asr.fast":"Ātri",
+"asr.fastX":"Datorā apmēram 1,5 s uz teikumu, nedaudz neprecīzāk",
+"asr.exact":"Precīzi",
+"asr.exactX":"Apmēram 3 s uz teikumu datorā; tas pats rīks raksta jūsu videoklipus",
+"asr.use":"Izmantot",
+"asr.inUse":"Izmanto, lai rakstītu savu balsi",
+"asr.on":"Ierakstiet manu balsi ierīcē",
+"asr.onX":"Tiešraidē zvani un aci pret aci. Pa tālruni sagaidiet divas līdz trīs reizes ilgāk.",
+"asr.done":"Jūsu balss tiks ierakstīta ierīcē",
+"mt2.strictX":"Internetā netiek sūtīts neviens teikums tulkošanai, un balss, ko dzirdat, ir pašas ierīces balss. Valoda, kas nav lejupielādēta, netiek tulkota. Lai jūsu balss tiktu ierakstīta arī ierīcē, lejupielādējiet augstāk esošo sadaļu “Balss rakstīšana ierīcē”."}

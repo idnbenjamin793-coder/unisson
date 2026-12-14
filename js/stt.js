@@ -36,7 +36,7 @@ export function loud(x) {
   return x.length > RATE / 2 && peak > 0.02 && Math.sqrt(s / x.length) > 0.002;
 }
 // ce que Whisper invente sur du silence ou de la musique
-const JUNK = /amara\.org|sous-titr|merci d.avoir regard|thanks? for watching|subtitles? by|untertitel|продолжение следует|ご視聴ありがとう|字幕|請不吝點贊/i;
+export const JUNK = /amara\.org|sous-titr|merci d.avoir regard|thanks? for watching|subtitles? by|untertitel|продолжение следует|ご視聴ありがとう|字幕|請不吝點贊/i;
 // les morceaux de Whisper → [moment, phrase] ; un morceau de plusieurs phrases est coupé, chacune à son moment
 export function linesOf(chunks, max = 40) {
   const out = [];

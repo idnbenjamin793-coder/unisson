@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -843,4 +843,15 @@
 "mt2.quality":"Izmjereni kvalitet: blizak Googleu između francuskog, engleskog i španjolskog; malo niže sa francuskog na engleski. Ostali jezici još nisu izmjereni.",
 "mt2.credits":"Besplatni OPUS-MT modeli (Univerzitet u Helsinkiju, CC-BY 4.0 licenca), koji na uređaju pokreće transformers.js.",
 "mt2.via":"ide kroz engleski",
-"mt2.strictX":"Nijedna rečenica se ne šalje putem interneta za prevod, a glas koji čujete je vlastiti uređaj. Jezik koji nije preuzet nije preveden. Prepoznavanje govora je još uvijek u pretraživaču."}
+"asr.sec":"Pisanje vašeg glasa na uređaju",
+"asr.x":"Whisper piše ono što kažete direktno na svom uređaju: vaš glas nikada ne ide preko interneta (preglednik ide preko Google-a, Apple-a ili Microsoft-a). Rečenica se piše nakon kratke pauze, a ne dok govorite. Također radi u Firefoxu.",
+"asr.fast":"Brzo",
+"asr.fastX":"Oko 1,5 s po rečenici na kompjuteru, malo manje precizno",
+"asr.exact":"Precizno",
+"asr.exactX":"Oko 3 s po rečenici na računaru; isti alat piše vaše video zapise",
+"asr.use":"Koristi",
+"asr.inUse":"Koristi se za pisanje vašeg glasa",
+"asr.on":"Napiši moj glas na uređaju",
+"asr.onX":"U živo, pozivi i licem u lice. Na telefonu očekujte dva do tri puta duže.",
+"asr.done":"Vaš glas će biti zapisan na uređaju",
+"mt2.strictX":"Nijedna rečenica se ne šalje putem interneta za prevod, a glas koji čujete je vlastiti uređaj. Jezik koji nije preuzet nije preveden. Da bi i vaš glas bio zapisan na uređaju, preuzmite \"Pisanje vašeg glasa na uređaju\" iznad."}

@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -843,4 +843,15 @@
 "mt2.quality":"Calidade medida: próxima a Google entre francés, inglés e español; un pouco máis baixo do francés ao inglés. Aínda non se mediron outras linguas.",
 "mt2.credits":"Modelos OPUS-MT gratuítos (Universidade de Helsinki, licenza CC-BY 4.0), executados no dispositivo por transformers.js.",
 "mt2.via":"pasa polo inglés",
-"mt2.strictX":"Non se envía ningunha frase a través de Internet para traducir e a voz que escoita é a propia do dispositivo. Un idioma que non se descarga non se traduce. O recoñecemento de voz aínda é do navegador."}
+"asr.sec":"Escribindo a túa voz no dispositivo",
+"asr.x":"Whisper escribe o que dis directamente no teu dispositivo: a túa voz nunca pasa por Internet (o navegador pasa por Google, Apple ou Microsoft). A frase escríbese despois dunha breve pausa, non mentres falas. Tamén funciona en Firefox.",
+"asr.fast":"Rápido",
+"asr.fastX":"Uns 1,5 s por frase nun ordenador, un pouco menos preciso",
+"asr.exact":"Preciso",
+"asr.exactX":"Uns 3 s por frase nun ordenador; a mesma ferramenta escribe os teus vídeos",
+"asr.use":"Use",
+"asr.inUse":"Usado para escribir a túa voz",
+"asr.on":"Escribe a miña voz no dispositivo",
+"asr.onX":"En directo, chamadas e cara a cara. Nun teléfono, espera dúas ou tres veces máis tempo.",
+"asr.done":"A túa voz escribirase no dispositivo",
+"mt2.strictX":"Non se envía ningunha frase a través de Internet para traducir e a voz que escoita é a propia do dispositivo. Un idioma que non se descarga non se traduce. Para que a túa voz tamén se escriba no dispositivo, descarga \"Escribindo a túa voz no dispositivo\" anterior."}

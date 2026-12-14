@@ -1,5 +1,5 @@
-af: 845/846
-am: 814/846
+af: 856/857
+am: 825/857
    cf.mineX (variable perdue) :
    cf.theirsX (variable perdue) :
    cf.new (variable perdue) :
@@ -31,20 +31,20 @@ am: 814/846
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-ar: 845/846
-az: 845/846
-bg: 844/846
+ar: 856/857
+az: 856/857
+bg: 855/857
    lv.r.tech (anglais resté) : Tech and AI (име на стая за чат)
-bn: 845/846
-bs: 845/846
-ca: 845/846
-cs: 845/846
-da: 845/846
-de: 844/846
+bn: 856/857
+bs: 856/857
+ca: 856/857
+cs: 856/857
+da: 856/857
+de: 855/857
    rp.details (pas traduit) : Details (optional)
-el: 844/846
+el: 855/857
    lv.r.cafe (anglais resté) : World café (όνομα ενός chat room)
-es: 845/846
+es: 856/857
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -85,37 +85,37 @@ es: 845/846
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-et: 845/846
-eu: 845/846
-fa: 844/846
+et: 856/857
+eu: 856/857
+fa: 855/857
    wd.empty (anglais resté) : هنوز حرفی نیست پیامی را که دریافت کرده‌اید فشار داده و نگه دارید، سپس "Learn the words" را فشار دهید.
-fi: 845/846
-gl: 845/846
-gu: 845/846
-hi: 845/846
-hr: 845/846
-hu: 845/846
-hy: 845/846
-id: 845/846
-is: 845/846
-it: 845/846
-iw: 846/846
-ja: 845/846
-jw: 840/846
+fi: 856/857
+gl: 856/857
+gu: 856/857
+hi: 856/857
+hr: 856/857
+hu: 856/857
+hy: 856/857
+id: 856/857
+is: 856/857
+it: 856/857
+iw: 857/857
+ja: 856/857
+jw: 851/857
    mic.ios (variable perdue) :
    mic.iosApp (variable perdue) :
    mic.and (variable perdue) :
    mic.andApp (variable perdue) :
    mic.pc (variable perdue) :
-ka: 845/846
-kk: 845/846
-km: 845/846
-kn: 845/846
-ko: 844/846
+ka: 856/857
+kk: 856/857
+km: 856/857
+kn: 856/857
+ko: 855/857
    lv.r.tech (anglais resté) : Tech and AI (대화방 이름)
-lo: 845/846
-lt: 845/846
-lv: 805/846
+lo: 856/857
+lt: 856/857
+lv: 816/857
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -156,35 +156,35 @@ lv: 805/846
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-mk: 845/846
-ml: 845/846
-mn: 844/846
+mk: 855/857
+   mt2.strictX (anglais resté) : Ниту една реченица не се испраќа преку Интернет за да се преведе, а гласот што го слушате е личен на уредот. Јазикот што не е преземен не е преведен. За да може вашиот глас да биде напишан и на уредот, преземете ја „Writing your voice on the device“ погоре.
+ml: 856/857
+mn: 855/857
    rp.alsoBlock (variable perdue) : Мөн {0-г блоклох
-mr: 845/846
-ms: 844/846
+mr: 856/857
+ms: 855/857
    sc.all (variable perdue) :
-my: 843/846
+my: 855/857
    lv.r.cafe (anglais resté) : World café (စကားပြောခန်းအမည်)
-   mt2.strictX (anglais resté) : ဘာသာပြန်ရန် အင်တာနက်ပေါ်မှ စာကြောင်းမပို့ဘဲ သင်ကြားသောအသံသည် စက်၏ကိုယ်ပိုင်ဖြစ်သည်။ ဒေါင်းလုဒ်မလုပ်ထားသော ဘာသာစကားကို ဘာသာပြန်မထားပါ။ Speech recognition သည် browser တွင်ရှိနေဆဲဖြစ်သည်။
-ne: 844/846
+ne: 855/857
    sk.miss (anglais resté) : I miss you
-nl: 845/846
-no: 845/846
-pa: 845/846
-pl: 845/846
-pt: 845/846
-ro: 845/846
-ru: 845/846
-si: 845/846
-sk: 845/846
-sl: 845/846
-sq: 845/846
-sr: 845/846
-su: 845/846
-sv: 845/846
-sw: 845/846
-ta: 845/846
-te: 805/846
+nl: 856/857
+no: 856/857
+pa: 856/857
+pl: 856/857
+pt: 856/857
+ro: 856/857
+ru: 856/857
+si: 856/857
+sk: 856/857
+sl: 856/857
+sq: 856/857
+sr: 856/857
+su: 856/857
+sv: 856/857
+sw: 856/857
+ta: 856/857
+te: 816/857
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -225,7 +225,7 @@ te: 805/846
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-th: 805/846
+th: 816/857
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -266,14 +266,14 @@ th: 805/846
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-tl: 845/846
-tr: 845/846
-uk: 843/846
+tl: 856/857
+tr: 856/857
+uk: 854/857
    lv.r.cafe (anglais resté) : World café (назва чату)
    lv.r.tech (anglais resté) : Tech and AI (назва чату)
-ur: 845/846
-uz: 845/846
-vi: 845/846
-zh-CN: 845/846
-zh-TW: 845/846
-zu: 845/846
+ur: 856/857
+uz: 856/857
+vi: 856/857
+zh-CN: 856/857
+zh-TW: 856/857
+zu: 856/857

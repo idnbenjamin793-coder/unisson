@@ -2,6 +2,7 @@
 import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp, Turns, setDevice, prepareDevice, pretranslate } from './voice.js';
 import { qrSvg } from './qr.js';
+import { OwnListener, asrReady, installAsr, removeAsr, ASR } from './asr.js';
 import { setOwn, setStrict, canDownload } from './voice.js';
 import { packsFor, modelsFor, packReady, isInstalled, install as mtInstall, remove as mtRemove, translateOwn, warmOwn, isWarm, warmLast, route as mtRoute, MB_PER_MODEL } from './mt.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
@@ -165,6 +166,11 @@ setDevice(S.set.device !== false); // traduction sur l'appareil (Chrome) d'abord
 // notre moteur (js/mt.js) : en premier pour les langues téléchargées ; « seulement sur l'appareil » : rien ne part sur internet
 setOwn(translateOwn, isWarm); setStrict(!!S.set.mtStrict); speaker.localOnly = !!S.set.mtStrict;
 if (!navigator.connection?.saveData) setTimeout(() => warmLast(), 3000); // notre moteur démarre en arrière-plan (langue déjà téléchargée)
+// Notre reconnaissance de la voix (js/asr.js) : activée et son modèle téléchargé, le Direct, les appels et le Face à face
+// l'utilisent à la place de celle du navigateur (la voix ne part plus sur internet) ; elle marche aussi sans celle du navigateur.
+const ownAsrOn = () => !!S.set?.ownAsr && asrReady(S.set.asrKind || 'fast');
+const canHear = () => canListen || ownAsrOn();
+const makeListener = o => ownAsrOn() ? new OwnListener({ ...o, kind: S.set.asrKind || 'fast' }) : new Listener(o);
 // Téléphone : l'appli revient au premier plan, ou le réseau revient (wifi ↔ 4G) : les relais sont vérifiés tout de suite
 // (avant : jusqu'à 30 s d'attente, et une connexion morte pouvait passer pour ouverte), et l'écran reste allumé si une
 // conversation est en cours.
@@ -447,7 +453,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v54';
+const VERSION = 'v55';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -3238,11 +3244,11 @@ async function ffSaid(side, text) {
 function ffMic(side) {
   if (FF.side === side) return ffStop();
   ffStop(); speaker.stop(); speaker.unlock();
-  if (!canListen) { toast(t('ff.noMic')); $(`.fftype[data-side="${side}"] input`)?.focus(); return; }
+  if (!canHear()) { toast(t('ff.noMic')); $(`.fftype[data-side="${side}"] input`)?.focus(); return; }
   FF.side = side;
   $(`.ffmic[data-side="${side}"]`)?.classList.add('on'); buzz(10);
   const other = 1 - side, key = 'ff:' + side;
-  const L = FF.L = new Listener({
+  const L = FF.L = makeListener({
     lang: FF.langs[side], commitMs: 1300,
     onPartial: x => {
       if (FF.L !== L) return;
@@ -3801,7 +3807,7 @@ function liveHub() {
         <div class="heroBtns"><button class="btn big" data-act="newroom">${icon('waves')} ${esc(t('lv.create'))}</button>
         <button class="btn big soft" data-act="newvc">${icon('video')} ${esc(t('lv.createVideo'))}</button>
         <form class="codef" data-form="code"><input class="field" name="code" placeholder="${esc(t('lv.code'))}" aria-label="${esc(t('lv.join'))}" autocapitalize="none" autocomplete="off" maxlength="20"><button class="btn soft">${esc(t('lv.go'))}</button></form></div>
-        ${canListen ? '' : `<p class="warn">${esc(t('lv.noSR'))}</p>`}
+        ${canHear() ? '' : `<p class="warn">${esc(t('lv.noSR'))}</p>`}
       </section>
       ${S.me.vf ? '' : `<button class="vxcard card" data-act="myvoice"><span class="mic2">${icon('mic')}</span><span><b>${esc(t('vx.cardT'))}</b><small>${esc(t('vx.cardX'))}</small></span>${icon('back', 'rot')}</button>`}
       <a class="toolc card" href="#face"><span class="mic2">${icon('users')}</span><span><b>${esc(t('ff.title'))}</b><small>${esc(t('ff.cardX'))}</small></span>${icon('back', 'rot')}</a>
@@ -4003,7 +4009,7 @@ function roomScreen(kind, id) {
       <p>${esc(t('rm.ready', { lang: ll(S.me.lang, true) }))}</p>
       <div class="seg" role="radiogroup">${['hands', 'ptt'].map(m => `<button role="radio" aria-checked="${S.set.mode === m}" class="${S.set.mode === m ? 'on' : ''}" data-act="pjmode" data-v="${m}">${esc(t(m === 'hands' ? 'rm.handsShort' : 'rm.pttShort'))}</button>`).join('')}</div>
       <p class="hint">${esc(t(S.set.mode === 'hands' ? 'st.handsHint' : 'st.pttHint'))}</p>
-      ${canListen ? '' : `<p class="warn">${esc(t('lv.noSR'))}</p>`}
+      ${canHear() ? '' : `<p class="warn">${esc(t('lv.noSR'))}</p>`}
       <button class="btn big" data-act="enter" data-kind="${kind}" data-id="${esc(id)}">${icon('mic')} ${esc(t('rm.start'))}</button>
       ${demo ? `<p class="hint">${esc(t('rm.demoNote', { name: demo.name.split(' ')[0] }))}</p>` : `<p class="hint">🎧 ${esc(t('rm.tip'))}</p>`}
     </section>`,
@@ -4017,7 +4023,7 @@ function enterRoom(kind, id) {
   cleanup.forEach(f => f()); cleanup = [];
   speaker.unlock(); speaker.rate = S.set.rate;
   const key = kind === 'demo' ? 'demo:' + id : 'room:' + normRoom(id);
-  R = { key, kind, id: kind === 'demo' ? id : normRoom(id), msgs: [], partials: new Map(), talking: new Set(), micOn: false, holding: false, myPart: '', myPartAt: 0, err: '', kbd: !canListen };
+  R = { key, kind, id: kind === 'demo' ? id : normRoom(id), msgs: [], partials: new Map(), talking: new Set(), micOn: false, holding: false, myPart: '', myPartAt: 0, err: '', kbd: !canHear() };
   const onEvent = (k, p, m, x) => roomEvent(k, p, m, x);
   const rr = R; // la file de lecture de CE salon (une phrase qui arrive après qu'on a changé de salon ne se lit pas dans l'autre)
   R.turns = new Turns({ play: (m, out) => speakMsg(rr, m, out), idle: () => micBack(rr) });
@@ -4025,8 +4031,8 @@ function enterRoom(kind, id) {
   for (const b of Object.keys(S.blocked)) R.room.muted.add(b);
   R.room.join();
   warm(S.me.lang);
-  if (canListen) {
-    R.listener = new Listener({
+  if (canHear()) {
+    R.listener = makeListener({
       lang: S.me.lang,
       onPartial: txt => { if (!R) return; if (txt) { heardR(); R.mxFirst ||= M.stamp(); if (interrupts(txt)) { R.barge = Date.now(); speaker.stop(); } } else R.mxFirst = 0; R.myPart = txt; R.myPartAt = txt ? Date.now() : 0; capsUI(); peopleUI(); sendPart(txt); },
       // phrase posée : les autres commencent déjà à la traduire
@@ -4095,6 +4101,15 @@ function roomEvent(k, p, m, x) {
 }
 /* ---------- Traduction Multichat : notre moteur, sur l'appareil (js/mt.js) ---------- */
 let MTDL = null; // téléchargement en cours : { l, pct }
+let ASRDL = null; // téléchargement du modèle d'écriture de la voix : { k, pct }
+function asrRow(k) {
+  const ok = asrReady(k), dl = ASRDL?.k === k, use = ok && S.set.ownAsr && (S.set.asrKind || 'fast') === k;
+  const st = ok ? t(use ? 'asr.inUse' : 'mt2.ready') : dl ? t('mt2.loading', { pct: ASRDL.pct || 0 }) : t('mt2.size', { mb: fmtN(ASR[k].mb) });
+  const btn = ok ? `<span class="mtbtns">${use ? '' : `<button class="btn sm" data-act="asruse" data-k="${k}">${esc(t('asr.use'))}</button>`}<button class="btn soft sm" data-act="asrdel" data-k="${k}">${esc(t('mt2.del'))}</button></span>`
+    : `<button class="btn sm" data-act="asrget" data-k="${k}" ${ASRDL ? 'disabled' : ''}>${icon('download')} ${esc(t('mt2.get'))}</button>`;
+  return `<div class="gi mtrow${use ? ' ok' : ''}" data-k="${k}"><span class="lc">${icon('mic')}</span>
+    <span class="mtl"><b>${esc(t('asr.' + k))}</b><small>${esc(t('asr.' + k + 'X'))}</small><small class="mtst">${esc(st)}</small>${dl ? `<i class="mtbar" style="--p:${(ASRDL.pct || 0) / 100}"></i>` : ''}</span>${btn}</div>`;
+}
 // les langues les plus parlées d'abord (après celles déjà sur l'appareil), puis les autres par leur nom
 const MT_FIRST = ['en', 'es', 'de', 'it', 'ar', 'ru', 'zh', 'hi', 'nl', 'uk', 'vi', 'id'];
 function mtPage() {
@@ -4113,6 +4128,10 @@ function mtPage() {
     head: topBar(esc(t('mt2.title')), { back: true }),
     body: `<div class="pad set mtp">
       <section class="card mthero">${LOGO}<div><h2>${esc(t('mt2.heroT'))}</h2><p>${esc(t('mt2.heroX'))}</p></div></section>
+      <h4 class="sec">${esc(t('asr.sec'))}</h4>
+      <p class="hint gh">${esc(t('asr.x'))}</p>
+      <section class="grp">${['fast', 'exact'].map(asrRow).join('')}
+        ${asrReady(S.set.asrKind || 'fast') ? `<label class="tog gi"><span><b>${esc(t('asr.on'))}</b><small>${esc(t('asr.onX'))}</small></span><input type="checkbox" data-set="ownAsr" ${S.set.ownAsr ? 'checked' : ''}><i></i></label>` : ''}</section>
       <h4 class="sec">${esc(t('mt2.langs', { lang: langName(me) }))}</h4>
       ${packs.length ? `<section class="grp">${packs.map(row).join('')}</section>` : `<p class="hint">${esc(t('mt2.none'))}</p>`}
       <section class="grp"><label class="tog gi"><span><b>${esc(t('mt2.strict'))}</b><small>${esc(t('mt2.strictX'))}</small></span><input type="checkbox" data-set="mtStrict" ${S.set.mtStrict ? 'checked' : ''}><i></i></label></section>
@@ -4530,7 +4549,7 @@ function newCall(mode, id) {
   let ac = null; // mesure du micro (créée pendant le clic, sinon le navigateur la laisse en pause)
   if (mode !== 'demo' && !IOS && canListen) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
   CALL = { ac, mode, id, key: mode === 'meet' ? 'meet' : mode + ':' + id, phase: 'start', lines: [], myPart: '', mic: true, cam: true, facing: 'user',
-    ms: new Map(), gone: new Set(), text: !canListen, panel: '', log: [] };
+    ms: new Map(), gone: new Set(), text: !canHear(), panel: '', log: [] };
   const c = CALL; // sa file de lecture : les phrases de l'appel d'avant ne se lisent pas dans celui-ci
   c.turns = new Turns({ play: (line, out) => dub(c, line, out), idle: () => callBack(c) });
   return CALL;
@@ -4711,9 +4730,10 @@ function memberLeft(c, mm, quiet = false) {
   drawCall();
 }
 function callListen(c) {
-  if (!canListen || c.listener) return;
-  const L = c.listener = new Listener({
+  if (!canHear() || c.listener) return;
+  const L = c.listener = makeListener({
     lang: S.me.lang,
+    stream: c.local?.getAudioTracks().length ? new MediaStream(c.local.getAudioTracks()) : null, // notre écoute reprend le micro de l'appel
     onPartial: txt => {
       if (CALL !== c || c.listener !== L) return;
       const now = Date.now();
@@ -5516,6 +5536,28 @@ const ACT = {
   callend: () => { endCall(); if (trail.length > 1) history.back(); else location.hash = '#live'; },
   vcinvite: el => invite('#vc/' + el.dataset.id),
   keeptalk: el => keepTalk(el.dataset.k),
+  // notre reconnaissance de la voix : télécharger un modèle (puis il sert), choisir lequel, le retirer
+  asrget: async el => {
+    const k = el.dataset.k; if (ASRDL || !ASR[k]) return;
+    if (!canDownload() && !await ask(t('mt2.cellular', { mb: fmtN(ASR[k].mb) }), t('mt2.getAnyway'))) return;
+    ASRDL = { k, pct: 0 }; mtPage();
+    try {
+      await installAsr(k, pct => {
+        if (!ASRDL) return; ASRDL.pct = pct;
+        const r = $(`.mtrow[data-k="${k}"]`); if (!r) return;
+        $('.mtst', r).textContent = t('mt2.loading', { pct }); $('.mtbar', r)?.style.setProperty('--p', pct / 100);
+      });
+      S.set.asrKind = k; S.set.ownAsr = true; save(); toast(t('asr.done'));
+    } catch { toast(t('mt2.fail')); }
+    ASRDL = null;
+    if (location.hash === '#mt') mtPage();
+  },
+  asruse: el => { S.set.asrKind = el.dataset.k; S.set.ownAsr = true; save(); mtPage(); },
+  asrdel: async el => {
+    const k = el.dataset.k; await removeAsr(k);
+    if ((S.set.asrKind || 'fast') === k) { const other = ['fast', 'exact'].find(x => x !== k && asrReady(x)); if (other) S.set.asrKind = other; else S.set.ownAsr = false; }
+    save(); if (location.hash === '#mt') mtPage();
+  },
   // notre moteur : télécharger une langue (en wifi, ou après accord), la retirer
   mtget: async el => {
     const l = el.dataset.l, me = S.me.lang; if (MTDL || !l) return;

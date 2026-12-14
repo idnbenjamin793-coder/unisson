@@ -131,6 +131,22 @@ Pas encore mesuré sur un vrai téléphone.
 
 Conclusion : l'hébreu n'a pas de bon modèle libre prêt pour le navigateur ; il reste traduit par internet.
 
+## Notre reconnaissance de la voix (14 décembre 2026, v55)
+
+Whisper dans le navigateur (Edge 159, WebAssembly, ce PC), sur une vraie voix française enregistrée (`tests/parle.webm`) :
+
+| Modèle | Taille | 3 s de parole | 6 s de parole | Ce qui est écrit |
+|---|---|---|---|---|
+| Rapide (whisper-tiny) | ≈ 41 Mo | 1,27 s | 1,52 s | « Bonjour à tous! Je suis appareil et il fait très beau aujourd'hui! » (une erreur) |
+| Précis (whisper-base) | ≈ 80 Mo | 2,65 s | 2,99 s | « Bonjour à tous, je suis à Paris et il fait très beau aujourd'hui. » (juste) |
+
+La puce graphique (WebGPU, Intel intégrée) a été essayée : 7,7 s pour 6 s de parole, plus lente que le processeur ; elle
+n'est pas utilisée. Essai complet dans l'appli (faux micro qui joue l'enregistrement, salon vide) : modèles téléchargés en
+24 s (Rapide) et 26 s (Précis) ; toutes les phrases écrites sur l'appareil, la reconnaissance du navigateur n'a pas servi.
+La première phrase arrive ≈ 8 à 10 s après l'entrée dans le salon (démarrage du moteur compris), les suivantes environ
+1,5 s (Rapide) ou 3 s (Précis) après la fin de la phrase, plus les 0,5 s de silence qui la terminent. Pas encore mesuré
+sur un vrai téléphone (compter deux à trois fois plus).
+
 ## Ajouts du 9 décembre 2026 : charge, réseau dégradé, qualité
 
 Trois bancs de plus, tous reproductibles et écrits dans `docs/bench/`. Même réserve que plus haut : un seul PC, un seul réseau,

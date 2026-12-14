@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -843,4 +843,15 @@
 "mt2.quality":"Ölçülən keyfiyyət: Fransız, İngilis və İspan dilləri arasında Google-a yaxın; fransızcadan ingiliscəyə bir az aşağı. Digər dillər hələ ölçülməyib.",
 "mt2.credits":"Transformers.js tərəfindən cihazda işləyən pulsuz OPUS-MT modelləri (Helsinki Universiteti, CC-BY 4.0 lisenziyası).",
 "mt2.via":"ingilis dilindən keçir",
-"mt2.strictX":"Tərcümə edilmək üçün internet üzərindən heç bir cümlə göndərilmir və eşitdiyiniz səs cihazın özünə məxsusdur. Endirilməmiş dil tərcümə edilmir. Nitqin tanınması hələ də brauzerdədir."}
+"asr.sec":"Səsinizin cihaza yazılması",
+"asr.x":"Pıçıltı dediklərinizi birbaşa cihazınızda yazır: səsiniz heç vaxt internetdən keçmir (brauzer Google, Apple və ya Microsoft vasitəsilə keçir). Cümlə siz danışarkən deyil, qısa fasilədən sonra yazılır. Firefox-da da işləyir.",
+"asr.fast":"Sürətli",
+"asr.fastX":"Kompüterdə bir cümlə üçün təxminən 1,5 s, bir az daha az dəqiqlik",
+"asr.exact":"Dəqiq",
+"asr.exactX":"Kompüterdə hər cümlə üçün təxminən 3 s; eyni alət videolarınızı yazır",
+"asr.use":"İstifadə edin",
+"asr.inUse":"Səsinizi yazmaq üçün istifadə olunur",
+"asr.on":"Mənim səsimi cihaza yazın",
+"asr.onX":"Canlı, zənglər və üz-üzə. Telefonda iki-üç dəfə daha uzun müddət gözləyin.",
+"asr.done":"Səsiniz cihazda yazılacaq",
+"mt2.strictX":"Tərcümə edilmək üçün internet üzərindən heç bir cümlə göndərilmir və eşitdiyiniz səs cihazın özünə məxsusdur. Endirilməmiş dil tərcümə edilmir. Səsinizin cihazda da yazılması üçün yuxarıdakı “Səsinizin cihaza yazılması”nı endirin."}

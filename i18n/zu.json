@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -843,4 +843,15 @@
 "mt2.quality":"Ikhwalithi elinganiselwe: eduze ne-Google phakathi kwesiFulentshi, isiNgisi nesiSpanishi; ephansi kancane ukusuka kwisiFulentshi ukuya esiNgisini. Ezinye izilimi azikakalinganiswa okwamanje.",
 "mt2.credits":"Amamodeli wamahhala we-OPUS-MT (i-University of Helsinki, ilayisensi ye-CC-BY 4.0), asetshenziswa kudivayisi nge-transformers.js.",
 "mt2.via":"idlula ngesiNgisi",
-"mt2.strictX":"Awukho umusho othunyelwa nge-inthanethi ukuze uhunyushwe, futhi izwi olizwayo ngelalo mshini. Ulimi olungalandiwe aluhunyushwanga. Ukuqashelwa kwenkulumo kusesesesipheqululini."}
+"asr.sec":"Ukubhala izwi lakho kudivayisi",
+"asr.x":"I-Whisper ibhala okushoyo ngqo kudivayisi yakho: izwi lakho alilokothi lidlule ku-inthanethi (isiphequluli sidlula ku-Google, Apple noma iMicrosoft). Umusho ubhalwa ngemva kwesikhashana, hhayi ngenkathi ukhuluma. Isebenza futhi kuFirefox.",
+"asr.fast":"Ngokushesha",
+"asr.fastX":"Cishe amasekhondi angu-1.5 ngomusho ngamunye kukhompuyutha, okunembe kancane",
+"asr.exact":"Inembile",
+"asr.exactX":"Cishe 3 s umusho kukhompyutha; ithuluzi elifanayo libhala amavidiyo akho",
+"asr.use":"Sebenzisa",
+"asr.inUse":"Isetshenziselwa ukubhala izwi lakho",
+"asr.on":"Bhala izwi lami kudivayisi",
+"asr.onX":"Ku-Live, izingcingo futhi Ubuso nobuso. Ocingweni, lindela izikhathi ezimbili kuya kwezintathu ubude.",
+"asr.done":"Izwi lakho lizobhalwa kudivayisi",
+"mt2.strictX":"Awukho umusho othunyelwa nge-inthanethi ukuze uhunyushwe, futhi izwi olizwayo ngelalo mshini. Ulimi olungalandiwe aluhunyushwanga. Ukuze izwi lakho libhalwe kudivayisi, landa \"Ukubhala izwi lakho kudivayisi\" ngenhla."}

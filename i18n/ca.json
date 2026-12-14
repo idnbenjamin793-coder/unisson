@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -843,4 +843,15 @@
 "mt2.quality":"Qualitat mesurada: propera a Google entre francès, anglès i espanyol; una mica més baix del francès a l'anglès. Altres idiomes encara no s'han mesurat.",
 "mt2.credits":"Models OPUS-MT gratuïts (Universitat d'Hèlsinki, llicència CC-BY 4.0), executats al dispositiu per transformers.js.",
 "mt2.via":"passa per l'anglès",
-"mt2.strictX":"No s'envia cap frase per Internet per traduir-la i la veu que escolteu és pròpia del dispositiu. Un idioma que no es descarrega no es tradueix. El reconeixement de veu encara és del navegador."}
+"asr.sec":"Escrivint la teva veu al dispositiu",
+"asr.x":"Whisper escriu el que dius directament al dispositiu: la teva veu no passa mai per Internet (el navegador passa per Google, Apple o Microsoft). La frase s'escriu després d'una breu pausa, no mentre parles. També funciona a Firefox.",
+"asr.fast":"Ràpid",
+"asr.fastX":"Uns 1,5 s per frase en un ordinador, una mica menys precisos",
+"asr.exact":"Precís",
+"asr.exactX":"Uns 3 s per frase en un ordinador; la mateixa eina escriu els teus vídeos",
+"asr.use":"Ús",
+"asr.inUse":"S'utilitza per escriure la teva veu",
+"asr.on":"Escriu la meva veu al dispositiu",
+"asr.onX":"En directe, trucades i cara a cara. En un telèfon, espereu dues o tres vegades més.",
+"asr.done":"La teva veu s'escriurà al dispositiu",
+"mt2.strictX":"No s'envia cap frase per Internet per traduir-la i la veu que escolteu és pròpia del dispositiu. Un idioma que no es descarrega no es tradueix. Perquè la teva veu també s'escriu al dispositiu, descarrega \"Escriure la teva veu al dispositiu\" més amunt."}

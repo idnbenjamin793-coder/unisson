@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -843,4 +843,15 @@
 "mt2.quality":"Mért minőség: közel a Google-hoz francia, angol és spanyol között; kicsit lejjebb franciáról angolra. Más nyelveket még nem mértek.",
 "mt2.credits":"Ingyenes OPUS-MT modellek (Helsinki Egyetem, CC-BY 4.0 licenc), a transformers.js által futtatott eszközön.",
 "mt2.via":"angolul megy át",
-"mt2.strictX":"Az interneten egyetlen mondatot sem küldenek le fordításra, és a hallható hang az eszköz sajátja. A nem letöltött nyelvet nem fordítják le. A beszédfelismerés továbbra is a böngészőé."}
+"asr.sec":"Hangjának írása az eszközön",
+"asr.x":"A Whisper közvetlenül az eszközére írja, amit mond: hangja soha nem megy át az interneten (a böngésző a Google-n, az Apple-n vagy a Microsofton keresztül megy). A mondat rövid szünet után íródik, nem pedig beszéd közben. Firefoxban is működik.",
+"asr.fast":"Gyors",
+"asr.fastX":"Körülbelül 1,5 mp mondatonként számítógépen, kicsit kevésbé pontos",
+"asr.exact":"Pontos",
+"asr.exactX":"Körülbelül 3 mp mondatonként számítógépen; ugyanaz az eszköz írja a videóidat",
+"asr.use":"Használat",
+"asr.inUse":"A hangod írásához használják",
+"asr.on":"Írja be a hangomat a készülékre",
+"asr.onX":"Élőben hívások és szemtől szemben. Telefonon két-háromszor hosszabbra számíthat.",
+"asr.done":"Az Ön hangja rá lesz írva az eszközre",
+"mt2.strictX":"Az interneten egyetlen mondatot sem küldenek le fordításra, és a hallható hang az eszköz sajátja. A nem letöltött nyelvet nem fordítják le. Ha a hangját az eszközre is szeretné írni, töltse le a fenti „Hang írása az eszközre” című részt."}

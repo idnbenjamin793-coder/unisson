@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -843,4 +843,15 @@
 "mt2.quality":"Calitate măsurată: aproape de Google între franceză, engleză și spaniolă; putin mai jos de la franceza la engleza. Alte limbi nu au fost încă măsurate.",
 "mt2.credits":"Modele gratuite OPUS-MT (Universitatea din Helsinki, licență CC-BY 4.0), rulate pe dispozitiv de transformers.js.",
 "mt2.via":"trece prin engleza",
-"mt2.strictX":"Nicio propoziție nu este trimisă pe internet pentru a fi tradusă, iar vocea pe care o auzi este a dispozitivului. O limbă care nu este descărcată nu este tradusă. Recunoașterea vorbirii este încă a browserului."}
+"asr.sec":"Scrierea vocii pe dispozitiv",
+"asr.x":"Whisper scrie ceea ce spui direct pe dispozitivul tău: vocea ta nu trece niciodată pe internet (browserul trece prin Google, Apple sau Microsoft). Propoziția se scrie după o scurtă pauză, nu în timp ce vorbești. Funcționează și în Firefox.",
+"asr.fast":"Rapid",
+"asr.fastX":"Aproximativ 1,5 s pe propoziție pe un computer, puțin mai puțin precis",
+"asr.exact":"Acurate",
+"asr.exactX":"Aproximativ 3 s pe propoziție pe computer; același instrument vă scrie videoclipurile",
+"asr.use":"Utilizare",
+"asr.inUse":"Obișnuit să-ți scrii vocea",
+"asr.on":"Scrie-mi vocea pe dispozitiv",
+"asr.onX":"În Live, apeluri și Față în față. La un telefon, așteptați-vă de două până la trei ori mai mult.",
+"asr.done":"Vocea ta va fi scrisă pe dispozitiv",
+"mt2.strictX":"Nicio propoziție nu este trimisă pe internet pentru a fi tradusă, iar vocea pe care o auzi este a dispozitivului. O limbă care nu este descărcată nu este tradusă. Pentru ca vocea să fie scrisă și pe dispozitiv, descărcați „Scrieți vocea pe dispozitiv” de mai sus."}

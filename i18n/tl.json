@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -843,4 +843,15 @@
 "mt2.quality":"Nasusukat na kalidad: malapit sa Google sa pagitan ng French, English at Spanish; medyo mas mababa mula sa Pranses tungo sa Ingles. Ang ibang mga wika ay hindi pa nasusukat.",
 "mt2.credits":"Libreng OPUS-MT na mga modelo (University of Helsinki, CC-BY 4.0 na lisensya), na tumatakbo sa device ng transformers.js.",
 "mt2.via":"dumadaan sa Ingles",
-"mt2.strictX":"Walang pangungusap na ipinapadala sa internet upang isalin, at ang boses na iyong maririnig ay sa device. Ang isang wika na hindi na-download ay hindi isinalin. Ang pagkilala sa pagsasalita ay nasa browser pa rin."}
+"asr.sec":"Pagsusulat ng iyong boses sa device",
+"asr.x":"Isinulat ng Whisper kung ano ang iyong sinasabi nang direkta sa iyong device: ang iyong boses ay hindi kailanman napupunta sa internet (ang browser ay dumadaan sa Google, Apple o Microsoft). Isinulat ang pangungusap pagkatapos ng maikling paghinto, hindi habang nagsasalita ka. Gumagana rin ito sa Firefox.",
+"asr.fast":"Mabilis",
+"asr.fastX":"Mga 1.5 s bawat pangungusap sa isang computer, medyo hindi gaanong tumpak",
+"asr.exact":"Tumpak",
+"asr.exactX":"Mga 3 s bawat pangungusap sa isang computer; isinulat ng parehong tool ang iyong mga video",
+"asr.use":"Gamitin",
+"asr.inUse":"Ginagamit upang isulat ang iyong boses",
+"asr.on":"Isulat ang aking boses sa device",
+"asr.onX":"Sa Live, tawag at Harap-harapan. Sa isang telepono, asahan ang dalawa hanggang tatlong beses na mas mahaba.",
+"asr.done":"Isusulat ang iyong boses sa device",
+"mt2.strictX":"Walang pangungusap na ipinapadala sa internet upang isalin, at ang boses na iyong maririnig ay sa device. Ang isang wika na hindi na-download ay hindi isinalin. Para maisulat din ang iyong boses sa device, i-download ang \"Pagsusulat ng iyong boses sa device\" sa itaas."}

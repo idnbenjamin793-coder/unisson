@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -843,4 +843,15 @@
 "mt2.quality":"Chất lượng được đo lường: gần bằng Google giữa tiếng Pháp, tiếng Anh và tiếng Tây Ban Nha; thấp hơn một chút từ tiếng Pháp sang tiếng Anh. Các ngôn ngữ khác vẫn chưa được đo lường.",
 "mt2.credits":"Các mẫu OPUS-MT miễn phí (Đại học Helsinki, giấy phép CC-BY 4.0), chạy trên thiết bị bởi Transforms.js.",
 "mt2.via":"đi qua tiếng Anh",
-"mt2.strictX":"Không có câu nào được gửi qua internet để dịch và giọng nói bạn nghe thấy là của chính thiết bị. Ngôn ngữ không được tải xuống sẽ không được dịch. Nhận dạng giọng nói vẫn là của trình duyệt."}
+"asr.sec":"Viết giọng nói của bạn trên thiết bị",
+"asr.x":"Whisper viết trực tiếp những gì bạn nói trên thiết bị của mình: giọng nói của bạn không bao giờ truyền qua internet (trình duyệt đi qua Google, Apple hoặc Microsoft). Câu được viết sau một khoảng dừng ngắn chứ không phải trong khi bạn nói. Nó cũng hoạt động trong Firefox.",
+"asr.fast":"Nhanh",
+"asr.fastX":"Khoảng 1,5 giây mỗi câu trên máy tính, kém chính xác hơn một chút",
+"asr.exact":"Chính xác",
+"asr.exactX":"Khoảng 3 giây mỗi câu trên máy tính; cùng một công cụ viết video của bạn",
+"asr.use":"Sử dụng",
+"asr.inUse":"Dùng để viết giọng nói của bạn",
+"asr.on":"Viết giọng nói của tôi trên thiết bị",
+"asr.onX":"Trong Trực tiếp, các cuộc gọi và Mặt đối mặt. Trên điện thoại, thời gian chờ lâu hơn từ hai đến ba lần.",
+"asr.done":"Giọng nói của bạn sẽ được ghi trên thiết bị",
+"mt2.strictX":"Không có câu nào được gửi qua internet để dịch và giọng nói bạn nghe thấy là của chính thiết bị. Ngôn ngữ không được tải xuống sẽ không được dịch. Để giọng nói của bạn cũng được ghi trên thiết bị, hãy tải xuống phần “Viết giọng nói của bạn trên thiết bị” ở trên."}

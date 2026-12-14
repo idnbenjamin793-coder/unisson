@@ -1,4 +1,4 @@
-{"_v":"20261213T2132-846",
+{"_v":"20261214T1805-857",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -843,4 +843,15 @@
 "mt2.quality":"Ölçülen kalite: Fransızca, İngilizce ve İspanyolca arasında Google'a yakın; Fransızcadan İngilizceye biraz daha düşük. Diğer diller henüz ölçülmedi.",
 "mt2.credits":"Transformers.js tarafından cihazda çalıştırılan ücretsiz OPUS-MT modelleri (Helsinki Üniversitesi, CC-BY 4.0 lisansı).",
 "mt2.via":"İngilizce geçiyor",
-"mt2.strictX":"İnternet üzerinden tercüme edilecek hiçbir cümle gönderilmez ve duyduğunuz ses cihazın kendisine aittir. İndirilmeyen bir dil tercüme edilmez. Konuşma tanıma hâlâ tarayıcının özelliğidir."}
+"asr.sec":"Sesinizi cihaza yazma",
+"asr.x":"Whisper söylediklerinizi doğrudan cihazınıza yazar: sesiniz asla internet üzerinden geçmez (tarayıcı Google, Apple veya Microsoft üzerinden geçer). Cümle siz konuşurken değil, kısa bir aradan sonra yazılır. Firefox'ta da çalışır.",
+"asr.fast":"Hızlı",
+"asr.fastX":"Bilgisayarda cümle başına yaklaşık 1,5 saniye, biraz daha az doğru",
+"asr.exact":"Kesin",
+"asr.exactX":"Bir bilgisayarda cümle başına yaklaşık 3 sn; aynı araç videolarınızı yazar",
+"asr.use":"Kullanmak",
+"asr.inUse":"Sesini yazmak için kullanılır",
+"asr.on":"Sesimi cihaza yaz",
+"asr.onX":"Canlı yayında aramalar ve Yüz yüze. Bir telefonda iki ila üç kat daha uzun süre bekleyin.",
+"asr.done":"Sesiniz cihaza yazılacak",
+"mt2.strictX":"İnternet üzerinden tercüme edilecek hiçbir cümle gönderilmez ve duyduğunuz ses cihazın kendisine aittir. İndirilmeyen bir dil tercüme edilmez. Sesinizin de cihaza yazılması için yukarıdaki “Sesinizi cihaza yazma” dosyasını indirin."}
