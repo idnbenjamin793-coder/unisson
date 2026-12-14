@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -854,4 +854,5 @@
 "asr.fastX":"Mažiau nei sekundė vienam sakiniui kompiuteryje, šiek tiek mažiau tikslus. Rekomenduojame telefonu.",
 "asr.exactX":"Kompiuteryje apie 1,5 s sakinys, tiksliau; ta pati priemonė rašo jūsų vaizdo įrašus",
 "mt2.heroX":"Jūsų įrenginys gali versti pats, net neprisijungęs. Prisijungę „Google“ atsako pirmoji (greičiau ir dažnai geriau); jei internetas lėtas arba nutrūksta, mūsų variklis iš karto perima. Kad niekas nevyktų per internetą, pažymėkite „Versti tik įrenginyje“. Kiekviena kalba atsisiunčiama vieną kartą.",
-"mt2.quality":"Išmatuota kokybė: lygi Google iš prancūzų į ispanų ir iš anglų į prancūzų ir ispanų; žemesnė į anglų kalbą. Kitos kalbos dar nebuvo išmatuotos."}
+"mt2.quality":"Išmatuota kokybė: lygi Google iš prancūzų į ispanų ir iš anglų į prancūzų ir ispanų; žemesnė į anglų kalbą. Kitos kalbos dar nebuvo išmatuotos.",
+"at.pick":"Paminėkite ką nors"}

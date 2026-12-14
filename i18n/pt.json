@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -854,4 +854,5 @@
 "asr.fastX":"Menos de um segundo por frase em um computador, um pouco menos preciso. Recomendado em um telefone.",
 "asr.exactX":"Cerca de 1,5 s por frase em um computador, mais preciso; a mesma ferramenta grava seus vídeos",
 "mt2.heroX":"Seu dispositivo pode traduzir sozinho, mesmo offline. Online, o Google responde primeiro (mais rápido e muitas vezes melhor); se a internet estiver lenta ou cortada, nosso mecanismo assume imediatamente. Para que nada passe pela internet, marque “Traduzir somente no dispositivo”. Cada idioma é baixado uma vez.",
-"mt2.quality":"Qualidade medida: igual ao Google do francês para o espanhol e do inglês para o francês e o espanhol; inferior para o inglês. Outros idiomas ainda não foram medidos."}
+"mt2.quality":"Qualidade medida: igual ao Google do francês para o espanhol e do inglês para o francês e o espanhol; inferior para o inglês. Outros idiomas ainda não foram medidos.",
+"at.pick":"Mencione alguém"}

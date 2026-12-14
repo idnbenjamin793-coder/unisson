@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -854,4 +854,5 @@
 "asr.fastX":"Kompyuterda bir jumlaga bir soniya ostida, biroz kamroq aniq. Recommended on a phone.",
 "asr.exactX":"Kompyuterda har bir jumla uchun taxminan 1,5 s, aniqroq; xuddi shu vosita sizning videolaringizni yozadi",
 "mt2.heroX":"Qurilmangiz mustaqil ravishda, hatto oflayn rejimda ham tarjima qilishi mumkin. Onlayn, Google birinchi navbatda javob beradi (tezroq va tez-tez yaxshiroq); agar internet sekin bo'lsa yoki uzilib qolsa, bizning dvigatelimiz bir vaqtning o'zida ishlay boshlaydi. Internet orqali hech narsa o'tmasligi uchun \"Faqat qurilmada tarjima qilish\" ni belgilang. Har bir til bir marta yuklab olinadi.",
-"mt2.quality":"O'lchangan sifat: frantsuzdan ispanchaga va inglizchadan frantsuzcha va ispanchaga Google bilan teng; lower into English. Boshqa tillar hali o'lchanmagan."}
+"mt2.quality":"O'lchangan sifat: frantsuzdan ispanchaga va inglizchadan frantsuzcha va ispanchaga Google bilan teng; lower into English. Boshqa tillar hali o'lchanmagan.",
+"at.pick":"Biror kishini eslatib o'ting"}

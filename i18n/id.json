@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -854,4 +854,5 @@
 "asr.fastX":"Kurang dari satu detik per kalimat di komputer, sedikit kurang akurat. Direkomendasikan di telepon.",
 "asr.exactX":"Sekitar 1,5 detik per kalimat di komputer, lebih akurat; alat yang sama menulis video Anda",
 "mt2.heroX":"Perangkat Anda dapat menerjemahkan sendiri, bahkan saat offline. Secara online, Google menjawab lebih dulu (lebih cepat, dan seringkali lebih baik); jika internet lambat atau terputus, mesin kami akan mengambil alih sekaligus. Agar tidak ada yang masuk ke internet, centang “Terjemahkan di perangkat saja”. Setiap bahasa diunduh satu kali.",
-"mt2.quality":"Kualitas terukur: setara dengan Google dari bahasa Prancis ke bahasa Spanyol dan dari bahasa Inggris ke bahasa Prancis dan Spanyol; lebih rendah ke dalam bahasa Inggris. Bahasa lain belum diukur."}
+"mt2.quality":"Kualitas terukur: setara dengan Google dari bahasa Prancis ke bahasa Spanyol dan dari bahasa Inggris ke bahasa Prancis dan Spanyol; lebih rendah ke dalam bahasa Inggris. Bahasa lain belum diukur.",
+"at.pick":"Sebutkan seseorang"}

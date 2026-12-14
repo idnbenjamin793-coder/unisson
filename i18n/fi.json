@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -854,4 +854,5 @@
 "asr.fastX":"Alle sekunti per lause tietokoneella, hieman vähemmän tarkka. Suositellaan puhelimessa.",
 "asr.exactX":"Noin 1,5 s per lause tietokoneella, tarkempi; sama työkalu kirjoittaa videosi",
 "mt2.heroX":"Laitteesi voi kääntää itsenäisesti, jopa offline-tilassa. Online, Google vastaa ensin (nopeammin ja usein paremmin); jos internet on hidas tai katkeaa, moottorimme ottaa vallan heti. Jotta mikään ei mene Internetin yli, valitse \"Käännä vain laitteella\". Jokainen kieli latautuu kerran.",
-"mt2.quality":"Mitattu laatu: sama kuin Google ranskasta espanjaan ja englannista ranskaksi ja espanjaksi; alemmaksi englanniksi. Muita kieliä ei ole vielä mitattu."}
+"mt2.quality":"Mitattu laatu: sama kuin Google ranskasta espanjaan ja englannista ranskaksi ja espanjaksi; alemmaksi englanniksi. Muita kieliä ei ole vielä mitattu.",
+"at.pick":"Mainitse joku"}

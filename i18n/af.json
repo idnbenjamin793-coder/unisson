@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -854,4 +854,5 @@
 "asr.fastX":"Minder as 'n sekonde per sin op 'n rekenaar, 'n bietjie minder akkuraat. Aanbeveel op 'n foon.",
 "asr.exactX":"Ongeveer 1,5 s per sin op 'n rekenaar, meer akkuraat; dieselfde instrument skryf jou video's",
 "mt2.heroX":"Jou toestel kan op sy eie vertaal, selfs vanlyn. Aanlyn antwoord Google eerste (vinniger, en dikwels beter); as die internet stadig is of uitskakel, neem ons enjin dadelik oor. Sodat niks oor die internet gaan nie, merk \"Vertaal slegs op die toestel\". Elke taal laai een keer af.",
-"mt2.quality":"Gemeet kwaliteit: gelyk aan Google van Frans na Spaans en van Engels na Frans en Spaans; laer in Engels. Ander tale is nog nie gemeet nie."}
+"mt2.quality":"Gemeet kwaliteit: gelyk aan Google van Frans na Spaans en van Engels na Frans en Spaans; laer in Engels. Ander tale is nog nie gemeet nie.",
+"at.pick":"Noem iemand"}

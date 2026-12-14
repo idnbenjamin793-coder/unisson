@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -854,4 +854,5 @@
 "asr.fastX":"Menos de un segundo por frase nun ordenador, un pouco menos preciso. Recomendado nun teléfono.",
 "asr.exactX":"Uns 1,5 s por frase nun ordenador, máis precisos; a mesma ferramenta escribe os teus vídeos",
 "mt2.heroX":"O teu dispositivo pode traducir por si mesmo, mesmo sen conexión. En liña, Google responde primeiro (máis rápido e moitas veces mellor); se a Internet é lenta ou se corta, o noso motor toma o relevo dunha vez. Para que nada pase por Internet, marca \"Traducir só no dispositivo\". Cada idioma descárgase unha vez.",
-"mt2.quality":"Calidade medida: igual a Google de francés a español e de inglés a francés e español; máis baixo ao inglés. Aínda non se mediron outras linguas."}
+"mt2.quality":"Calidade medida: igual a Google de francés a español e de inglés a francés e español; máis baixo ao inglés. Aínda non se mediron outras linguas.",
+"at.pick":"Menciona a alguén"}

@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -854,4 +854,5 @@
 "asr.fastX":"Undir sekúndu í setningu í tölvu, aðeins minna nákvæm. Mælt með í síma.",
 "asr.exactX":"Um það bil 1,5 s í hverja setningu í tölvu, nákvæmara; sama tól skrifar myndböndin þín",
 "mt2.heroX":"Tækið þitt getur þýtt á eigin spýtur, jafnvel án nettengingar. Á netinu, Google svarar fyrst (hraðar og oft betra); ef internetið er hægt eða slokknar tekur vélin okkar við um leið. Til að ekkert fari yfir netið skaltu haka við „Þýða aðeins á tækinu“. Hvert tungumál hleður niður einu sinni.",
-"mt2.quality":"Mæld gæði: jöfn Google frá frönsku til spænsku og frá ensku yfir í frönsku og spænsku; lægra í ensku. Önnur tungumál hafa ekki verið mæld ennþá."}
+"mt2.quality":"Mæld gæði: jöfn Google frá frönsku til spænsku og frá ensku yfir í frönsku og spænsku; lægra í ensku. Önnur tungumál hafa ekki verið mæld ennþá.",
+"at.pick":"Nefndu einhvern"}

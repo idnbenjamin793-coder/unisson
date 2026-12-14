@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -854,4 +854,5 @@
 "asr.fastX":"Poniżej sekundy na zdanie na komputerze, trochę mniej dokładne. Polecane na telefon.",
 "asr.exactX":"Około 1,5 s na zdanie na komputerze, dokładniej; to samo narzędzie pisze Twoje filmy",
 "mt2.heroX":"Twoje urządzenie może tłumaczyć samodzielnie, nawet w trybie offline. W Internecie Google odpowiada pierwszy (szybciej i często lepiej); jeśli internet jest powolny lub wyłączony, nasz silnik natychmiast przejmuje kontrolę. Aby nic nie przechodziło przez Internet, zaznacz „Tłumacz tylko na urządzeniu”. Każdy język jest pobierany raz.",
-"mt2.quality":"Zmierzona jakość: równa Google od francuskiego do hiszpańskiego i od angielskiego do francuskiego i hiszpańskiego; niżej na angielski. Inne języki nie zostały jeszcze zmierzone."}
+"mt2.quality":"Zmierzona jakość: równa Google od francuskiego do hiszpańskiego i od angielskiego do francuskiego i hiszpańskiego; niżej na angielski. Inne języki nie zostały jeszcze zmierzone.",
+"at.pick":"Wspomnij kogoś"}

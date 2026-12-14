@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -854,4 +854,5 @@
 "asr.fastX":"Bilgisayarda cümle başına bir saniyenin altında, bu biraz daha az doğru. Telefonda önerilir.",
 "asr.exactX":"Bir bilgisayarda cümle başına yaklaşık 1,5 saniye, daha doğru; aynı araç videolarınızı yazar",
 "mt2.heroX":"Cihazınız çevrimdışı olsa bile kendi başına çeviri yapabilir. Çevrimiçi ortamda önce Google yanıt verir (daha hızlı ve çoğunlukla daha iyi); internetin yavaşlaması ya da kesilmesi durumunda motorumuz hemen devreye giriyor. Hiçbir şeyin internet üzerinden geçmemesi için \"Yalnızca cihazda çevir\" seçeneğini işaretleyin. Her dil bir kez indirilir.",
-"mt2.quality":"Ölçülen kalite: Fransızcadan İspanyolcaya ve İngilizceden Fransızca ve İspanyolcaya Google'a eşittir; İngilizce'ye daha düşük. Diğer diller henüz ölçülmedi."}
+"mt2.quality":"Ölçülen kalite: Fransızcadan İspanyolcaya ve İngilizceden Fransızca ve İspanyolcaya Google'a eşittir; İngilizce'ye daha düşük. Diğer diller henüz ölçülmedi.",
+"at.pick":"Birinden bahsedin"}

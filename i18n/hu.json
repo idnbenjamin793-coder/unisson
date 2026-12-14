@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -854,4 +854,5 @@
 "asr.exactX":"About 1.5 s per sentence on a computer, more accurate; ugyanaz az eszköz írja a videóidat",
 "mt2.heroX":"Your device can translate on its own, even offline. Online, Google answers first (faster, and often better); if the internet is slow or cuts out, our engine takes over at once. So that nothing goes over the internet, tick “Translate on the device only”. Minden nyelv egyszer töltődik le.",
 "mt2.quality":"Measured quality: equal to Google from French to Spanish and from English to French and Spanish; lower into English. Más nyelveket még nem mértek.",
-"asr.fastX":"Egy másodperc alatt mondatonként számítógépen, kicsit kevésbé pontos. Telefonon ajánlott."}
+"asr.fastX":"Egy másodperc alatt mondatonként számítógépen, kicsit kevésbé pontos. Telefonon ajánlott.",
+"at.pick":"Említsen valakit"}

@@ -1656,3 +1656,10 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 .mtbar { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: linear-gradient(to right, var(--o) calc(var(--p, 0) * 100%), color-mix(in srgb, var(--ink) 12%, transparent) 0); }
 .mtbtns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .mtl .mtst { color: var(--ink); opacity: .75; }
+/* @nom : la liste des suggestions en tapant (v57) */
+#mentpop { position: fixed; z-index: 400; width: min(320px, calc(100vw - 16px)); max-height: 300px; overflow-y: auto; background: var(--card); color: var(--ink); border-radius: 14px; box-shadow: 0 10px 34px rgba(0, 0, 0, .22), 0 0 0 1px var(--line); padding: 4px; }
+#mentpop .mp { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; background: none; color: inherit; border-radius: 10px; text-align: start; font: inherit; cursor: pointer; }
+#mentpop .mp.on, #mentpop .mp:hover { background: var(--bg2); }
+#mentpop .mp span { display: flex; flex-direction: column; min-width: 0; }
+#mentpop .mp b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mentpop .mp small { color: var(--mut); font-size: 12px; }

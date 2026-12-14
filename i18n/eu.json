@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -854,4 +854,5 @@
 "asr.fastX":"Ordenagailu batean esaldi bakoitzeko segundo baten azpian, apur bat zehatzagoa. Telefono batean gomendatua.",
 "asr.exactX":"Ordenagailu batean esaldi bakoitzeko 1,5 s inguru, zehatzagoa; tresna berak zure bideoak idazten ditu",
 "mt2.heroX":"Zure gailuak bere kabuz itzul dezake, baita lineaz kanpo ere. Sarean, Google-k erantzuten du lehenik (bizkorrago, eta askotan hobeto); internet motela bada edo mozten bada, gure motorra berehala hartzen du. Interneten ezer ez pasatzeko, markatu \"Itzuli gailuan soilik\". Hizkuntza bakoitzak behin deskargatzen du.",
-"mt2.quality":"Neurtutako kalitatea: Google-ren berdina frantsesetik gaztelaniara eta ingelesetik frantsesera eta gaztelaniara; baxuago ingelesera. Beste hizkuntza batzuk oraindik ez dira neurtu."}
+"mt2.quality":"Neurtutako kalitatea: Google-ren berdina frantsesetik gaztelaniara eta ingelesetik frantsesera eta gaztelaniara; baxuago ingelesera. Beste hizkuntza batzuk oraindik ez dira neurtu.",
+"at.pick":"Aipatu norbait"}

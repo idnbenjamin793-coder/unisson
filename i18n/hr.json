@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Govori svojim jezikom. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i razgovarajte naglas s cijelim svijetom: svatko govori svojim jezikom i čuje druge na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -854,4 +854,5 @@
 "asr.fastX":"Under a second per sentence on a computer, a little less accurate. Preporučeno na telefon.",
 "asr.exactX":"Oko 1,5 s po rečenici na računalu, točnije; isti alat piše vaše videozapise",
 "mt2.heroX":"Vaš uređaj može sam prevoditi, čak i izvan mreže. Online, Google prvi odgovara (brže, a često i bolje); ako je internet spor ili se prekine, naš motor odmah preuzima. Kako ništa ne bi išlo preko interneta, označite “Translate on the device only”. Svaki se jezik preuzima jednom.",
-"mt2.quality":"Izmjerena kvaliteta: jednaka Googleu s francuskog na španjolski i s engleskog na francuski i španjolski; niže na engleski. Ostali jezici još nisu izmjereni."}
+"mt2.quality":"Izmjerena kvaliteta: jednaka Googleu s francuskog na španjolski i s engleskog na francuski i španjolski; niže na engleski. Ostali jezici još nisu izmjereni.",
+"at.pick":"Spomenuti nekoga"}

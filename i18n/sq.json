@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -854,4 +854,5 @@
 "asr.fastX":"Nën një sekondë për fjali në kompjuter, pak më pak i saktë. Rekomandohet në telefon.",
 "asr.exactX":"Rreth 1,5 s për fjali në kompjuter, më e saktë; i njëjti mjet shkruan videot tuaja",
 "mt2.heroX":"Pajisja juaj mund të përkthehet vetë, edhe jashtë linje. Në linjë, Google përgjigjet së pari (më shpejt dhe shpesh më mirë); nëse interneti është i ngadalshëm ose ndalet, motori ynë merr kontrollin menjëherë. Në mënyrë që asgjë të mos kalojë në internet, shënoni \"Përkthe vetëm në pajisje\". Çdo gjuhë shkarkohet një herë.",
-"mt2.quality":"Cilësia e matur: e barabartë me Google nga frëngjishtja në spanjisht dhe nga anglishtja në frëngjisht dhe spanjisht; më e ulët në anglisht. Gjuhët e tjera nuk janë matur ende."}
+"mt2.quality":"Cilësia e matur: e barabartë me Google nga frëngjishtja në spanjisht dhe nga anglishtja në frëngjisht dhe spanjisht; më e ulët në anglisht. Gjuhët e tjera nuk janë matur ende.",
+"at.pick":"Përmend dikë"}

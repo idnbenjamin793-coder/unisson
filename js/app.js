@@ -453,7 +453,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v56';
+const VERSION = 'v57';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -5796,6 +5796,87 @@ document.addEventListener('keydown', e => {
   if (curSheet) closeSheet(); else if (STC) closeCompose(); else if (story) closeStory(false, 'esc');
 });
 addEventListener('beforeunload', () => cleanup.forEach(f => f()));
+
+/* ---------- @nom : suggestions en tapant ---------- */
+// Là où un @nom devient un lien (légende, commentaires, bio, messages, réponse à une story), taper « @ » ouvre une petite
+// liste de personnes ; chaque lettre la resserre : le nom d'utilisateur, ou un mot du nom, qui commence par ces lettres.
+// D'abord ceux que je suis ou à qui je parle, puis les autres comptes que l'appli connaît. Rien ne part sur le réseau.
+const MENT_IN = '#cap, #saidtx, input[name=c], textarea[name=bio], input[name=m], input[name=r]';
+const MENT_MAX = 6, MENT_U = /^[a-z0-9._]{3,24}$/;
+let MP = null; // { el, start, list, i }
+function mentPeople(q) {
+  const me = S.me?.user, best = new Map();
+  const add = (u, rank) => {
+    if (!u || u === me || !MENT_U.test(u) || isBlocked(u) || (PEOPLE[u] && !DEMO)) return;
+    if (!best.has(u) || best.get(u) > rank) best.set(u, rank);
+  };
+  for (const u of Object.keys(S.follows || {})) if (S.follows[u]) add(u, 0);
+  for (const u of Object.keys(S.threads || {})) if (S.threads[u]?.length) add(u, 0);
+  for (const f of myFollowers()) add(f.by, 0);
+  for (const u of Object.keys(S.contacts || {})) add(u, 1);
+  for (const u of NETP.keys()) add(u, 1);
+  if (DEMO) for (const u of Object.keys(PEOPLE)) add(u, 1);
+  const out = [];
+  for (const [u, rank] of best) {
+    const p = person(u), words = String(p.name || '').toLowerCase().split(/s+/);
+    const hit = !q ? 0 : u.startsWith(q) ? 0 : words.some(w => w.startsWith(q)) ? 1 : -1;
+    if (hit >= 0) out.push({ u, p, k: rank * 2 + hit });
+  }
+  return out.sort((a, b) => a.k - b.k || a.u.localeCompare(b.u)).slice(0, MENT_MAX);
+}
+function mentClose() { MP = null; $('#mentpop')?.remove(); }
+function mentCheck(el) {
+  if (!S.me || !el?.isConnected || el.selectionStart !== el.selectionEnd) return mentClose();
+  const before = el.value.slice(0, el.selectionStart), m = before.match(/(^|[^\w.@\/-])@([a-z0-9._]{0,24})$/i);
+  if (!m) return mentClose();
+  const q = m[2].toLowerCase(), list = mentPeople(q);
+  if (!list.length) return mentClose();
+  MP = { el, start: before.length - q.length - 1, list, i: 0 };
+  mentDraw();
+}
+function mentDraw() {
+  const { el, list, i } = MP;
+  let box = $('#mentpop');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'mentpop'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', t('at.pick'));
+    // garder le clavier : le doigt sur la liste ne fait pas perdre le champ
+    box.addEventListener('pointerdown', e => e.preventDefault());
+    box.addEventListener('click', e => { const b = e.target.closest('[data-mu]'); if (b) mentPick(b.dataset.mu); });
+    document.body.append(box);
+  }
+  box.innerHTML = list.map((x, n) => `<button type="button" class="mp${n === i ? ' on' : ''}" role="option" aria-selected="${n === i}" data-mu="${esc(x.u)}">${avatar(x.p, 30)}<span><b dir="auto">${esc(x.p.name || x.u)}</b><small dir="ltr">@${esc(x.u)}</small></span></button>`).join('');
+  // au-dessus du champ (le clavier est dessous) ; sous lui s'il est trop haut
+  const r = el.getBoundingClientRect(), vv = window.visualViewport, top = vv ? vv.offsetTop : 0, h = vv ? vv.height : innerHeight;
+  box.style.left = Math.max(8, Math.min(r.left, innerWidth - 8 - Math.min(320, innerWidth - 16))) + 'px';
+  if (r.top - top > 200 || r.bottom + 200 > top + h) { box.style.top = ''; box.style.bottom = Math.max(8, innerHeight - r.top + 6) + 'px'; }
+  else { box.style.bottom = ''; box.style.top = (r.bottom + 6) + 'px'; }
+}
+function mentPick(u) {
+  if (!MP) return;
+  const { el, start } = MP, v = el.value, end = el.selectionStart, after = v.slice(end);
+  const ins = '@' + u + (/^\s/.test(after) ? '' : ' ');
+  const max = +el.getAttribute('maxlength') || Infinity, nv = v.slice(0, start) + ins + after;
+  mentClose();
+  if (nv.length > max) return;
+  el.value = nv; const c = start + ins.length; el.setSelectionRange(c, c); el.focus();
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  mentClose();
+}
+document.addEventListener('input', e => { if (e.target.matches?.(MENT_IN)) mentCheck(e.target); else if (MP) mentClose(); });
+document.addEventListener('keyup', e => { if (MP && e.target === MP.el && /^(Arrow(Left|Right)|Home|End)$/.test(e.key)) mentCheck(e.target); });
+document.addEventListener('focusout', e => { if (MP && e.target === MP.el) setTimeout(() => { if (MP && document.activeElement !== MP.el) mentClose(); }, 150); });
+// le clavier dans la liste : flèches, Entrée ou Tab pour choisir, Échap pour fermer (sans fermer la feuille ni envoyer)
+document.addEventListener('keydown', e => {
+  if (!MP || e.target !== MP.el || e.isComposing) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { MP.i = (MP.i + (e.key === 'ArrowDown' ? 1 : MP.list.length - 1)) % MP.list.length; mentDraw(); }
+  else if (e.key === 'Enter' || e.key === 'Tab') mentPick(MP.list[MP.i].u);
+  else if (e.key === 'Escape') mentClose();
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+addEventListener('hashchange', mentClose);
+addEventListener('resize', () => { if (MP?.el.isConnected) mentDraw(); else if (MP) mentClose(); });
+window.visualViewport?.addEventListener('resize', () => { if (MP?.el.isConnected) mentDraw(); });
 
 /* ---------- Démarrage ---------- */
 // Mes publications (base de l'appareil) : l'appli s'affiche sans les attendre, elles arrivent ensuite.

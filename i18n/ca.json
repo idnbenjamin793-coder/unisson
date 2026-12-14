@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -854,4 +854,5 @@
 "asr.fastX":"Menys d'un segon per frase en un ordinador, una mica menys precís. Recomanat en un telèfon.",
 "asr.exactX":"Uns 1,5 s per frase en un ordinador, més precís; la mateixa eina escriu els teus vídeos",
 "mt2.heroX":"El vostre dispositiu es pot traduir per si mateix, fins i tot fora de línia. En línia, Google respon primer (més ràpid i sovint millor); si Internet és lenta o s'apaga, el nostre motor agafa el relleu alhora. Perquè res passi a Internet, marqueu \"Tradueix només al dispositiu\". Cada idioma es descarrega una vegada.",
-"mt2.quality":"Qualitat mesurada: igual a Google de francès a espanyol i d'anglès a francès i espanyol; inferior a l'anglès. Altres idiomes encara no s'han mesurat."}
+"mt2.quality":"Qualitat mesurada: igual a Google de francès a espanyol i d'anglès a francès i espanyol; inferior a l'anglès. Altres idiomes encara no s'han mesurat.",
+"at.pick":"Esmenta algú"}

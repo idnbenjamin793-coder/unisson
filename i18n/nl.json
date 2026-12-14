@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -854,4 +854,5 @@
 "asr.fastX":"Minder dan een seconde per zin op een computer, iets minder nauwkeurig. Aanbevolen op een telefoon.",
 "asr.exactX":"Ongeveer 1,5 seconde per zin op een computer, nauwkeuriger; dezelfde tool schrijft je video's",
 "mt2.heroX":"Uw apparaat kan zelfstandig vertalen, zelfs offline. Online antwoordt Google als eerste (sneller en vaak beter); als het internet traag is of uitvalt, neemt onze motor het onmiddellijk over. Om ervoor te zorgen dat er niets via internet gaat, vinkt u ‘Alleen vertalen op het apparaat’ aan. Elke taal wordt één keer gedownload.",
-"mt2.quality":"Gemeten kwaliteit: gelijk aan Google van Frans naar Spaans en van Engels naar Frans en Spaans; lager in het Engels. Andere talen zijn nog niet gemeten."}
+"mt2.quality":"Gemeten kwaliteit: gelijk aan Google van Frans naar Spaans en van Engels naar Frans en Spaans; lager in het Engels. Andere talen zijn nog niet gemeten.",
+"at.pick":"Noem iemand"}

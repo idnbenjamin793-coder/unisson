@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -854,4 +854,5 @@
 "asr.fastX":"Arvutis alla sekundi lause kohta, veidi vähem täpne. Soovitatav telefoniga.",
 "asr.exactX":"Arvutis ca 1,5 s lause kohta, täpsem; sama tööriist kirjutab teie videoid",
 "mt2.heroX":"Teie seade saab iseseisvalt tõlkida, isegi võrguühenduseta. Internetis vastab Google esimesena (kiiremini ja sageli paremini); kui internet on aeglane või katkeb, võtab meie mootor korraga üle. Et Interneti kaudu midagi ei läheks, märkige ruut \"Tõlgi ainult seadmes\". Iga keel laaditakse alla üks kord.",
-"mt2.quality":"Mõõdetud kvaliteet: võrdne Google'iga prantsuse keelest hispaania keelde ning inglise keelest prantsuse ja hispaania keelde; madalam inglise keelde. Teisi keeli pole veel mõõdetud."}
+"mt2.quality":"Mõõdetud kvaliteet: võrdne Google'iga prantsuse keelest hispaania keelde ning inglise keelest prantsuse ja hispaania keelde; madalam inglise keelde. Teisi keeli pole veel mõõdetud.",
+"at.pick":"Mainige kedagi"}

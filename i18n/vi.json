@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -854,4 +854,5 @@
 "asr.fastX":"Dưới một giây mỗi câu trên máy tính, độ chính xác kém hơn một chút. Được đề xuất trên điện thoại.",
 "asr.exactX":"Khoảng 1,5 giây mỗi câu trên máy tính, chính xác hơn; cùng một công cụ viết video của bạn",
 "mt2.heroX":"Thiết bị của bạn có thể tự dịch, thậm chí ngoại tuyến. Trực tuyến, Google trả lời trước (nhanh hơn và thường tốt hơn); nếu internet chậm hoặc bị ngắt, công cụ của chúng tôi sẽ hoạt động ngay lập tức. Để không có gì được truyền qua internet, hãy đánh dấu vào “Chỉ dịch trên thiết bị”. Mỗi ngôn ngữ tải xuống một lần.",
-"mt2.quality":"Chất lượng được đo lường: ngang bằng với Google từ tiếng Pháp sang tiếng Tây Ban Nha và từ tiếng Anh sang tiếng Pháp và tiếng Tây Ban Nha; hạ xuống tiếng Anh. Các ngôn ngữ khác vẫn chưa được đo lường."}
+"mt2.quality":"Chất lượng được đo lường: ngang bằng với Google từ tiếng Pháp sang tiếng Tây Ban Nha và từ tiếng Anh sang tiếng Pháp và tiếng Tây Ban Nha; hạ xuống tiếng Anh. Các ngôn ngữ khác vẫn chưa được đo lường.",
+"at.pick":"Đề cập đến ai đó"}

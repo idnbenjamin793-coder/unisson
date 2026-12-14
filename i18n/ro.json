@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -854,4 +854,5 @@
 "asr.fastX":"Sub o secundă pe propoziție pe un computer, puțin mai puțin precis. Recomandat pe telefon.",
 "asr.exactX":"Aproximativ 1,5 s pe propoziție pe computer, mai precis; același instrument vă scrie videoclipurile",
 "mt2.heroX":"Dispozitivul dvs. poate traduce singur, chiar și offline. Online, Google răspunde primul (mai rapid și adesea mai bine); dacă internetul este lent sau se întrerupe, motorul nostru preia imediat controlul. Pentru a nu trece nimic pe internet, bifați „Traduceți numai pe dispozitiv”. Fiecare limbă se descarcă o dată.",
-"mt2.quality":"Calitatea măsurată: egală cu Google din franceză în spaniolă și din engleză în franceză și spaniolă; mai jos în engleză. Alte limbi nu au fost încă măsurate."}
+"mt2.quality":"Calitatea măsurată: egală cu Google din franceză în spaniolă și din engleză în franceză și spaniolă; mai jos în engleză. Alte limbi nu au fost încă măsurate.",
+"at.pick":"Menționați pe cineva"}

@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -854,4 +854,5 @@
 "asr.fastX":"Chini ya pili kwa sentensi kwenye kompyuta, usahihi kidogo. Imependekezwa kwenye simu.",
 "asr.exactX":"Takriban 1.5 s kwa sentensi kwenye kompyuta, sahihi zaidi; chombo sawa huandika video zako",
 "mt2.heroX":"Kifaa chako kinaweza kutafsiri chenyewe, hata nje ya mtandao. Mkondoni, Google hujibu kwanza (haraka, na mara nyingi bora); ikiwa mtandao ni wa polepole au unakatika, injini yetu inachukua nafasi mara moja. Ili hakuna kitu kinachopita kwenye mtandao, weka alama ya \"Tafsiri kwenye kifaa pekee\". Kila lugha inapakuliwa mara moja.",
-"mt2.quality":"Ubora uliopimwa: sawa na Google kutoka Kifaransa hadi Kihispania na kutoka Kiingereza hadi Kifaransa na Kihispania; chini kwa Kiingereza. Lugha zingine bado hazijapimwa."}
+"mt2.quality":"Ubora uliopimwa: sawa na Google kutoka Kifaransa hadi Kihispania na kutoka Kiingereza hadi Kifaransa na Kihispania; chini kwa Kiingereza. Lugha zingine bado hazijapimwa.",
+"at.pick":"Mtaje mtu"}

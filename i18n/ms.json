@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -853,4 +853,5 @@
 "asr.fastX":"Di bawah satu saat setiap ayat pada komputer, sedikit kurang tepat. Disyorkan pada telefon.",
 "asr.exactX":"Kira-kira 1.5 s setiap ayat pada komputer, lebih tepat; alat yang sama menulis video anda",
 "mt2.heroX":"Peranti anda boleh menterjemah sendiri, malah di luar talian. Dalam talian, Google menjawab dahulu (lebih pantas dan selalunya lebih baik); jika internet lambat atau terputus, enjin kita mengambil alih sekaligus. Supaya tiada apa-apa yang berlaku di Internet, tandakan \"Terjemah pada peranti sahaja\". Setiap bahasa dimuat turun sekali.",
-"mt2.quality":"Kualiti yang diukur: sama dengan Google daripada Perancis ke Sepanyol dan daripada Inggeris ke Perancis dan Sepanyol; rendah ke dalam bahasa Inggeris. Bahasa lain belum diukur lagi."}
+"mt2.quality":"Kualiti yang diukur: sama dengan Google daripada Perancis ke Sepanyol dan daripada Inggeris ke Perancis dan Sepanyol; rendah ke dalam bahasa Inggeris. Bahasa lain belum diukur lagi.",
+"at.pick":"Sebut seseorang"}

@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -854,4 +854,5 @@
 "asr.fastX":"Pod sekundu za větu na počítači, o něco méně přesné. Doporučeno v telefonu.",
 "asr.exactX":"Asi 1,5 s na větu na počítači, přesnější; stejný nástroj píše vaše videa",
 "mt2.heroX":"Vaše zařízení může překládat samo, dokonce i offline. Online, Google odpovídá jako první (rychlejší a často lepší); pokud je internet pomalý nebo se vypne, náš motor okamžitě převezme řízení. Aby se nic nedostalo přes internet, zaškrtněte „Překládat pouze na zařízení“. Každý jazyk se stáhne jednou.",
-"mt2.quality":"Měřená kvalita: rovná se Google z francouzštiny do španělštiny a z angličtiny do francouzštiny a španělštiny; nižší do angličtiny. Jiné jazyky zatím změřeny nebyly."}
+"mt2.quality":"Měřená kvalita: rovná se Google z francouzštiny do španělštiny a z angličtiny do francouzštiny a španělštiny; nižší do angličtiny. Jiné jazyky zatím změřeny nebyly.",
+"at.pick":"Zmínit někoho"}

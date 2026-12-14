@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -854,4 +854,5 @@
 "asr.fastX":"Under en sekund per mening på en dator, lite mindre exakt. Rekommenderas på en telefon.",
 "asr.exactX":"Cirka 1,5 s per mening på en dator, mer exakt; samma verktyg skriver dina videor",
 "mt2.heroX":"Din enhet kan översätta på egen hand, även offline. Online svarar Google först (snabbare och ofta bättre); om internet är långsamt eller avbryts tar vår motor över på en gång. Så att ingenting går över internet, markera \"Översätt endast på enheten\". Varje språk laddas ned en gång.",
-"mt2.quality":"Uppmätt kvalitet: lika med Google från franska till spanska och från engelska till franska och spanska; lägre till engelska. Andra språk har inte mätts ännu."}
+"mt2.quality":"Uppmätt kvalitet: lika med Google från franska till spanska och från engelska till franska och spanska; lägre till engelska. Andra språk har inte mätts ännu.",
+"at.pick":"Nämn någon"}

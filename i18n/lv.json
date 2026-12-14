@@ -1,4 +1,4 @@
-{"_v":"20261214T1909-857",
+{"_v":"20261214T2133-858",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -814,4 +814,5 @@
 "asr.fastX":"Mazāk nekā sekunde par katru teikumu datorā, nedaudz mazāk precīzi. Ieteicams tālrunī.",
 "asr.exactX":"Apmēram 1,5 s uz teikumu datorā, precīzāk; tas pats rīks raksta jūsu videoklipus",
 "mt2.heroX":"Jūsu ierīce var tulkot atsevišķi, pat bezsaistē. Tiešsaistē Google atbild pirmais (ātrāk un bieži vien labāk); ja internets ir lēns vai izslēdzas, mūsu dzinējs uzreiz pārņem. Lai nekas nenonāktu internetā, atzīmējiet “Tulkot tikai ierīcē”. Katra valoda tiek lejupielādēta vienu reizi.",
-"mt2.quality":"Izmērītā kvalitāte: vienāda ar Google no franču valodas uz spāņu un no angļu uz franču un spāņu valodu; zemāks angļu valodā. Citas valodas vēl nav izmērītas."}
+"mt2.quality":"Izmērītā kvalitāte: vienāda ar Google no franču valodas uz spāņu un no angļu uz franču un spāņu valodu; zemāks angļu valodā. Citas valodas vēl nav izmērītas.",
+"at.pick":"Piemini kādu"}
