@@ -1,5 +1,6 @@
 // Notre reconnaissance de la voix, à part de l'écran : Whisper écrit chaque phrase dite, sur l'appareil.
 // Rien ne quitte l'appareil : seul le modèle se télécharge (une fois ; le navigateur le garde ensuite).
+import { keepOffline } from './hub.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 // rapide : whisper-tiny (≈ 41 Mo) ; précis : whisper-base (≈ 80 Mo, le même que pour écrire les vidéos), versions figées
 const MODELS = {
@@ -8,7 +9,7 @@ const MODELS = {
 };
 let lib = null;
 const pipes = new Map();
-const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; return m; }).catch(e => { lib = null; throw e; }));
+const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; keepOffline(m.env); return m; }).catch(e => { lib = null; throw e; }));
 function load(kind, id) {
   if (!pipes.has(kind)) {
     const [name, rev] = MODELS[kind] || MODELS.fast, files = new Map();
@@ -18,7 +19,10 @@ function load(kind, id) {
       let a = 0, b = 0; for (const [l, t] of files.values()) { a += l; b += t; }
       self.postMessage({ id, type: 'progress', pct: Math.min(99, Math.floor(a / Math.max(b, kind === 'exact' ? 75e6 : 38e6) * 100)) });
     };
-    const p = tf().then(({ pipeline }) => pipeline('automatic-speech-recognition', name, { revision: rev, dtype: 'q8', device: 'wasm', progress_callback: progress }));
+    // une demi-seconde de silence, tout de suite : la toute première phrase écrite prend des secondes de plus (le moteur de
+    // calcul se prépare) ; ainsi, la première vraie phrase est écrite aussi vite que les suivantes
+    const p = tf().then(({ pipeline }) => pipeline('automatic-speech-recognition', name, { revision: rev, dtype: 'q8', device: 'wasm', progress_callback: progress }))
+      .then(async run => { try { await run(new Float32Array(8000), { task: 'transcribe', language: 'en', max_new_tokens: 2 }); } catch { /* il servira quand même */ } return run; });
     p.catch(() => pipes.delete(kind));
     pipes.set(kind, p);
   }

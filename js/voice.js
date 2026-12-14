@@ -295,10 +295,14 @@ export function prepareDevice(pairs) {
     });
   }
 }
-// Notre moteur (js/mt.js), branché par l'appli : d'abord, quand la langue est téléchargée sur l'appareil. Démarré, il a
-// 1,5 s pour répondre ; pas encore démarré (juste après l'ouverture de l'appli), il a 10 s pour charger ses modèles : la
-// première phrase attend un peu, mais ne part pas sur internet. Au-delà, le service suivant répond pendant qu'il finit.
-// strict (« Jamais Google ») : aucune phrase ne part chez Google ni MyMemory ; sans langue téléchargée, pas de traduction.
+// Notre moteur (js/mt.js), branché par l'appli, quand la langue est téléchargée sur l'appareil.
+// En ligne, il double les autres (raceOwn) : Google répond en 0,1 à 0,2 s, notre moteur en 0,3 s sur un ordinateur et
+// davantage sur un téléphone, et Google est meilleur vers l'anglais (mesuré, chrF : français → anglais 81 contre 69,
+// espagnol → anglais 79 contre 71). Notre moteur démarre donc si les autres tardent (OWN_HEDGE) ou échouent, et la
+// première réponse gagne : un réseau lent ou coupé ne fait plus attendre.
+// Hors connexion, ou « Traduire seulement sur l'appareil » (strict) : lui d'abord. Démarré, il a 1,5 s pour répondre ; pas
+// encore démarré (juste après l'ouverture de l'appli), 10 s pour charger ses modèles. En strict, aucune phrase ne part chez
+// Google ni MyMemory ; sans langue téléchargée, pas de traduction.
 let ownEngine = null, ownWarm = () => true, strict = false;
 export const setOwn = (fn, warm) => { ownEngine = typeof fn === 'function' ? fn : null; ownWarm = typeof warm === 'function' ? warm : () => true; };
 export const setStrict = on => { strict = !!on; };
@@ -312,6 +316,40 @@ const viaOwn = (q, s, t) => {
 };
 const ONLINE = new Set([viaGoogleRelay, viaMyMemory]);
 export const translators = [viaOwn, viaDevice, viaGoogleRelay, viaMyMemory, viaChrome];
+const OTHERS = translators.filter(f => f !== viaOwn);
+// Sens où notre moteur égale Google (écart mesuré de 3,5 points chrF au plus) : il démarre plus tôt. Les autres sens
+// (vers l'anglais, et ceux qui passent par l'anglais) : il ne sert que si internet tarde vraiment.
+export const OWN_GOOD = new Set(['fr>es', 'en>fr', 'es>fr', 'en>es']);
+export const OWN_HEDGE = { good: 300, other: 800 };
+const offline = () => globalThis.navigator?.onLine === false;
+const viaName = f => f === viaGoogleRelay ? relayWon : f === viaDevice ? 'device' : f === viaOwn ? 'multichat' : f.name;
+async function chain(list, q, s, t) {
+  for (const f of list) {
+    if (strict && ONLINE.has(f)) continue;
+    try {
+      const r = await f(q, s, t);
+      if (r && r.trim()) return { r: r.trim(), via: viaName(f) };
+    } catch { /* service suivant */ }
+  }
+  throw new Error('translate');
+}
+function raceOwn(q, s, t) {
+  return new Promise((resolve, reject) => {
+    let done = false, left = 2, own = null;
+    const win = o => { if (!done) { done = true; clearTimeout(timer); resolve(o); } };
+    const lose = e => { if (--left === 0 && !done) reject(e); };
+    const startOwn = () => {
+      if (own || done) return;
+      own = Promise.resolve().then(() => ownEngine(q, s, t)).then(r => {
+        if (!r || !String(r).trim()) throw new Error('own');
+        win({ r: String(r).trim(), via: 'multichat' });
+      });
+      own.catch(lose);
+    };
+    const timer = setTimeout(startOwn, OWN_HEDGE[OWN_GOOD.has(s + '>' + t) ? 'good' : 'other']);
+    chain(OTHERS, q, s, t).then(win, e => { startOwn(); lose(e); });
+  });
+}
 // Chaque service seul : pour les mesures (tools/bench.mjs), pas pour l'application
 export const providers = { viaGoogle, viaGoogle5, viaMyMemory, viaChrome };
 
@@ -328,14 +366,9 @@ export function translate(text, from, to, { keep = true, info } = {}) {
   // les expressions toutes faites sont d'abord remplacées par leur sens (voir idioms.js)
   const q = plain(text, from);
   const p = (async () => {
-    for (const f of translators) {
-      if (strict && ONLINE.has(f)) continue;
-      try {
-        const r = await f(q, s, t);
-        if (r && r.trim()) { if (info) info.via = f === viaGoogleRelay ? relayWon : f === viaDevice ? 'device' : f === viaOwn ? 'multichat' : f.name; return r.trim(); }
-      } catch { /* service suivant */ }
-    }
-    throw new Error('translate');
+    const o = ownEngine && !strict && !offline() ? await raceOwn(q, s, t) : await chain(translators, q, s, t);
+    if (info) info.via = o.via;
+    return o.r;
   })();
   if (!keep) return p;
   mem.set(k, p);

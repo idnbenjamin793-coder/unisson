@@ -1,9 +1,10 @@
 // Notre moteur de traduction, à part de l'écran : il charge les modèles et traduit, une phrase après l'autre.
 // Rien ne quitte l'appareil : seuls les modèles se téléchargent (une fois ; le navigateur les garde ensuite).
+import { keepOffline } from './hub.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 let lib = null;
 const pipes = new Map();
-const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; return m; }).catch(e => { lib = null; throw e; }));
+const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; keepOffline(m.env); return m; }).catch(e => { lib = null; throw e; }));
 // un modèle = un sens de traduction (« fr-en ») ; rev : sa version exacte ; progress : où en est le téléchargement
 function load(name, rev, id) {
   if (!pipes.has(name)) {
@@ -14,7 +15,10 @@ function load(name, rev, id) {
       let a = 0, b = 0; for (const [l, t] of files.values()) { a += l; b += t; }
       self.postMessage({ id, type: 'progress', pct: Math.min(99, Math.floor(a / Math.max(b, 95e6) * 100)) }); // ≈ 100 Mo par modèle
     };
-    const p = tf().then(({ pipeline }) => pipeline('translation', 'Xenova/opus-mt-' + name, { revision: rev, dtype: 'q8', device: 'wasm', progress_callback: progress }));
+    // une phrase pour rien, tout de suite : la toute première traduction d'un modèle prend des secondes de plus (le moteur de
+    // calcul se prépare) ; mesuré : 3 s sur un ordinateur, alors que les suivantes prennent 0,2 à 0,3 s
+    const p = tf().then(({ pipeline }) => pipeline('translation', 'Xenova/opus-mt-' + name, { revision: rev, dtype: 'q8', device: 'wasm', progress_callback: progress }))
+      .then(async run => { try { await run('Hello.', { max_new_tokens: 4 }); } catch { /* il servira quand même */ } return run; });
     p.catch(() => pipes.delete(name));
     pipes.set(name, p);
   }

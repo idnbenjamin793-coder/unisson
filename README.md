@@ -81,19 +81,28 @@ Une vidéo filmée par quelqu'un garde son **son d'origine** : tant qu'on n'a pa
 
 ## Notre moteur de traduction, sur l'appareil (v53)
 
-- Réglages → **« Traduction Multichat (sur l'appareil) »** : notre moteur traduit sur le téléphone ou l'ordinateur lui-même. Les phrases ne partent ni chez Google ni ailleurs, et ça marche **sans connexion**. Chaque langue se télécharge une fois (≈ 200 Mo pour une langue reliée directement à la tienne, ≈ 400 Mo pour une langue qui passe par l'anglais), en wifi ou après accord.
+- Réglages → **« Traduction Multichat (sur l'appareil) »** : notre moteur traduit sur le téléphone ou l'ordinateur lui-même, et ça marche **sans connexion** (avec « Traduire seulement sur l'appareil », aucune phrase ne part chez Google). Chaque langue se télécharge une fois (≈ 200 Mo pour une langue reliée directement à la tienne, ≈ 400 Mo pour une langue qui passe par l'anglais), en wifi ou après accord.
 - 20 langues avec le français (afrikaans, allemand, anglais, arabe, chinois, danois, espagnol, finnois, hindi, hongrois, indonésien, italien, néerlandais, roumain, russe, suédois, tchèque, ukrainien, vietnamien, xhosa). Pas encore l'hébreu : aucun bon modèle libre n'existe pour le navigateur ; il reste traduit par internet.
 - Il sert partout : messages, publications, commentaires, et la **traduction de l'oral** (Direct, appels). Ses modèles se chargent d'avance quand quelqu'un arrive dans une conversation.
+- **Depuis la v56, en ligne, il sert de relais** : Google répond plus vite (0,1 à 0,2 s contre 0,3 s sur un ordinateur, davantage sur un téléphone) et mieux vers l'anglais. Notre moteur démarre dès qu'internet tarde (0,3 s pour les sens où il égale Google, 0,8 s pour les autres) ou refuse, et la première réponse gagne. Hors connexion, il passe d'abord.
 - **« Traduire seulement sur l'appareil »** : aucune phrase n'est envoyée sur internet pour être traduite, et la voix lue est celle de l'appareil. Une langue non téléchargée n'est pas traduite. La reconnaissance de la voix reste celle du navigateur.
 - Ce qui est à nous : le moteur (`js/mt.js`, `js/mt.worker.js`), le choix du chemin entre langues, nos expressions toutes faites (`js/idioms.js`), le découpage, la gestion des langues, le secours. Les modèles eux-mêmes sont libres (OPUS-MT, université d'Helsinki, CC-BY 4.0) : entraîner les nôtres demanderait des données et une puissance de calcul hors de portée pour l'instant. Mesures : `docs/BENCHMARKS.md`.
 
 ## Notre reconnaissance de la voix, sur l'appareil (v55)
 
 - Réglages → Traduction Multichat → **« Écrire ta voix sur l'appareil »** : Whisper écrit ce que tu dis directement sur ton appareil. Ta voix ne part plus sur internet (la reconnaissance du navigateur, elle, passe par Google, Apple ou Microsoft), et ça marche aussi dans Firefox, qui n'en a pas.
-- Deux choix : **Rapide** (≈ 41 Mo, ≈ 1,5 s par phrase sur un ordinateur, un peu moins juste) ou **Précis** (≈ 80 Mo, ≈ 3 s, le même outil qui écrit les vidéos).
+- Deux choix : **Rapide** (≈ 41 Mo, moins d'une seconde par phrase sur un ordinateur depuis la v56, un peu moins juste, conseillé sur téléphone) ou **Précis** (≈ 80 Mo, ≈ 1,5 s, le même outil qui écrit les vidéos).
 - Notre détecteur de parole découpe les phrases : la phrase s'écrit après une courte pause (0,5 s), pas pendant qu'on parle ; une très longue phrase part en morceaux.
 - Avec notre moteur de traduction et la voix de l'appareil, **tout l'oral se fait alors sans internet ni Google** : la voix est écrite, traduite et lue sur l'appareil. Seul le transport des phrases entre les personnes passe encore par les relais (chiffré).
 - Limite : plus lent que la reconnaissance du navigateur, qui écrit pendant qu'on parle. À essayer sur un vrai téléphone.
+
+## Plus rapide, surtout sur téléphone (v56)
+
+- **Plusieurs cœurs pour nos moteurs** : le navigateur ne les donne qu'à une page « isolée », et GitHub Pages ne permet pas d'envoyer les en-têtes qu'il faut. Le service worker (`sw.js`) les ajoute lui-même à la page et aux workers (`Cross-Origin-Embedder-Policy: credentialless`, pour que les sons et polices des autres sites se chargent encore). Mesuré sur PC : voix écrite **deux fois plus vite** (Précis : 3,0 → 1,4 s pour 6 s de parole ; Rapide : 1,6 → 0,8 s), traduction ≈ 20 % plus rapide. Un téléphone Android (8 cœurs) en profite aussi ; pas l'iPhone (Safari ne connaît pas « credentialless »). Effet à partir de la deuxième ouverture après la mise à jour.
+- **Première phrase sans attente** : un modèle perdait ≈ 3 s à sa toute première phrase (le moteur de calcul se prépare). Il fait maintenant cette préparation au chargement, avec une phrase pour rien : la première vraie phrase passe en 0,27 s au lieu de 3 s.
+- **Hors connexion, pour de bon** : transformers.js vérifiait des fichiers du modèle sur internet à chaque démarrage, sans la version figée ; sans connexion, un modèle pourtant téléchargé ne démarrait pas. Ces vérifications sont servies depuis la copie gardée sur l'appareil (`js/hub.js`) : nos moteurs marchent sans réseau, et démarrent sans ces allers-retours en ligne.
+- **Bibliothèques gardées sur l'appareil** : celles de nos moteurs (versions figées, sur cdn.jsdelivr.net) sont gardées par le service worker (« transformers-lib ») : pas de nouveau téléchargement, et pas de vérification réseau à chaque démarrage.
+- **Le meilleur traducteur d'abord** (voir plus haut) : en ligne, Google ; notre moteur en relais immédiat si internet tarde ou coupe.
 
 ## Traduction instantanée, pendant qu'on parle
 

@@ -1,5 +1,6 @@
 // Le travail lourd, à part de l'écran : charger Whisper et écrire ce qui est dit dans une vidéo.
 // Rien ne quitte l'appareil : seul l'outil se télécharge (une fois, le navigateur le garde ensuite).
+import { keepOffline } from './hub.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 const MODEL = 'onnx-community/whisper-base'; // ≈ 80 Mo en version allégée (q8), bien plus juste que « tiny »
 // version exacte du modèle (sinon : la dernière publiée, qui peut changer sans prévenir — elle a changé le 2/11/2026)
@@ -18,7 +19,7 @@ function progress(p) {
 }
 function load() {
   return asr || (asr = import(LIB).then(({ pipeline, env }) => {
-    env.allowLocalModels = false;
+    env.allowLocalModels = false; keepOffline(env);
     return pipeline('automatic-speech-recognition', MODEL, { revision: REV, dtype: 'q8', device: 'wasm', progress_callback: progress });
   }).catch(e => { asr = null; throw e; }));
 }

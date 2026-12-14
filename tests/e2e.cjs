@@ -721,6 +721,18 @@ async function onboard(page, name, langCode, query) {
       const mtl = await A.$$eval('.mtrow[data-l]', l => l.map(e => e.dataset.l)).catch(() => []);
       ok(mtl.length >= 15 && mtl[0] === 'en' && !!await A.$('input[data-set=mtStrict]'), 'Traduction Multichat : ' + mtl.length + ' langues à télécharger (l’anglais d’abord), et « seulement sur l’appareil »');
       ok(!!await A.$('.mtrow[data-k=fast] [data-act=asrget]') && !!await A.$('.mtrow[data-k=exact] [data-act=asrget]'), 'et « Écrire ta voix sur l’appareil » : Rapide ou Précis, à télécharger (essayé à part avec un faux micro qui parle)');
+      // plusieurs cœurs pour nos moteurs : le service worker « isole » la page (en-têtes ajoutés) ; la voix en ligne de Google
+      // (un son d'un autre site) doit encore se charger dans une page isolée
+      const A2 = await A.browserContext().newPage();
+      await A2.goto(URL0 + '#home', { waitUntil: 'networkidle0' }).catch(() => {});
+      const iso = await A2.evaluate(() => new Promise(r => {
+        const out = { iso: self.crossOriginIsolated, sw: !!navigator.serviceWorker.controller, app: !!document.querySelector('nav') };
+        const a = new Audio(); a.onloadedmetadata = () => r({ ...out, tts: 'ok' }); a.onerror = () => r({ ...out, tts: 'err ' + a.error?.code });
+        setTimeout(() => r({ ...out, tts: 'trop long' }), 10000);
+        a.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fr&q=bonjour'; a.load();
+      })).catch(e => ({ err: e.message }));
+      ok(iso.iso === true && iso.sw && iso.app && iso.tts === 'ok', 'page isolée par le service worker (plusieurs cœurs pour nos moteurs), et la voix en ligne se charge encore : ' + JSON.stringify(iso));
+      await A2.close();
     }
     if (MEET) {
     console.log('Rencontre au hasard (vidéo traduite)');

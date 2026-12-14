@@ -147,6 +147,53 @@ La première phrase arrive ≈ 8 à 10 s après l'entrée dans le salon (démarr
 1,5 s (Rapide) ou 3 s (Précis) après la fin de la phrase, plus les 0,5 s de silence qui la terminent. Pas encore mesuré
 sur un vrai téléphone (compter deux à trois fois plus).
 
+## Plus rapide, meilleure qualité (14 décembre 2026, v56)
+
+### Plusieurs cœurs (page « isolée » par le service worker)
+
+Même PC (16 cœurs logiques ; le moteur de calcul en prend 4), Edge 159, WebAssembly, même voix enregistrée. Chaque chiffre est
+la deuxième exécution (la première prépare le moteur).
+
+| | Un cœur (avant) | Plusieurs cœurs (v56) |
+|---|---|---|
+| Voix écrite, Rapide, 3 s de parole | 1 318 ms | 589 ms |
+| Voix écrite, Rapide, 6 s de parole | 1 558 ms | 764 ms |
+| Voix écrite, Précis, 3 s de parole | 2 689 ms | 1 056 ms |
+| Voix écrite, Précis, 6 s de parole | 3 032 ms | 1 359 ms |
+| Traduction français → espagnol (4 phrases) | 514 / 400 / 336 / 266 ms | 394 / 326 / 277 / 210 ms |
+
+### Première phrase
+
+Un modèle de traduction tout juste chargé mettait **3 019 ms** pour sa première phrase, puis 266 et 146 ms. Avec la phrase
+pour rien faite au chargement : **267**, 265, 153 ms.
+
+### Qualité : notre moteur face à Google, six sens (même corpus de 20 phrases, chrF)
+
+| Sens | Notre moteur | Google | Écart |
+|---|---|---|---|
+| français → espagnol | 80,1 | 80,6 | −0,5 |
+| anglais → français | 72,8 | 74,0 | −1,2 |
+| anglais → espagnol | 83,9 | 86,2 | −2,3 |
+| espagnol → français | 66,9 | 70,2 | −3,3 |
+| espagnol → anglais | 70,7 | 78,6 | −7,9 |
+| français → anglais | 68,7 | 81,3 | −12,6 |
+
+La recherche en faisceau (`num_beams: 4`) a été essayée : transformers.js 4.3.2 l'ignore (résultats identiques au mot près).
+Conséquence (v56) : en ligne, Google d'abord ; notre moteur démarre après 0,3 s (les quatre premiers sens, `OWN_GOOD`) ou 0,8 s
+(les autres), ou dès que les services en ligne échouent.
+
+### Essai dans le navigateur (`mt-browser`, profil avec français ↔ espagnol téléchargé, page isolée)
+
+| Situation | Qui traduit | Médiane |
+|---|---|---|
+| En ligne | Google | 177 à 210 ms |
+| Internet qui refuse (requêtes bloquées) | notre moteur | 273 à 310 ms |
+| Internet très lent (2,5 s de retard) | notre moteur | 563 à 584 ms |
+| Sans aucune connexion (avant la v56 : le modèle ne démarrait pas) | notre moteur | 5,1 s la première fois (démarrage), puis 0,2 à 0,3 s |
+
+Voix écrite sans aucune connexion (après la correction) : Rapide 0,97 s, Précis 1,5 s pour 6 s de parole, une fois démarrée.
+**Pas mesuré sur un vrai téléphone.**
+
 ## Ajouts du 9 décembre 2026 : charge, réseau dégradé, qualité
 
 Trois bancs de plus, tous reproductibles et écrits dans `docs/bench/`. Même réserve que plus haut : un seul PC, un seul réseau,
