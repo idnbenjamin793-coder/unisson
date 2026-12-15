@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -858,4 +858,10 @@
 "mt2.quality":"Kualitas terukur: setara dengan Google dari bahasa Prancis ke bahasa Spanyol, dari bahasa Inggris ke bahasa Prancis, ke bahasa Spanyol dan bahasa Ibrani, dan dari bahasa Ibrani ke bahasa Spanyol; sedikit lebih rendah dari bahasa Prancis ke bahasa Ibrani; lebih rendah saat menerjemahkan ke dalam bahasa Inggris. Bahasa lain belum diukur.",
 "mt2.credits":"Model OPUS-MT gratis (Universitas Helsinki; lisensi CC-BY 4.0, dan Apache 2.0 untuk bahasa Ibrani, dikonversi untuk browser oleh Multichat), dijalankan di perangkat oleh transformers.js.",
 "tg.count":"{n} postingan",
-"tg.empty":"Belum ada kiriman dengan {tag}."}
+"tg.empty":"Belum ada kiriman dengan {tag}.",
+"pn.pin":"Sematkan ke profil saya",
+"pn.unpin":"Membuka peniti",
+"pn.pinned":"Disematkan ke bagian atas profil Anda",
+"pn.unpinned":"Dilepas pinnya",
+"pn.max":"Anda dapat memasang pin pada maksimal tiga postingan: lepaskan pin pada salah satu postingan terlebih dahulu.",
+"pn.label":"Disematkan"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -858,4 +858,10 @@
 "mt2.quality":"Ikhwalithi elinganisiwe: ilingana ne-Google kusukela kusiFulentshi ukuya eSpanishi, kusukela esiNgisini kuya kwisiFulentshi, iSpanishi ukuya kwisiHebheru, nokusuka kwisiHebheru kuya eSpanishi; ephansi kancane ukusuka kwisiFulentshi kuya kusiHeberu; ngezansi uma uhumushela esiZulwini. Ezinye izilimi azikakalinganiswa okwamanje.",
 "mt2.credits":"Amamodeli wamahhala we-OPUS-MT (i-University of Helsinki; ilayisensi ye-CC-BY 4.0, kanye ne-Apache 2.0 yesiHebheru, eguqulelwe isiphequluli ngu-Multichat), asetshenziswa kudivayisi yi-transformers.js.",
 "tg.count":"{n} okuthunyelwe",
-"tg.empty":"Akukho okuthunyelwe no-{tag} okwamanje."}
+"tg.empty":"Akukho okuthunyelwe no-{tag} okwamanje.",
+"pn.pin":"Phina kuphrofayela yami",
+"pn.unpin":"Susa ukuphina",
+"pn.pinned":"Kuphinwe phezulu kuphrofayela yakho",
+"pn.unpinned":"Kususwe ukuphina",
+"pn.max":"Ungakwazi ukuphina okuthunyelwe okufika kokuthathu: susa ukuphina okukodwa kuqala.",
+"pn.label":"Kuphiniwe"}

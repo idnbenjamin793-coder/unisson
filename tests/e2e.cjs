@@ -529,6 +529,8 @@ async function onboard(page, name, langCode, query) {
     await shot(A, '17b-partage');
     await B.goto(URL0 + '#home'); await B.waitForSelector('#' + pid);
     await A.$eval('#' + pid + ' [data-act=postmenu]', e => e.click());
+    await A.waitForSelector('.sheet-wrap.in [data-a=del]', { timeout: 8000 }); await sleep(450); // v62 : le menu (épingler, effacer)
+    await A.$eval('.sheet-wrap.in [data-a=del]', e => e.click()); await sleep(500);
     await A.waitForSelector('.sheet-wrap.in [data-a=yes]', { timeout: 8000 }); await sleep(450);
     await A.$eval('.sheet-wrap.in [data-a=yes]', e => e.click());
     ok(await B.waitForFunction(id => !document.querySelector('#' + id), { timeout: 15000 }, pid).then(() => true, () => false), 'Benjamin l’efface : elle disparaît aussi chez Jake');

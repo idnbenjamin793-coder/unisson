@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -858,4 +858,10 @@
 "mt2.quality":"Calidad medida: igual a Google del francés al español, del inglés al francés, al español y al hebreo, y del hebreo al español; algo inferior del francés al hebreo; inferior al traducir al inglés. Los demás idiomas aún no se han medido.",
 "mt2.credits":"Modelos OPUS-MT gratuitos (Universidad de Helsinki; licencia CC-BY 4.0 y Apache 2.0 para hebreo, convertido para el navegador por Multichat), ejecutados en el dispositivo mediante transformadores.js.",
 "tg.count":"{n} publicaciones",
-"tg.empty":"Aún no hay publicaciones con {tag}."}
+"tg.empty":"Aún no hay publicaciones con {tag}.",
+"pn.pin":"Fijar en mi perfil",
+"pn.unpin":"Desprender",
+"pn.pinned":"Fijado en la parte superior de tu perfil",
+"pn.unpinned":"Desanclar",
+"pn.max":"Puedes fijar hasta tres publicaciones: desancla una primero.",
+"pn.label":"Fijado"}

@@ -14,7 +14,7 @@ import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate, RKEY } from './door.j
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
 import { matches } from './search.js';
-import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp } from './board.js';
+import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp, MAX_PINNED } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -88,6 +88,7 @@ const I = {
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
   sparkle: '<path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   play: '<path d="M7.5 5v14l11-7z"/>',
+  pin: '<path d="M9.5 3.5h5l-.8 5.3 3.8 3.7h-11l3.8-3.7z"/><path d="M12 12.5v8"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   star: '<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
@@ -216,7 +217,7 @@ const vxLabel = v => { const d = describeVf(v); return d ? `${t('vx.p.' + d.pitc
 /* ---------- Espace partagé : mes publications vues par les autres comptes ---------- */
 // Ce que je publie, aime ou commente part (chiffré) sur les relais ; ce que les autres publient arrive dans NET.
 const board = new Board(bus, {
-  me: () => S.me && { id: S.me.id, user: S.me.user, name: S.me.name, color: S.me.color, lang: S.me.lang, avSmall: S.me.avSmall || '', vf: myVf() },
+  me: () => S.me && { id: S.me.id, user: S.me.user, name: S.me.name, color: S.me.color, lang: S.me.lang, avSmall: S.me.avSmall || '', vf: myVf(), pinned: myPins() },
   validLang, reserved: u => !!PEOPLE[u], keys: keyDb,
   strong: ADMINS, // l'équipe : ses clés sont écrites dans le code (js/admin.js), une fausse fiche à son nom ne passe pas
   mine: {
@@ -311,7 +312,7 @@ function backupData() {
   const m = S.me, keep = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v));
   const groups = Object.fromEntries(Object.entries(S.groups || {}).filter(([g]) => !S.gleft?.[g]).map(([g, x]) => [g, { name: x.name, key: x.key, members: x.members, by: x.by, ts: x.ts }]));
   const contacts = Object.fromEntries(Object.entries(S.contacts || {}).filter(([, c]) => c?.uid && c?.pub).slice(-150).map(([u, c]) => [u, { uid: c.uid, pub: c.pub, name: c.name, lang: c.lang, color: c.color }]));
-  const d = { me: { id: m.id, user: m.user, name: m.name, lang: m.lang, color: m.color, bio: m.bio || '', since: m.since, av: m.avSmall || '' }, follows: keep(S.follows), close: keep(S.close), groups, rooms: S.rooms || {}, contacts };
+  const d = { me: { id: m.id, user: m.user, name: m.name, lang: m.lang, color: m.color, bio: m.bio || '', since: m.since, av: m.avSmall || '', pinned: m.pinned || [] }, follows: keep(S.follows), close: keep(S.close), groups, rooms: S.rooms || {}, contacts };
   if (JSON.stringify(d).length > 50000) d.me.av = ''; // shiftr garde au moins 60 Ko
   return d;
 }
@@ -457,7 +458,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v61';
+const VERSION = 'v62';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -1053,7 +1054,9 @@ function seeProfile(p) {
   if (o?.uid && o.uid !== p.uid && board.names.get(p.by) !== p.uid) return;
   const c = S.contacts[p.by];
   if (c?.uid && c.uid !== p.uid) return; // mon contact garde son compte
-  NETP.set(p.by, { ...(o?.uid === p.uid ? o : {}), name: p.name, lang: p.lang, color: p.color, av: p.av || (o?.uid === p.uid ? o.av : '') || '', vf: p.vf || (o?.uid === p.uid ? o.vf : undefined), uid: p.uid, pub: p.pub, ts: Math.max(p.ts, o?.uid === p.uid ? o.ts || 0 : 0) });
+  const pinsWas = (o?.pinned || []).join(), pinsNow = (p.pinned || []).join();
+  if (pinsWas !== pinsNow && location.hash === '#u/' + p.by) setTimeout(() => { if (location.hash === '#u/' + p.by && !curSheet) render(); }, 300);
+  NETP.set(p.by, { ...(o?.uid === p.uid ? o : {}), pinned: p.pinned || [], name: p.name, lang: p.lang, color: p.color, av: p.av || (o?.uid === p.uid ? o.av : '') || '', vf: p.vf || (o?.uid === p.uid ? o.vf : undefined), uid: p.uid, pub: p.pub, ts: Math.max(p.ts, o?.uid === p.uid ? o.ts || 0 : 0) });
   if (p.vf) speaker.setProfile(p.by, p.vf);
   if (c && (c.uid === p.uid || !c.uid)) { S.contacts[p.by] = contactOf(p.by); board.bind(p.by, p.uid); save(); }
 }
@@ -2267,7 +2270,9 @@ function profile(user) {
   const mine = user === S.me.user, net = !mine && !PEOPLE[user] && NETP.has(user);
   if (!mine && !demoU(user) && !net) return explore();
   const p = person(user);
-  const posts = mine ? MY : net ? netList().filter(x => x.by === user) : [...POSTS, ...EXTRA].filter(x => x.by === user);
+  const all = mine ? MY : net ? netList().filter(x => x.by === user) : [...POSTS, ...EXTRA].filter(x => x.by === user);
+  const pinned = (mine ? myPins() : p.pinned || []).map(id => all.find(x => x.id === id)).filter(Boolean);
+  const posts = [...pinned, ...all.filter(x => !pinned.includes(x))];
   // abonnés : les vrais pour un vrai compte (publiés dans l'espace partagé) ; inventés pour les comptes de démo
   const uid = mine ? S.me.id : net ? uidOf(user) : null, fans = uid && boardOn ? board.fansOf(uid) : new Map();
   const followers = mine ? fans.size : net ? fans.size + (S.follows[user] && !fans.has(S.me.id) ? 1 : 0) : p.followers + (S.follows[user] ? 1 : 0);
@@ -2297,7 +2302,7 @@ function profile(user) {
         : `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button><a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a><a class="btn soft" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a><a class="btn soft" href="#demo/${esc(user)}" aria-label="${esc(t('pf.call'))}" title="${esc(t('pf.call'))}">${icon('phone')}</a>`}</div>
     </section>
     <h2 class="gtab">${icon('grid')}<span>${esc(t('pf.posts'))}</span></h2>
-    ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}">${tileImg(x)}${x.video || x.isVid || x.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
+    ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}">${tileImg(x)}${x.video || x.isVid || x.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}${pinned.includes(x) ? `<span class="pinb" title="${esc(t('pn.label'))}" aria-label="${esc(t('pn.label'))}">${icon('pin')}</span>` : ''}</a>`).join('')}</div>`
       : `<a class="emptyp" href="#create">${icon('image')}<b>${esc(t('pf.empty'))}</b></a>`}`,
   });
 }
@@ -2315,6 +2320,26 @@ function tagPage(enc) {
       : `<p class="empty">#<br>${esc(t('tg.empty', { tag: '#' + w }))}</p>`,
     cls: 'tagv',
   });
+}
+
+/* ---------- Épinglées : 3 de mes publications en tête de mon profil, chez tout le monde (dans ma fiche signée) ---------- */
+// seulement les miennes qui sont parties sur le réseau ; une publication effacée sort de la liste
+const myPins = () => (S.me?.pinned || []).filter(id => MY.some(p => p.id === id && !p.local)).slice(0, MAX_PINNED);
+function pinPost(id) {
+  const cur = myPins(), on = cur.includes(id);
+  if (!on && cur.length >= MAX_PINNED) return toast(t('pn.max'));
+  S.me.pinned = on ? cur.filter(x => x !== id) : [id, ...cur];
+  save(); boardOn && board.profile().catch(() => {}); backupNow(false).catch(() => {});
+  toast(t(on ? 'pn.unpinned' : 'pn.pinned'));
+  render();
+}
+async function delPost(id) {
+  if (!await ask(t('feed.delete') + ' ?', t('feed.delete'))) return;
+  const p = MY.find(x => x.id === id);
+  await idb.del(id).catch(() => {}); MY = MY.filter(x => x.id !== id);
+  if (p && !p.local) board.drop(id, chunksOf(mediaSize(p))); // effacée aussi chez les autres
+  if (S.me.pinned?.includes(id)) { S.me.pinned = S.me.pinned.filter(x => x !== id); save(); boardOn && board.profile().catch(() => {}); }
+  render();
 }
 
 /* ---------- Enregistrés : rien ne quitte l'appareil ---------- */
@@ -5373,14 +5398,20 @@ const ACT = {
     try { if (navigator.share) return await navigator.share({ title: 'Multichat', text: p?.text || 'Multichat', url }); } catch { return; }
     try { await navigator.clipboard.writeText(url); toast(t('feed.copied')); } catch { /* rien */ }
   },
-  postmenu: async el => {
-    const id = el.dataset.id;
-    if (!await ask(t('feed.delete') + ' ?', t('feed.delete'))) return;
-    const p = MY.find(x => x.id === id);
-    await idb.del(id).catch(() => {}); MY = MY.filter(x => x.id !== id);
-    if (p && !p.local) board.drop(id, chunksOf(mediaSize(p))); // effacée aussi chez les autres
-    render();
+  postmenu: el => {
+    const id = el.dataset.id, on = myPins().includes(id), p = MY.find(x => x.id === id);
+    const s = sheet(`<div class="menu">
+      ${p && !p.local ? `<button data-a="pin">${icon('pin')}<span>${esc(t(on ? 'pn.unpin' : 'pn.pin'))}</span></button>` : ''}
+      <button data-a="del" class="danger">${icon('trash')}<span>${esc(t('feed.delete'))}</span></button>
+      <button data-a="close">${icon('close')}<span>${esc(t('g.cancel'))}</span></button></div>`);
+    s.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]')?.dataset.a; if (!b) return;
+      closeSheet();
+      if (b === 'pin') return pinPost(id);
+      if (b === 'del') return delPost(id);
+    });
   },
+
   trflip: el => {
     const id = el.dataset.for, span = $(`[data-tr="${id}"]`), q = TRQ.get(id);
     if (!span || !q || span.classList.contains('pending')) return;

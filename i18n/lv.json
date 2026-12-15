@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -818,4 +818,10 @@
 "mt2.quality":"Izmērītā kvalitāte: vienāda ar Google no franču valodas uz spāņu, no angļu uz franču, uz spāņu un ebreju un no ebreju uz spāņu valodu; nedaudz zemāks no franču valodas uz ebreju; zemāks, tulkojot angļu valodā. Citas valodas vēl nav izmērītas.",
 "mt2.credits":"Bezmaksas OPUS-MT modeļi (Helsinku Universitāte; CC-BY 4.0 licence un Apache 2.0 ivritā, ko pārlūkprogrammai pārveidoja Multichat), ierīcē darbojas, izmantojot transformers.js.",
 "tg.count":"{n} ziņas",
-"tg.empty":"Vēl nav nevienas ziņas ar lietotāju {tag}."}
+"tg.empty":"Vēl nav nevienas ziņas ar lietotāju {tag}.",
+"pn.pin":"Piespraust manam profilam",
+"pn.unpin":"Atspraust",
+"pn.pinned":"Piesprausts jūsu profila augšdaļā",
+"pn.unpinned":"Atsprausta",
+"pn.max":"Varat piespraust līdz trim ziņām: vispirms atspraudiet vienu.",
+"pn.label":"Piesprausts"}

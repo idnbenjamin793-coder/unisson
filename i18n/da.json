@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -858,4 +858,10 @@
 "mt2.quality":"Målt kvalitet: lig med Google fra fransk til spansk, fra engelsk til fransk, til spansk og til hebraisk og fra hebraisk til spansk; lidt lavere fra fransk til hebraisk; lavere ved oversættelse til engelsk. Andre sprog er ikke blevet målt endnu.",
 "mt2.credits":"Gratis OPUS-MT-modeller (University of Helsinki; CC-BY 4.0-licens og Apache 2.0 til hebraisk, konverteret til browseren af ​​Multichat), køres på enheden af ​​transformers.js.",
 "tg.count":"{n} indlæg",
-"tg.empty":"Ingen indlæg med {tag} endnu."}
+"tg.empty":"Ingen indlæg med {tag} endnu.",
+"pn.pin":"Fastgør til min profil",
+"pn.unpin":"Frigør",
+"pn.pinned":"Fastgjort til toppen af ​​din profil",
+"pn.unpinned":"Frigjort",
+"pn.max":"Du kan fastgøre op til tre indlæg: Frigør først ét.",
+"pn.label":"Fastgjort"}

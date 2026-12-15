@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -858,4 +858,10 @@
 "mt2.quality":"Ubora uliopimwa: sawa na Google kutoka Kifaransa hadi Kihispania, kutoka Kiingereza hadi Kifaransa, Kihispania na Kiebrania, na kutoka Kiebrania hadi Kihispania; chini kidogo kutoka Kifaransa hadi Kiebrania; chini wakati wa kutafsiri kwa Kiingereza. Lugha zingine bado hazijapimwa.",
 "mt2.credits":"Miundo ya OPUS-MT isiyolipishwa (Chuo Kikuu cha Helsinki; leseni ya CC-BY 4.0, na Apache 2.0 kwa Kiebrania, iliyobadilishwa kwa kivinjari na Multichat), huendeshwa kwenye kifaa na transformers.js.",
 "tg.count":"{n} machapisho",
-"tg.empty":"Bado hakuna machapisho yenye {tag}."}
+"tg.empty":"Bado hakuna machapisho yenye {tag}.",
+"pn.pin":"Bandika kwenye wasifu wangu",
+"pn.unpin":"Bandua",
+"pn.pinned":"Imebandikwa juu ya wasifu wako",
+"pn.unpinned":"Imebanduliwa",
+"pn.max":"Unaweza kubandika hadi machapisho matatu: bandua moja kwanza.",
+"pn.label":"Imebandikwa"}

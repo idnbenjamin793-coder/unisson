@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -858,4 +858,10 @@
 "mt2.quality":"Izmjereni kvalitet: jednak Google-u od francuskog do španskog, od engleskog do francuskog, do španskog i hebrejskog, i od hebrejskog do španskog; nešto niže sa francuskog na hebrejski; niže kada se prevodi na engleski. Ostali jezici još nisu izmjereni.",
 "mt2.credits":"Besplatni OPUS-MT modeli (Univerzitet u Helsinkiju; licenca CC-BY 4.0 i Apache 2.0 za hebrejski, konvertovani za pretraživač od Multichat), pokreću na uređaju transformers.js.",
 "tg.count":"{n} objava",
-"tg.empty":"Još nema objava sa {tag}."}
+"tg.empty":"Još nema objava sa {tag}.",
+"pn.pin":"Zakači na moj profil",
+"pn.unpin":"Otkvači",
+"pn.pinned":"Zakačeno na vrh vašeg profila",
+"pn.unpinned":"Otkvačeno",
+"pn.max":"Možete zakačiti do tri objave: prvo otkačite jednu.",
+"pn.label":"Zakačen"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -857,4 +857,10 @@
 "mt2.quality":"Kualiti yang diukur: sama dengan Google daripada Perancis ke Sepanyol, daripada Inggeris ke Perancis, ke Sepanyol dan ke Ibrani, dan dari Ibrani ke Sepanyol; sedikit lebih rendah daripada bahasa Perancis ke bahasa Ibrani; lebih rendah apabila menterjemah ke dalam bahasa Inggeris. Bahasa lain belum diukur lagi.",
 "mt2.credits":"Model OPUS-MT percuma (University of Helsinki; lesen CC-BY 4.0 dan Apache 2.0 untuk Ibrani, ditukar untuk penyemak imbas oleh Multichat), dijalankan pada peranti oleh transformers.js.",
 "tg.count":"{n} siaran",
-"tg.empty":"Tiada siaran dengan {tag} lagi."}
+"tg.empty":"Tiada siaran dengan {tag} lagi.",
+"pn.pin":"Sematkan pada profil saya",
+"pn.unpin":"Nyahsemat",
+"pn.pinned":"Disemat pada bahagian atas profil anda",
+"pn.unpinned":"Dinyahsemat",
+"pn.max":"Anda boleh menyemat sehingga tiga siaran: nyahsemat satu dahulu.",
+"pn.label":"Disemat"}

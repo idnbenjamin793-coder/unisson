@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -858,4 +858,10 @@
 "mt2.quality":"Měřená kvalita: rovná se Google z francouzštiny do španělštiny, z angličtiny do francouzštiny, do španělštiny a do hebrejštiny az hebrejštiny do španělštiny; mírně nižší z francouzštiny do hebrejštiny; nižší při překladu do angličtiny. Jiné jazyky zatím změřeny nebyly.",
 "mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki; licence CC-BY 4.0 a Apache 2.0 pro hebrejštinu, převedené pro prohlížeč od Multichat), běží na zařízení pomocí transformers.js.",
 "tg.count":"Počet příspěvků: {n}",
-"tg.empty":"Zatím žádné příspěvky s uživatelem {tag}."}
+"tg.empty":"Zatím žádné příspěvky s uživatelem {tag}.",
+"pn.pin":"Připnout na můj profil",
+"pn.unpin":"Odepnout",
+"pn.pinned":"Připnuto k horní části vašeho profilu",
+"pn.unpinned":"Odepnuto",
+"pn.max":"Můžete připnout až tři příspěvky: nejprve odepnout jeden.",
+"pn.label":"Připnuto"}

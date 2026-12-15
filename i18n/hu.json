@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -858,4 +858,10 @@
 "mt2.quality":"Mért minőség: megegyezik a Google-val franciáról spanyolra, angolról franciára, spanyolra és héberre, valamint héberről spanyolra; kissé alacsonyabb a francia nyelvről a héberre; alacsonyabb, ha angolra fordítjuk. Más nyelveket még nem mértek.",
 "mt2.credits":"Ingyenes OPUS-MT modellek (Helsinki Egyetem; CC-BY 4.0 licenc és Apache 2.0 héber nyelvre, böngészőre konvertálta Multichat), a transzformátorok.js segítségével futnak az eszközön.",
 "tg.count":"{n} bejegyzés",
-"tg.empty":"Még nincsenek bejegyzések {tag} felhasználóval."}
+"tg.empty":"Még nincsenek bejegyzések {tag} felhasználóval.",
+"pn.pin":"Rögzítés a profilomhoz",
+"pn.unpin":"Kibont",
+"pn.pinned":"A profil tetejére rögzítve",
+"pn.unpinned":"Feloldva",
+"pn.max":"Legfeljebb három bejegyzést rögzíthet: először szüntesse meg az egyik rögzítését.",
+"pn.label":"Rögzítve"}

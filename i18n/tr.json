@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -858,4 +858,10 @@
 "mt2.quality":"Ölçülen kalite: Fransızcadan İspanyolcaya, İngilizceden Fransızcaya, İspanyolca ve İbraniceye ve İbraniceden İspanyolcaya Google'a eşittir; Fransızcadan İbraniceye biraz daha düşük; İngilizceye çevirirken daha düşük. Diğer diller henüz ölçülmedi.",
 "mt2.credits":"Ücretsiz OPUS-MT modelleri (Helsinki Üniversitesi; CC-BY 4.0 lisansı ve İbranice için Apache 2.0, Multichat tarafından tarayıcı için dönüştürülmüştür), cihazda transformatörler.js tarafından çalıştırılır.",
 "tg.count":"{n} gönderi",
-"tg.empty":"Henüz {tag} ile yayın yok."}
+"tg.empty":"Henüz {tag} ile yayın yok.",
+"pn.pin":"Profilime sabitle",
+"pn.unpin":"Sabitlemeyi kaldır",
+"pn.pinned":"Profilinizin üst kısmına sabitlendi",
+"pn.unpinned":"Sabitleme kaldırıldı",
+"pn.max":"En fazla üç gönderiyi sabitleyebilirsiniz: önce bir tanesinin sabitlemesini kaldırın.",
+"pn.label":"Sabitlendi"}

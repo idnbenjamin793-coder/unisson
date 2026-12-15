@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -853,4 +853,10 @@
 "mt2.quality":"Kualitas sing diukur: padha karo Google saka Prancis nganti Spanyol, saka Inggris nganti Prancis, Spanyol lan Ibrani, lan saka Ibrani nganti Spanyol; rada ngisor saka basa Prancis menyang Ibrani; ngisor nalika nerjemahake menyang Inggris. Basa liya durung diukur.",
 "mt2.credits":"Model OPUS-MT gratis (Universitas Helsinki; lisensi CC-BY 4.0, lan Apache 2.0 kanggo basa Ibrani, diowahi kanggo browser dening Multichat), mbukak ing piranti dening transformers.js.",
 "tg.count":"{n} kiriman",
-"tg.empty":"Durung ana kiriman karo {tag}."}
+"tg.empty":"Durung ana kiriman karo {tag}.",
+"pn.pin":"Pin menyang profilku",
+"pn.unpin":"Mbukak pin",
+"pn.pinned":"Pinned ing ndhuwur profil sampeyan",
+"pn.unpinned":"Dicopot",
+"pn.max":"Sampeyan bisa nggawe pin nganti telung kiriman: copot siji dhisik.",
+"pn.label":"Dipasang"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -858,4 +858,10 @@
 "mt2.quality":"Mitattu laatu: yhtä kuin Google ranskasta espanjaan, englannista ranskaksi, espanjaksi ja hepreaksi ja hepreasta espanjaksi; hieman alempi ranskasta hepreaksi; pienempi, kun käännetään englanniksi. Muita kieliä ei ole vielä mitattu.",
 "mt2.credits":"Ilmaiset OPUS-MT-mallit (Helsingin yliopisto; CC-BY 4.0 -lisenssi ja Apache 2.0 hepreaksi, selaimelle muunnettu Multichat), ajaa laitteella transformers.js:n kautta.",
 "tg.count":"{n} viestiä",
-"tg.empty":"Ei vielä viestejä käyttäjän {tag} kanssa."}
+"tg.empty":"Ei vielä viestejä käyttäjän {tag} kanssa.",
+"pn.pin":"Kiinnitä profiiliini",
+"pn.unpin":"Irrota kiinnitys",
+"pn.pinned":"Kiinnitetty profiilisi yläosaan",
+"pn.unpinned":"Irrotettu",
+"pn.max":"Voit kiinnittää enintään kolme viestiä: irrota ensin yksi.",
+"pn.label":"Kiinnitetty"}

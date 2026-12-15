@@ -146,6 +146,9 @@ export function cleanComment(m, { validLang = () => true, reserved = () => false
 /* ---------- Fiches des comptes, messages privés ---------- */
 const PUBK = shape(/^[A-Za-z0-9_-]{43}$/);
 const okPub = p => !!p && typeof p === 'object' && PUBK.test(p.x || '') && PUBK.test(p.y || '');
+// mes publications épinglées (en tête de mon profil) : des identifiants, 3 au plus, sans double
+export const MAX_PINNED = 3;
+export const cleanPinned = a => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && ID.test(x)))].slice(0, MAX_PINNED) : [];
 export function cleanProfile(m, { validLang = () => true, reserved = () => false, now = Date.now() } = {}) {
   if (!m || typeof m !== 'object' || m.v !== 1) return null;
   if (!ID.test(m.uid ?? '') || !USER.test(m.by ?? '') || reserved(m.by)) return null;
@@ -153,6 +156,7 @@ export function cleanProfile(m, { validLang = () => true, reserved = () => false
   const o = { uid: m.uid, by: m.by, lang: m.lang, ts: m.ts, pub: { x: m.pub.x, y: m.pub.y }, ...who(m) };
   if (okPub(m.sk)) o.sk = { x: m.sk.x, y: m.sk.y }; // sa clé de signature (v39)
   const vf = cleanVf(m.vf); if (vf) o.vf = vf;
+  const pinned = cleanPinned(m.pinned); if (pinned.length) o.pinned = pinned;
   return o;
 }
 // Sauvegarde du compte (mots de secours, js/seed.js) : chiffrée avec une clé tirée des 12 mots, donc écrite par le
@@ -164,6 +168,7 @@ export function cleanBackup(b, uid, { validLang = () => true } = {}) {
   if (!USER.test(m.user || '') || !validLang(m.lang)) return null;
   const me = { id: uid, user: m.user, lang: m.lang, name: str(m.name, 40).trim() || m.user, color: HEXC.test(m.color || '') ? m.color : '#888888', bio: str(m.bio, 300) };
   if (int(m.since, 1.6e12, 1e13)) me.since = m.since;
+  const pinned = cleanPinned(m.pinned); if (pinned.length) me.pinned = pinned;
   if (typeof m.av === 'string' && m.av.length < 40000 && JPEG.test(m.av)) me.avSmall = me.av = m.av;
   const names = o => Object.fromEntries(Object.keys(o && typeof o === 'object' ? o : {}).filter(u => USER.test(u)).slice(0, 5000).map(u => [u, 1]));
   const out = { me, follows: Object.fromEntries(Object.keys(names(b.follows)).map(u => [u, true])), close: names(b.close), groups: {}, rooms: {}, contacts: {} };
@@ -879,6 +884,7 @@ export class Board {
     if (!this.key || !me || !this.dh || !this.sk) return false;
     const m = { v: 1, uid: me.id, by: me.user, name: me.name, color: me.color, av: (me.avSmall || '').length < 12000 ? me.avSmall || '' : '', lang: me.lang, ts: Date.now(), pub: this.dh.pub, sk: this.sk.pub };
     if (me.vf) m.vf = me.vf;
+    const pinned = cleanPinned(me.pinned); if (pinned.length) m.pinned = pinned;
     this.profileTs = m.ts;
     const t = `${this.prefix}/p/${me.id}`;
     this.own.add('p:' + me.id);

@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -858,4 +858,10 @@
 "mt2.quality":"Calitatea măsurată: egală cu Google de la franceză la spaniolă, de la engleză la franceză, la spaniolă și la ebraică și de la ebraică la spaniolă; ușor mai scăzut de la franceză la ebraică; mai mic la traducerea în engleză. Alte limbi nu au fost încă măsurate.",
 "mt2.credits":"Modelele OPUS-MT gratuite (Universitatea din Helsinki; licență CC-BY 4.0 și Apache 2.0 pentru ebraică, convertite pentru browser de către Multichat), rulează pe dispozitiv de transformers.js.",
 "tg.count":"{n} postări",
-"tg.empty":"Nicio postare cu {tag} încă."}
+"tg.empty":"Nicio postare cu {tag} încă.",
+"pn.pin":"Fixați pe profilul meu",
+"pn.unpin":"Anulați fixarea",
+"pn.pinned":"Fixat în partea de sus a profilului dvs",
+"pn.unpinned":"Anulată",
+"pn.max":"Puteți fixa până la trei postări: mai întâi anulați fixarea uneia.",
+"pn.label":"Fixat"}

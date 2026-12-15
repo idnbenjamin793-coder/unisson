@@ -1666,3 +1666,6 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 /* #mot : sa page (v61) */
 .tagv .tagh { margin: 0; padding: 10px 16px 12px; }
 .tagv .empty { font-size: 15px; }
+/* Épinglées (v62) : la punaise sur la tuile */
+.grid a .pinb { position: absolute; top: 6px; inset-inline-end: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(19, 17, 14, .45); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.grid a .pinb svg { width: 14px; height: 14px; }

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, cleanProfile, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
+import { cleanPost, cleanComment, cleanProfile, cleanPinned, MAX_PINNED, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -190,6 +190,15 @@ test('story : « j’aime » et commentaires ; ceux d’une story « amis proche
 });
 
 /* ---------- Fiches des comptes et messages privés ---------- */
+test('épinglées (v62) : 3 identifiants au plus, sans double ni piège, gardés dans la fiche', () => {
+  assert.equal(MAX_PINNED, 3);
+  assert.deepEqual(cleanPinned(['a1', 'a1', 'b/2', 7, null, 'c3', 'd4', 'e5']), ['a1', 'c3', 'd4']);
+  assert.deepEqual(cleanPinned('a1'), []); assert.deepEqual(cleanPinned({ 0: 'a1' }), []); assert.deepEqual(cleanPinned(['x'.repeat(41)]), []);
+  const f = { v: 1, uid: 'u1', by: 'alice.t', name: 'Alice', color: '#123456', lang: 'fr-FR', ts: Date.now() - 5, pub: { x: 'A'.repeat(43), y: 'B'.repeat(43) } };
+  assert.deepEqual(cleanProfile({ ...f, pinned: ['p1', 'p2', 'p3', 'p4'] }).pinned, ['p1', 'p2', 'p3']);
+  assert.equal(cleanProfile({ ...f, pinned: ['<img>'] }).pinned, undefined);
+  assert.equal(cleanProfile(f).pinned, undefined);
+});
 const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 const pub = { x: 'A'.repeat(43), y: 'B'.repeat(43) };
 

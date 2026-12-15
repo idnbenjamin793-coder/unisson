@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -858,4 +858,10 @@
 "mt2.quality":"Mæld gæði: jöfn Google frá frönsku yfir á spænsku, frá ensku yfir í frönsku, í spænsku og hebresku og frá hebresku yfir í spænsku; örlítið lægra frá frönsku yfir í hebresku; lægri þegar þýtt er yfir á ensku. Önnur tungumál hafa ekki verið mæld ennþá.",
 "mt2.credits":"Ókeypis OPUS-MT módel (Helsinki-háskóli; CC-BY 4.0 leyfi og Apache 2.0 fyrir hebresku, breytt fyrir vafra af Multichat), keyrt á tækinu af transformers.js.",
 "tg.count":"{n} færslur",
-"tg.empty":"Engar færslur með {tag} ennþá."}
+"tg.empty":"Engar færslur með {tag} ennþá.",
+"pn.pin":"Festu við prófílinn minn",
+"pn.unpin":"Losaðu",
+"pn.pinned":"Festur efst á prófílnum þínum",
+"pn.unpinned":"Losað",
+"pn.max":"Þú getur fest allt að þrjár færslur: losaðu eina fyrst.",
+"pn.label":"Festist"}

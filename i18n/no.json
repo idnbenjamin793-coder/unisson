@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -858,4 +858,10 @@
 "mt2.quality":"Målt kvalitet: lik Google fra fransk til spansk, fra engelsk til fransk, til spansk og til hebraisk, og fra hebraisk til spansk; litt lavere fra fransk til hebraisk; lavere når du oversetter til engelsk. Andre språk er ikke målt ennå.",
 "mt2.credits":"Gratis OPUS-MT-modeller (University of Helsinki; CC-BY 4.0-lisens og Apache 2.0 for hebraisk, konvertert for nettleseren av Multichat), kjøres på enheten av transformers.js.",
 "tg.count":"{n} innlegg",
-"tg.empty":"Ingen innlegg med {tag} ennå."}
+"tg.empty":"Ingen innlegg med {tag} ennå.",
+"pn.pin":"Fest til profilen min",
+"pn.unpin":"Løsne",
+"pn.pinned":"Festet til toppen av profilen din",
+"pn.unpinned":"Løsnede",
+"pn.max":"Du kan feste opptil tre innlegg: Løsne ett først.",
+"pn.label":"Festet"}

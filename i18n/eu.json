@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -858,4 +858,10 @@
 "mt2.quality":"Neurtutako kalitatea: Google-ren berdina frantsesetik gaztelaniara, ingelesetik frantsesera, gaztelaniara eta hebreerara eta hebreeratik gaztelaniara; frantsesetik hebreerara zertxobait baxuagoa; txikiagoa ingelesera itzultzean. Beste hizkuntza batzuk oraindik ez dira neurtu.",
 "mt2.credits":"Doako OPUS-MT ereduak (Helsinkiko Unibertsitatea; CC-BY 4.0 lizentzia, eta Apache 2.0 hebreerarako, Multichat-k arakatzailerako bihurtutakoa), transformers.js-ek gailuan exekutatzen du.",
 "tg.count":"{n} mezu",
-"tg.empty":"Oraindik ez dago {tag}rekin argitalpenik."}
+"tg.empty":"Oraindik ez dago {tag}rekin argitalpenik.",
+"pn.pin":"Ainguratu nire profilean",
+"pn.unpin":"Ainguratu",
+"pn.pinned":"Zure profilaren goialdean ainguratuta",
+"pn.unpinned":"Aingura kenduta",
+"pn.max":"Hiru argitalpen gehienez aingu ditzakezu: lehenik bat kendu aingura.",
+"pn.label":"Ainguratuta"}

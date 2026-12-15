@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -858,4 +858,10 @@
 "mt2.quality":"Gemeten kwaliteit: gelijk aan Google van Frans naar Spaans, van Engels naar Frans, naar Spaans en naar Hebreeuws, en van Hebreeuws naar Spaans; iets lager van Frans naar Hebreeuws; lager bij vertaling naar het Engels. Andere talen zijn nog niet gemeten.",
 "mt2.credits":"Gratis OPUS-MT-modellen (Universiteit van Helsinki; CC-BY 4.0-licentie en Apache 2.0 voor Hebreeuws, geconverteerd voor de browser door Multichat), uitgevoerd op het apparaat door transformers.js.",
 "tg.count":"{n} berichten",
-"tg.empty":"Nog geen berichten met {tag}."}
+"tg.empty":"Nog geen berichten met {tag}.",
+"pn.pin":"Vastzetten op mijn profiel",
+"pn.unpin":"Losmaken",
+"pn.pinned":"Vastgezet bovenaan je profiel",
+"pn.unpinned":"Losgemaakt",
+"pn.max":"Je kunt maximaal drie berichten vastzetten: maak er eerst één los.",
+"pn.label":"Vastgezet"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -858,4 +858,10 @@
 "mt2.quality":"Qualità misurata: pari a Google dal francese allo spagnolo, dall'inglese al francese, allo spagnolo e all'ebraico, dall'ebraico allo spagnolo; leggermente inferiore dal francese all'ebraico; inferiore durante la traduzione in inglese. Altre lingue non sono state ancora misurate.",
 "mt2.credits":"Modelli OPUS-MT gratuiti (Università di Helsinki; licenza CC-BY 4.0 e Apache 2.0 per l'ebraico, convertito per il browser da Multichat), eseguiti sul dispositivo da Transformers.js.",
 "tg.count":"{n} post",
-"tg.empty":"Nessun post con {tag} ancora."}
+"tg.empty":"Nessun post con {tag} ancora.",
+"pn.pin":"Aggiungi al mio profilo",
+"pn.unpin":"Sblocca",
+"pn.pinned":"Appuntato nella parte superiore del tuo profilo",
+"pn.unpinned":"Sbloccato",
+"pn.max":"Puoi fissare fino a tre post: sbloccane prima uno.",
+"pn.label":"Appuntato"}

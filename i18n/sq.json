@@ -1,4 +1,4 @@
-{"_v":"20261215T2209-861",
+{"_v":"20261215T2224-867",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -858,4 +858,10 @@
 "mt2.quality":"Cilësia e matur: e barabartë me Google nga frëngjishtja në spanjisht, nga anglishtja në frëngjisht, në spanjisht dhe në hebraisht, dhe nga hebraishtja në spanjisht; pak më e ulët nga frëngjishtja në hebraisht; më e ulët kur përkthehet në anglisht. Gjuhët e tjera nuk janë matur ende.",
 "mt2.credits":"Modelet falas OPUS-MT (Universiteti i Helsinkit; licenca CC-BY 4.0 dhe Apache 2.0 për hebraisht, konvertuar për shfletuesin nga Multichat), të ekzekutuara në pajisje nga transformers.js.",
 "tg.count":"{n} postime",
-"tg.empty":"Nuk ka ende postime me {tag}."}
+"tg.empty":"Nuk ka ende postime me {tag}.",
+"pn.pin":"Gozhdoni në profilin tim",
+"pn.unpin":"Zhgozhdoni",
+"pn.pinned":"Gozhduar në krye të profilit tuaj",
+"pn.unpinned":"U zhgozhdua",
+"pn.max":"Ju mund të gozhdoni deri në tre postime: së pari hiqni njërin.",
+"pn.label":"E ngulitur"}
