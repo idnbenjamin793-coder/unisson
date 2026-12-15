@@ -2329,7 +2329,9 @@ function tagPage(enc) {
 
 /* ---------- Épinglées : 3 de mes publications en tête de mon profil, chez tout le monde (dans ma fiche signée) ---------- */
 // seulement les miennes qui sont parties sur le réseau ; une publication effacée sort de la liste
-const myPins = () => (S.me?.pinned || []).filter(id => MY.some(p => p.id === id && !p.local)).slice(0, MAX_PINNED);
+// « function » et non « const » : le réseau lit me() (donc les épinglées) dès le démarrage, pour mes contacts, avant cette
+// ligne. En « const », l'appli ne démarrait plus du tout chez qui avait des contacts (v62).
+function myPins() { return (S.me?.pinned || []).filter(id => MY.some(p => p.id === id && !p.local)).slice(0, MAX_PINNED); }
 function pinPost(id) {
   const cur = myPins(), on = cur.includes(id);
   if (!on && cur.length >= MAX_PINNED) return toast(t('pn.max'));

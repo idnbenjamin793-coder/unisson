@@ -96,7 +96,7 @@ async function newPage(browser, langs, name) {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: false });
   await page.evaluateOnNewDocument(inject(langs));
   page.errors = [];
-  page.on('pageerror', e => page.errors.push(name + ': ' + e.message));
+  page.on('pageerror', e => page.errors.push(name + ': ' + e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 6).map(l => l.trim().replace(/https?:\/\/[^/]+\//, '')).join(' < ')));
   // (un serveur public en panne, 5xx, n'est pas un défaut de l'appli : elle en utilise trois et continue avec les autres)
   page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load resource|translate\.googleapis\.com.*CORS|TensorFlow Lite|XNNPACK|WebSocket connection to .* Unexpected response code: 50\d/.test(m.text())) page.errors.push(name + ' console: ' + m.text()); });
   return page;
