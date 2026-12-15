@@ -1036,6 +1036,8 @@ async function onboard(page, name, langCode, query) {
       await P.waitForFunction(() => window.__spoken.length >= 2, { timeout: 20000 }).catch(() => {});
       const ps = await P.evaluate(() => window.__spoken);
       ok(ps.length >= 2 && ps.every(x => x.cloud && /^es/i.test(x.lang)), 'sur Android, la vidéo se dit en espagnol par la voix en ligne : « ' + ps.map(x => x.text).join(' / ') + ' »');
+      // en cas d'échec : où en est la vidéo (position, pause, fin), et les traductions demandées à Google
+      if (ps.length < 2) console.log('    vidéo :', await P.evaluate(id => { const b = document.querySelector('#' + id), v = b?.querySelector('video'); return v ? JSON.stringify({ t: +v.currentTime.toFixed(2), d: +(v.duration || 0).toFixed(2), paused: v.paused, ended: v.ended, rs: v.readyState, err: v.error?.code || 0, talking: !!b.querySelector('.pimg.talking'), connected: v.isConnected, spoken: window.__spoken.map(x => x.at), now: Math.round(performance.now()), goog: performance.getEntriesByType('resource').filter(e => /clients5|translate_a|translate_tts/.test(e.name)).slice(-8).map(e => e.name.slice(8, 30) + ' ' + Math.round(e.startTime) + '+' + Math.round(e.duration)) }) : 'pas de vidéo'; }, pv));
       const sub = await P.$eval('#' + pv + ' .tsub', e => e.textContent).catch(() => '');
       ok(/[a-záéíóúñ]/i.test(sub), 'avec les sous-titres en espagnol : « ' + sub + ' »');
     }

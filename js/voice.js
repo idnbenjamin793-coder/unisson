@@ -237,6 +237,10 @@ function viaGoogleRelay(q, s, t) {
 // « trop de demandes ». Une phrase seule part comme avant (le relais des deux adresses). Si la demande groupée échoue,
 // ou tarde (BATCH_WAIT), chaque phrase repart seule, et la première réponse gagne.
 export const BATCH_WAIT = 800;
+// Tant que cette adresse n'a jamais répondu, 1,5 s : la première demande ouvre la connexion, plus lente sur un téléphone
+// (mesuré sur le site en ligne : 1 s, et les 12 phrases relancées une à une pour rien). Une adresse lente ces derniers
+// temps a droit à 3 fois son temps habituel, 2 s au plus.
+export const batchWait = () => lat.has(viaGoogle5) ? Math.min(2000, Math.max(BATCH_WAIT, Math.round(lat.get(viaGoogle5) * 3))) : 1500;
 const BATCH_MAX = 40, BATCH_CHARS = 4000;
 const pend = new Map(); // « fr>en » → phrases en attente du départ
 function viaGoogleBatch(q, s, t) {
@@ -266,7 +270,7 @@ function sendBatch(g, s, t) {
   const ok = (o, v) => { if (!o.done && v && v.trim()) { o.done = true; o.x.res(v); return true; } return false; };
   const ko = (o, e) => { if (o.done) return; o.err = e; if (over) { o.done = true; o.x.rej(e); } };
   const each = () => { if (alone) return; alone = true; for (const o of st) if (!o.done) solo(o.x).then(v => ok(o, v) || ko(o, new Error('vide')), e => ko(o, e)); };
-  const timer = setTimeout(each, BATCH_WAIT);
+  const timer = setTimeout(each, batchWait());
   const t0 = Date.now();
   viaGoogle5Many(g.map(x => x.q), s, t).then(out => {
     measured(viaGoogle5, (Date.now() - t0) / 2); // une demande groupée est plus lourde : sa durée compte pour moitié

@@ -318,6 +318,7 @@ Lire la réserve de modèles (Cache Storage, 31 fichiers gardés, ≈ 600 Mo) : 
 | 1re traduction hébreu → espagnol, modèle à démarrer | 17,0 s | **2,3 s** |
 | Télécharger français → hébreu + hébreu → espagnol (serveur local) | 122 s | **10 s** |
 | Traductions suivantes | 60 à 240 ms | 75 à 240 ms |
+| Site en ligne, modèles déjà gardés : 1re traduction fr → he / he → es | (pas mesuré) | **3,2 s / 2,3 s** |
 
 ### Une demande pour plusieurs phrases (Google, 2e adresse qui accepte plusieurs phrases)
 
@@ -331,6 +332,9 @@ vers le français, 4 essais :
 |---|---|---|---|
 | v58 (en ligne) | 24 (chaque phrase relancée par la 2e adresse après 0,35 s) | 0,61 à 3,31 s | 0,44 à 1,38 s |
 | v59 | **1** | **0,55 à 0,68 s** | 0,55 à 0,68 s (toutes ensemble) |
+| v59 sur le site en ligne | 13 au 1er essai (connexion à ouvrir : la demande groupée dépasse 0,8 s, chaque phrase repart seule), puis **1** | 1,02 s au 1er essai, puis **0,29 à 0,38 s** | idem |
+
+v60 : la toute première demande groupée a 1,5 s (au lieu de 0,8) avant que les phrases ne repartent seules.
 
 ### Nombre de fils de calcul (notre moteur, 20 phrases françaises, page isolée)
 

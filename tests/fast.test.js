@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { translate, BATCH_WAIT, batchCount, warm, setStrict } = await import('../js/voice.js');
+const { translate, BATCH_WAIT, batchWait, batchCount, warm, setStrict } = await import('../js/voice.js');
 const { threadsFor, useCores } = await import('../js/hub.js');
 const MT = await import('../js/mt.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -30,6 +30,10 @@ function fakeGoogle({ g5 = 'ok', delay = 0 } = {}) {
   };
   return calls;
 }
+
+test('première demande groupée (connexion pas encore ouverte) : 1,5 s avant de relancer chaque phrase seule', () => {
+  assert.equal(batchWait(), 1500);
+});
 
 test('plusieurs phrases demandées ensemble : une seule demande à Google, chaque réponse à sa place', async () => {
   const real = globalThis.fetch;
@@ -89,12 +93,14 @@ test('la demande groupée échoue : chaque phrase repart seule, rien n’est per
 test('la demande groupée tarde : les phrases repartent seules après BATCH_WAIT, la première réponse gagne', async () => {
   const real = globalThis.fetch;
   try {
-    const calls = fakeGoogle({ delay: BATCH_WAIT + 1500 });
+    const W = batchWait();
+    assert.equal(W, BATCH_WAIT, 'adresse rapide : 0,8 s');
+    const calls = fakeGoogle({ delay: W + 1500 });
     const t0 = Date.now();
     const out = await Promise.all(['lente un', 'lente deux'].map(x => translate(x, 'fr-FR', 'nl-NL')));
     const ms = Date.now() - t0;
     assert.deepEqual(out, ['LENTE UN', 'LENTE DEUX']);
-    assert.ok(ms >= BATCH_WAIT - 20 && ms < BATCH_WAIT + 1000, 'réponse en ' + ms + ' ms');
+    assert.ok(ms >= W - 20 && ms < W + 1000, 'réponse en ' + ms + ' ms');
     assert.equal(calls.filter(c => c.qs.length === 1).length, 2);
   } finally { globalThis.fetch = real; }
 });
