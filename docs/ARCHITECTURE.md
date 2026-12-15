@@ -36,7 +36,8 @@ reconnaissance vocale chez A.
 | `topics.js` | généré par `tools/see-build.cjs` : empreintes des 28 sujets et des publications de démo | — |
 | `rtc.js` | appels vidéo WebRTC en maillage | — |
 | `timbre.js` | voix ressemblante (hauteur, débit) | — |
-| `media.js` | IndexedDB (publications, médias, clés), enregistrement, compression | — |
+| `media.js` | IndexedDB (publications, médias, clés, **brouillons** : base à part `unisson-drafts`), enregistrement, compression | — |
+| `drafts.js` | **brouillons** : une publication pas finie gardée sur l'appareil (fiche légère + fiche lourde, au plus 30), reprise telle quelle ; la logique seule, le stockage est `draftDb` de `media.js` | — |
 | `stt.js` + `stt.worker.js` | Whisper sur l'appareil (vidéos) | transformers.js (CDN) |
 | `hub.js` | sert depuis l'appareil les vérifications de fichiers que transformers.js 4.3.2 fait sur internet au démarrage d'un modèle (sans la version figée) : nos moteurs marchent hors connexion ; chaque worker y épingle la version de ses modèles (`pin`), et le fichier gardé est trouvé directement, sans lister la réserve (Safari relit alors tous les fichiers : 3,4 s par vérification) ; redirige nos propres modèles (`multichat/…`) vers notre site (`models/`) ; choisit le nombre de fils de calcul (`threadsFor`/`useCores` : 3 sur les appareils Apple, qui annoncent moins de cœurs qu'ils n'en ont) ; utilisé par les quatre workers qui chargent des modèles | — |
 | `asr.js` + `asr.worker.js` | **notre reconnaissance de la voix**, sur l'appareil : notre détecteur de parole (`Vad` : tranches de 20 ms, bruit de fond appris, phrase après 500 ms de silence, longue phrase coupée à une petite pause après 7 s), son du micro ramené à 16 kHz, Whisper « Rapide » (tiny) ou « Précis » (base) ; `OwnListener` a le même fonctionnement que `Listener` (voice.js), et l'appli choisit l'un ou l'autre (`makeListener`) | transformers.js (CDN), modèles Whisper (Hugging Face) |

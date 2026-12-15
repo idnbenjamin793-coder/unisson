@@ -291,6 +291,82 @@ async function onboard(page, name, langCode, query) {
     await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.post');
     ok(await A.$eval('.post', e => e.id.startsWith('post-m')), 'elle est toujours là après rechargement');
 
+    /* ---------- Brouillons : ce qu'on n'a pas fini, gardé sur l'appareil ---------- */
+    console.log('Brouillons');
+    // le volet monte du bas de l'écran : un clic de souris trop tôt tombe hors de l'écran (on attend, puis on clique dans la page)
+    const sheetClick = async (page, sel) => { await page.waitForSelector(sel, { timeout: 8000 }); await sleep(600); await page.$eval(sel, e => e.click()); };
+    const dn = () => A.$$eval('.dtile', l => l.length).catch(() => 0);
+    const toast0 = () => A.$$eval('.toast', l => l.map(e => e.textContent).join('|')).catch(() => '');
+    await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
+    ok(!await A.$('#drrow .pwl'), 'pas de brouillon : pas de rangée « Brouillons »');
+    await (await A.$('.drop input')).uploadFile(path.join(ROOT, 'img/e111.jpg'));
+    await A.waitForSelector('.filters'); await click(A, '[data-act=filter][data-f=gold]');
+    await A.type('#cap', 'Pas finie, à reprendre'); await A.type('#place', 'Gand');
+    await click(A, '[data-act=crdraft]');
+    await A.waitForFunction(() => location.hash === '#drafts' && document.querySelectorAll('.dtile').length === 1, { timeout: 8000 }).catch(() => {});
+    ok(await dn() === 1, '« Brouillon » : la photo est gardée, et on arrive dans la liste des brouillons');
+    ok(await A.$eval('.dtile .dfoot i', e => e.textContent).catch(() => '') === 'Pas finie, à reprendre', 'chaque brouillon montre sa légende');
+    ok(await A.$eval('.dtile img', e => /^data:image\//.test(e.src)).catch(() => false), 'et un aperçu de la photo');
+    await shot(A, '11b-brouillons');
+    await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.dtile', { timeout: 8000 }).catch(() => {});
+    ok(await dn() === 1, 'le brouillon est toujours là après rechargement (gardé sur l’appareil)');
+    await click(A, '.dopen'); await A.waitForSelector('#cap', { timeout: 8000 });
+    ok(await A.$eval('#cap', e => e.value) === 'Pas finie, à reprendre' && await A.$eval('#place', e => e.value) === 'Gand', 'reprendre : la légende et le lieu sont là');
+    ok(await A.$eval('.filters .on', e => e.dataset.f).catch(() => '') === 'gold', 'et le filtre choisi');
+    await A.$eval('#cap', e => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); }); // sinon, on écrit au début
+    await A.type('#cap', ' (suite)');
+    // retour : « Garder / Supprimer / Continuer »
+    await click(A, '.top [data-act=crback]'); await A.waitForSelector('.sheet [data-a=keep]');
+    ok(!!await A.$('.sheet [data-a=drop]') && !!await A.$('.sheet [data-a=stay]'), 'retour depuis une publication en cours : garder, supprimer ou continuer');
+    await sheetClick(A, '.sheet [data-a=stay]'); await sleep(400);
+    ok(!await A.$('.sheet [data-a=keep]') && !!await A.$('#cap'), '« Continuer » : on reste sur la publication');
+    await click(A, '.top [data-act=crback]'); await sheetClick(A, '.sheet [data-a=keep]');
+    await A.waitForFunction(() => !location.hash.startsWith('#create'), { timeout: 8000 }).catch(() => {});
+    await A.goto(URL0 + '#drafts'); await A.waitForSelector('.dtile', { timeout: 8000 });
+    ok(await dn() === 1 && await A.$eval('.dtile .dfoot i', e => e.textContent) === 'Pas finie, à reprendre (suite)', '« Garder » : le même brouillon, avec la suite de la légende (pas un deuxième)');
+    // départ sans rien choisir : ce qui est en cours va tout seul dans les brouillons
+    await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
+    ok(!!await A.$('#drrow .pwl'), 'la rangée « Brouillons » apparaît sur la page de création');
+    await (await A.$('.drop input')).uploadFile(path.join(ROOT, 'img/e164.jpg'));
+    await A.waitForSelector('.filters'); await A.type('#cap', 'Partie sans prévenir');
+    await A.goto(URL0 + '#home'); await A.waitForSelector('.post');
+    await A.goto(URL0 + '#drafts'); await A.waitForSelector('.dtile', { timeout: 8000 });
+    ok(await dn() === 2, 'quitter sans publier : la photo en cours est gardée toute seule');
+    // supprimer : demande confirmation
+    await click(A, '.dtile .ddel'); await A.waitForSelector('.sheet [data-a=yes]');
+    await sheetClick(A, '.sheet [data-a=no]'); await sleep(300);
+    ok(await dn() === 2, 'supprimer : « Annuler » ne supprime rien');
+    await click(A, '.dtile .ddel'); await sheetClick(A, '.sheet [data-a=yes]'); await sleep(500);
+    ok(await dn() === 1, 'supprimer : confirmé, le brouillon part');
+    // « Supprimer » au retour : rien n'est gardé
+    await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
+    await (await A.$('.drop input')).uploadFile(path.join(ROOT, 'img/e110.jpg'));
+    await A.waitForSelector('.filters');
+    await click(A, '.top [data-act=crback]'); await sheetClick(A, '.sheet [data-a=drop]'); await sleep(500);
+    await A.goto(URL0 + '#drafts'); await A.waitForSelector('.dtile', { timeout: 8000 });
+    ok(await dn() === 1, '« Supprimer » au retour : rien n’est gardé');
+    // publier un brouillon repris : il quitte les brouillons et arrive dans le fil
+    await click(A, '.dopen'); await A.waitForSelector('#cap');
+    await A.click('[data-act=publish]'); await A.waitForSelector('.post'); await sleep(500);
+    ok((await A.$eval('.post .ctext', e => e.textContent).catch(() => '')).includes('Pas finie, à reprendre (suite)'), 'publier un brouillon : il arrive en tête du fil');
+    await A.goto(URL0 + '#drafts'); await A.waitForSelector('#dempty');
+    ok(await dn() === 0 && await A.$eval('#dempty', e => !e.hidden), 'et il n’est plus dans les brouillons (page vide : message)');
+    // une vidéo en brouillon : la vidéo elle-même est gardée (pas seulement l'aperçu), et reprise après rechargement
+    await A.goto(URL0 + '#create'); await A.waitForSelector('.drop input');
+    await (await A.$('.drop input')).uploadFile(path.join(__dirname, 'parle.webm'));
+    await A.waitForSelector('.crimg video', { timeout: 15000 });
+    await A.type('#cap', 'Vidéo à finir');
+    await click(A, '[data-act=crdraft]');
+    await A.waitForFunction(() => location.hash === '#drafts' && document.querySelectorAll('.dtile').length === 1, { timeout: 8000 }).catch(() => {});
+    ok(await A.$eval('.dtile .dkind', e => /\d+:\d\d/.test(e.textContent)).catch(() => false), 'vidéo en brouillon : sa durée est affichée');
+    await A.reload({ waitUntil: 'networkidle0' }); await A.waitForSelector('.dtile', { timeout: 8000 });
+    await click(A, '.dopen'); await A.waitForSelector('.crimg video', { timeout: 8000 });
+    ok(await A.waitForFunction(() => { const v = document.querySelector('.crimg video'); return v && v.readyState >= 1 && v.duration > 1; }, { timeout: 15000 }).then(() => true, () => false), 'reprise après rechargement : la vidéo est là et se lit');
+    ok(await A.$eval('#cap', e => e.value) === 'Vidéo à finir', 'avec sa légende');
+    await click(A, '.top [data-act=crback]'); await sheetClick(A, '.sheet [data-a=drop]'); await sleep(500);
+    await A.goto(URL0 + '#drafts'); await A.waitForSelector('#dempty');
+    ok(await dn() === 0, 'brouillons de l’essai supprimés');
+
     /* ---------- Caméra à effets : photo et vidéo ---------- */
     console.log('Caméra à effets');
     await A.goto(URL0 + '#cam');

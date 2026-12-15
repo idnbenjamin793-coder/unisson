@@ -4,10 +4,11 @@ import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Liste
 import { qrSvg } from './qr.js';
 import { OwnListener, asrReady, installAsr, removeAsr, ASR } from './asr.js';
 import { setOwn, setStrict, canDownload } from './voice.js';
+import { makeDrafts, DRAFT_MAX } from './drafts.js';
 import { packsFor, modelsFor, packReady, isInstalled, install as mtInstall, remove as mtRemove, translateOwn, warmOwn, isWarm, warmLast, route as mtRoute, mbFor } from './mt.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
-import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
+import { idb, keyDb, draftDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
 import { FxCam, COLORS as FXC, FACES, EMOJIS, gradeImage } from './fx.js';
 import { Matcher, SID } from './match.js';
 import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate, RKEY } from './door.js';
@@ -93,6 +94,7 @@ const I = {
   star: '<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  draft: '<path d="M5 4.5h9l5 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><path d="M13.5 4.5v5h5M8 14h8M8 17.5h5"/>',
   hangup: '<path d="M3 14.5c5-4.7 13-4.7 18 0l-2.4 2.6-3.6-1.8v-2.5a12 12 0 0 0-6 0v2.5L5.4 17.1z"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   shuffle: '<path d="M3 7h3.5c4 0 5.5 10 10 10H21M3 17h3.5c1.6 0 2.7-1.6 3.6-3.6M13.9 9.6C14.8 8.1 15.6 7 17 7h4M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/>',
@@ -166,6 +168,7 @@ const bus = new Bus();
 setDevice(S.set.device !== false); // traduction sur l'appareil (Chrome) d'abord, quand la paire de langues y est
 // notre moteur (js/mt.js) : en premier pour les langues téléchargées ; « seulement sur l'appareil » : rien ne part sur internet
 setOwn(translateOwn, isWarm); setStrict(!!S.set.mtStrict); speaker.localOnly = !!S.set.mtStrict;
+setTimeout(() => drRefresh(), 1500); // combien de brouillons (la rangée du profil)
 if (!navigator.connection?.saveData) setTimeout(() => warmLast(), 3000); // notre moteur démarre en arrière-plan (langue déjà téléchargée)
 // Notre reconnaissance de la voix (js/asr.js) : activée et son modèle téléchargé, le Direct, les appels et le Face à face
 // l'utilisent à la place de celle du navigateur (la voix ne part plus sur internet) ; elle marche aussi sans celle du navigateur.
@@ -458,7 +461,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v62';
+const VERSION = 'v63';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -832,8 +835,8 @@ document.addEventListener('click', e => {
   e.preventDefault();
   scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' });
 });
-const topBar = (title, { back = false, right = '' } = {}) =>
-  `<header class="top">${back ? `<button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>` : ''}<h1 class="tt" dir="auto">${title}</h1><span class="sp"></span>${right}</header>`;
+const topBar = (title, { back = false, right = '', act = 'back' } = {}) =>
+  `<header class="top">${back ? `<button class="ib" data-act="${act}" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>` : ''}<h1 class="tt" dir="auto">${title}</h1><span class="sp"></span>${right}</header>`;
 
 /* ---------- Routeur ---------- */
 let cleanup = [];
@@ -903,6 +906,7 @@ function render() {
     case 'u': return profile(b);
     case 'post': return postPage(b);
     case 'create': return create();
+    case 'drafts': return draftsPage();
     case 'edit': return editProfile();
     case 'settings': return settings();
     case 'admin': return adminPage();
@@ -2297,7 +2301,7 @@ function profile(user) {
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
       ${hlRow(user)}
       <div class="pbtns">${mine
-        ? `<a class="btn soft" href="#edit">${esc(t('pf.edit'))}</a><a class="btn soft" href="#settings">${esc(t('pf.settings'))}</a><a class="pwl" href="#words">${icon('translate')}<span>${esc(t('wd.title'))}</span><b>${fmtN(S.words.length)}</b>${icon('back', 'rot')}</a>`
+        ? `<a class="btn soft" href="#edit">${esc(t('pf.edit'))}</a><a class="btn soft" href="#settings">${esc(t('pf.settings'))}</a><div id="drpf" class="dwrap">${drLink()}</div><a class="pwl" href="#words">${icon('translate')}<span>${esc(t('wd.title'))}</span><b>${fmtN(S.words.length)}</b>${icon('back', 'rot')}</a>`
         : net ? `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button>${netTo(user) ? `<a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a>` : ''}`
         : `<button class="btn ${S.follows[user] ? 'soft' : ''}" data-act="follow" data-u="${esc(user)}">${esc(t(S.follows[user] ? 'pf.followed' : 'pf.follow'))}</button><a class="btn soft" href="#chat/${esc(user)}">${esc(t('pf.message'))}</a><a class="btn soft" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a><a class="btn soft" href="#demo/${esc(user)}" aria-label="${esc(t('pf.call'))}" title="${esc(t('pf.call'))}">${icon('phone')}</a>`}</div>
     </section>
@@ -2305,6 +2309,7 @@ function profile(user) {
     ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}">${tileImg(x)}${x.video || x.isVid || x.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}${pinned.includes(x) ? `<span class="pinb" title="${esc(t('pn.label'))}" aria-label="${esc(t('pn.label'))}">${icon('pin')}</span>` : ''}</a>`).join('')}</div>`
       : `<a class="emptyp" href="#create">${icon('image')}<b>${esc(t('pf.empty'))}</b></a>`}`,
   });
+  if (mine) drRefresh();
 }
 
 /* ---------- #mot : les publications qui le portent (dans leur légende) ---------- */
@@ -2571,7 +2576,7 @@ function create() {
   const pick = `<input type="file" accept="image/*,video/*" data-pick="post" hidden>`;
   if (CR.video && !CR.vurl) CR.vurl = URL.createObjectURL(CR.video);
   shell({
-    head: topBar(esc(t('cr.title')), { back: true, right: CR.img ? `<button class="tbtn" data-act="publish">${esc(t('cr.share'))}</button>` : '' }),
+    head: topBar(esc(t('cr.title')), { back: true, act: 'crback', right: CR.img ? `<button class="tbtn" data-act="publish">${esc(t('cr.share'))}</button>` : '' }),
     nav: false,
     body: CR.img
       ? `<div class="crimg" style="aspect-ratio:${ratio(CR)}">${CR.video ? `<video src="${CR.vurl}" autoplay loop muted playsinline></video>` : `<img src="${CR.gimg || CR.img}" alt="">`}</div>
@@ -2580,18 +2585,67 @@ function create() {
          <div class="pad stack"><textarea class="field" id="cap" rows="3" maxlength="1000" placeholder="${esc(t('cr.caption'))}" aria-label="${esc(t('cr.caption'))}" dir="auto">${esc(CR.text || '')}</textarea>
          <input class="field" id="place" maxlength="60" placeholder="${esc(t('cr.place'))}" aria-label="${esc(t('cr.place'))}" value="${esc(CR.place || '')}" dir="auto">
          <div class="btns"><label class="btn soft">${icon('image')} ${esc(t('cr.pick'))}${pick}</label><a class="btn soft" href="#cam">${icon('camera')} ${esc(t('cam.open'))}</a></div>
-         <button class="btn big" data-act="publish">${icon('send', 'flip')} ${esc(t('cr.share'))}</button></div>`
-      : `<div class="picks"><label class="drop">${icon('image')}<b>${esc(t('cr.pick'))}</b><small>${esc(t('cr.pickHint'))}</small>${pick}</label>`
+         <div class="btns"><button class="btn soft" data-act="crdraft">${icon('draft')} ${esc(t('dr.save'))}</button><button class="btn big" data-act="publish">${icon('send', 'flip')} ${esc(t('cr.share'))}</button></div></div>`
+      : `<div class="picks"><div id="drrow" class="dwrap">${drLink()}</div><label class="drop">${icon('image')}<b>${esc(t('cr.pick'))}</b><small>${esc(t('cr.pickHint'))}</small>${pick}</label>`
         + `<a class="drop cam" href="#cam">${icon('camera')}<b>${esc(t('cam.open'))}</b><small>${icon('sparkle')} ${esc(t('cam.hint'))}</small></a></div>`,
   });
   if (CR.img && !CR.video) crThumbs();
+  drRefresh();
   // l'outil d'écriture a déjà servi ici : il écrit tout seul ce que je dis dans la vidéo
   if (CR.video && !CR.said?.length && !CR.auto && !CR.redub && canAuto && autoReady()) autoSaid();
   cleanup.push(() => {
     if (!CR) return;
     if (CR.redub) { CR.redub.L.stop(); CR.redub = null; }
     CR.text = $('#cap')?.value ?? CR.text; CR.place = $('#place')?.value ?? CR.place;
-    if (!/^#(create|cam)/.test(location.hash)) CR = null;
+    if (!/^#(create|cam)/.test(location.hash)) {
+      // on part sans avoir publié (retour du téléphone, autre onglet) : rien n'est perdu, ça va dans les brouillons
+      const cr = CR; CR = null;
+      if (cr.img) draftSave(cr, { quiet: true }).then(ok => { if (ok) toast(t('dr.saved')); });
+    }
+  });
+}
+/* ---------- Brouillons : ce qu'on n'a pas fini, gardé sur l'appareil (js/drafts.js) ---------- */
+const drafts = makeDrafts(draftDb);
+const DR = { n: 0, top: '' }; // combien de brouillons, et l'aperçu du plus récent (pour les rangées de la création et du profil)
+// la rangée « Brouillons » (page de création, profil) : rien tant qu'il n'y en a pas
+const drLink = () => DR.n
+  ? `<a class="pwl dr" href="#drafts">${DR.top ? `<img class="drth" src="${esc(DR.top)}" alt="">` : icon('draft')}<span>${esc(t('dr.title'))}</span><b>${fmtN(DR.n)}</b>${icon('back', 'rot')}</a>` : '';
+async function drRefresh() {
+  try { const l = await drafts.list(); DR.n = l.length; DR.top = l[0]?.thumb || ''; } catch { DR.n = 0; DR.top = ''; }
+  for (const id of ['drrow', 'drpf']) { const el = document.getElementById(id); if (el) el.innerHTML = drLink(); }
+}
+// Garde la publication en cours d'écriture. quiet : sans message d'erreur (départ automatique). Rend vrai si c'est gardé.
+async function draftSave(cr, { quiet = false } = {}) {
+  if (!cr?.img) return false;
+  if (cr.grade && !cr.gimg && cr.gp) await cr.gp; // le rendu choisi finit de s'appliquer à la photo
+  const r = await drafts.save(cr, () => thumbOf(cr.gimg || cr.img, 240, 0.7)).catch(() => ({ ok: false, why: 'space' }));
+  if (!r.ok) { if (!quiet) toast(r.why === 'full' ? t('dr.full', { n: DRAFT_MAX }) : t('dr.noroom')); return false; }
+  keepStorage(); // un brouillon est du travail : l'appareil ne doit pas l'effacer (iPhone : sinon, après une semaine sans ouvrir l'appli)
+  drRefresh();
+  return true;
+}
+// L'appli passe en arrière-plan pendant qu'on écrit une publication (un appel, un autre onglet, l'iPhone qui ferme la page) :
+// le travail est gardé tout de suite (une publication gardée de nouveau sans changer de média ne réécrit pas la vidéo)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !CR?.img || !/^#create/.test(location.hash)) return;
+  CR.text = $('#cap')?.value ?? CR.text; CR.place = $('#place')?.value ?? CR.place;
+  draftSave(CR, { quiet: true });
+});
+function draftsPage() {
+  shell({
+    head: topBar(esc(t('dr.title')), { back: true }),
+    nav: false,
+    body: `<p class="hint pad svh">${icon('lock')} ${esc(t('dr.private'))}</p><div class="dgrid" id="dgrid"></div><p class="empty" id="dempty" hidden>${icon('draft')}<br>${esc(t('dr.empty'))}</p>`,
+    cls: 'savedv',
+  });
+  drafts.list().catch(() => []).then(list => {
+    const g = $('#dgrid'); if (!g) return;
+    DR.n = list.length; DR.top = list[0]?.thumb || '';
+    g.innerHTML = list.map(d => `<div class="dtile"><button class="dopen" data-act="draftopen" data-id="${esc(d.id)}" aria-label="${esc(t('dr.open'))}">${d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : `<span class="dnone">${icon(d.kind === 'vid' ? 'play' : 'image')}</span>`}
+      <small class="dwhen">${esc(agoShort(d.ts))}</small>
+      <span class="dfoot">${d.kind === 'vid' ? `<b class="dkind">${icon('play')}${d.ms ? esc(fmtDur(d.ms)) : ''}</b>` : ''}<i dir="auto">${d.text ? esc(d.text) : esc(t('dr.nocap'))}</i></span></button>
+      <button class="ddel" data-act="draftdel" data-id="${esc(d.id)}" aria-label="${esc(t('dr.del'))}">${icon('trash')}</button></div>`).join('');
+    $('#dempty').hidden = list.length > 0;
   });
 }
 /* ---------- Ce que je dis dans ma vidéo : chacun l'écoutera traduit dans sa langue ---------- */
@@ -5463,6 +5517,40 @@ const ACT = {
     cr.gp = id ? gradeImage(cr.img, id, 0, 0.9).then(u => { if (CR === cr && cr.grade === id && u) { cr.gimg = u; const im = $('.crimg img'); if (im) im.src = u; } }, () => {}) : null;
     create();
   },
+  // « Brouillon » : la publication est gardée pour plus tard, on la retrouve dans la liste
+  crdraft: async () => {
+    const cr = CR; if (!cr?.img) return;
+    cr.text = $('#cap')?.value ?? cr.text; cr.place = $('#place')?.value ?? cr.place;
+    if (!await draftSave(cr)) return;
+    CR = null; toast(t('dr.saved')); location.hash = '#drafts';
+  },
+  // retour depuis la création : si une photo ou une vidéo est en cours, on demande quoi en faire
+  crback: () => {
+    if (!CR?.img) return ACT.back();
+    const cr = CR; cr.text = $('#cap')?.value ?? cr.text; cr.place = $('#place')?.value ?? cr.place;
+    const el = sheet(`<h3>${esc(t('dr.keepQ'))}</h3><p class="ask">${esc(t('dr.keepHint'))}</p>
+      <div class="stack"><button class="btn big" data-a="keep">${icon('draft')} ${esc(t('dr.keep'))}</button><button class="btn danger soft" data-a="drop">${icon('trash')} ${esc(t('dr.drop'))}</button><button class="btn ghost" data-a="stay">${esc(t('dr.stay'))}</button></div>`);
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('[data-a]'); if (!b || CR !== cr) return;
+      if (b.dataset.a === 'stay') return closeSheet();
+      if (b.dataset.a === 'keep' && !await draftSave(cr)) return; // pas de place : on reste, pour pouvoir choisir « Supprimer »
+      if (b.dataset.a === 'drop' && cr.draft) { await drafts.del(cr.draft).catch(() => {}); drRefresh(); }
+      CR = null; closeSheet();
+      if (b.dataset.a === 'keep') toast(t('dr.saved'));
+      ACT.back();
+    });
+  },
+  draftopen: async el => {
+    const cr = await drafts.open(el.dataset.id).catch(() => null);
+    if (!cr) { toast(t('dr.gone')); await drafts.del(el.dataset.id).catch(() => {}); drRefresh(); if (location.hash === '#drafts') draftsPage(); return; }
+    CR = cr; location.hash = '#create';
+  },
+  draftdel: async el => {
+    if (!await ask(t('dr.delQ'), t('dr.delYes'))) return;
+    await drafts.del(el.dataset.id).catch(() => {});
+    if (location.hash === '#drafts') draftsPage();
+    drRefresh();
+  },
   publish: async () => {
     if (!CR?.img) return;
     const cr = CR;
@@ -5483,6 +5571,7 @@ const ACT = {
     if (!sh) p.local = true; // trop lourde pour l'espace partagé : seulement sur cet appareil
     try { await idb.put(p); } catch { /* reste en mémoire */ }
     MY.unshift(p); CR = null;
+    if (cr.draft) drafts.del(cr.draft).then(drRefresh, () => {});
     location.hash = '#home';
     if (!sh) return toast(t('cr.local'));
     toast(t('cr.done'));
@@ -5514,6 +5603,7 @@ const ACT = {
     }
     await sleep(800);
     try { localStorage.clear(); await idb.clear(); } catch { /* rien */ }
+    try { await draftDb.clear(); } catch { /* rien */ }
     try { await keyDb.clear(); } catch { /* rien */ } // nouvelle identité : la clé des messages privés part aussi
     location.hash = ''; location.reload();
   },

@@ -42,6 +42,37 @@ export const idb = (() => {
   };
 })();
 
+// Brouillons (voir js/drafts.js) : « meta » = la fiche légère (aperçu, légende…), « heavy » = la photo en pleine taille ou la
+// vidéo. Base à part, comme celle des clés : pas de mise à niveau de « unisson », qu'un vieil onglet peut bloquer.
+export const draftDb = (() => {
+  let dbp = null;
+  const db = () => dbp ||= new Promise((res, rej) => {
+    if (typeof indexedDB === 'undefined') return rej(new Error('pas de base'));
+    const r = indexedDB.open('unisson-drafts', 1);
+    r.onupgradeneeded = () => { for (const s of ['meta', 'heavy']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
+    r.onblocked = () => setTimeout(() => { if (r.readyState !== 'done') { dbp = null; rej(new Error('base bloquée')); } }, 2500);
+    r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbp = null; }; res(d); };
+    r.onerror = () => { dbp = null; rej(r.error); };
+  });
+  // une seule transaction sur les deux fiches : un brouillon est écrit en entier ou pas du tout (place qui manque : rien de coupé)
+  const run = async (mode, fn) => {
+    const d = await db();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(['meta', 'heavy'], mode);
+      let out;
+      try { out = fn(tx.objectStore('meta'), tx.objectStore('heavy')); } catch (e) { try { tx.abort(); } catch { /* déjà finie */ } return rej(e); }
+      tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('abandonné'));
+    });
+  };
+  return {
+    metas: async () => (await run('readonly', m => m.getAll())).result || [],
+    get: async id => { const r = await run('readonly', (m, h) => ({ a: m.get(id), b: h.get(id) })); return { meta: r.a.result, heavy: r.b.result }; },
+    put: (meta, heavy) => run('readwrite', (m, h) => { m.put(meta); if (heavy) h.put(heavy); }),
+    del: id => run('readwrite', (m, h) => { m.delete(id); h.delete(id); }),
+    clear: () => run('readwrite', (m, h) => { m.clear(); h.clear(); }),
+  };
+})();
+
 // Clés secrètes de l'appareil (clé des messages privés), rangées comme CryptoKey non exportables (voir dhKeys
 // dans board.js). Base à part : ne demande pas de mise à niveau de « unisson », qu'un vieil onglet peut bloquer.
 export const keyDb = (() => {
