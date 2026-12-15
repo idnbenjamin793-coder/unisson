@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -856,4 +856,6 @@
 "mt2.via":"avval {lang} tiliga tarjima qilingan",
 "mt2.ios":"IPhone’da: asosiy ekranga Multichat qo‘shing (Ulashish tugmasi, keyin “Bosh ekranga qo‘shish”) va uni o‘sha yerdan oching. Aks holda, agar siz ilovani bir hafta davomida ochmasangiz, Safari bu yerda yuklab olingan narsalarni oʻchirib tashlashi mumkin.",
 "mt2.quality":"O'lchangan sifat: frantsuz tilidan ispan tiliga, ingliz tilidan frantsuz tiliga, ispancha va ibroniy tiliga va ibroniychadan ispanchaga Google bilan teng; frantsuz tilidan ibroniychaga biroz pastroq; ingliz tiliga tarjima qilganda pastroq. Boshqa tillar hali o'lchanmagan.",
-"mt2.credits":"Bepul OPUS-MT modellari (Xelsinki universiteti; CC-BY 4.0 litsenziyasi va ibroniy tili uchun Apache 2.0, brauzer uchun Multichat tomonidan aylantirilgan), transformers.js tomonidan qurilmada ishlaydi."}
+"mt2.credits":"Bepul OPUS-MT modellari (Xelsinki universiteti; CC-BY 4.0 litsenziyasi va ibroniy tili uchun Apache 2.0, brauzer uchun Multichat tomonidan aylantirilgan), transformers.js tomonidan qurilmada ishlaydi.",
+"tg.count":"{n} ta post",
+"tg.empty":"{tag} bilan hali hech qanday post yoʻq."}

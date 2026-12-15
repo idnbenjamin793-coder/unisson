@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -855,4 +855,6 @@
 "mt2.via":"diterjemahkan ke dalam {lang} dahulu",
 "mt2.ios":"Pada iPhone: tambah Multichat pada Skrin Utama anda (butang Kongsi, kemudian \"Tambah pada Skrin Utama\") dan bukanya dari sana. Jika tidak Safari boleh memadamkan apa yang anda muat turun di sini jika anda tidak membuka apl selama seminggu.",
 "mt2.quality":"Kualiti yang diukur: sama dengan Google daripada Perancis ke Sepanyol, daripada Inggeris ke Perancis, ke Sepanyol dan ke Ibrani, dan dari Ibrani ke Sepanyol; sedikit lebih rendah daripada bahasa Perancis ke bahasa Ibrani; lebih rendah apabila menterjemah ke dalam bahasa Inggeris. Bahasa lain belum diukur lagi.",
-"mt2.credits":"Model OPUS-MT percuma (University of Helsinki; lesen CC-BY 4.0 dan Apache 2.0 untuk Ibrani, ditukar untuk penyemak imbas oleh Multichat), dijalankan pada peranti oleh transformers.js."}
+"mt2.credits":"Model OPUS-MT percuma (University of Helsinki; lesen CC-BY 4.0 dan Apache 2.0 untuk Ibrani, ditukar untuk penyemak imbas oleh Multichat), dijalankan pada peranti oleh transformers.js.",
+"tg.count":"{n} siaran",
+"tg.empty":"Tiada siaran dengan {tag} lagi."}

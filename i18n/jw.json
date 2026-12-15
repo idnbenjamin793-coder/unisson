@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -851,4 +851,6 @@
 "mt2.via":"diterjemahake menyang {lang} dhisik",
 "mt2.ios":"Ing iPhone: tambahake Multichat menyang Layar Ngarep (tombol Nuduhake, banjur \"Tambah menyang Layar Ngarep\") lan bukak saka ing kono. Yen ora, Safari bisa mbusak apa sing diundhuh ing kene yen sampeyan ora mbukak app sajrone seminggu.",
 "mt2.quality":"Kualitas sing diukur: padha karo Google saka Prancis nganti Spanyol, saka Inggris nganti Prancis, Spanyol lan Ibrani, lan saka Ibrani nganti Spanyol; rada ngisor saka basa Prancis menyang Ibrani; ngisor nalika nerjemahake menyang Inggris. Basa liya durung diukur.",
-"mt2.credits":"Model OPUS-MT gratis (Universitas Helsinki; lisensi CC-BY 4.0, lan Apache 2.0 kanggo basa Ibrani, diowahi kanggo browser dening Multichat), mbukak ing piranti dening transformers.js."}
+"mt2.credits":"Model OPUS-MT gratis (Universitas Helsinki; lisensi CC-BY 4.0, lan Apache 2.0 kanggo basa Ibrani, diowahi kanggo browser dening Multichat), mbukak ing piranti dening transformers.js.",
+"tg.count":"{n} kiriman",
+"tg.empty":"Durung ana kiriman karo {tag}."}

@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -856,4 +856,6 @@
 "mt2.via":"kuhunyushelwe kusi-{lang} kuqala",
 "mt2.ios":"Ku-iPhone: engeza i-Multichat esikrinini sakho sasekhaya (inkinobho yokwabelana, bese uthi “Engeza Esikrinini Sasekhaya”) bese usivula lapho. Uma kungenjalo iSafari ingase isule okulande lapha uma ungaluvuli uhlelo lokusebenza isonto lonke.",
 "mt2.quality":"Ikhwalithi elinganisiwe: ilingana ne-Google kusukela kusiFulentshi ukuya eSpanishi, kusukela esiNgisini kuya kwisiFulentshi, iSpanishi ukuya kwisiHebheru, nokusuka kwisiHebheru kuya eSpanishi; ephansi kancane ukusuka kwisiFulentshi kuya kusiHeberu; ngezansi uma uhumushela esiZulwini. Ezinye izilimi azikakalinganiswa okwamanje.",
-"mt2.credits":"Amamodeli wamahhala we-OPUS-MT (i-University of Helsinki; ilayisensi ye-CC-BY 4.0, kanye ne-Apache 2.0 yesiHebheru, eguqulelwe isiphequluli ngu-Multichat), asetshenziswa kudivayisi yi-transformers.js."}
+"mt2.credits":"Amamodeli wamahhala we-OPUS-MT (i-University of Helsinki; ilayisensi ye-CC-BY 4.0, kanye ne-Apache 2.0 yesiHebheru, eguqulelwe isiphequluli ngu-Multichat), asetshenziswa kudivayisi yi-transformers.js.",
+"tg.count":"{n} okuthunyelwe",
+"tg.empty":"Akukho okuthunyelwe no-{tag} okwamanje."}

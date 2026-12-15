@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -856,4 +856,6 @@
 "mt2.via":"ditarjamahkeun kana {lang} heula",
 "mt2.ios":"Dina iPhone: tambahkeun Multichat kana Layar Utama anjeun (tombol Bagikeun, teras \"Tambahkeun ka Layar Utama\") sareng buka ti dinya. Upami teu kitu, Safari tiasa mupus naon anu anjeun unduh di dieu upami anjeun henteu muka aplikasi salami saminggu.",
 "mt2.quality":"Kualitas diukur: sarua jeung Google ti Perancis ka Spanyol, ti Inggris ka Perancis, ka Spanyol jeung ka Ibrani, sarta ti Ibrani ka Spanyol; rada handap tina basa Perancis ka Ibrani; handap nalika narjamahkeun kana basa Inggris. Basa séjén teu acan diukur.",
-"mt2.credits":"Modél OPUS-MT gratis (Universitas Helsinki; lisénsi CC-BY 4.0, sareng Apache 2.0 pikeun Ibrani, dirobih pikeun browser ku Multichat), dijalankeun dina alat ku transformers.js."}
+"mt2.credits":"Modél OPUS-MT gratis (Universitas Helsinki; lisénsi CC-BY 4.0, sareng Apache 2.0 pikeun Ibrani, dirobih pikeun browser ku Multichat), dijalankeun dina alat ku transformers.js.",
+"tg.count":"{n} tulisan",
+"tg.empty":"Teu acan aya tulisan sareng {tag}."}

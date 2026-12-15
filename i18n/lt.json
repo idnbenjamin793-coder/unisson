@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -856,4 +856,6 @@
 "mt2.via":"pirmiausia išversta į {lang}",
 "mt2.ios":"„iPhone“: pridėkite Multichat prie pagrindinio ekrano (mygtukas „Bendrinti“, tada „Pridėti prie pagrindinio ekrano“) ir atidarykite jį iš ten. Priešingu atveju, jei savaitę neatidarysite programos, „Safari“ gali ištrinti tai, ką atsisiuntėte čia.",
 "mt2.quality":"Išmatuota kokybė: lygi Google iš prancūzų į ispanų, iš anglų į prancūzų, į ispanų ir hebrajų ir iš hebrajų į ispanų; šiek tiek žemesnė iš prancūzų kalbos į hebrajų; mažesnis verčiant į anglų kalbą. Kitos kalbos dar nebuvo išmatuotos.",
-"mt2.credits":"Nemokami OPUS-MT modeliai (Helsinkio universitetas; CC-BY 4.0 licencija ir Apache 2.0 hebrajų kalba, kuriuos naršyklei konvertavo Multichat), įrenginyje veikia transformers.js."}
+"mt2.credits":"Nemokami OPUS-MT modeliai (Helsinkio universitetas; CC-BY 4.0 licencija ir Apache 2.0 hebrajų kalba, kuriuos naršyklei konvertavo Multichat), įrenginyje veikia transformers.js.",
+"tg.count":"{n} įrašai",
+"tg.empty":"Dar nėra jokių įrašų su {tag}."}

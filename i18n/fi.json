@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -856,4 +856,6 @@
 "mt2.via":"käännetty ensin kielelle {lang}",
 "mt2.ios":"IPhonessa: lisää Multichat aloitusnäyttöön (Jaa-painike, sitten \"Lisää aloitusnäyttöön\") ja avaa se sieltä. Muutoin Safari saattaa poistaa täältä lataamasi sisällön, jos et avaa sovellusta viikkoon.",
 "mt2.quality":"Mitattu laatu: yhtä kuin Google ranskasta espanjaan, englannista ranskaksi, espanjaksi ja hepreaksi ja hepreasta espanjaksi; hieman alempi ranskasta hepreaksi; pienempi, kun käännetään englanniksi. Muita kieliä ei ole vielä mitattu.",
-"mt2.credits":"Ilmaiset OPUS-MT-mallit (Helsingin yliopisto; CC-BY 4.0 -lisenssi ja Apache 2.0 hepreaksi, selaimelle muunnettu Multichat), ajaa laitteella transformers.js:n kautta."}
+"mt2.credits":"Ilmaiset OPUS-MT-mallit (Helsingin yliopisto; CC-BY 4.0 -lisenssi ja Apache 2.0 hepreaksi, selaimelle muunnettu Multichat), ajaa laitteella transformers.js:n kautta.",
+"tg.count":"{n} viestiä",
+"tg.empty":"Ei vielä viestejä käyttäjän {tag} kanssa."}

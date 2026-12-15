@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -856,4 +856,6 @@
 "mt2.via":"traducido a {lang} primeiro",
 "mt2.ios":"No iPhone: engade Multichat á túa pantalla de inicio (botón Compartir e despois \"Engadir á pantalla de inicio\") e ábreo desde alí. En caso contrario, Safari pode borrar o que descargaches aquí se non abres a aplicación durante unha semana.",
 "mt2.quality":"Calidade medida: igual a Google do francés ao español, do inglés ao francés, do español e do hebreo e do hebreo ao español; lixeiramente máis baixo do francés ao hebreo; inferior ao traducir ao inglés. Aínda non se mediron outras linguas.",
-"mt2.credits":"Os modelos OPUS-MT gratuítos (Universidade de Helsinki; licenza CC-BY 4.0 e Apache 2.0 para o hebreo, convertidos para o navegador por Multichat), executados no dispositivo por transformers.js."}
+"mt2.credits":"Os modelos OPUS-MT gratuítos (Universidade de Helsinki; licenza CC-BY 4.0 e Apache 2.0 para o hebreo, convertidos para o navegador por Multichat), executados no dispositivo por transformers.js.",
+"tg.count":"{n} publicacións",
+"tg.empty":"Aínda non hai publicacións con {tag}."}

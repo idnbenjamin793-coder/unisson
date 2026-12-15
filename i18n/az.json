@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -856,4 +856,6 @@
 "mt2.via":"əvvəlcə {lang} dilinə tərcümə edildi",
 "mt2.ios":"İPhone-da: Əsas Ekranınıza Multichat əlavə edin (Paylaş düyməsi, sonra “Əsas ekrana əlavə et”) və onu oradan açın. Əks halda, proqramı bir həftə açmasanız, Safari burada endirdiklərinizi silə bilər.",
 "mt2.quality":"Ölçülən keyfiyyət: fransızcadan ispancaya, ingiliscədən fransızcaya, ispancadan və ivritcəyə və ivritdən ispancaya Google-a bərabərdir; fransızcadan İbraniyə qədər bir qədər aşağı; ingilis dilinə tərcümə edərkən aşağı. Digər dillər hələ ölçülməyib.",
-"mt2.credits":"Pulsuz OPUS-MT modelləri (Helsinki Universiteti; CC-BY 4.0 lisenziyası və İvrit dili üçün Apache 2.0, brauzer üçün Multichat tərəfindən çevrilmişdir), transformers.js tərəfindən cihazda işləyir."}
+"mt2.credits":"Pulsuz OPUS-MT modelləri (Helsinki Universiteti; CC-BY 4.0 lisenziyası və İvrit dili üçün Apache 2.0, brauzer üçün Multichat tərəfindən çevrilmişdir), transformers.js tərəfindən cihazda işləyir.",
+"tg.count":"{n} yazı",
+"tg.empty":"{tag} ilə hələ post yoxdur."}

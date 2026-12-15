@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -856,4 +856,6 @@
 "mt2.via":"najprej prevedeno v {lang}",
 "mt2.ios":"V iPhonu: dodajte Multichat na začetni zaslon (gumb za skupno rabo, nato »Dodaj na začetni zaslon«) in ga odprite od tam. V nasprotnem primeru lahko Safari izbriše, kar ste prenesli tukaj, če aplikacije ne odprete en teden.",
 "mt2.quality":"Izmerjena kakovost: enaka Googlu iz francoščine v španščino, iz angleščine v francoščino, v španščino in hebrejščino ter iz hebrejščine v španščino; nekoliko nižje iz francoščine v hebrejščino; nižje pri prevajanju v angleščino. Ostali jeziki še niso bili izmerjeni.",
-"mt2.credits":"Brezplačni modeli OPUS-MT (Univerza v Helsinkih; licenca CC-BY 4.0 in Apache 2.0 za hebrejščino, za brskalnik pretvoril Multichat), ki jih v napravi izvaja transformers.js."}
+"mt2.credits":"Brezplačni modeli OPUS-MT (Univerza v Helsinkih; licenca CC-BY 4.0 in Apache 2.0 za hebrejščino, za brskalnik pretvoril Multichat), ki jih v napravi izvaja transformers.js.",
+"tg.count":"{n} objav",
+"tg.empty":"Ni še nobene objave z osebo {tag}."}

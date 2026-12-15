@@ -457,7 +457,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v60';
+const VERSION = 'v61';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -657,12 +657,30 @@ const trKey = (text, lang) => lang + '>' + S.me.lang + ':' + text;
 const trNote = lang => t('feed.translated', { lang: ll(lang, true) }) + ' · ' + t('feed.original');
 // Un @nom dans un texte : un lien vers son profil. Sur du texte déjà échappé ; pas au milieu d'un mot, d'une adresse ou d'un lien.
 const MENT = /(^|[^\w.@\/-])@([a-z0-9._]{2,23}[a-z0-9_])(?![\w@])/gi;
-const mentHtml = raw => { const text = String(raw ?? ''); let out = '', at = 0; for (const m of text.matchAll(MENT)) { const i = m.index + m[1].length; out += esc(text.slice(at, i)) + `<a class="ment" href="#u/${m[2].toLowerCase()}" dir="ltr">@${esc(m[2])}</a>`; at = i + 1 + m[2].length; } return out + esc(text.slice(at)); };
+// #mot : des lettres (toutes les langues), des chiffres, « _ » ; au moins une lettre ; pas collé à un mot (« C# »), ni dans une adresse
+const TAG = /(^|[^\p{L}\p{M}\p{N}_&\/#])#([\p{L}\p{M}\p{N}_]{1,40})(?![\p{L}\p{M}\p{N}_])/gu;
+const tagNorm = s => String(s).normalize('NFC').toLowerCase();
+const tagsOf = text => new Set([...String(text || '').matchAll(TAG)].filter(m => /\p{L}/u.test(m[2])).map(m => tagNorm(m[2])));
+// le texte (pas encore échappé) en HTML : les @nom et les #mot deviennent des liens. ok : les #mot permis (ceux de l'original,
+// quand c'est une traduction : un mot traduit mènerait à une autre page)
+function richHtml(raw, ok = null) {
+  const text = String(raw ?? ''), hits = [];
+  for (const m of text.matchAll(MENT)) hits.push({ i: m.index + m[1].length, n: 1 + m[2].length, h: `<a class="ment" href="#u/${m[2].toLowerCase()}" dir="ltr">@${esc(m[2])}</a>` });
+  for (const m of text.matchAll(TAG)) {
+    const w = tagNorm(m[2]);
+    if (!/\p{L}/u.test(m[2]) || (ok && !ok.has(w))) continue;
+    hits.push({ i: m.index + m[1].length, n: 1 + m[2].length, h: `<a class="tag" href="#tag/${encodeURIComponent(w)}" dir="auto">#${esc(m[2])}</a>` });
+  }
+  hits.sort((a, b) => a.i - b.i);
+  let out = '', at = 0;
+  for (const x of hits) { if (x.i < at) continue; out += esc(text.slice(at, x.i)) + x.h; at = x.i + x.n; }
+  return out + esc(text.slice(at));
+}
 const mentionsOf = text => new Set([...String(text || '').matchAll(MENT)].map(m => m[2].toLowerCase()));
 // links : seulement là où le texte n'est pas déjà dans un lien (pas dans l'aperçu d'une conversation, par exemple)
 function tr(text, lang, cls = '', links = false) {
   if (!text) return { body: '', note: '' };
-  const h = x => links ? mentHtml(x) : esc(x), ml = links ? ' data-ml="1"' : '';
+  const h = x => links ? richHtml(x, x === text ? null : tagsOf(text)) : esc(x), ml = links ? ' data-ml="1"' : '';
   if (!S.set.feedTr || sameLang(lang, S.me.lang)) return { body: `<span class="${cls}" dir="auto">${h(text)}</span>`, note: '' };
   const id = 't' + (++trSeq), done = TRC.get(trKey(text, lang));
   TRQ.set(id, { text, lang });
@@ -689,7 +707,7 @@ function hydrate(root = document) {
     translate(q.text, q.lang, S.me.lang).then(out => {
       TRC.set(trKey(q.text, q.lang), out);
       if (el.dataset.state === 'orig') return;
-      if (el.dataset.ml) el.innerHTML = mentHtml(out); else el.textContent = out;
+      if (el.dataset.ml) el.innerHTML = richHtml(out, tagsOf(q.text)); else el.textContent = out;
       el.classList.remove('pending');
       const n = $(`[data-for="${id}"] span`); if (n) n.textContent = trNote(q.lang);
     }, () => { el.classList.remove('pending'); $(`[data-for="${id}"]`)?.remove(); });
@@ -791,7 +809,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 function tabOf(h) {
   const a = h.split('/')[0];
-  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', saved: 'me', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', phrases: 'live', mt: 'me' })[a] || 'home';
+  return ({ '': 'home', home: 'home', post: 'home', activity: 'activity', explore: 'explore', live: 'live', room: 'live', demo: 'live', vc: 'live', meet: MEET_ON ? 'meet' : 'live', msgs: 'msgs', chat: 'msgs', vcall: 'msgs', grp: 'msgs', cam: 'home', me: 'me', edit: 'me', settings: 'me', admin: 'me', saved: 'me', tag: 'explore', u: 'explore', create: 'home', words: 'me', face: 'live', lens: 'live', phrases: 'live', mt: 'me' })[a] || 'home';
 }
 // Dock : cinq entrées (une icône et un mot) dans une barre flottante : Accueil, Explorer, le Direct en gros bouton rond de
 // couleur au centre, puis Messages et Activité (leurs pastilles de nouveautés y sont). Mon profil : l'avatar en haut à droite de chaque page.
@@ -889,6 +907,7 @@ function render() {
     case 'admin': return adminPage();
     case 'words': return wordsScreen();
     case 'saved': return savedPage();
+    case 'tag': return tagPage(b);
     case 'face': return faceScreen();
     case 'lens': return lensScreen();
     case 'grp': return b && S.groups[b] ? groupChat(b) : messages();
@@ -1089,7 +1108,7 @@ function netFlush() {
   if (!n || !S.me) return;
   const h = location.hash.replace(/^#/, ''), calm = !curSheet && !story && !TALK && !capOn && !document.activeElement?.matches?.('input, textarea');
   if (/^(home)?$/.test(h)) return scrollY < 140 && calm ? render() : newChip();
-  if (((h === 'explore' && !$('#q')?.value) || /^u\//.test(h) || h === 'saved') && scrollY < 140 && calm) render();
+  if (((h === 'explore' && !$('#q')?.value) || /^(u|tag)\//.test(h) || h === 'saved') && scrollY < 140 && calm) render();
 }
 function newChip() {
   if ($('.newposts')) return;
@@ -2253,7 +2272,7 @@ function profile(user) {
   const uid = mine ? S.me.id : net ? uidOf(user) : null, fans = uid && boardOn ? board.fansOf(uid) : new Map();
   const followers = mine ? fans.size : net ? fans.size + (S.follows[user] && !fans.has(S.me.id) ? 1 : 0) : p.followers + (S.follows[user] ? 1 : 0);
   const following = mine ? Object.values(S.follows).filter(Boolean).length : net ? (uid && boardOn ? board.followingOf(uid).length : 0) : 120 + (p.followers % 280);
-  const bio = mine ? { body: `<span dir="auto">${mentHtml(S.me.bio || '')}</span>`, note: '' } : tr(p.bio || '', p.lang, '', true);
+  const bio = mine ? { body: `<span dir="auto">${richHtml(S.me.bio || '')}</span>`, note: '' } : tr(p.bio || '', p.lang, '', true);
   const more = `<button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button>`;
   if (!mine && isBlocked(user)) {
     return shell({
@@ -2280,6 +2299,21 @@ function profile(user) {
     <h2 class="gtab">${icon('grid')}<span>${esc(t('pf.posts'))}</span></h2>
     ${posts.length ? `<div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}">${tileImg(x)}${x.video || x.isVid || x.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
       : `<a class="emptyp" href="#create">${icon('image')}<b>${esc(t('pf.empty'))}</b></a>`}`,
+  });
+}
+
+/* ---------- #mot : les publications qui le portent (dans leur légende) ---------- */
+// Celles que l'appli connaît : les miennes et celles que les relais ont apportées (rien de plus n'est demandé).
+function tagPage(enc) {
+  let w = ''; try { w = tagNorm(decodeURIComponent(enc || '')); } catch {}
+  if (!/^[\p{L}\p{M}\p{N}_]{1,40}$/u.test(w)) return explore();
+  const posts = [...MY, ...netList(), ...POSTS].filter(p => !isBlocked(p.by) && tagsOf(p.text).has(w)).sort((a, b) => b.ts - a.ts);
+  shell({
+    head: topBar(`<span dir="auto">#${esc(w)}</span>`, { back: true }),
+    body: posts.length
+      ? `<p class="hint pad tagh">${esc(t('tg.count', { n: fmtN(posts.length) }))}</p><div class="grid pg">${posts.map(x => `<a href="#post/${esc(x.id)}">${tileImg(x)}${x.video || x.isVid || x.vid ? `<span class="vbadge">${icon('play')}</span>` : ''}</a>`).join('')}</div>`
+      : `<p class="empty">#<br>${esc(t('tg.empty', { tag: '#' + w }))}</p>`,
+    cls: 'tagv',
   });
 }
 
@@ -2786,7 +2820,7 @@ function dmHTML(m, p, i, user, tail = '') {
   else if (m.kind === 'vid') inner = `<video class="dmvid" data-mid="${esc(m.mid)}" controls playsinline preload="metadata" style="aspect-ratio:${((m.w || 9) / (m.h || 16)).toFixed(3)}"></video>`;
   else if (m.kind === 'voice') inner = voiceHTML(m, p, i, user);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
-  else if (m.me) inner = `<p dir="auto">${mentHtml(m.text)}</p>`;
+  else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
   else { const x = tr(m.text, m.lang || p.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
   const to = m.me && (!m.kind || m.kind === 'voice') && m.text && !m.del ? `<small dir="auto" data-dmto="${i}"></small>` : '';
   const pend = m.me && m.pend ? `<small class="pend">${esc(t('ms.pending'))}</small>` : '';
@@ -3180,7 +3214,7 @@ function gmHTML(m, i, prev) {
   if (m.kind === 'sys' || m.kind === 'add') return `<p class="gsys">${esc(gSys(m))}</p>`;
   let inner;
   if (m.kind === 'sticker') inner = stickerHTML(m);
-  else if (m.me) inner = `<p dir="auto">${mentHtml(m.text)}</p>`;
+  else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
   else { const x = tr(m.text, m.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
   const head = !m.me && prev?.by !== m.by ? `<b class="gwho" style="color:${esc(person(m.by).color || '#888')}" dir="auto">${esc(m.name)}</b>` : '';
   return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}" data-i="${i}">${head}${inner}</div>`;
@@ -5353,7 +5387,7 @@ const ACT = {
     const orig = span.dataset.state !== 'orig';
     span.dataset.state = orig ? 'orig' : 'tr';
     const v = orig ? q.text : (TRC.get(trKey(q.text, q.lang)) || q.text);
-    if (span.dataset.ml) span.innerHTML = mentHtml(v); else span.textContent = v;
+    if (span.dataset.ml) span.innerHTML = richHtml(v, v === q.text ? null : tagsOf(q.text)); else span.textContent = v;
     $('span', el).textContent = orig ? t('feed.seeTr') : trNote(q.lang);
   },
   // suivre : un vrai compte le sait (publié dans l'espace partagé) et ses stories « abonnés » s'ouvrent pour moi

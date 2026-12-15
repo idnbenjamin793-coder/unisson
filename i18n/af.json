@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -856,4 +856,6 @@
 "mt2.via":"eers in {lang} vertaal",
 "mt2.ios":"Op iPhone: voeg Multichat by jou tuisskerm (Deel-knoppie, dan \"Voeg by tuisskerm\") en maak dit van daar af oop. Andersins kan Safari dit wat jy hier afgelaai het uitvee as jy die toepassing vir 'n week nie oopmaak nie.",
 "mt2.quality":"Gemeet kwaliteit: gelyk aan Google van Frans na Spaans, van Engels na Frans, na Spaans en na Hebreeus, en van Hebreeus na Spaans; effens laer van Frans na Hebreeus; laer wanneer jy in Engels vertaal. Ander tale is nog nie gemeet nie.",
-"mt2.credits":"Gratis OPUS-MT-modelle (Universiteit van Helsinki; CC-BY 4.0-lisensie, en Apache 2.0 vir Hebreeus, omgeskakel vir die blaaier deur Multichat), loop op die toestel deur transformers.js."}
+"mt2.credits":"Gratis OPUS-MT-modelle (Universiteit van Helsinki; CC-BY 4.0-lisensie, en Apache 2.0 vir Hebreeus, omgeskakel vir die blaaier deur Multichat), loop op die toestel deur transformers.js.",
+"tg.count":"{n} plasings",
+"tg.empty":"Nog geen plasings met {tag} nie."}

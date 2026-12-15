@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -856,4 +856,6 @@
 "mt2.via":"nejprve přeloženo do jazyka {lang}",
 "mt2.ios":"Na iPhone: přidejte Multichat na svou domovskou obrazovku (tlačítko Sdílet a poté „Přidat na domovskou obrazovku“) a odtud ji otevřete. V opačném případě může Safari vymazat to, co jste si zde stáhli, pokud aplikaci týden neotevřete.",
 "mt2.quality":"Měřená kvalita: rovná se Google z francouzštiny do španělštiny, z angličtiny do francouzštiny, do španělštiny a do hebrejštiny az hebrejštiny do španělštiny; mírně nižší z francouzštiny do hebrejštiny; nižší při překladu do angličtiny. Jiné jazyky zatím změřeny nebyly.",
-"mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki; licence CC-BY 4.0 a Apache 2.0 pro hebrejštinu, převedené pro prohlížeč od Multichat), běží na zařízení pomocí transformers.js."}
+"mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki; licence CC-BY 4.0 a Apache 2.0 pro hebrejštinu, převedené pro prohlížeč od Multichat), běží na zařízení pomocí transformers.js.",
+"tg.count":"Počet příspěvků: {n}",
+"tg.empty":"Zatím žádné příspěvky s uživatelem {tag}."}

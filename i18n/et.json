@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -856,4 +856,6 @@
 "mt2.via":"tõlgiti esmalt {lang} keelde",
 "mt2.ios":"IPhone'is: lisage Multichat oma avakuvale (jagamisnupp, seejärel \"Lisa avakuvale\") ja avage see sealt. Vastasel juhul võib Safari siit allalaaditud sisu kustutada, kui te rakendust nädala jooksul ei ava.",
 "mt2.quality":"Mõõdetud kvaliteet: võrdne Google'iga prantsuse keelest hispaania keelde, inglise keelest prantsuse keelde, hispaania ja heebrea keelde ning heebrea keelest hispaania keelde; veidi madalam prantsuse keelest heebrea keelde; inglise keelde tõlkimisel madalam. Teisi keeli pole veel mõõdetud.",
-"mt2.credits":"Tasuta OPUS-MT mudelid (Helsingi Ülikool; CC-BY 4.0 litsents ja Apache 2.0 heebrea jaoks, mille brauseri jaoks teisendas Multichat), käitavad seadmes transformers.js."}
+"mt2.credits":"Tasuta OPUS-MT mudelid (Helsingi Ülikool; CC-BY 4.0 litsents ja Apache 2.0 heebrea jaoks, mille brauseri jaoks teisendas Multichat), käitavad seadmes transformers.js.",
+"tg.count":"{n} postitust",
+"tg.empty":"Kasutajaga {tag} pole veel postitusi."}

@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -856,4 +856,6 @@
 "mt2.via":"najpierw przetłumaczone na język {lang}",
 "mt2.ios":"Na iPhonie: dodaj Multichat do ekranu głównego (przycisk Udostępnij, a następnie „Dodaj do ekranu głównego”) i stamtąd go otwórz. W przeciwnym razie Safari może usunąć pobrane tutaj pliki, jeśli nie otworzysz aplikacji przez tydzień.",
 "mt2.quality":"Zmierzona jakość: równa Google z francuskiego na hiszpański, z angielskiego na francuski, na hiszpański i na hebrajski oraz z hebrajskiego na hiszpański; nieco niżej z francuskiego na hebrajski; niższe przy tłumaczeniu na język angielski. Inne języki nie zostały jeszcze zmierzone.",
-"mt2.credits":"Bezpłatne modele OPUS-MT (Uniwersytet Helsiński; licencja CC-BY 4.0 i Apache 2.0 dla języka hebrajskiego, przekonwertowane dla przeglądarki przez Multichat), uruchamiane na urządzeniu przez transformators.js."}
+"mt2.credits":"Bezpłatne modele OPUS-MT (Uniwersytet Helsiński; licencja CC-BY 4.0 i Apache 2.0 dla języka hebrajskiego, przekonwertowane dla przeglądarki przez Multichat), uruchamiane na urządzeniu przez transformators.js.",
+"tg.count":"{n} postów",
+"tg.empty":"Nie ma jeszcze żadnych postów z użytkownikiem {tag}."}

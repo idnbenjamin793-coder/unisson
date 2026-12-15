@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -856,4 +856,6 @@
 "mt2.via":"isinalin muna sa {lang}.",
 "mt2.ios":"Sa iPhone: idagdag ang Multichat sa iyong Home Screen (button na Ibahagi, pagkatapos ay \"Idagdag sa Home Screen\") at buksan ito mula doon. Kung hindi, maaaring burahin ng Safari ang na-download mo dito kung hindi mo bubuksan ang app sa loob ng isang linggo.",
 "mt2.quality":"Nasusukat na kalidad: katumbas ng Google mula sa French hanggang Spanish, mula sa English hanggang French, sa Spanish at sa Hebrew, at mula sa Hebrew hanggang Spanish; bahagyang mas mababa mula sa Pranses hanggang Hebrew; mas mababa kapag nagsasalin sa Ingles. Ang ibang mga wika ay hindi pa nasusukat.",
-"mt2.credits":"Mga libreng modelo ng OPUS-MT (University of Helsinki; CC-BY 4.0 na lisensya, at Apache 2.0 para sa Hebrew, na-convert para sa browser ng Multichat), na tumatakbo sa device ng transformers.js."}
+"mt2.credits":"Mga libreng modelo ng OPUS-MT (University of Helsinki; CC-BY 4.0 na lisensya, at Apache 2.0 para sa Hebrew, na-convert para sa browser ng Multichat), na tumatakbo sa device ng transformers.js.",
+"tg.count":"{n} mga post",
+"tg.empty":"Wala pang mga post na may {tag}."}

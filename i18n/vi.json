@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -856,4 +856,6 @@
 "mt2.via":"được dịch sang {lang} trước",
 "mt2.ios":"Trên iPhone: thêm Multichat vào Màn hình chính của bạn (nút Chia sẻ, sau đó “Thêm vào Màn hình chính”) và mở nó từ đó. Nếu không, Safari có thể xóa những gì bạn đã tải xuống ở đây nếu bạn không mở ứng dụng trong một tuần.",
 "mt2.quality":"Chất lượng được đo lường: ngang bằng với Google từ tiếng Pháp sang tiếng Tây Ban Nha, từ tiếng Anh sang tiếng Pháp, tiếng Tây Ban Nha và tiếng Do Thái và từ tiếng Do Thái sang tiếng Tây Ban Nha; thấp hơn một chút từ tiếng Pháp sang tiếng Do Thái; thấp hơn khi dịch sang tiếng Anh. Các ngôn ngữ khác vẫn chưa được đo lường.",
-"mt2.credits":"Các mẫu OPUS-MT miễn phí (Đại học Helsinki; giấy phép CC-BY 4.0 và Apache 2.0 cho tiếng Do Thái, được chuyển đổi cho trình duyệt bởi Multichat), chạy trên thiết bị bởi Transforms.js."}
+"mt2.credits":"Các mẫu OPUS-MT miễn phí (Đại học Helsinki; giấy phép CC-BY 4.0 và Apache 2.0 cho tiếng Do Thái, được chuyển đổi cho trình duyệt bởi Multichat), chạy trên thiết bị bởi Transforms.js.",
+"tg.count":"{n} bài đăng",
+"tg.empty":"Chưa có bài đăng nào có {tag}."}

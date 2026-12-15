@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -856,4 +856,6 @@
 "mt2.via":"përkthyer në {lang} fillimisht",
 "mt2.ios":"Në iPhone: shtoni Multichat në ekranin tuaj bazë (butoni Share, më pas \"Shto në ekranin bazë\") dhe hapeni që andej. Përndryshe, Safari mund të fshijë atë që keni shkarkuar këtu nëse nuk e hapni aplikacionin për një javë.",
 "mt2.quality":"Cilësia e matur: e barabartë me Google nga frëngjishtja në spanjisht, nga anglishtja në frëngjisht, në spanjisht dhe në hebraisht, dhe nga hebraishtja në spanjisht; pak më e ulët nga frëngjishtja në hebraisht; më e ulët kur përkthehet në anglisht. Gjuhët e tjera nuk janë matur ende.",
-"mt2.credits":"Modelet falas OPUS-MT (Universiteti i Helsinkit; licenca CC-BY 4.0 dhe Apache 2.0 për hebraisht, konvertuar për shfletuesin nga Multichat), të ekzekutuara në pajisje nga transformers.js."}
+"mt2.credits":"Modelet falas OPUS-MT (Universiteti i Helsinkit; licenca CC-BY 4.0 dhe Apache 2.0 për hebraisht, konvertuar për shfletuesin nga Multichat), të ekzekutuara në pajisje nga transformers.js.",
+"tg.count":"{n} postime",
+"tg.empty":"Nuk ka ende postime me {tag}."}

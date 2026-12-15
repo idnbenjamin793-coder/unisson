@@ -1,4 +1,4 @@
-{"_v":"20261215T1420-859",
+{"_v":"20261215T2209-861",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -856,4 +856,6 @@
 "mt2.via":"översatt till {lang} först",
 "mt2.ios":"På iPhone: lägg till Multichat på din hemskärm (Dela-knappen, sedan \"Lägg till på startskärmen\") och öppna den därifrån. Annars kan Safari radera det du laddade ner här om du inte öppnar appen på en vecka.",
 "mt2.quality":"Uppmätt kvalitet: lika med Google från franska till spanska, från engelska till franska, till spanska och till hebreiska, och från hebreiska till spanska; något lägre från franska till hebreiska; lägre vid översättning till engelska. Andra språk har inte mätts ännu.",
-"mt2.credits":"Gratis OPUS-MT-modeller (Helsingfors universitet; CC-BY 4.0-licens och Apache 2.0 för hebreiska, konverterade för webbläsaren av Multichat), körs på enheten av transformers.js."}
+"mt2.credits":"Gratis OPUS-MT-modeller (Helsingfors universitet; CC-BY 4.0-licens och Apache 2.0 för hebreiska, konverterade för webbläsaren av Multichat), körs på enheten av transformers.js.",
+"tg.count":"{n} inlägg",
+"tg.empty":"Inga inlägg med {tag} än."}

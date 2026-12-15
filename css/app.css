@@ -254,8 +254,8 @@ body.hidehead .top.home { transform: translateY(-110%); }
 .cap { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
 .cap a { text-decoration: none; }
 /* un @nom : lien vers son profil (légende, commentaires, bio, messages) */
-a.ment { color: var(--o); font-weight: 600; text-decoration: none; unicode-bidi: isolate; }
-a.ment:hover { text-decoration: underline; }
+a.ment, a.tag { color: var(--o); font-weight: 600; text-decoration: none; unicode-bidi: isolate; }
+a.ment:hover, a.tag:hover { text-decoration: underline; }
 .pending { opacity: .55; }
 .trnote { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 2px 0; color: var(--b); font: 650 10px/1.3 var(--f); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; justify-self: start; text-align: start; }
 .trnote .i { width: 14px; height: 14px; }
@@ -1663,3 +1663,6 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 #mentpop .mp span { display: flex; flex-direction: column; min-width: 0; }
 #mentpop .mp b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #mentpop .mp small { color: var(--mut); font-size: 12px; }
+/* #mot : sa page (v61) */
+.tagv .tagh { margin: 0; padding: 10px 16px 12px; }
+.tagv .empty { font-size: 15px; }
