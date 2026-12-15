@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Download alligevel",
 "mt2.strict":"Oversæt kun på enheden",
 "mt2.none":"Intet sprog er tilgængeligt med din på enheden endnu: Oversættelse går via internettet.",
-"mt2.credits":"Gratis OPUS-MT-modeller (University of Helsinki, CC-BY 4.0-licens), køres på enheden af ​​transformers.js.",
-"mt2.via":"går igennem engelsk",
 "asr.sec":"Skriv din stemme på enheden",
 "asr.x":"Whisper skriver, hvad du siger, direkte på din enhed: din stemme går aldrig over internettet (browserens går gennem Google, Apple eller Microsoft). Sætningen skrives efter en kort pause, ikke mens du taler. Det virker også i Firefox.",
 "asr.fast":"Hurtig",
@@ -854,5 +852,8 @@
 "asr.fastX":"Under et sekund pr. sætning på en computer, lidt mindre præcis. Anbefales på en telefon.",
 "asr.exactX":"Cirka 1,5 s pr. sætning på en computer, mere præcist; det samme værktøj skriver dine videoer",
 "mt2.heroX":"Din enhed kan oversætte på egen hånd, selv offline. Online svarer Google først (hurtigere og ofte bedre); hvis internettet er langsomt eller går ud, tager vores motor over med det samme. For at intet går over internettet, skal du markere \"Oversæt kun på enheden\". Hvert sprog downloades én gang.",
-"mt2.quality":"Målt kvalitet: lig med Google fra fransk til spansk og fra engelsk til fransk og spansk; lavere til engelsk. Andre sprog er ikke blevet målt endnu.",
-"at.pick":"Nævn nogen"}
+"at.pick":"Nævn nogen",
+"mt2.via":"oversat til {lang} først",
+"mt2.ios":"På iPhone: Føj Multichat til din startskærm (Del-knap, derefter \"Tilføj til startskærm\") og åbn den derfra. Ellers kan Safari slette det, du har downloadet her, hvis du ikke åbner appen i en uge.",
+"mt2.quality":"Målt kvalitet: lig med Google fra fransk til spansk, fra engelsk til fransk, til spansk og til hebraisk og fra hebraisk til spansk; lidt lavere fra fransk til hebraisk; lavere ved oversættelse til engelsk. Andre sprog er ikke blevet målt endnu.",
+"mt2.credits":"Gratis OPUS-MT-modeller (University of Helsinki; CC-BY 4.0-licens og Apache 2.0 til hebraisk, konverteret til browseren af ​​Multichat), køres på enheden af ​​transformers.js."}

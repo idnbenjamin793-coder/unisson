@@ -28,19 +28,35 @@ export const MODELS = {
   'uk-en': 'b2ad6afa424aaeff8913ff350860b7a7b7c0a607',   'uk-ru': 'cfb76ccd207734d7847679664fa4538cda5ed597',   'vi-en': '541dfd72ec07e8f1563795e0224408ad8d729e80',
   'xh-en': 'f2950c1503ae17ba532ea858914ea13838bc2ab1',   'zh-en': '39d480d52a9ea3065a1f117adfe4dbc55de10e6f',
 };
+// L'hébreu : personne ne proposait ces modèles pour le navigateur. Nous les avons convertis nous-mêmes, depuis les modèles
+// OPUS-MT d'Helsinki (licence Apache 2.0), avec la même recette que les autres (8 bits), et ils sont sur notre site (models/).
+// « mc1 » : notre version. Taille en Mo (encodeur + décodeur + découpage en mots).
+const HE = { 'fr-he': 146, 'en-he': 150, 'es-he': 146, 'he-es': 146 };
+for (const m in HE) MODELS[m] = 'mc1';
+export const OURS = new Set(Object.keys(HE));
+// les nôtres (sur notre site) et ceux de Xenova (sur Hugging Face) : le nom du dépôt que lit transformers.js
+export const repoOf = m => (OURS.has(m) ? 'multichat/opus-mt-' : 'Xenova/opus-mt-') + m;
 export const MB_PER_MODEL = 102; // modèle allégé (q8) : encodeur ≈ 48 Mo + décodeur ≈ 55 Mo
+export const mbOf = m => HE[m] || MB_PER_MODEL;
+export const mbFor = ms => ms.reduce((a, m) => a + mbOf(m), 0);
 const VIA = 'en';
 // codes de l'appli et de Google (zh-CN, iw…) → codes des modèles
-const CODE = { 'zh-CN': 'zh', 'zh-TW': 'zh' };
+const CODE = { 'zh-CN': 'zh', 'zh-TW': 'zh', iw: 'he' };
 export const code = c => CODE[c] || String(c || '').split('-')[0].toLowerCase();
 
-// Le chemin d'une langue à l'autre : un modèle direct, sinon deux par l'anglais ; null si aucun
+// L'hébreu, sans modèle direct vers une langue, passe par l'espagnol : son modèle vers l'espagnol est excellent (mesuré :
+// chrF 79,6, Google 80,4), alors que le seul modèle libre de l'hébreu vers l'anglais pèse deux fois plus et calcule trois
+// fois moins vite (trop lourd pour un téléphone). Mesuré aussi : vers le français, par l'espagnol vaut par l'anglais.
+const GATE = { he: 'es' };
+// Le chemin d'une langue à l'autre : un modèle direct, sinon deux par l'anglais (ou par la porte de la langue) ; null si aucun
 export function route(s, t) {
   s = code(s); t = code(t);
   if (!s || !t) return null;
   if (s === t) return [];
   if (MODELS[s + '-' + t]) return [s + '-' + t];
   if (s !== VIA && t !== VIA && MODELS[s + '-' + VIA] && MODELS[VIA + '-' + t]) return [s + '-' + VIA, VIA + '-' + t];
+  const g = GATE[s];
+  if (g && g !== t && MODELS[s + '-' + g]) { const rest = route(g, t); if (rest?.length) return [s + '-' + g, ...rest]; }
   return null;
 }
 // Les langues qu'on peut installer pour échanger avec ma langue, dans les deux sens
@@ -88,7 +104,7 @@ export async function install(models, onProgress) {
   const todo = models.filter(m => MODELS[m] && !isInstalled(m));
   for (let i = 0; i < todo.length; i++) {
     const m = todo[i];
-    await call({ op: 'load', name: m, rev: MODELS[m] }, p => onProgress?.(Math.floor((i + p / 100) / todo.length * 100)));
+    await call({ op: 'load', name: m, rev: MODELS[m], repo: repoOf(m), mb: mbOf(m) }, p => onProgress?.(Math.floor((i + p / 100) / todo.length * 100)));
     inst[m] = MODELS[m]; keep(); loaded.add(m);
     onProgress?.(Math.floor((i + 1) / todo.length * 100));
   }
@@ -101,7 +117,7 @@ export async function remove(models, still = []) {
   keep();
   try {
     const c = await caches.open('transformers-cache');
-    for (const r of await c.keys()) if (gone.some(m => r.url.includes('/Xenova/opus-mt-' + m + '/'))) await c.delete(r);
+    for (const r of await c.keys()) if (gone.some(m => r.url.includes('/' + repoOf(m) + '/'))) await c.delete(r);
   } catch { /* rien à effacer */ }
   if (W) { W.terminate(); W = null; loaded.clear(); }
 }
@@ -110,7 +126,7 @@ export async function remove(models, still = []) {
 export const pieces = text => String(text).match(/[^.!?。！？\n]+[.!?。！？]*\s*|\n+/g)?.map(x => x) || [String(text)];
 async function one(text, r) {
   let x = text;
-  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], text: x })).text; loaded.add(m); if (!x) return ''; }
+  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], repo: repoOf(m), text: x })).text; loaded.add(m); if (!x) return ''; }
   return x;
 }
 // La traduction par notre moteur : null si la langue n'est pas installée (on passe alors au service suivant)
@@ -140,7 +156,7 @@ export function warmLast() {
 export function warmOwn(s, t) {
   const r = route(s, t);
   if (!r?.length || !r.every(isInstalled)) return;
-  for (const m of r) call({ op: 'load', name: m, rev: MODELS[m] }).then(() => loaded.add(m), () => {});
+  for (const m of r) call({ op: 'load', name: m, rev: MODELS[m], repo: repoOf(m) }).then(() => loaded.add(m), () => {});
   later();
 }
 // Le moteur est-il déjà démarré pour ce chemin ? (sinon, la première phrase attend qu'il démarre : quelques secondes)

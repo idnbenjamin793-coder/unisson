@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -838,8 +838,6 @@
 "mt2.getAnyway":"Muat turun pula",
 "mt2.strict":"Terjemah pada peranti sahaja",
 "mt2.none":"Tiada bahasa tersedia dengan anda pada peranti lagi: terjemahan melalui internet.",
-"mt2.credits":"Model OPUS-MT percuma (University of Helsinki, lesen CC-BY 4.0), dijalankan pada peranti oleh transformers.js.",
-"mt2.via":"melalui bahasa Inggeris",
 "asr.sec":"Menulis suara anda pada peranti",
 "asr.x":"Whisper menulis apa yang anda katakan secara langsung pada peranti anda: suara anda tidak pernah melalui Internet (penyemak imbas melalui Google, Apple atau Microsoft). Ayat itu ditulis selepas berhenti seketika, bukan semasa anda bercakap. Ia juga berfungsi dalam Firefox.",
 "asr.fast":"Cepat",
@@ -853,5 +851,8 @@
 "asr.fastX":"Di bawah satu saat setiap ayat pada komputer, sedikit kurang tepat. Disyorkan pada telefon.",
 "asr.exactX":"Kira-kira 1.5 s setiap ayat pada komputer, lebih tepat; alat yang sama menulis video anda",
 "mt2.heroX":"Peranti anda boleh menterjemah sendiri, malah di luar talian. Dalam talian, Google menjawab dahulu (lebih pantas dan selalunya lebih baik); jika internet lambat atau terputus, enjin kita mengambil alih sekaligus. Supaya tiada apa-apa yang berlaku di Internet, tandakan \"Terjemah pada peranti sahaja\". Setiap bahasa dimuat turun sekali.",
-"mt2.quality":"Kualiti yang diukur: sama dengan Google daripada Perancis ke Sepanyol dan daripada Inggeris ke Perancis dan Sepanyol; rendah ke dalam bahasa Inggeris. Bahasa lain belum diukur lagi.",
-"at.pick":"Sebut seseorang"}
+"at.pick":"Sebut seseorang",
+"mt2.via":"diterjemahkan ke dalam {lang} dahulu",
+"mt2.ios":"Pada iPhone: tambah Multichat pada Skrin Utama anda (butang Kongsi, kemudian \"Tambah pada Skrin Utama\") dan bukanya dari sana. Jika tidak Safari boleh memadamkan apa yang anda muat turun di sini jika anda tidak membuka apl selama seminggu.",
+"mt2.quality":"Kualiti yang diukur: sama dengan Google daripada Perancis ke Sepanyol, daripada Inggeris ke Perancis, ke Sepanyol dan ke Ibrani, dan dari Ibrani ke Sepanyol; sedikit lebih rendah daripada bahasa Perancis ke bahasa Ibrani; lebih rendah apabila menterjemah ke dalam bahasa Inggeris. Bahasa lain belum diukur lagi.",
+"mt2.credits":"Model OPUS-MT percuma (University of Helsinki; lesen CC-BY 4.0 dan Apache 2.0 untuk Ibrani, ditukar untuk penyemak imbas oleh Multichat), dijalankan pada peranti oleh transformers.js."}

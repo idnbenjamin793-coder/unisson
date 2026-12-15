@@ -129,7 +129,8 @@ démarre en arrière-plan à l'ouverture de l'appli avec la dernière langue uti
 10 s au lieu de partir chez Google (en ligne, avec la v53, les trois premières phrases étaient parties chez Google).
 Pas encore mesuré sur un vrai téléphone.
 
-Conclusion : l'hébreu n'a pas de bon modèle libre prêt pour le navigateur ; il reste traduit par internet.
+Conclusion (v53) : l'hébreu n'a pas de bon modèle libre prêt pour le navigateur ; il reste traduit par internet. (v58 : nous avons converti
+nous-mêmes des modèles hébreux pour le navigateur, voir plus bas.)
 
 ## Notre reconnaissance de la voix (14 décembre 2026, v55)
 
@@ -193,6 +194,47 @@ Conséquence (v56) : en ligne, Google d'abord ; notre moteur démarre après 0,3
 
 Voix écrite sans aucune connexion (après la correction) : Rapide 0,97 s, Précis 1,5 s pour 6 s de parole, une fois démarrée.
 **Pas mesuré sur un vrai téléphone.**
+
+## L'hébreu, et deux fois plus vite (14 décembre 2026, v58)
+
+### Nos modèles hébreux (convertis par nous, 8 bits, transformers.js 4.3.2 sous Node, même corpus de 20 phrases, chrF)
+
+| Sens | Notre moteur | Google | Écart | Médiane par phrase (PC) |
+|---|---|---|---|---|
+| anglais → hébreu | 76,3 | 78,5 | −2,2 | 99 ms |
+| français → hébreu | 70,8 | 73,9 | −3,1 | 104 ms |
+| espagnol → hébreu | 70,7 | 78,8 | −8,1 | 93 ms |
+| hébreu → espagnol | 79,6 | 80,4 | −0,8 | 116 ms |
+| hébreu → français (par l'espagnol) | 63,8 | 69,3 | −5,5 | 796 ms |
+| hébreu → anglais (par l'espagnol) | 60,5 | 71,8 | −11,3 | 700 ms |
+
+Avant la compression (PyTorch, 32 bits), mêmes phrases : français → hébreu 67,8, anglais → hébreu 78,8, espagnol → hébreu
+75,5, hébreu → espagnol 81,3 ; de l'hébreu vers le français par l'anglais (grand modèle tc-big) 62,0, par l'espagnol 62,7.
+Le grand modèle hébreu → anglais (tc-big, 65,7) n'est pas retenu : ≈ 300 Mo en 8 bits (fichiers de plus de 100 Mo) et
+trois fois plus de calcul. Sens retenus comme « égaux à Google » (`OWN_GOOD`, écart ≤ 3,5) : anglais → hébreu, français →
+hébreu, hébreu → espagnol.
+
+Tailles : ≈ 146 Mo par sens (encodeur 52 Mo, décodeur 91 à 94 Mo, découpage en mots 2,4 Mo).
+
+### La couche de sortie (Edge 159, WebAssembly, page isolée, 20 phrases françaises, médiane par phrase)
+
+| Modèle | Comme avant | Couche de sortie préparée au chargement |
+|---|---|---|
+| Xenova français → anglais | 525 ms (2e essai 530) | **269 ms** (2e essai 343, PC occupé par d'autres tests) |
+| Notre français → hébreu (couche de sortie à part, 8 bits) | **241 ms** (2e essai 236) | — |
+
+Les modèles Xenova partagent la matrice du vocabulaire entre l'entrée et la sortie : le moteur la décompresse et la retourne
+(≈ 120 Mo) à chaque mot produit. Avec `disable_quant_qdq`, il le fait une fois au chargement : traductions identiques au mot
+près, ≈ 170 Mo de mémoire en plus par modèle (mesuré sous Node : 506 → 690 Mo). Nos modèles hébreux gardent une copie 8 bits
+de la couche de sortie (≈ 32 Mo de plus à télécharger) : aussi rapides, sans mémoire en plus. Essai fait aussi avec la
+version « partagée » de notre modèle : 317 ms contre 98 ms sous Node.
+
+### iPhone (WebKit 26 sous Windows, profil iPhone 13 ; **pas un vrai iPhone**)
+
+Page isolée (`crossOriginIsolated` vrai, `SharedArrayBuffer` présent, 8 cœurs annoncés) avec `require-corp` ; voix en ligne de Google
+chargée en 1,0 s. Hébreu : français → hébreu et hébreu → espagnol téléchargés depuis notre site (≈ 292 Mo) en 122 s (serveur
+local ; la barre de progression arrive à 100 %), puis 0,45 à 0,59 s par phrase vers l'hébreu et 0,39 à 0,76 s vers l'espagnol.
+Aucune erreur de l'appli (seul avertissement : le mot `interactive-widget` de la balise viewport, inconnu de ce WebKit).
 
 ## Ajouts du 9 décembre 2026 : charge, réseau dégradé, qualité
 

@@ -4,7 +4,7 @@ import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Liste
 import { qrSvg } from './qr.js';
 import { OwnListener, asrReady, installAsr, removeAsr, ASR } from './asr.js';
 import { setOwn, setStrict, canDownload } from './voice.js';
-import { packsFor, modelsFor, packReady, isInstalled, install as mtInstall, remove as mtRemove, translateOwn, warmOwn, isWarm, warmLast, route as mtRoute, MB_PER_MODEL } from './mt.js';
+import { packsFor, modelsFor, packReady, isInstalled, install as mtInstall, remove as mtRemove, translateOwn, warmOwn, isWarm, warmLast, route as mtRoute, mbFor } from './mt.js';
 import { t, setUiLang, uiLang, isAutoUi } from './i18n.js';
 import { PEOPLE, POSTS as DEMO_POSTS, STORIES, EXPLORE, PUBLIC_ROOMS, SCRIPTS, THREADS, REACT } from './data.js';
 import { idb, keyDb, mediaURL, saveMedia, recorder, canRecord, shrinkImage, videoInfo, fmtDur, openCam, stopStream, canShrink, shrinkVideo, soundClip, SILENT } from './media.js';
@@ -170,6 +170,10 @@ if (!navigator.connection?.saveData) setTimeout(() => warmLast(), 3000); // notr
 // l'utilisent à la place de celle du navigateur (la voix ne part plus sur internet) ; elle marche aussi sans celle du navigateur.
 const ownAsrOn = () => !!S.set?.ownAsr && asrReady(S.set.asrKind || 'fast');
 const canHear = () => canListen || ownAsrOn();
+// Ce qui est téléchargé (modèles de nos moteurs, des centaines de Mo) ne doit pas être effacé par le navigateur : Safari efface
+// les données d'un site qu'on n'a pas ouvert depuis 7 jours, et tout navigateur peut effacer quand la place manque. On demande
+// au navigateur de les garder (pendant le toucher « Télécharger » : Safari et Chrome tiennent compte du geste).
+const keepStorage = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch { /* ancien navigateur */ } };
 const makeListener = o => ownAsrOn() ? new OwnListener({ ...o, kind: S.set.asrKind || 'fast' }) : new Listener(o);
 // Téléphone : l'appli revient au premier plan, ou le réseau revient (wifi ↔ 4G) : les relais sont vérifiés tout de suite
 // (avant : jusqu'à 30 s d'attente, et une connexion morte pouvait passer pour ouverte), et l'écran reste allumé si une
@@ -453,7 +457,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v57';
+const VERSION = 'v58';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -4111,14 +4115,14 @@ function asrRow(k) {
     <span class="mtl"><b>${esc(t('asr.' + k))}</b><small>${esc(t('asr.' + k + 'X'))}</small><small class="mtst">${esc(st)}</small>${dl ? `<i class="mtbar" style="--p:${(ASRDL.pct || 0) / 100}"></i>` : ''}</span>${btn}</div>`;
 }
 // les langues les plus parlées d'abord (après celles déjà sur l'appareil), puis les autres par leur nom
-const MT_FIRST = ['en', 'es', 'de', 'it', 'ar', 'ru', 'zh', 'hi', 'nl', 'uk', 'vi', 'id'];
+const MT_FIRST = ['en', 'he', 'es', 'de', 'it', 'ar', 'ru', 'zh', 'hi', 'nl', 'uk', 'vi', 'id'];
 function mtPage() {
   const me = S.me.lang, rank = l => (packReady(me, l) ? -100 : 0) + (MT_FIRST.includes(l) ? MT_FIRST.indexOf(l) : 50);
   const packs = packsFor(me).sort((a, b) => rank(a) - rank(b) || langName(a).localeCompare(langName(b), uiLang()));
   const row = l => {
-    const ms = modelsFor(me, l), ok = packReady(me, l), dl = MTDL?.l === l, todo = ms.filter(m => !isInstalled(m)).length;
-    const via = (mtRoute(me, l) || []).length > 1 && !ok && !dl ? ' · ' + t('mt2.via') : '';
-    const st = (ok ? t('mt2.ready') : dl ? t('mt2.loading', { pct: MTDL.pct || 0 }) : t('mt2.size', { mb: fmtN(todo * MB_PER_MODEL) })) + via;
+    const ms = modelsFor(me, l), ok = packReady(me, l), dl = MTDL?.l === l, todo = ms.filter(m => !isInstalled(m));
+    const r = mtRoute(me, l) || [], via = r.length > 1 && !ok && !dl ? ' · ' + t('mt2.via', { lang: r.slice(0, -1).map(m => langName(m.split('-')[1])).join(' → ') }) : '';
+    const st = (ok ? t('mt2.ready') : dl ? t('mt2.loading', { pct: MTDL.pct || 0 }) : t('mt2.size', { mb: fmtN(mbFor(todo)) })) + via;
     return `<div class="gi mtrow${ok ? ' ok' : ''}" data-l="${esc(l)}"><span class="lc">${esc(l.toUpperCase())}</span>
       <span class="mtl"><b>${esc(langName(l))}</b><small>${esc(st)}</small>${dl ? `<i class="mtbar" style="--p:${(MTDL.pct || 0) / 100}"></i>` : ''}</span>
       ${ok ? `<button class="btn soft sm" data-act="mtdel" data-l="${esc(l)}">${esc(t('mt2.del'))}</button>`
@@ -4128,6 +4132,7 @@ function mtPage() {
     head: topBar(esc(t('mt2.title')), { back: true }),
     body: `<div class="pad set mtp">
       <section class="card mthero">${LOGO}<div><h2>${esc(t('mt2.heroT'))}</h2><p>${esc(t('mt2.heroX'))}</p></div></section>
+      ${IOS && !(matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) ? `<p class="hint gh mtios">${esc(t('mt2.ios'))}</p>` : ''}
       <h4 class="sec">${esc(t('asr.sec'))}</h4>
       <p class="hint gh">${esc(t('asr.x'))}</p>
       <section class="grp">${['fast', 'exact'].map(asrRow).join('')}
@@ -5539,6 +5544,7 @@ const ACT = {
   // notre reconnaissance de la voix : télécharger un modèle (puis il sert), choisir lequel, le retirer
   asrget: async el => {
     const k = el.dataset.k; if (ASRDL || !ASR[k]) return;
+    keepStorage();
     if (!canDownload() && !await ask(t('mt2.cellular', { mb: fmtN(ASR[k].mb) }), t('mt2.getAnyway'))) return;
     ASRDL = { k, pct: 0 }; mtPage();
     try {
@@ -5561,7 +5567,8 @@ const ACT = {
   // notre moteur : télécharger une langue (en wifi, ou après accord), la retirer
   mtget: async el => {
     const l = el.dataset.l, me = S.me.lang; if (MTDL || !l) return;
-    const ms = modelsFor(me, l), mb = ms.filter(m => !isInstalled(m)).length * MB_PER_MODEL;
+    keepStorage();
+    const ms = modelsFor(me, l), mb = mbFor(ms.filter(m => !isInstalled(m)));
     if (!canDownload() && !await ask(t('mt2.cellular', { mb: fmtN(mb) }), t('mt2.getAnyway'))) return;
     MTDL = { l, pct: 0 }; mtPage();
     try {

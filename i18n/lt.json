@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Atsisiųskite vis tiek",
 "mt2.strict":"Versti tik įrenginyje",
 "mt2.none":"Įrenginyje dar nėra jūsų kalbos: verčiama internetu.",
-"mt2.credits":"Nemokami OPUS-MT modeliai (Helsinkio universitetas, CC-BY 4.0 licencija), kuriuos įrenginyje paleidžia transformers.js.",
-"mt2.via":"eina per anglų kalbą",
 "asr.sec":"Rašykite savo balsą įrenginyje",
 "asr.x":"„Whisper“ rašo tai, ką sakote tiesiai į įrenginį: jūsų balsas niekada neskleidžiamas internetu (naršyklė eina per „Google“, „Apple“ ar „Microsoft“). Sakinys rašomas po trumpos pauzės, o ne jums kalbant. Jis taip pat veikia Firefox.",
 "asr.fast":"Greitai",
@@ -854,5 +852,8 @@
 "asr.fastX":"Mažiau nei sekundė vienam sakiniui kompiuteryje, šiek tiek mažiau tikslus. Rekomenduojame telefonu.",
 "asr.exactX":"Kompiuteryje apie 1,5 s sakinys, tiksliau; ta pati priemonė rašo jūsų vaizdo įrašus",
 "mt2.heroX":"Jūsų įrenginys gali versti pats, net neprisijungęs. Prisijungę „Google“ atsako pirmoji (greičiau ir dažnai geriau); jei internetas lėtas arba nutrūksta, mūsų variklis iš karto perima. Kad niekas nevyktų per internetą, pažymėkite „Versti tik įrenginyje“. Kiekviena kalba atsisiunčiama vieną kartą.",
-"mt2.quality":"Išmatuota kokybė: lygi Google iš prancūzų į ispanų ir iš anglų į prancūzų ir ispanų; žemesnė į anglų kalbą. Kitos kalbos dar nebuvo išmatuotos.",
-"at.pick":"Paminėkite ką nors"}
+"at.pick":"Paminėkite ką nors",
+"mt2.via":"pirmiausia išversta į {lang}",
+"mt2.ios":"„iPhone“: pridėkite Multichat prie pagrindinio ekrano (mygtukas „Bendrinti“, tada „Pridėti prie pagrindinio ekrano“) ir atidarykite jį iš ten. Priešingu atveju, jei savaitę neatidarysite programos, „Safari“ gali ištrinti tai, ką atsisiuntėte čia.",
+"mt2.quality":"Išmatuota kokybė: lygi Google iš prancūzų į ispanų, iš anglų į prancūzų, į ispanų ir hebrajų ir iš hebrajų į ispanų; šiek tiek žemesnė iš prancūzų kalbos į hebrajų; mažesnis verčiant į anglų kalbą. Kitos kalbos dar nebuvo išmatuotos.",
+"mt2.credits":"Nemokami OPUS-MT modeliai (Helsinkio universitetas; CC-BY 4.0 licencija ir Apache 2.0 hebrajų kalba, kuriuos naršyklei konvertavo Multichat), įrenginyje veikia transformers.js."}

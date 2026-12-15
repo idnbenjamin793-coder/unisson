@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Vseeno prenesi",
 "mt2.strict":"Prevajajte samo v napravi",
 "mt2.none":"Za vašo napravo še ni na voljo noben jezik: prevod gre prek interneta.",
-"mt2.credits":"Brezplačni modeli OPUS-MT (Univerza v Helsinkih, licenca CC-BY 4.0), ki jih na napravi izvaja transformers.js.",
-"mt2.via":"gre skozi angleščino",
 "asr.sec":"Pisanje vašega glasu na napravi",
 "asr.x":"Whisper zapiše, kar izgovorite, neposredno v vašo napravo: vaš glas nikoli ne gre prek interneta (brskalnik gre prek Googla, Applea ali Microsofta). Stavek je napisan po kratkem premoru, ne med govorjenjem. Deluje tudi v Firefoxu.",
 "asr.fast":"Hitro",
@@ -854,5 +852,8 @@
 "asr.fastX":"Pod sekundo na stavek na računalniku, malo manj natančno. Priporočeno na telefonu.",
 "asr.exactX":"Približno 1,5 s na stavek na računalniku, bolj natančno; isto orodje piše vaše videoposnetke",
 "mt2.heroX":"Vaša naprava lahko prevaja sama, tudi brez povezave. Na spletu Google odgovori prvi (hitreje in pogosto bolje); če je internet počasen ali prekine, naš motor takoj prevzame. Da nič ne gre prek interneta, obkljukajte »Prevedi samo v napravi«. Vsak jezik se prenese enkrat.",
-"mt2.quality":"Izmerjena kakovost: enaka Googlu iz francoščine v španščino ter iz angleščine v francoščino in španščino; nižje v angleščino. Ostali jeziki še niso bili izmerjeni.",
-"at.pick":"Omeni nekoga"}
+"at.pick":"Omeni nekoga",
+"mt2.via":"najprej prevedeno v {lang}",
+"mt2.ios":"V iPhonu: dodajte Multichat na začetni zaslon (gumb za skupno rabo, nato »Dodaj na začetni zaslon«) in ga odprite od tam. V nasprotnem primeru lahko Safari izbriše, kar ste prenesli tukaj, če aplikacije ne odprete en teden.",
+"mt2.quality":"Izmerjena kakovost: enaka Googlu iz francoščine v španščino, iz angleščine v francoščino, v španščino in hebrejščino ter iz hebrejščine v španščino; nekoliko nižje iz francoščine v hebrejščino; nižje pri prevajanju v angleščino. Ostali jeziki še niso bili izmerjeni.",
+"mt2.credits":"Brezplačni modeli OPUS-MT (Univerza v Helsinkih; licenca CC-BY 4.0 in Apache 2.0 za hebrejščino, za brskalnik pretvoril Multichat), ki jih v napravi izvaja transformers.js."}

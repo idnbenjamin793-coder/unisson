@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Descarrega de totes maneres",
 "mt2.strict":"Tradueix només al dispositiu",
 "mt2.none":"Encara no hi ha cap idioma disponible amb el vostre al dispositiu: la traducció passa per Internet.",
-"mt2.credits":"Models OPUS-MT gratuïts (Universitat d'Hèlsinki, llicència CC-BY 4.0), executats al dispositiu per transformers.js.",
-"mt2.via":"passa per l'anglès",
 "asr.sec":"Escrivint la teva veu al dispositiu",
 "asr.x":"Whisper escriu el que dius directament al dispositiu: la teva veu no passa mai per Internet (el navegador passa per Google, Apple o Microsoft). La frase s'escriu després d'una breu pausa, no mentre parles. També funciona a Firefox.",
 "asr.fast":"Ràpid",
@@ -854,5 +852,8 @@
 "asr.fastX":"Menys d'un segon per frase en un ordinador, una mica menys precís. Recomanat en un telèfon.",
 "asr.exactX":"Uns 1,5 s per frase en un ordinador, més precís; la mateixa eina escriu els teus vídeos",
 "mt2.heroX":"El vostre dispositiu es pot traduir per si mateix, fins i tot fora de línia. En línia, Google respon primer (més ràpid i sovint millor); si Internet és lenta o s'apaga, el nostre motor agafa el relleu alhora. Perquè res passi a Internet, marqueu \"Tradueix només al dispositiu\". Cada idioma es descarrega una vegada.",
-"mt2.quality":"Qualitat mesurada: igual a Google de francès a espanyol i d'anglès a francès i espanyol; inferior a l'anglès. Altres idiomes encara no s'han mesurat.",
-"at.pick":"Esmenta algú"}
+"at.pick":"Esmenta algú",
+"mt2.via":"traduït primer a {lang}",
+"mt2.ios":"A l'iPhone: afegiu Multichat a la pantalla d'inici (botó Compartir, després \"Afegeix a la pantalla d'inici\") i obriu-lo des d'allà. En cas contrari, Safari pot esborrar el que heu baixat aquí si no obriu l'aplicació durant una setmana.",
+"mt2.quality":"Qualitat mesurada: igual a Google de francès a espanyol, d'anglès a francès, a espanyol i hebreu i de hebreu a espanyol; lleugerament inferior del francès a l'hebreu; inferior quan es tradueix a l'anglès. Altres idiomes encara no s'han mesurat.",
+"mt2.credits":"Els models OPUS-MT gratuïts (Universitat d'Hèlsinki; llicència CC-BY 4.0 i Apache 2.0 per a l'hebreu, convertit per al navegador per Multichat), s'executen al dispositiu per transformers.js."}

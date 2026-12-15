@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Napriek tomu stiahnuť",
 "mt2.strict":"Prekladajte iba na zariadení",
 "mt2.none":"Vo vašom zariadení zatiaľ nie je k dispozícii žiadny jazyk: preklad prebieha cez internet.",
-"mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki, licencia CC-BY 4.0), prevádzkované na zariadení pomocou transformers.js.",
-"mt2.via":"prechádza cez angličtinu",
 "asr.sec":"Zapísanie hlasu do zariadenia",
 "asr.x":"Whisper zapíše, čo hovoríte, priamo na vašom zariadení: váš hlas nikdy neprejde cez internet (prehliadač ide cez Google, Apple alebo Microsoft). Veta sa píše po krátkej prestávke, nie počas rozprávania. Funguje to aj vo Firefoxe.",
 "asr.fast":"Rýchlo",
@@ -854,5 +852,8 @@
 "asr.fastX":"Menej ako sekundu za vetu na počítači, o niečo menej presné. Odporúčané v telefóne.",
 "asr.exactX":"Približne 1,5 s na vetu na počítači, presnejšie; rovnaký nástroj píše vaše videá",
 "mt2.heroX":"Vaše zariadenie dokáže prekladať samostatne, dokonca aj offline. Online Google odpovedá ako prvý (rýchlejšie a často lepšie); ak je internet pomalý alebo vypadáva, náš motor to okamžite prevezme. Aby sa nič nedostalo cez internet, zaškrtnite „Prekladať iba na zariadení“. Každý jazyk sa stiahne raz.",
-"mt2.quality":"Meraná kvalita: rovná sa Google z francúzštiny do španielčiny a z angličtiny do francúzštiny a španielčiny; nižšie do angličtiny. Ostatné jazyky zatiaľ neboli zmerané.",
-"at.pick":"Spomenúť niekoho"}
+"at.pick":"Spomenúť niekoho",
+"mt2.via":"najprv preložené do jazyka {lang}",
+"mt2.ios":"Na iPhone: pridajte Multichat na svoju domovskú obrazovku (tlačidlo Zdieľať, potom „Pridať na plochu“) a odtiaľ ju otvorte. V opačnom prípade môže Safari vymazať to, čo ste si tu stiahli, ak aplikáciu týždeň neotvoríte.",
+"mt2.quality":"Meraná kvalita: rovná sa Google z francúzštiny do španielčiny, z angličtiny do francúzštiny, do španielčiny a do hebrejčiny a z hebrejčiny do španielčiny; o niečo nižšie z francúzštiny do hebrejčiny; nižšie pri preklade do angličtiny. Ostatné jazyky zatiaľ neboli zmerané.",
+"mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki; licencia CC-BY 4.0 a Apache 2.0 pre hebrejčinu, konvertované pre prehliadač od Multichat), spustené na zariadení pomocou transformers.js."}

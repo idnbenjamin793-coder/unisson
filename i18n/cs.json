@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Každopádně stáhnout",
 "mt2.strict":"Překládejte pouze na zařízení",
 "mt2.none":"Ve vašem zařízení zatím není k dispozici žádný jazyk: překlad probíhá přes internet.",
-"mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki, licence CC-BY 4.0), provozované na zařízení pomocí transformers.js.",
-"mt2.via":"prochází angličtinou",
 "asr.sec":"Zapisování hlasu do zařízení",
 "asr.x":"Whisper zapisuje, co říkáte, přímo na vašem zařízení: váš hlas nikdy nepřechází přes internet (prohlížeč jde přes Google, Apple nebo Microsoft). Věta je napsána po krátké pauze, ne když mluvíte. Funguje to i ve Firefoxu.",
 "asr.fast":"Rychle",
@@ -854,5 +852,8 @@
 "asr.fastX":"Pod sekundu za větu na počítači, o něco méně přesné. Doporučeno v telefonu.",
 "asr.exactX":"Asi 1,5 s na větu na počítači, přesnější; stejný nástroj píše vaše videa",
 "mt2.heroX":"Vaše zařízení může překládat samo, dokonce i offline. Online, Google odpovídá jako první (rychlejší a často lepší); pokud je internet pomalý nebo se vypne, náš motor okamžitě převezme řízení. Aby se nic nedostalo přes internet, zaškrtněte „Překládat pouze na zařízení“. Každý jazyk se stáhne jednou.",
-"mt2.quality":"Měřená kvalita: rovná se Google z francouzštiny do španělštiny a z angličtiny do francouzštiny a španělštiny; nižší do angličtiny. Jiné jazyky zatím změřeny nebyly.",
-"at.pick":"Zmínit někoho"}
+"at.pick":"Zmínit někoho",
+"mt2.via":"nejprve přeloženo do jazyka {lang}",
+"mt2.ios":"Na iPhone: přidejte Multichat na svou domovskou obrazovku (tlačítko Sdílet a poté „Přidat na domovskou obrazovku“) a odtud ji otevřete. V opačném případě může Safari vymazat to, co jste si zde stáhli, pokud aplikaci týden neotevřete.",
+"mt2.quality":"Měřená kvalita: rovná se Google z francouzštiny do španělštiny, z angličtiny do francouzštiny, do španělštiny a do hebrejštiny az hebrejštiny do španělštiny; mírně nižší z francouzštiny do hebrejštiny; nižší při překladu do angličtiny. Jiné jazyky zatím změřeny nebyly.",
+"mt2.credits":"Bezplatné modely OPUS-MT (University of Helsinki; licence CC-BY 4.0 a Apache 2.0 pro hebrejštinu, převedené pro prohlížeč od Multichat), běží na zařízení pomocí transformers.js."}

@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Hoe dan ook downloaden",
 "mt2.strict":"Vertaal alleen op het apparaat",
 "mt2.none":"Er is nog geen taal beschikbaar bij de jouwe op het apparaat: de vertaling gaat via internet.",
-"mt2.credits":"Gratis OPUS-MT-modellen (Universiteit van Helsinki, CC-BY 4.0-licentie), uitgevoerd op het apparaat door transformers.js.",
-"mt2.via":"gaat via Engels",
 "asr.sec":"Schrijf uw stem op het apparaat",
 "asr.x":"Whisper schrijft wat je zegt rechtstreeks op je apparaat: je stem gaat nooit over internet (de browser gaat via Google, Apple of Microsoft). De zin wordt na een korte pauze geschreven, niet terwijl u spreekt. Het werkt ook in Firefox.",
 "asr.fast":"Snel",
@@ -854,5 +852,8 @@
 "asr.fastX":"Minder dan een seconde per zin op een computer, iets minder nauwkeurig. Aanbevolen op een telefoon.",
 "asr.exactX":"Ongeveer 1,5 seconde per zin op een computer, nauwkeuriger; dezelfde tool schrijft je video's",
 "mt2.heroX":"Uw apparaat kan zelfstandig vertalen, zelfs offline. Online antwoordt Google als eerste (sneller en vaak beter); als het internet traag is of uitvalt, neemt onze motor het onmiddellijk over. Om ervoor te zorgen dat er niets via internet gaat, vinkt u ‘Alleen vertalen op het apparaat’ aan. Elke taal wordt één keer gedownload.",
-"mt2.quality":"Gemeten kwaliteit: gelijk aan Google van Frans naar Spaans en van Engels naar Frans en Spaans; lager in het Engels. Andere talen zijn nog niet gemeten.",
-"at.pick":"Noem iemand"}
+"at.pick":"Noem iemand",
+"mt2.via":"eerst vertaald naar {lang}",
+"mt2.ios":"Op iPhone: voeg Multichat toe aan uw startscherm (knop Delen en vervolgens 'Toevoegen aan startscherm') en open het vanaf daar. Anders kan Safari wissen wat u hier heeft gedownload als u de app een week niet opent.",
+"mt2.quality":"Gemeten kwaliteit: gelijk aan Google van Frans naar Spaans, van Engels naar Frans, naar Spaans en naar Hebreeuws, en van Hebreeuws naar Spaans; iets lager van Frans naar Hebreeuws; lager bij vertaling naar het Engels. Andere talen zijn nog niet gemeten.",
+"mt2.credits":"Gratis OPUS-MT-modellen (Universiteit van Helsinki; CC-BY 4.0-licentie en Apache 2.0 voor Hebreeuws, geconverteerd voor de browser door Multichat), uitgevoerd op het apparaat door transformers.js."}

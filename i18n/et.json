@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Laadige ikkagi alla",
 "mt2.strict":"Tõlgi ainult seadmes",
 "mt2.none":"Teie keel pole seadmes veel saadaval: tõlge toimub Interneti kaudu.",
-"mt2.credits":"Tasuta OPUS-MT mudelid (Helsingi Ülikool, CC-BY 4.0 litsents), mida seadmes käitab transformers.js.",
-"mt2.via":"käib läbi inglise keele",
 "asr.sec":"Seadmesse oma hääle kirjutamine",
 "asr.x":"Whisper kirjutab teie öeldu otse teie seadmesse: teie hääl ei liigu kunagi Interneti kaudu (brauser käib Google'i, Apple'i või Microsofti kaudu). Lause kirjutatakse pärast lühikest pausi, mitte rääkimise ajal. See töötab ka Firefoxis.",
 "asr.fast":"Kiire",
@@ -854,5 +852,8 @@
 "asr.fastX":"Arvutis alla sekundi lause kohta, veidi vähem täpne. Soovitatav telefoniga.",
 "asr.exactX":"Arvutis ca 1,5 s lause kohta, täpsem; sama tööriist kirjutab teie videoid",
 "mt2.heroX":"Teie seade saab iseseisvalt tõlkida, isegi võrguühenduseta. Internetis vastab Google esimesena (kiiremini ja sageli paremini); kui internet on aeglane või katkeb, võtab meie mootor korraga üle. Et Interneti kaudu midagi ei läheks, märkige ruut \"Tõlgi ainult seadmes\". Iga keel laaditakse alla üks kord.",
-"mt2.quality":"Mõõdetud kvaliteet: võrdne Google'iga prantsuse keelest hispaania keelde ning inglise keelest prantsuse ja hispaania keelde; madalam inglise keelde. Teisi keeli pole veel mõõdetud.",
-"at.pick":"Mainige kedagi"}
+"at.pick":"Mainige kedagi",
+"mt2.via":"tõlgiti esmalt {lang} keelde",
+"mt2.ios":"IPhone'is: lisage Multichat oma avakuvale (jagamisnupp, seejärel \"Lisa avakuvale\") ja avage see sealt. Vastasel juhul võib Safari siit allalaaditud sisu kustutada, kui te rakendust nädala jooksul ei ava.",
+"mt2.quality":"Mõõdetud kvaliteet: võrdne Google'iga prantsuse keelest hispaania keelde, inglise keelest prantsuse keelde, hispaania ja heebrea keelde ning heebrea keelest hispaania keelde; veidi madalam prantsuse keelest heebrea keelde; inglise keelde tõlkimisel madalam. Teisi keeli pole veel mõõdetud.",
+"mt2.credits":"Tasuta OPUS-MT mudelid (Helsingi Ülikool; CC-BY 4.0 litsents ja Apache 2.0 heebrea jaoks, mille brauseri jaoks teisendas Multichat), käitavad seadmes transformers.js."}

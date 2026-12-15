@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Ngundeur atoh",
 "mt2.strict":"Tarjamahkeun dina alat wungkul",
 "mt2.none":"Henteu aya basa anu sayogi dina alat anjeun: tarjamahan ngalangkungan internét.",
-"mt2.credits":"Modél OPUS-MT gratis (Universitas Helsinki, lisénsi CC-BY 4.0), dijalankeun dina alat ku transformers.js.",
-"mt2.via":"ngaliwatan basa Inggris",
 "asr.sec":"Nulis sora anjeun dina alat",
 "asr.x":"Whisper nyerat naon anu anjeun ucapkeun langsung dina alat anjeun: sora anjeun henteu kantos ngalangkungan internét (panyungsi ngalangkungan Google, Apple atanapi Microsoft). Kalimah ditulis sanggeus jeda pondok, teu bari anjeun nyarita. Éta ogé dianggo dina Firefox.",
 "asr.fast":"Gancang",
@@ -854,5 +852,8 @@
 "asr.fastX":"Dina hiji detik per kalimah dina komputer, saeutik kirang akurat. Disarankeun dina telepon.",
 "asr.exactX":"Ngeunaan 1,5 s per kalimah dina komputer, leuwih akurat; alat nu sarua nulis video Anjeun",
 "mt2.heroX":"Alat anjeun tiasa narjamahkeun nyalira, bahkan offline. Online, Google ngajawab heula (gancang, sarta mindeng hadé); lamun internet slow atawa motong kaluar, mesin urang nyokot alih sakaligus. Supados teu aya anu ngalangkungan internét, centang \"Tarjamahkeun dina alat wungkul\". Unggal basa ngundeur sakali.",
-"mt2.quality":"Kualitas diukur: sarua jeung Google ti Perancis ka Spanyol sarta ti Inggris ka Perancis sarta Spanyol; handap kana basa Inggris. Basa séjén teu acan diukur.",
-"at.pick":"Sebutkeun batur"}
+"at.pick":"Sebutkeun batur",
+"mt2.via":"ditarjamahkeun kana {lang} heula",
+"mt2.ios":"Dina iPhone: tambahkeun Multichat kana Layar Utama anjeun (tombol Bagikeun, teras \"Tambahkeun ka Layar Utama\") sareng buka ti dinya. Upami teu kitu, Safari tiasa mupus naon anu anjeun unduh di dieu upami anjeun henteu muka aplikasi salami saminggu.",
+"mt2.quality":"Kualitas diukur: sarua jeung Google ti Perancis ka Spanyol, ti Inggris ka Perancis, ka Spanyol jeung ka Ibrani, sarta ti Ibrani ka Spanyol; rada handap tina basa Perancis ka Ibrani; handap nalika narjamahkeun kana basa Inggris. Basa séjén teu acan diukur.",
+"mt2.credits":"Modél OPUS-MT gratis (Universitas Helsinki; lisénsi CC-BY 4.0, sareng Apache 2.0 pikeun Ibrani, dirobih pikeun browser ku Multichat), dijalankeun dina alat ku transformers.js."}

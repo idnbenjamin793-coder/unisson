@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Descargar de todos modos",
 "mt2.strict":"Traducir solo en el dispositivo",
 "mt2.none":"Aún no hay ningún idioma disponible con el tuyo en el dispositivo: la traducción se realiza a través de Internet.",
-"mt2.credits":"Modelos OPUS-MT gratuitos (Universidad de Helsinki, licencia CC-BY 4.0), ejecutados en el dispositivo mediante transformadores.js.",
-"mt2.via":"pasa por ingles",
 "asr.sec":"Escribiendo tu voz en el dispositivo",
 "asr.x":"Whisper escribe lo que dices directamente en tu dispositivo: tu voz nunca pasa por Internet (la del navegador pasa por Google, Apple o Microsoft). La frase se escribe tras una breve pausa, no mientras hablas. También funciona en Firefox.",
 "asr.fast":"Rápido",
@@ -854,5 +852,8 @@
 "asr.fastX":"Menos de un segundo por frase en una computadora, un poco menos preciso. Recomendado en un teléfono.",
 "asr.exactX":"Aproximadamente 1,5 s por frase en una computadora, más preciso; la misma herramienta escribe tus videos",
 "mt2.heroX":"Su dispositivo puede traducir por sí solo, incluso sin conexión. En línea, Google responde primero (más rápido y, a menudo, mejor); Si Internet va lento o se corta, nuestro motor se hace cargo de inmediato. Para que no pase nada por Internet, marca “Traducir solo en el dispositivo”. Cada idioma se descarga una vez.",
-"mt2.quality":"Calidad medida: igual a Google de francés a español y de inglés a francés y español; bajar al inglés. Otros idiomas aún no se han medido.",
-"at.pick":"Menciona a alguien"}
+"at.pick":"Menciona a alguien",
+"mt2.via":"traducido a {lang} primero",
+"mt2.ios":"En iPhone: agregue Multichat a su pantalla de inicio (botón Compartir, luego \"Agregar a la pantalla de inicio\") y ábralo desde allí. De lo contrario, Safari puede borrar lo que descargaste aquí si no abres la aplicación durante una semana.",
+"mt2.quality":"Calidad medida: igual a Google del francés al español, del inglés al francés, al español y al hebreo, y del hebreo al español; algo inferior del francés al hebreo; inferior al traducir al inglés. Los demás idiomas aún no se han medido.",
+"mt2.credits":"Modelos OPUS-MT gratuitos (Universidad de Helsinki; licencia CC-BY 4.0 y Apache 2.0 para hebreo, convertido para el navegador por Multichat), ejecutados en el dispositivo mediante transformadores.js."}

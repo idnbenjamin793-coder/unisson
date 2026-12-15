@@ -3,6 +3,12 @@
 // et cela sans la version figée (« resolve/main ») : sans connexion, un modèle pourtant téléchargé ne démarrait pas, et en ligne
 // chaque démarrage coûtait cinq allers-retours de plus (sensible sur un téléphone). Ces vérifications sont servies depuis la copie
 // gardée dans « transformers-cache » (la même version du même fichier : seule son existence et sa taille comptent).
+// Nos propres modèles (« multichat/… », l'hébreu) ne sont pas sur Hugging Face mais sur notre site, dossier models/ : leurs
+// adresses y sont redirigées (transformers.js les garde ensuite sous leur nom habituel, comme les autres).
+export const ownUrl = u => {
+  const m = String(u).match(/^https:\/\/huggingface\.co\/multichat\/(opus-mt-[a-z-]+)\/resolve\/[^/]+\/([\w./-]+)$/);
+  return m && !m[2].includes('..') ? new URL('../models/' + m[1] + '/' + m[2], import.meta.url).href : null;
+};
 export function keepOffline(env) {
   if (!env || env.fetch?._mc) return env;
   const base = env.fetch;
@@ -16,7 +22,7 @@ export function keepOffline(env) {
         if (hit) return hit;
       } catch { /* pas de copie : internet */ }
     }
-    return base(u, o);
+    return base(ownUrl(u) || u, o);
   };
   f._mc = true;
   env.fetch = f;

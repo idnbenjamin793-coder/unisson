@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -834,8 +834,6 @@
 "mt2.getAnyway":"Ngundhuh wae",
 "mt2.strict":"Translate mung ing piranti",
 "mt2.none":"Ora ana basa sing kasedhiya ing piranti sampeyan: terjemahan liwat internet.",
-"mt2.credits":"Model OPUS-MT gratis (Universitas Helsinki, lisensi CC-BY 4.0), mbukak ing piranti dening transformers.js.",
-"mt2.via":"liwat Inggris",
 "asr.sec":"Nulis swara sampeyan ing piranti",
 "asr.x":"Whisper nulis apa sing sampeyan ucapake langsung ing piranti sampeyan: swara sampeyan ora tau liwat internet (browser liwat Google, Apple utawa Microsoft). Ukara kasebut ditulis sawise ngaso, ora nalika sampeyan ngomong. Uga dianggo ing Firefox.",
 "asr.fast":"Cepet",
@@ -849,5 +847,8 @@
 "asr.fastX":"Ing detik saben ukara ing komputer, sethitik kurang akurat. Dianjurake ing telpon.",
 "asr.exactX":"Udakara 1,5 s saben ukara ing komputer, luwih akurat; alat sing padha nulis video sampeyan",
 "mt2.heroX":"Piranti sampeyan bisa nerjemahake dhewe, sanajan offline. Online, Google njawab dhisik (luwih cepet, lan asring luwih apik); yen internet alon utawa ngethok metu, engine kita njupuk liwat bebarengan. Supaya ora ana sing liwat internet, centhang \"Terjemahake mung ing piranti\". Saben basa diundhuh sapisan.",
-"mt2.quality":"Kualitas sing diukur: padha karo Google saka Prancis nganti Spanyol lan saka Inggris nganti Prancis lan Spanyol; mudhun menyang Inggris. Basa liya durung diukur.",
-"at.pick":"Sebutno wong"}
+"at.pick":"Sebutno wong",
+"mt2.via":"diterjemahake menyang {lang} dhisik",
+"mt2.ios":"Ing iPhone: tambahake Multichat menyang Layar Ngarep (tombol Nuduhake, banjur \"Tambah menyang Layar Ngarep\") lan bukak saka ing kono. Yen ora, Safari bisa mbusak apa sing diundhuh ing kene yen sampeyan ora mbukak app sajrone seminggu.",
+"mt2.quality":"Kualitas sing diukur: padha karo Google saka Prancis nganti Spanyol, saka Inggris nganti Prancis, Spanyol lan Ibrani, lan saka Ibrani nganti Spanyol; rada ngisor saka basa Prancis menyang Ibrani; ngisor nalika nerjemahake menyang Inggris. Basa liya durung diukur.",
+"mt2.credits":"Model OPUS-MT gratis (Universitas Helsinki; lisensi CC-BY 4.0, lan Apache 2.0 kanggo basa Ibrani, diowahi kanggo browser dening Multichat), mbukak ing piranti dening transformers.js."}

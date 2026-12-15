@@ -8,12 +8,12 @@ const { translate, setOwn, setStrict } = await import('../js/voice.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Faux moteur : charge un modèle en 2 étapes de progression, traduit en préfixant le nom du modèle
-const seen = [];
+const seen = [], repos = new Map();
 let slow = 0;
 MT._setWorker(() => {
   const w = { terminate() { w.dead = true; } };
   w.postMessage = m => {
-    seen.push(m.op + ':' + m.name);
+    seen.push(m.op + ':' + m.name); repos.set(m.name, m.repo);
     setTimeout(() => {
       if (m.op === 'load') { w.onmessage({ data: { id: m.id, type: 'progress', pct: 50 } }); w.onmessage({ data: { id: m.id, type: 'done', ok: true } }); }
       else setTimeout(() => w.onmessage({ data: { id: m.id, type: 'done', ok: true, text: `[${m.name}] ${m.text}` } }), slow);
@@ -22,21 +22,50 @@ MT._setWorker(() => {
   return w;
 });
 
-test('chemins : direct quand le modèle existe, sinon par l’anglais ; rien pour l’hébreu (pas de bon modèle libre)', () => {
+test('chemins : direct quand le modèle existe, sinon par l’anglais', () => {
   assert.deepEqual(MT.route('fr-FR', 'es-ES'), ['fr-es']);
   assert.deepEqual(MT.route('fr-FR', 'zh-CN'), ['fr-en', 'en-zh']);
   assert.deepEqual(MT.route('de-DE', 'en-US'), ['de-en']);
   assert.deepEqual(MT.route('fr-FR', 'fr-CA'), []);
-  assert.equal(MT.route('fr-FR', 'he-IL'), null);
-  assert.equal(MT.route('iw', 'fr'), null);
+  assert.equal(MT.route('fr-FR', 'xx'), null);
   assert.ok(MT.packsFor('fr-FR').includes('en') && MT.packsFor('fr-FR').includes('es') && MT.packsFor('fr-FR').length >= 15);
-  assert.deepEqual(MT.packsFor('he-IL'), []);
   assert.deepEqual(MT.modelsFor('fr-FR', 'es').sort(), ['es-fr', 'fr-es']);
   assert.deepEqual(MT.modelsFor('fr-FR', 'zh').sort(), ['en-fr', 'en-zh', 'fr-en', 'zh-en']);
 });
 
-test('chaque modèle a une version figée (40 caractères)', () => {
-  for (const [k, v] of Object.entries(MT.MODELS)) assert.match(v, /^[0-9a-f]{40}$/, k);
+test('chaque modèle a une version figée (40 caractères chez Xenova, « mcN » pour les nôtres)', () => {
+  for (const [k, v] of Object.entries(MT.MODELS)) assert.match(v, MT.OURS.has(k) ? /^mc\d+$/ : /^[0-9a-f]{40}$/, k);
+});
+
+test('l’hébreu : nos modèles, servis par notre site ; vers l’hébreu direct ou par l’anglais, depuis l’hébreu par l’espagnol', async () => {
+  assert.deepEqual(MT.route('fr-FR', 'he-IL'), ['fr-he']);
+  assert.deepEqual(MT.route('en', 'iw'), ['en-he']); // « iw » : le code de Google pour l'hébreu
+  assert.deepEqual(MT.route('es', 'iw'), ['es-he']);
+  assert.deepEqual(MT.route('de-DE', 'he-IL'), ['de-en', 'en-he']);
+  assert.deepEqual(MT.route('he-IL', 'es-ES'), ['he-es']);
+  assert.deepEqual(MT.route('iw', 'fr'), ['he-es', 'es-fr']);
+  assert.deepEqual(MT.route('iw', 'en'), ['he-es', 'es-en']);
+  assert.deepEqual(MT.route('iw', 'zh-CN'), ['he-es', 'es-en', 'en-zh'], 'trois étapes au plus');
+  assert.deepEqual(MT.modelsFor('fr-FR', 'he').sort(), ['es-fr', 'fr-he', 'he-es']);
+  assert.equal(MT.mbFor(MT.modelsFor('fr-FR', 'he')), 146 + 146 + MT.MB_PER_MODEL);
+  for (const l of ['fr', 'en', 'es', 'de', 'it', 'ru', 'ar', 'zh']) assert.ok(MT.packsFor('he-IL').includes(l), l);
+  assert.ok(MT.packsFor('fr-FR').includes('he'));
+  assert.equal(MT.repoOf('fr-he'), 'multichat/opus-mt-fr-he');
+  assert.equal(MT.repoOf('fr-en'), 'Xenova/opus-mt-fr-en');
+  for (const m of MT.OURS) assert.ok(MT.mbOf(m) > 50 && MT.mbOf(m) < 400, m + ' : taille connue');
+  assert.equal(MT.mbFor(['fr-en', 'en-fr']), 2 * MT.MB_PER_MODEL);
+  await MT.install(['fr-he']);
+  assert.equal(repos.get('fr-he'), 'multichat/opus-mt-fr-he', 'le moteur sait où les prendre');
+  assert.equal(await MT.translateOwn('Salut', 'fr', 'iw'), '[fr-he] Salut');
+  await MT.remove(['fr-he']);
+});
+
+test('nos modèles : leurs adresses vont vers notre site (models/), pas ailleurs', async () => {
+  const { ownUrl } = await import('../js/hub.js');
+  assert.match(ownUrl('https://huggingface.co/multichat/opus-mt-fr-he/resolve/mc1/onnx/encoder_model_quantized.onnx'), /\/models\/opus-mt-fr-he\/onnx\/encoder_model_quantized\.onnx$/);
+  assert.equal(ownUrl('https://huggingface.co/Xenova/opus-mt-fr-en/resolve/abc/config.json'), null);
+  assert.equal(ownUrl('https://huggingface.co/multichat/opus-mt-fr-he/resolve/mc1/../../../x.js'), null);
+  assert.equal(ownUrl('https://evil.example/multichat/opus-mt-fr-he/resolve/mc1/config.json'), null);
 });
 
 test('rien n’est traduit par le moteur tant que la langue n’est pas téléchargée', async () => {

@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Govori svojim jezikom. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i razgovarajte naglas s cijelim svijetom: svatko govori svojim jezikom i čuje druge na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Svejedno preuzmi",
 "mt2.strict":"Prevodi samo na uređaju",
 "mt2.none":"Nijedan jezik još nije dostupan s vašim na uređaju: prijevod ide putem interneta.",
-"mt2.credits":"Besplatni modeli OPUS-MT (Sveučilište u Helsinkiju, licenca CC-BY 4.0), koje na uređaju pokreće transformers.js.",
-"mt2.via":"prolazi kroz engleski",
 "asr.sec":"Pisanje vašeg glasa na uređaju",
 "asr.x":"Whisper piše ono što kažete izravno na vašem uređaju: vaš glas nikada ne ide preko interneta (preglednik ide preko Googlea, Applea ili Microsofta). Rečenica se piše nakon kratke pauze, a ne dok govorite. Također radi u Firefoxu.",
 "asr.fast":"Brzo",
@@ -854,5 +852,8 @@
 "asr.fastX":"Under a second per sentence on a computer, a little less accurate. Preporučeno na telefon.",
 "asr.exactX":"Oko 1,5 s po rečenici na računalu, točnije; isti alat piše vaše videozapise",
 "mt2.heroX":"Vaš uređaj može sam prevoditi, čak i izvan mreže. Online, Google prvi odgovara (brže, a često i bolje); ako je internet spor ili se prekine, naš motor odmah preuzima. Kako ništa ne bi išlo preko interneta, označite “Translate on the device only”. Svaki se jezik preuzima jednom.",
-"mt2.quality":"Izmjerena kvaliteta: jednaka Googleu s francuskog na španjolski i s engleskog na francuski i španjolski; niže na engleski. Ostali jezici još nisu izmjereni.",
-"at.pick":"Spomenuti nekoga"}
+"at.pick":"Spomenuti nekoga",
+"mt2.via":"prvo prevedeno na {lang}",
+"mt2.ios":"Na iPhoneu: dodajte Multichat na svoj početni zaslon (gumb Dijeli, a zatim “Dodaj na početni zaslon”) i otvorite ga s njega. Inače bi Safari mogao izbrisati ono što ste ovdje preuzeli ako ne otvorite aplikaciju tjedan dana.",
+"mt2.quality":"Izmjerena kvaliteta: jednaka Googleu s francuskog na španjolski, s engleskog na francuski, na španjolski i na hebrejski i s hebrejskog na španjolski; nešto niže s francuskog na hebrejski; niži pri prijevodu na engleski. Ostali jezici još nisu izmjereni.",
+"mt2.credits":"Besplatni modeli OPUS-MT (Sveučilište u Helsinkiju; licenca CC-BY 4.0 i Apache 2.0 za hebrejski, konvertirano za preglednik od strane Multichat), na uređaju pokreće transformers.js."}

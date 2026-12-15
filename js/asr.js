@@ -134,6 +134,18 @@ export async function transcribe(audio, lang, kind = 'fast') {
 }
 
 /* ---------- L'écoute, comme Listener ---------- */
+// iPhone : un son (AudioContext) créé hors d'un toucher reste « suspendu », et le micro n'est alors pas écouté. Il est
+// créé tout de suite au démarrage de l'écoute (pendant le toucher), et s'il est quand même suspendu, il reprend au
+// prochain toucher.
+const AudioCtx = () => globalThis.AudioContext || globalThis.webkitAudioContext;
+function wakeAudio(ac) {
+  if (!ac || ac.state === 'running' || typeof document === 'undefined') return;
+  ac.resume?.().catch(() => {});
+  const EV = ['touchend', 'click', 'keydown'];
+  const off = () => EV.forEach(e => document.removeEventListener(e, go, true));
+  const go = () => { if (ac.state === 'closed') return off(); ac.resume?.().then(() => { if (ac.state === 'running') off(); }, () => {}); };
+  EV.forEach(e => document.addEventListener(e, go, true));
+}
 export class OwnListener {
   // stream : un flux micro déjà ouvert (appel) ; sinon on ouvre le micro. capture: false = pour les essais (push16k).
   constructor({ lang, onPartial, onFinal, onState, onError, kind = 'fast', stream = null, capture = true } = {}) {
@@ -150,23 +162,25 @@ export class OwnListener {
     if (this.want) return;
     if (!asrReady(this.kind)) return this.onError('asr-missing');
     this.want = true; this.paused = false; listening++;
+    if (this.capture) try { this._ac = new (AudioCtx())(); this._ac.resume?.().catch(() => {}); } catch { this._ac = null; }
     call({ op: 'load', kind: this.kind }).catch(() => {}); // le modèle se charge pendant qu'on commence à parler
     this.onState(this.state);
     if (!this.capture) return;
     try { await this._open(); } catch (e) {
       this.want = false; listening = Math.max(0, listening - 1);
+      this._ac?.close?.().catch(() => {}); this._ac = null;
       this.onError(e?.name === 'NotAllowedError' ? 'not-allowed' : 'audio-capture'); this.onState(this.state);
     }
   }
   async _open() {
     const own = !this.stream;
     const stream = this.stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    if (!this.want) { if (own) stream.getTracks().forEach(t => t.stop()); return; }
-    const AC = globalThis.AudioContext || globalThis.webkitAudioContext, ac = new AC();
+    if (!this.want) { if (own) stream.getTracks().forEach(t => t.stop()); this._ac?.close?.().catch(() => {}); this._ac = null; return; }
+    const ac = this._ac || new (AudioCtx())(); this._ac = null;
     const src = ac.createMediaStreamSource(stream), proc = ac.createScriptProcessor(4096, 1, 1), down = new Down16k(ac.sampleRate);
     proc.onaudioprocess = e => { if (this.want && !this.paused) this.vad.push(down.push(e.inputBuffer.getChannelData(0))); };
     src.connect(proc); proc.connect(ac.destination);
-    ac.resume?.().catch(() => {});
+    wakeAudio(ac);
     this.audio = { ac, src, proc, stream, own };
   }
   // pour les essais : du son déjà à 16 kHz
@@ -184,6 +198,7 @@ export class OwnListener {
     if (!this.want) return;
     this.vad.flush(); this.want = false; listening = Math.max(0, listening - 1);
     const a = this.audio; this.audio = null;
+    this._ac?.close?.().catch(() => {}); this._ac = null; // micro pas encore ouvert
     if (a) { try { a.proc.disconnect(); a.src.disconnect(); } catch { /* déjà */ } a.ac.close?.().catch(() => {}); if (a.own) a.stream.getTracks().forEach(t => t.stop()); }
     later();
     this.onState(this.state);

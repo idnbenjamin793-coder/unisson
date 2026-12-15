@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Landa noma kunjalo",
 "mt2.strict":"Humusha kudivayisi kuphela",
 "mt2.none":"Alukho ulimi olutholakalayo nolwakho kudivayisi okwamanje: ukuhumusha kuhamba nge-inthanethi.",
-"mt2.credits":"Amamodeli wamahhala we-OPUS-MT (i-University of Helsinki, ilayisensi ye-CC-BY 4.0), asetshenziswa kudivayisi nge-transformers.js.",
-"mt2.via":"idlula ngesiNgisi",
 "asr.sec":"Ukubhala izwi lakho kudivayisi",
 "asr.x":"I-Whisper ibhala okushoyo ngqo kudivayisi yakho: izwi lakho alilokothi lidlule ku-inthanethi (isiphequluli sidlula ku-Google, Apple noma iMicrosoft). Umusho ubhalwa ngemva kwesikhashana, hhayi ngenkathi ukhuluma. Isebenza futhi kuFirefox.",
 "asr.fast":"Ngokushesha",
@@ -854,5 +852,8 @@
 "asr.fastX":"Ngaphansi komusho wesibili ngamunye kukhompuyutha, okunembe kancane. Kunconywe ocingweni.",
 "asr.exactX":"Cishe amasekhondi angu-1.5 umusho kukhompyutha, anembe kakhulu; ithuluzi elifanayo libhala amavidiyo akho",
 "mt2.heroX":"Idivayisi yakho ingakwazi ukuhumusha ngokwayo, ngisho noma ingaxhunyiwe ku-inthanethi. Ku-inthanethi, i-Google iphendula kuqala (ngokushesha, futhi ngokuvamile okungcono); uma i-inthanethi ihamba kancane noma inqamuka, injini yethu ithatha izintambo ngesikhathi esisodwa. Ukuze kungabikho lutho oludlula ku-inthanethi, thika “Humusha kudivayisi kuphela”. Ulimi ngalunye ludawuniloda kanye.",
-"mt2.quality":"Ikhwalithi elinganisiwe: ilingana ne-Google ukusuka kusiFulentshi ukuya eSpanishi nokusuka esiNgisini kuya kusiFulentshi neSpanishi; ngezansi ngesiNgisi. Ezinye izilimi azikakalinganiswa okwamanje.",
-"at.pick":"Yisho ngothize"}
+"at.pick":"Yisho ngothize",
+"mt2.via":"kuhunyushelwe kusi-{lang} kuqala",
+"mt2.ios":"Ku-iPhone: engeza i-Multichat esikrinini sakho sasekhaya (inkinobho yokwabelana, bese uthi “Engeza Esikrinini Sasekhaya”) bese usivula lapho. Uma kungenjalo iSafari ingase isule okulande lapha uma ungaluvuli uhlelo lokusebenza isonto lonke.",
+"mt2.quality":"Ikhwalithi elinganisiwe: ilingana ne-Google kusukela kusiFulentshi ukuya eSpanishi, kusukela esiNgisini kuya kwisiFulentshi, iSpanishi ukuya kwisiHebheru, nokusuka kwisiHebheru kuya eSpanishi; ephansi kancane ukusuka kwisiFulentshi kuya kusiHeberu; ngezansi uma uhumushela esiZulwini. Ezinye izilimi azikakalinganiswa okwamanje.",
+"mt2.credits":"Amamodeli wamahhala we-OPUS-MT (i-University of Helsinki; ilayisensi ye-CC-BY 4.0, kanye ne-Apache 2.0 yesiHebheru, eguqulelwe isiphequluli ngu-Multichat), asetshenziswa kudivayisi yi-transformers.js."}

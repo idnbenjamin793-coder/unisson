@@ -1,5 +1,5 @@
-af: 857/858
-am: 826/858
+af: 858/859
+am: 827/859
    cf.mineX (variable perdue) :
    cf.theirsX (variable perdue) :
    cf.new (variable perdue) :
@@ -31,20 +31,20 @@ am: 826/858
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-ar: 857/858
-az: 857/858
-bg: 856/858
+ar: 858/859
+az: 858/859
+bg: 857/859
    lv.r.tech (anglais resté) : Tech and AI (име на стая за чат)
-bn: 857/858
-bs: 857/858
-ca: 857/858
-cs: 857/858
-da: 857/858
-de: 856/858
+bn: 858/859
+bs: 858/859
+ca: 858/859
+cs: 858/859
+da: 858/859
+de: 857/859
    rp.details (pas traduit) : Details (optional)
-el: 856/858
+el: 857/859
    lv.r.cafe (anglais resté) : World café (όνομα ενός chat room)
-es: 857/858
+es: 858/859
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -85,38 +85,40 @@ es: 857/858
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-et: 857/858
-eu: 857/858
-fa: 855/858
+et: 858/859
+eu: 858/859
+fa: 856/859
    wd.empty (anglais resté) : هنوز حرفی نیست پیامی را که دریافت کرده‌اید فشار داده و نگه دارید، سپس "Learn the words" را فشار دهید.
    mt2.heroX (anglais resté) : دستگاه شما می تواند به تنهایی، حتی آفلاین، ترجمه کند. به صورت آنلاین، گوگل ابتدا پاسخ می دهد (سریعتر و اغلب بهتر)؛ اگر اینترنت کند باشد یا قطع شود، موتور ما به یکباره کار می کند. برای اینکه چیزی از طریق اینترنت انجام نشود، "Translate on the device only" را علامت بزنید. هر زبان یک بار دانلود می شود.
-fi: 857/858
-gl: 857/858
-gu: 857/858
-hi: 857/858
-hr: 857/858
-hu: 857/858
-hy: 857/858
-id: 857/858
-is: 857/858
-it: 857/858
-iw: 857/857
-ja: 857/858
-jw: 852/858
+fi: 858/859
+gl: 858/859
+gu: 858/859
+hi: 858/859
+hr: 858/859
+hu: 858/859
+hy: 858/859
+id: 858/859
+is: 858/859
+it: 858/859
+iw: 859/859
+ja: 858/859
+jw: 853/859
    mic.ios (variable perdue) :
    mic.iosApp (variable perdue) :
    mic.and (variable perdue) :
    mic.andApp (variable perdue) :
    mic.pc (variable perdue) :
-ka: 857/858
-kk: 857/858
-km: 857/858
-kn: 857/858
-ko: 856/858
+ka: 858/859
+kk: 858/859
+km: 857/859
+   mt2.credits (anglais resté) : ម៉ូដែល OPUS-MT ឥតគិតថ្លៃ (University of Helsinki; CC-BY 4.0 licence, និង Apache 2.0 for Hebrew, converted for the browser by {9}) ដំណើរការលើឧបករណ៍ដោយ transformers.js.
+kn: 858/859
+ko: 857/859
    lv.r.tech (anglais resté) : Tech and AI (대화방 이름)
-lo: 857/858
-lt: 857/858
-lv: 817/858
+lo: 857/859
+   mt2.credits (anglais resté) : ແບບຈໍາລອງ OPUS-MT ຟຣີ (University of Helsinki; CC-BY 4.0 licence, and Apache 2.0 for Hebrew, converted for the browser by {9}), run on the device by transformers.js.
+lt: 858/859
+lv: 818/859
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -157,35 +159,35 @@ lv: 817/858
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-mk: 856/858
+mk: 857/859
    mt2.strictX (anglais resté) : Ниту една реченица не се испраќа преку Интернет за да се преведе, а гласот што го слушате е личен на уредот. Јазикот што не е преземен не е преведен. За да може вашиот глас да биде напишан и на уредот, преземете ја „Writing your voice on the device“ погоре.
-ml: 857/858
-mn: 856/858
+ml: 858/859
+mn: 857/859
    rp.alsoBlock (variable perdue) : Мөн {0-г блоклох
-mr: 857/858
-ms: 856/858
+mr: 858/859
+ms: 857/859
    sc.all (variable perdue) :
-my: 856/858
+my: 857/859
    lv.r.cafe (anglais resté) : World café (စကားပြောခန်းအမည်)
-ne: 856/858
+ne: 857/859
    sk.miss (anglais resté) : I miss you
-nl: 857/858
-no: 857/858
-pa: 857/858
-pl: 857/858
-pt: 857/858
-ro: 857/858
-ru: 857/858
-si: 857/858
-sk: 857/858
-sl: 857/858
-sq: 857/858
-sr: 857/858
-su: 857/858
-sv: 857/858
-sw: 857/858
-ta: 857/858
-te: 817/858
+nl: 858/859
+no: 858/859
+pa: 858/859
+pl: 858/859
+pt: 858/859
+ro: 858/859
+ru: 858/859
+si: 858/859
+sk: 858/859
+sl: 858/859
+sq: 858/859
+sr: 858/859
+su: 858/859
+sv: 858/859
+sw: 858/859
+ta: 858/859
+te: 818/859
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -226,7 +228,7 @@ te: 817/858
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-th: 817/858
+th: 818/859
    cf.title (variable perdue) :
    cf.edit (variable perdue) :
    cf.done (variable perdue) :
@@ -267,14 +269,14 @@ th: 817/858
    mic.reload (variable perdue) :
    mic.ok (variable perdue) :
    mic.still (variable perdue) :
-tl: 857/858
-tr: 857/858
-uk: 855/858
+tl: 858/859
+tr: 858/859
+uk: 856/859
    lv.r.cafe (anglais resté) : World café (назва чату)
    lv.r.tech (anglais resté) : Tech and AI (назва чату)
-ur: 857/858
-uz: 857/858
-vi: 857/858
-zh-CN: 857/858
-zh-TW: 857/858
-zu: 857/858
+ur: 858/859
+uz: 858/859
+vi: 858/859
+zh-CN: 858/859
+zh-TW: 858/859
+zu: 858/859

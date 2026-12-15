@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Yine de indir",
 "mt2.strict":"Yalnızca cihazda çevirin",
 "mt2.none":"Cihazda henüz sizin dilinizde mevcut bir dil yok: çeviri internet üzerinden yapılıyor.",
-"mt2.credits":"Transformers.js tarafından cihazda çalıştırılan ücretsiz OPUS-MT modelleri (Helsinki Üniversitesi, CC-BY 4.0 lisansı).",
-"mt2.via":"İngilizce geçiyor",
 "asr.sec":"Sesinizi cihaza yazma",
 "asr.x":"Whisper söylediklerinizi doğrudan cihazınıza yazar: sesiniz asla internet üzerinden geçmez (tarayıcı Google, Apple veya Microsoft üzerinden geçer). Cümle siz konuşurken değil, kısa bir aradan sonra yazılır. Firefox'ta da çalışır.",
 "asr.fast":"Hızlı",
@@ -854,5 +852,8 @@
 "asr.fastX":"Bilgisayarda cümle başına bir saniyenin altında, bu biraz daha az doğru. Telefonda önerilir.",
 "asr.exactX":"Bir bilgisayarda cümle başına yaklaşık 1,5 saniye, daha doğru; aynı araç videolarınızı yazar",
 "mt2.heroX":"Cihazınız çevrimdışı olsa bile kendi başına çeviri yapabilir. Çevrimiçi ortamda önce Google yanıt verir (daha hızlı ve çoğunlukla daha iyi); internetin yavaşlaması ya da kesilmesi durumunda motorumuz hemen devreye giriyor. Hiçbir şeyin internet üzerinden geçmemesi için \"Yalnızca cihazda çevir\" seçeneğini işaretleyin. Her dil bir kez indirilir.",
-"mt2.quality":"Ölçülen kalite: Fransızcadan İspanyolcaya ve İngilizceden Fransızca ve İspanyolcaya Google'a eşittir; İngilizce'ye daha düşük. Diğer diller henüz ölçülmedi.",
-"at.pick":"Birinden bahsedin"}
+"at.pick":"Birinden bahsedin",
+"mt2.via":"önce {lang} diline çevrildi",
+"mt2.ios":"İPhone'da: Ana Ekranınıza Multichat ekleyin (Paylaş düğmesi, ardından \"Ana Ekrana Ekle\") ve oradan açın. Aksi takdirde, uygulamayı bir hafta boyunca açmazsanız Safari buraya indirdiklerinizi silebilir.",
+"mt2.quality":"Ölçülen kalite: Fransızcadan İspanyolcaya, İngilizceden Fransızcaya, İspanyolca ve İbraniceye ve İbraniceden İspanyolcaya Google'a eşittir; Fransızcadan İbraniceye biraz daha düşük; İngilizceye çevirirken daha düşük. Diğer diller henüz ölçülmedi.",
+"mt2.credits":"Ücretsiz OPUS-MT modelleri (Helsinki Üniversitesi; CC-BY 4.0 lisansı ve İbranice için Apache 2.0, Multichat tarafından tarayıcı için dönüştürülmüştür), cihazda transformatörler.js tarafından çalıştırılır."}

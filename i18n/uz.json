@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Baribir yuklab oling",
 "mt2.strict":"Faqat qurilmada tarjima qiling",
 "mt2.none":"Hozircha qurilmangizda hech qanday til mavjud emas: tarjima internet orqali amalga oshiriladi.",
-"mt2.credits":"Bepul OPUS-MT modellari (Xelsinki universiteti, CC-BY 4.0 litsenziyasi), transformers.js tomonidan qurilmada ishlaydi.",
-"mt2.via":"ingliz tilidan o'tadi",
 "asr.sec":"Ovozingizni qurilmaga yozish",
 "asr.x":"Whisper to'g'ridan-to'g'ri qurilmangizda aytgan so'zlaringizni yozadi: ovozingiz hech qachon internetdan o'tmaydi (brauzer Google, Apple yoki Microsoft orqali o'tadi). Gap siz gapirayotganda emas, qisqa pauzadan keyin yoziladi. Firefox-da ham ishlaydi.",
 "asr.fast":"Tez",
@@ -854,5 +852,8 @@
 "asr.fastX":"Kompyuterda bir jumlaga bir soniya ostida, biroz kamroq aniq. Recommended on a phone.",
 "asr.exactX":"Kompyuterda har bir jumla uchun taxminan 1,5 s, aniqroq; xuddi shu vosita sizning videolaringizni yozadi",
 "mt2.heroX":"Qurilmangiz mustaqil ravishda, hatto oflayn rejimda ham tarjima qilishi mumkin. Onlayn, Google birinchi navbatda javob beradi (tezroq va tez-tez yaxshiroq); agar internet sekin bo'lsa yoki uzilib qolsa, bizning dvigatelimiz bir vaqtning o'zida ishlay boshlaydi. Internet orqali hech narsa o'tmasligi uchun \"Faqat qurilmada tarjima qilish\" ni belgilang. Har bir til bir marta yuklab olinadi.",
-"mt2.quality":"O'lchangan sifat: frantsuzdan ispanchaga va inglizchadan frantsuzcha va ispanchaga Google bilan teng; lower into English. Boshqa tillar hali o'lchanmagan.",
-"at.pick":"Biror kishini eslatib o'ting"}
+"at.pick":"Biror kishini eslatib o'ting",
+"mt2.via":"avval {lang} tiliga tarjima qilingan",
+"mt2.ios":"IPhone’da: asosiy ekranga Multichat qo‘shing (Ulashish tugmasi, keyin “Bosh ekranga qo‘shish”) va uni o‘sha yerdan oching. Aks holda, agar siz ilovani bir hafta davomida ochmasangiz, Safari bu yerda yuklab olingan narsalarni oʻchirib tashlashi mumkin.",
+"mt2.quality":"O'lchangan sifat: frantsuz tilidan ispan tiliga, ingliz tilidan frantsuz tiliga, ispancha va ibroniy tiliga va ibroniychadan ispanchaga Google bilan teng; frantsuz tilidan ibroniychaga biroz pastroq; ingliz tiliga tarjima qilganda pastroq. Boshqa tillar hali o'lchanmagan.",
+"mt2.credits":"Bepul OPUS-MT modellari (Xelsinki universiteti; CC-BY 4.0 litsenziyasi va ibroniy tili uchun Apache 2.0, brauzer uchun Multichat tomonidan aylantirilgan), transformers.js tomonidan qurilmada ishlaydi."}

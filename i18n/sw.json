@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Pakua hata hivyo",
 "mt2.strict":"Tafsiri kwenye kifaa pekee",
 "mt2.none":"Bado hakuna lugha inayopatikana na yako kwenye kifaa: tafsiri hupitia mtandao.",
-"mt2.credits":"Miundo ya bure ya OPUS-MT (Chuo Kikuu cha Helsinki, CC-BY 4.0 leseni), huendeshwa kwenye kifaa na transfoma.js.",
-"mt2.via":"inapitia Kiingereza",
 "asr.sec":"Kuandika sauti yako kwenye kifaa",
 "asr.x":"Whisper huandika unachosema moja kwa moja kwenye kifaa chako: sauti yako haipitii mtandaoni (kivinjari hupitia Google, Apple au Microsoft). Sentensi imeandikwa baada ya pause fupi, sio wakati unazungumza. Pia inafanya kazi katika Firefox.",
 "asr.fast":"Haraka",
@@ -854,5 +852,8 @@
 "asr.fastX":"Chini ya pili kwa sentensi kwenye kompyuta, usahihi kidogo. Imependekezwa kwenye simu.",
 "asr.exactX":"Takriban 1.5 s kwa sentensi kwenye kompyuta, sahihi zaidi; chombo sawa huandika video zako",
 "mt2.heroX":"Kifaa chako kinaweza kutafsiri chenyewe, hata nje ya mtandao. Mkondoni, Google hujibu kwanza (haraka, na mara nyingi bora); ikiwa mtandao ni wa polepole au unakatika, injini yetu inachukua nafasi mara moja. Ili hakuna kitu kinachopita kwenye mtandao, weka alama ya \"Tafsiri kwenye kifaa pekee\". Kila lugha inapakuliwa mara moja.",
-"mt2.quality":"Ubora uliopimwa: sawa na Google kutoka Kifaransa hadi Kihispania na kutoka Kiingereza hadi Kifaransa na Kihispania; chini kwa Kiingereza. Lugha zingine bado hazijapimwa.",
-"at.pick":"Mtaje mtu"}
+"at.pick":"Mtaje mtu",
+"mt2.via":"imetafsiriwa katika {lang} kwanza",
+"mt2.ios":"Kwenye iPhone: ongeza Multichat kwenye Skrini yako ya Nyumbani (Kitufe cha Shiriki, kisha \"Ongeza kwenye Skrini ya Nyumbani\") na uifungue kutoka hapo. Vinginevyo Safari inaweza kufuta ulichopakua hapa ikiwa hutafungua programu kwa wiki.",
+"mt2.quality":"Ubora uliopimwa: sawa na Google kutoka Kifaransa hadi Kihispania, kutoka Kiingereza hadi Kifaransa, Kihispania na Kiebrania, na kutoka Kiebrania hadi Kihispania; chini kidogo kutoka Kifaransa hadi Kiebrania; chini wakati wa kutafsiri kwa Kiingereza. Lugha zingine bado hazijapimwa.",
+"mt2.credits":"Miundo ya OPUS-MT isiyolipishwa (Chuo Kikuu cha Helsinki; leseni ya CC-BY 4.0, na Apache 2.0 kwa Kiebrania, iliyobadilishwa kwa kivinjari na Multichat), huendeshwa kwenye kifaa na transformers.js."}

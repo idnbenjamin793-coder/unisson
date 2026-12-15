@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Scarica comunque",
 "mt2.strict":"Traduci solo sul dispositivo",
 "mt2.none":"Nessuna lingua è ancora disponibile con la tua sul dispositivo: la traduzione passa attraverso Internet.",
-"mt2.credits":"Modelli OPUS-MT gratuiti (Università di Helsinki, licenza CC-BY 4.0), eseguiti sul dispositivo da Transformers.js.",
-"mt2.via":"passa attraverso l'inglese",
 "asr.sec":"Scrivere la tua voce sul dispositivo",
 "asr.x":"Whisper scrive quello che dici direttamente sul tuo dispositivo: la tua voce non passa mai su internet (quella del browser passa da Google, Apple o Microsoft). La frase viene scritta dopo una breve pausa, non mentre parli. Funziona anche con Firefox.",
 "asr.fast":"Veloce",
@@ -854,5 +852,8 @@
 "asr.fastX":"Meno di un secondo per frase su un computer, un po' meno preciso. Consigliato su un telefono.",
 "asr.exactX":"Circa 1,5 s per frase su un computer, più accurato; lo stesso strumento scrive i tuoi video",
 "mt2.heroX":"Il tuo dispositivo può tradurre da solo, anche offline. Online, Google risponde per primo (più velocemente e spesso meglio); se Internet è lento o si interrompe, il nostro motore subentra immediatamente. Affinché nulla vada su Internet, seleziona \"Traduci solo sul dispositivo\". Ogni lingua viene scaricata una volta.",
-"mt2.quality":"Qualità misurata: pari a Google dal francese allo spagnolo e dall'inglese al francese e allo spagnolo; inferiore in inglese. Altre lingue non sono state ancora misurate.",
-"at.pick":"Menziona qualcuno"}
+"at.pick":"Menziona qualcuno",
+"mt2.via":"tradotto prima in {lang}",
+"mt2.ios":"Su iPhone: aggiungi Multichat alla schermata Home (pulsante Condividi, quindi \"Aggiungi alla schermata Home\") e aprilo da lì. Altrimenti Safari potrebbe cancellare ciò che hai scaricato qui se non apri l'app per una settimana.",
+"mt2.quality":"Qualità misurata: pari a Google dal francese allo spagnolo, dall'inglese al francese, allo spagnolo e all'ebraico, dall'ebraico allo spagnolo; leggermente inferiore dal francese all'ebraico; inferiore durante la traduzione in inglese. Altre lingue non sono state ancora misurate.",
+"mt2.credits":"Modelli OPUS-MT gratuiti (Università di Helsinki; licenza CC-BY 4.0 e Apache 2.0 per l'ebraico, convertito per il browser da Multichat), eseguiti sul dispositivo da Transformers.js."}

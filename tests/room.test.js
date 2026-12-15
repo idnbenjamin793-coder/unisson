@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Room, ROOM_LIMITS, roomKeys, seal, unseal } from '../js/net.js';
 
@@ -17,13 +17,17 @@ function fakeBus() {
   return bus;
 }
 const tick = (ms = 20) => new Promise(r => setTimeout(r, ms));
+// chaque salon ouvert par un test est quitté à la fin (sinon ses minuteurs gardent Node en marche : le fichier ne finissait jamais)
+const opened = [];
+after(() => { for (const r of opened) if (!r.left) try { r.leave(); } catch { /* déjà quitté */ } });
+class TRoom extends Room { constructor(...a) { super(...a); opened.push(this); } }
 ROOM_LIMITS.flushGap = 5; // le test n'attend pas 250 ms entre deux phrases
 const me = id => ({ id, name: id, user: id, lang: 'fr-FR', color: '#123456' });
 async function pair() {
   const bus = fakeBus(), ev = { A: [], B: [] };
   let clock = 1e12; const now = () => clock;
-  const A = new Room(bus, 'salon-test-1', me('A'), { onEvent: (...a) => ev.A.push(a), now });
-  const B = new Room(bus, 'salon-test-1', me('B'), { onEvent: (...a) => ev.B.push(a), now });
+  const A = new TRoom(bus, 'salon-test-1', me('A'), { onEvent: (...a) => ev.A.push(a), now });
+  const B = new TRoom(bus, 'salon-test-1', me('B'), { onEvent: (...a) => ev.B.push(a), now });
   await A.join(); await B.join(); await tick(60);
   return { bus, A, B, ev, adv: ms => { clock += ms; } };
 }
@@ -138,8 +142,8 @@ test('une phrase écrite pendant la reprise passe derrière celles qui attendent
 
 test('une erreur dans l’écran au moment de « envoyé » ne bloque pas les phrases suivantes', async () => {
   const bus = fakeBus(), got = [];
-  const A = new Room(bus, 'salon-test-2', me('A'), { onEvent: k => { if (k === 'sent') throw new Error('écran'); } });
-  const B = new Room(bus, 'salon-test-2', me('B'), { onEvent: (k, p, m) => { if (k === 'say') got.push(m.text); } });
+  const A = new TRoom(bus, 'salon-test-2', me('A'), { onEvent: k => { if (k === 'sent') throw new Error('écran'); } });
+  const B = new TRoom(bus, 'salon-test-2', me('B'), { onEvent: (k, p, m) => { if (k === 'say') got.push(m.text); } });
   await A.join(); await B.join(); await tick(60);
   bus.setUp(false);
   await A.send({ t: 'say', lang: 'fr-FR', text: 'a' }); await A.send({ t: 'say', lang: 'fr-FR', text: 'b' });
@@ -151,7 +155,7 @@ test('une erreur dans l’écran au moment de « envoyé » ne bloque pas les ph
 
 test('quitter pendant que le salon s’ouvre : ni abonnement, ni minuteur, ni présence ne reste', async () => {
   const bus = fakeBus();
-  const r = new Room(bus, 'salon-test-3', me('A'), {});
+  const r = new TRoom(bus, 'salon-test-3', me('A'), {});
   try {
     const p = r.join(); r.leave(); await p;
     assert.equal(bus.listeners, 0, 'plus rien d’abonné');

@@ -318,8 +318,8 @@ const ONLINE = new Set([viaGoogleRelay, viaMyMemory]);
 export const translators = [viaOwn, viaDevice, viaGoogleRelay, viaMyMemory, viaChrome];
 const OTHERS = translators.filter(f => f !== viaOwn);
 // Sens où notre moteur égale Google (écart mesuré de 3,5 points chrF au plus) : il démarre plus tôt. Les autres sens
-// (vers l'anglais, et ceux qui passent par l'anglais) : il ne sert que si internet tarde vraiment.
-export const OWN_GOOD = new Set(['fr>es', 'en>fr', 'es>fr', 'en>es']);
+// (vers l'anglais, et ceux qui passent par l'anglais) : il ne sert que si internet tarde vraiment. « iw » : l'hébreu (v58).
+export const OWN_GOOD = new Set(['fr>es', 'en>fr', 'es>fr', 'en>es', 'en>iw', 'fr>iw', 'iw>es']);
 export const OWN_HEDGE = { good: 300, other: 800 };
 const offline = () => globalThis.navigator?.onLine === false;
 const viaName = f => f === viaGoogleRelay ? relayWon : f === viaDevice ? 'device' : f === viaOwn ? 'multichat' : f.name;

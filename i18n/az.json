@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Hər halda yükləyin",
 "mt2.strict":"Yalnız cihazda tərcümə edin",
 "mt2.none":"Cihazda hələ heç bir dil əlçatan deyil: tərcümə internet vasitəsilə həyata keçirilir.",
-"mt2.credits":"Transformers.js tərəfindən cihazda işləyən pulsuz OPUS-MT modelləri (Helsinki Universiteti, CC-BY 4.0 lisenziyası).",
-"mt2.via":"ingilis dilindən keçir",
 "asr.sec":"Səsinizin cihaza yazılması",
 "asr.x":"Pıçıltı dediklərinizi birbaşa cihazınızda yazır: səsiniz heç vaxt internetdən keçmir (brauzer Google, Apple və ya Microsoft vasitəsilə keçir). Cümlə siz danışarkən deyil, qısa fasilədən sonra yazılır. Firefox-da da işləyir.",
 "asr.fast":"Sürətli",
@@ -854,5 +852,8 @@
 "asr.fastX":"Kompüterdə cümlə başına bir saniyənin altında, bir az daha az dəqiqlik. Telefonda tövsiyə olunur.",
 "asr.exactX":"Kompüterdə bir cümlə üçün təxminən 1,5 s, daha dəqiq; eyni alət videolarınızı yazır",
 "mt2.heroX":"Cihazınız özü, hətta oflayn da tərcümə edə bilər. Onlayn, Google ilk cavab verir (daha sürətli və çox vaxt daha yaxşı); internet yavaşdırsa və ya kəsilirsə, mühərrikimiz bir anda işə keçir. İnternet üzərindən heç bir şey keçməməsi üçün \"Yalnız cihazda tərcümə et\" seçiminə işarələyin. Hər dil bir dəfə yüklənir.",
-"mt2.quality":"Ölçülən keyfiyyət: fransızcadan ispancaya, ingilisdən fransızcaya və ispan dilinə Google-a bərabərdir; ingiliscə aşağı. Digər dillər hələ ölçülməyib.",
-"at.pick":"Kimisə qeyd edin"}
+"at.pick":"Kimisə qeyd edin",
+"mt2.via":"əvvəlcə {lang} dilinə tərcümə edildi",
+"mt2.ios":"İPhone-da: Əsas Ekranınıza Multichat əlavə edin (Paylaş düyməsi, sonra “Əsas ekrana əlavə et”) və onu oradan açın. Əks halda, proqramı bir həftə açmasanız, Safari burada endirdiklərinizi silə bilər.",
+"mt2.quality":"Ölçülən keyfiyyət: fransızcadan ispancaya, ingiliscədən fransızcaya, ispancadan və ivritcəyə və ivritdən ispancaya Google-a bərabərdir; fransızcadan İbraniyə qədər bir qədər aşağı; ingilis dilinə tərcümə edərkən aşağı. Digər dillər hələ ölçülməyib.",
+"mt2.credits":"Pulsuz OPUS-MT modelləri (Helsinki Universiteti; CC-BY 4.0 lisenziyası və İvrit dili üçün Apache 2.0, brauzer üçün Multichat tərəfindən çevrilmişdir), transformers.js tərəfindən cihazda işləyir."}

@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Deskargatu hala ere",
 "mt2.strict":"Itzuli gailuan soilik",
 "mt2.none":"Oraindik ez dago hizkuntzarik erabilgarri zurearekin gailuan: itzulpena Internet bidez egiten da.",
-"mt2.credits":"Doako OPUS-MT ereduak (Helsinkiko Unibertsitatea, CC-BY 4.0 lizentzia), transformers.js-ek gailuan exekutatzen ditu.",
-"mt2.via":"ingelesetik pasatzen da",
 "asr.sec":"Zure ahotsa gailuan idazten",
 "asr.x":"Whisper-ek zuzenean idazten du esaten duzuna zure gailuan: zure ahotsa ez da inoiz Internetera pasatzen (arakatzailea Google, Apple edo Microsoft-en bidez pasatzen da). Esaldia etenaldi labur baten ondoren idazten da, ez hitz egiten duzun bitartean. Firefox-en ere funtzionatzen du.",
 "asr.fast":"Azkar",
@@ -854,5 +852,8 @@
 "asr.fastX":"Ordenagailu batean esaldi bakoitzeko segundo baten azpian, apur bat zehatzagoa. Telefono batean gomendatua.",
 "asr.exactX":"Ordenagailu batean esaldi bakoitzeko 1,5 s inguru, zehatzagoa; tresna berak zure bideoak idazten ditu",
 "mt2.heroX":"Zure gailuak bere kabuz itzul dezake, baita lineaz kanpo ere. Sarean, Google-k erantzuten du lehenik (bizkorrago, eta askotan hobeto); internet motela bada edo mozten bada, gure motorra berehala hartzen du. Interneten ezer ez pasatzeko, markatu \"Itzuli gailuan soilik\". Hizkuntza bakoitzak behin deskargatzen du.",
-"mt2.quality":"Neurtutako kalitatea: Google-ren berdina frantsesetik gaztelaniara eta ingelesetik frantsesera eta gaztelaniara; baxuago ingelesera. Beste hizkuntza batzuk oraindik ez dira neurtu.",
-"at.pick":"Aipatu norbait"}
+"at.pick":"Aipatu norbait",
+"mt2.via":"{lang}ra itzulita lehenik",
+"mt2.ios":"IPhonean: gehitu Multichat hasierako pantailan (Partekatu botoia, gero \"Gehitu hasierako pantailan\") eta ireki ezazu hortik. Bestela, Safari-k hemen deskargatutakoa ezaba dezake astebetez aplikazioa irekitzen ez baduzu.",
+"mt2.quality":"Neurtutako kalitatea: Google-ren berdina frantsesetik gaztelaniara, ingelesetik frantsesera, gaztelaniara eta hebreerara eta hebreeratik gaztelaniara; frantsesetik hebreerara zertxobait baxuagoa; txikiagoa ingelesera itzultzean. Beste hizkuntza batzuk oraindik ez dira neurtu.",
+"mt2.credits":"Doako OPUS-MT ereduak (Helsinkiko Unibertsitatea; CC-BY 4.0 lizentzia, eta Apache 2.0 hebreerarako, Multichat-k arakatzailerako bihurtutakoa), transformers.js-ek gailuan exekutatzen du."}

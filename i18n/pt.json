@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Baixe mesmo assim",
 "mt2.strict":"Traduzir apenas no dispositivo",
 "mt2.none":"Nenhum idioma está disponível no seu dispositivo ainda: a tradução passa pela internet.",
-"mt2.credits":"Modelos OPUS-MT gratuitos (Universidade de Helsinque, licença CC-BY 4.0), executados no dispositivo por transformers.js.",
-"mt2.via":"passa pelo inglês",
 "asr.sec":"Escrevendo sua voz no dispositivo",
 "asr.x":"O Whisper escreve o que você diz diretamente no seu dispositivo: sua voz nunca passa pela internet (a do navegador passa pelo Google, Apple ou Microsoft). A frase é escrita após uma breve pausa, não enquanto você fala. Também funciona no Firefox.",
 "asr.fast":"Rápido",
@@ -854,5 +852,8 @@
 "asr.fastX":"Menos de um segundo por frase em um computador, um pouco menos preciso. Recomendado em um telefone.",
 "asr.exactX":"Cerca de 1,5 s por frase em um computador, mais preciso; a mesma ferramenta grava seus vídeos",
 "mt2.heroX":"Seu dispositivo pode traduzir sozinho, mesmo offline. Online, o Google responde primeiro (mais rápido e muitas vezes melhor); se a internet estiver lenta ou cortada, nosso mecanismo assume imediatamente. Para que nada passe pela internet, marque “Traduzir somente no dispositivo”. Cada idioma é baixado uma vez.",
-"mt2.quality":"Qualidade medida: igual ao Google do francês para o espanhol e do inglês para o francês e o espanhol; inferior para o inglês. Outros idiomas ainda não foram medidos.",
-"at.pick":"Mencione alguém"}
+"at.pick":"Mencione alguém",
+"mt2.via":"traduzido para {lang} primeiro",
+"mt2.ios":"No iPhone: adicione Multichat à sua tela inicial (botão Compartilhar e depois “Adicionar à tela inicial”) e abra-o a partir daí. Caso contrário, o Safari poderá apagar o que você baixou aqui se você não abrir o aplicativo por uma semana.",
+"mt2.quality":"Qualidade medida: igual ao Google do francês para o espanhol, do inglês para o francês, do espanhol e do hebraico, e do hebraico para o espanhol; ligeiramente inferior do francês para o hebraico; menor ao traduzir para o inglês. Outros idiomas ainda não foram medidos.",
+"mt2.credits":"Modelos OPUS-MT gratuitos (Universidade de Helsinque; licença CC-BY 4.0 e Apache 2.0 para hebraico, convertidos para o navegador por Multichat), executados no dispositivo por transformers.js."}

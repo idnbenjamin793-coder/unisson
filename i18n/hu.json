@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Mindenképp töltsd le",
 "mt2.strict":"Fordítás csak az eszközön",
 "mt2.none":"Az Ön által használt nyelv még nem érhető el az eszközön: a fordítás az interneten keresztül történik.",
-"mt2.credits":"Ingyenes OPUS-MT modellek (Helsinki Egyetem, CC-BY 4.0 licenc), a transformers.js által futtatott eszközön.",
-"mt2.via":"angolul megy át",
 "asr.sec":"Hangjának írása az eszközön",
 "asr.x":"A Whisper közvetlenül az eszközére írja, amit mond: hangja soha nem megy át az interneten (a böngésző a Google-n, az Apple-n vagy a Microsofton keresztül megy). A mondat rövid szünet után íródik, nem pedig beszéd közben. Firefoxban is működik.",
 "asr.fast":"Gyors",
@@ -853,6 +851,9 @@
 "mt2.strictX":"Az interneten egyetlen mondatot sem küldenek le fordításra, és a hallható hang az eszköz sajátja. A nem letöltött nyelvet nem fordítják le. Ha a hangját az eszközre is szeretné írni, töltse le a fenti „Hang írása az eszközre” című részt.",
 "asr.exactX":"About 1.5 s per sentence on a computer, more accurate; ugyanaz az eszköz írja a videóidat",
 "mt2.heroX":"Your device can translate on its own, even offline. Online, Google answers first (faster, and often better); if the internet is slow or cuts out, our engine takes over at once. So that nothing goes over the internet, tick “Translate on the device only”. Minden nyelv egyszer töltődik le.",
-"mt2.quality":"Measured quality: equal to Google from French to Spanish and from English to French and Spanish; lower into English. Más nyelveket még nem mértek.",
 "asr.fastX":"Egy másodperc alatt mondatonként számítógépen, kicsit kevésbé pontos. Telefonon ajánlott.",
-"at.pick":"Említsen valakit"}
+"at.pick":"Említsen valakit",
+"mt2.via":"először lefordították {lang} nyelvre",
+"mt2.ios":"IPhone-on: adja hozzá a(z) Multichat alkalmazást a kezdőképernyőhöz (Megosztás gomb, majd „Hozzáadás a kezdőképernyőhöz”), és nyissa meg onnan. Ellenkező esetben a Safari törölheti az itt letöltött tartalmat, ha egy hétig nem nyitja meg az alkalmazást.",
+"mt2.quality":"Mért minőség: megegyezik a Google-val franciáról spanyolra, angolról franciára, spanyolra és héberre, valamint héberről spanyolra; kissé alacsonyabb a francia nyelvről a héberre; alacsonyabb, ha angolra fordítjuk. Más nyelveket még nem mértek.",
+"mt2.credits":"Ingyenes OPUS-MT modellek (Helsinki Egyetem; CC-BY 4.0 licenc és Apache 2.0 héber nyelvre, böngészőre konvertálta Multichat), a transzformátorok.js segítségével futnak az eszközön."}

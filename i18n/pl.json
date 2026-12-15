@@ -1,4 +1,4 @@
-{"_v":"20261214T2133-858",
+{"_v":"20261215T1420-859",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -839,8 +839,6 @@
 "mt2.getAnyway":"Pobierz mimo to",
 "mt2.strict":"Tłumacz tylko na urządzeniu",
 "mt2.none":"Twój język nie jest jeszcze dostępny na urządzeniu: tłumaczenie przechodzi przez Internet.",
-"mt2.credits":"Bezpłatne modele OPUS-MT (Uniwersytet Helsiński, licencja CC-BY 4.0), uruchamiane na urządzeniu przez transformators.js.",
-"mt2.via":"przechodzi przez angielski",
 "asr.sec":"Pisanie głosu na urządzeniu",
 "asr.x":"Whisper zapisuje to, co mówisz bezpośrednio na Twoim urządzeniu: Twój głos nigdy nie przechodzi przez Internet (przeglądarka przechodzi przez Google, Apple lub Microsoft). Zdanie jest pisane po krótkiej przerwie, a nie w trakcie mówienia. Działa również w Firefoksie.",
 "asr.fast":"Szybko",
@@ -854,5 +852,8 @@
 "asr.fastX":"Poniżej sekundy na zdanie na komputerze, trochę mniej dokładne. Polecane na telefon.",
 "asr.exactX":"Około 1,5 s na zdanie na komputerze, dokładniej; to samo narzędzie pisze Twoje filmy",
 "mt2.heroX":"Twoje urządzenie może tłumaczyć samodzielnie, nawet w trybie offline. W Internecie Google odpowiada pierwszy (szybciej i często lepiej); jeśli internet jest powolny lub wyłączony, nasz silnik natychmiast przejmuje kontrolę. Aby nic nie przechodziło przez Internet, zaznacz „Tłumacz tylko na urządzeniu”. Każdy język jest pobierany raz.",
-"mt2.quality":"Zmierzona jakość: równa Google od francuskiego do hiszpańskiego i od angielskiego do francuskiego i hiszpańskiego; niżej na angielski. Inne języki nie zostały jeszcze zmierzone.",
-"at.pick":"Wspomnij kogoś"}
+"at.pick":"Wspomnij kogoś",
+"mt2.via":"najpierw przetłumaczone na język {lang}",
+"mt2.ios":"Na iPhonie: dodaj Multichat do ekranu głównego (przycisk Udostępnij, a następnie „Dodaj do ekranu głównego”) i stamtąd go otwórz. W przeciwnym razie Safari może usunąć pobrane tutaj pliki, jeśli nie otworzysz aplikacji przez tydzień.",
+"mt2.quality":"Zmierzona jakość: równa Google z francuskiego na hiszpański, z angielskiego na francuski, na hiszpański i na hebrajski oraz z hebrajskiego na hiszpański; nieco niżej z francuskiego na hebrajski; niższe przy tłumaczeniu na język angielski. Inne języki nie zostały jeszcze zmierzone.",
+"mt2.credits":"Bezpłatne modele OPUS-MT (Uniwersytet Helsiński; licencja CC-BY 4.0 i Apache 2.0 dla języka hebrajskiego, przekonwertowane dla przeglądarki przez Multichat), uruchamiane na urządzeniu przez transformators.js."}
