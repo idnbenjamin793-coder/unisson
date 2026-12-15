@@ -302,3 +302,52 @@ relire par un locuteur natif de chaque langue.
 Ne pas conclure que MyMemory est meilleur : 20 phrases par paire, références non relues, et ces phrases courantes sont
 probablement dans sa mémoire de traduction. Un écart de moins de 3 points n'est pas significatif. Pour comparer un nouveau
 service : l'ajouter à `providers` dans `js/voice.js`, puis relancer.
+
+## Plus vite sur iPhone (15 décembre 2026, v59)
+
+### Démarrage d'un modèle déjà téléchargé, dans le moteur de Safari (WebKit 26 sous Windows, profil iPhone 13)
+
+Lire la réserve de modèles (Cache Storage, 31 fichiers gardés, ≈ 600 Mo) : `keys()` 3 381 ms (WebKit relit les contenus),
+`match()` du décodeur de 91,5 Mo 734 ms. `hub.js` faisait un `keys()` à chaque vérification de fichier, et transformers.js
+4.3.2 en fait une par fichier du modèle quand on lui passe un suivi de téléchargement (`progress_callback`), plus celle de
+`tokenizer_config.json` (sans version : `resolve/main`). Sous Node, démarrage de Xenova fr → en : 14,3 s avec suivi, 0,8 s sans.
+
+| | v58 | v59 |
+|---|---|---|
+| 1re traduction français → hébreu, modèle à démarrer | 17,3 à 18,9 s | **2,9 à 3,2 s** |
+| 1re traduction hébreu → espagnol, modèle à démarrer | 17,0 s | **2,3 s** |
+| Télécharger français → hébreu + hébreu → espagnol (serveur local) | 122 s | **10 s** |
+| Traductions suivantes | 60 à 240 ms | 75 à 240 ms |
+
+### Une demande pour plusieurs phrases (Google, 2e adresse qui accepte plusieurs phrases)
+
+Sous Node, depuis un PC, 20 phrases françaises vers l'anglais, 4 essais : 20 demandes séparées 150 à 662 ms (1re adresse)
+ou 197 à 310 ms (2e adresse) ; **une demande groupée 91 à 116 ms** (20 réponses, dans l'ordre) ; une phrase seule 80 à 251 ms.
+
+Dans l'appli, moteur de Safari (WebKit 26 sous Windows, profil iPhone 13), 12 phrases anglaises demandées en même temps
+vers le français, 4 essais :
+
+| | Demandes à Google | Toutes traduites en | Première traduction en |
+|---|---|---|---|
+| v58 (en ligne) | 24 (chaque phrase relancée par la 2e adresse après 0,35 s) | 0,61 à 3,31 s | 0,44 à 1,38 s |
+| v59 | **1** | **0,55 à 0,68 s** | 0,55 à 0,68 s (toutes ensemble) |
+
+### Nombre de fils de calcul (notre moteur, 20 phrases françaises, page isolée)
+
+| Fils | Edge, notre fr → he (médiane) | Edge, Xenova fr → en (médiane) | WebKit, notre fr → he (total) | WebKit, Xenova fr → en (total) |
+|---|---|---|---|---|
+| 1 | 211 ms | 176 ms | 6,5 s | — |
+| 2 | 126 à 128 ms | 127 à 131 ms | 4,4 à 4,6 s | 4,1 s |
+| 3 | 87 à 100 ms | 118 à 124 ms | 3,8 à 3,9 s | 3,7 s |
+| 4 | 82 à 99 ms | 111 à 139 ms | 3,3 s | — |
+
+Le moteur de calcul prend par défaut la moitié des cœurs annoncés (4 au plus). Safari en annonce 4 quand l'appareil en a
+moins de 8 (code de WebKit, `NavigatorBase::hardwareConcurrency`), et 2 dans les versions plus anciennes sur iPhone : 2 fils,
+ou 1. Un iPhone récent a 6 cœurs (2 rapides, 4 économes) : v59 en prend 3 sur les appareils Apple. Sur ce PC, 4 fils
+valent 3 ; sur iPhone, ce n'est pas mesuré.
+
+### Plusieurs phrases d'un seul passage dans notre moteur (pas retenu)
+
+Sous Node, 16 phrases par groupes de 4 : 1 375 ms une à une, 519 à 584 ms par 4 (2,5 fois plus vite), mais 4 traductions
+sur 16 différentes (le remplissage des phrases courtes change le calcul), pas toujours meilleures (« Tonight I'm so fond of
+cooking » → « Tonight I'm a little flungy to cook ») : la qualité d'abord.

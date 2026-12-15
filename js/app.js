@@ -457,7 +457,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v58';
+const VERSION = 'v59';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -670,6 +670,17 @@ function tr(text, lang, cls = '', links = false) {
     body: `<span class="${cls}${done ? '' : ' pending'}" dir="auto" data-tr="${id}"${ml}>${h(done || text)}</span>`,
     note: `<button class="trnote" data-act="trflip" data-for="${id}">${icon('translate')}<span>${esc(done ? trNote(lang) : t('feed.translating'))}</span></button>`,
   };
+}
+// Traduit d'avance (un message qui arrive) : la conversation s'ouvrira avec la traduction déjà là, sans attendre
+function pretr(text, lang) {
+  if (!text || !lang || !S.set.feedTr || sameLang(lang, S.me.lang) || TRC.has(trKey(text, lang))) return;
+  translate(text, lang, S.me.lang).then(out => { TRC.set(trKey(text, lang), out); }, () => {});
+}
+// Une conversation avec quelqu'un qui parle une autre langue (ouverte, ou l'autre commence à écrire) : la connexion à Google
+// s'ouvre et notre moteur démarre (langue téléchargée), dans les deux sens, avant que la première phrase n'arrive
+function readyFor(lang) {
+  if (!lang || sameLang(lang, S.me.lang)) return;
+  warm(S.me.lang); warmOwn(lang, S.me.lang); warmOwn(S.me.lang, lang);
 }
 function hydrate(root = document) {
   for (const el of $$('[data-tr].pending', root)) {
@@ -2815,7 +2826,7 @@ function chat(user) {
     body: `<div class="dms" id="dms">${real ? `<p class="dmlock">${esc(t('ms.private'))}</p>` : ''}${msgs.map((m, i) => dmHTML(m, p, i, user, real && i === lastMine(msgs) ? `<small class="seen" id="dmseen">${seenText(user, m)}</small>` : '')).join('')}<div class="typing" id="typing" hidden><i></i><i></i><i></i></div></div>
       ${blocked ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('rp.youBlocked'))}</span><button class="btn soft" data-act="unblock" data-u="${esc(user)}">${esc(t('rp.unblock'))}</button></div>` : dmForm(user)}`,
   });
-  fillDmTo(user); fillMedia(app);
+  fillDmTo(user); fillMedia(app); readyFor(p.lang);
   const box = $('#dms'), down = () => { box.scrollTop = box.scrollHeight; };
   down();
   $$('img[data-mid], video[data-mid]', box).forEach(el => { el.addEventListener('load', down, { once: true }); el.addEventListener('loadedmetadata', down, { once: true }); });
@@ -2843,7 +2854,7 @@ function typeOut(user, on) {
 function typingIn(uid, on) {
   const user = board.people.get(uid)?.by; if (!user || isBlocked(user)) return;
   clearTimeout(TYP.get(user)); TYP.delete(user);
-  if (on) TYP.set(user, setTimeout(() => { TYP.delete(user); typingUI(user); }, 6000));
+  if (on) { TYP.set(user, setTimeout(() => { TYP.delete(user); typingUI(user); }, 6000)); readyFor(person(user).lang); }
   typingUI(user);
 }
 function typingUI(user, now) {
@@ -2949,7 +2960,7 @@ function readIn(uid, ts) {
   const l = S.threads[user] || [], i = lastMine(l), el = $('#dmseen');
   if (el && i >= 0) { el.innerHTML = seenText(user, l[i]); el.classList.add('pop'); }
 }
-document.addEventListener('visibilitychange', () => { const m = location.hash.match(/^#chat\/(.+)$/); if (m && !document.hidden) readOut(decodeURIComponent(m[1])); });
+document.addEventListener('visibilitychange', () => { const m = location.hash.match(/^#chat\/(.+)$/); if (m && !document.hidden) { readOut(decodeURIComponent(m[1])); readyFor(person(decodeURIComponent(m[1])).lang); } });
 
 /* ---------- Corriger, effacer, copier : le menu d'un message (appui long) ---------- */
 const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited'];
@@ -3150,6 +3161,7 @@ function gIn(m) {
   if (m.kind !== 'text') e.kind = m.kind;
   for (const f of ['text', 'sticker', 'emoji', 'members']) if (m[f] !== undefined) e[f] = m[f];
   l.push(e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
+  if (!mine && m.kind === 'text') pretr(e.text, e.lang);
   const here = location.hash === '#grp/' + m.gid;
   if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
   save();
@@ -3480,6 +3492,7 @@ function dmIn(m) {
   if (m.kind === 'call' && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video);
   if (m.n) e.net = { n: m.n, size: m.size, mt: m.mt };
   l.push(e); l.sort((a, b) => a.ts - b.ts);
+  if (e.text) pretr(e.text, e.lang || person(m.by).lang);
   addContact(m.by);
   const here = location.hash === '#chat/' + m.by;
   clearTimeout(TYP.get(m.by)); TYP.delete(m.by); // son message est arrivé : il n'écrit plus

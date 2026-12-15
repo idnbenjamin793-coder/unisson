@@ -1,6 +1,6 @@
 // Notre moteur de traduction, à part de l'écran : il charge les modèles et traduit, une phrase après l'autre.
 // Rien ne quitte l'appareil : seuls les modèles se téléchargent (une fois ; le navigateur les garde ensuite).
-import { keepOffline } from './hub.js';
+import { keepOffline, useCores, pin } from './hub.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 let lib = null;
 const pipes = new Map();
@@ -11,7 +11,7 @@ const pipes = new Map();
 // prête, en 8 bits (aussi rapide, sans mémoire en plus).
 const FOLD_MAX = 2;
 let folded = 0;
-const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; keepOffline(m.env); return m; }).catch(e => { lib = null; throw e; }));
+const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; keepOffline(m.env); useCores(m.env); return m; }).catch(e => { lib = null; throw e; }));
 // un modèle = un sens de traduction (« fr-en ») ; rev : sa version exacte ; repo : où il se trouve (Xenova sur Hugging Face, ou
 // les nôtres, servis par notre site : voir hub.js) ; mb : sa taille attendue ; progress : où en est le téléchargement
 function load(name, rev, id, repo, mb) {
@@ -24,7 +24,11 @@ function load(name, rev, id, repo, mb) {
       self.postMessage({ id, type: 'progress', pct: Math.min(99, Math.floor(a / Math.max(b, (mb || 100) * 0.95e6) * 100)) });
     };
     const id2 = /^(Xenova|multichat)\/opus-mt-[a-z-]+$/.test(repo || '') ? repo : 'Xenova/opus-mt-' + name;
-    const opts = { revision: rev, dtype: 'q8', device: 'wasm', progress_callback: progress };
+    // le suivi du téléchargement (progress_callback) seulement quand on télécharge (mb, donné par install) : avec lui,
+    // transformers.js vérifie d'abord chaque fichier du modèle, même déjà gardé sur l'appareil (sous Node : démarrage
+    // 14,3 s avec, 0,8 s sans)
+    const opts = { revision: rev, dtype: 'q8', device: 'wasm', ...(mb ? { progress_callback: progress } : {}) };
+    pin(id2, rev);
     if (id2.startsWith('Xenova/') && folded < FOLD_MAX) { folded++; opts.session_options = { extra: { session: { disable_quant_qdq: '1' } } }; }
     // une phrase pour rien, tout de suite : la toute première traduction d'un modèle prend des secondes de plus (le moteur de
     // calcul se prépare) ; mesuré : 3 s sur un ordinateur, alors que les suivantes prennent 0,2 à 0,3 s
@@ -42,7 +46,8 @@ async function work(m) {
   try {
     const run = await load(m.name, m.rev, m.id, m.repo, m.mb);
     if (m.op === 'tr') {
-      const out = await run(m.text, { max_new_tokens: 256 });
+      // m.max : la longueur que la traduction ne dépassera pas (voir maxTokens dans mt.js)
+      const out = await run(m.text, { max_new_tokens: Math.min(256, m.max || 256) });
       self.postMessage({ id: m.id, type: 'done', ok: true, text: String(out?.[0]?.translation_text || '').trim() });
     } else self.postMessage({ id: m.id, type: 'done', ok: true });
   } catch (e) {

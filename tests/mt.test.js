@@ -109,7 +109,7 @@ test('en ligne, internet qui tarde : notre moteur démarre après 0,3 s (sens o�
     assert.equal(await translate('Réseau très lent', 'fr-FR', 'es-ES', { info }), '[fr-es] Réseau très lent');
     assert.equal(info.via, 'multichat');
     assert.ok(Date.now() - t0 < 1500, 'pas besoin d’attendre internet : ' + (Date.now() - t0) + ' ms');
-  } finally { globalThis.fetch = real; }
+  } finally { await sleep(450); globalThis.fetch = real; } // la 2e adresse part à 0,35 s : chez ce test, pas chez le suivant
 });
 
 test('en ligne, internet qui refuse : notre moteur répond tout de suite', async () => {

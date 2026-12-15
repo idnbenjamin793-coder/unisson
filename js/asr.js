@@ -114,7 +114,7 @@ function later() { clearTimeout(nap); nap = setTimeout(() => { if (!waits.size &
 let listening = 0;
 
 export async function installAsr(kind, onProgress) {
-  await call({ op: 'load', kind }, onProgress);
+  await call({ op: 'load', kind, dl: true }, onProgress);
   inst[kind] = ASR[kind].rev; keep(); later();
 }
 export async function removeAsr(kind) {

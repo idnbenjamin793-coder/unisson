@@ -231,6 +231,55 @@ function viaGoogleRelay(q, s, t) {
     next();
   });
 }
+// Plusieurs phrases demandées en même temps (un fil qui s'affiche, une conversation qui s'ouvre, des messages arrivés
+// ensemble) partent en une seule demande, par la deuxième adresse qui en accepte plusieurs. Mesuré : 20 phrases en 91 à
+// 116 ms d'un coup, contre 150 à 660 ms en 20 demandes séparées ; et 20 fois moins de demandes, donc moins de refus
+// « trop de demandes ». Une phrase seule part comme avant (le relais des deux adresses). Si la demande groupée échoue,
+// ou tarde (BATCH_WAIT), chaque phrase repart seule, et la première réponse gagne.
+export const BATCH_WAIT = 800;
+const BATCH_MAX = 40, BATCH_CHARS = 4000;
+const pend = new Map(); // « fr>en » → phrases en attente du départ
+function viaGoogleBatch(q, s, t) {
+  return new Promise((res, rej) => {
+    const k = s + '>' + t;
+    let l = pend.get(k);
+    // toutes les demandes faites pendant la même tâche (le même affichage) sont prises ensemble ; le départ attend ~1 ms
+    if (!l) { pend.set(k, l = []); setTimeout(() => flushBatch(k, s, t), 0); }
+    l.push({ q, res, rej });
+  });
+}
+function flushBatch(k, s, t) {
+  const l = pend.get(k) || []; pend.delete(k);
+  for (let i = 0; i < l.length;) {
+    const g = []; let n = 0;
+    while (i < l.length && g.length < BATCH_MAX && (!g.length || n + l[i].q.length <= BATCH_CHARS)) { n += l[i].q.length; g.push(l[i++]); }
+    sendBatch(g, s, t);
+  }
+}
+let batchWon = 0; // phrases arrivées par une demande groupée (pour les mesures)
+export const batchCount = () => batchWon;
+function sendBatch(g, s, t) {
+  const solo = x => viaGoogleRelay(x.q, s, t);
+  if (g.length === 1 || (cool.get(viaGoogle5) || 0) > Date.now()) { for (const x of g) solo(x).then(x.res, x.rej); return; }
+  const st = g.map(x => ({ x, done: false, err: null }));
+  let over = false, alone = false;
+  const ok = (o, v) => { if (!o.done && v && v.trim()) { o.done = true; o.x.res(v); return true; } return false; };
+  const ko = (o, e) => { if (o.done) return; o.err = e; if (over) { o.done = true; o.x.rej(e); } };
+  const each = () => { if (alone) return; alone = true; for (const o of st) if (!o.done) solo(o.x).then(v => ok(o, v) || ko(o, new Error('vide')), e => ko(o, e)); };
+  const timer = setTimeout(each, BATCH_WAIT);
+  const t0 = Date.now();
+  viaGoogle5Many(g.map(x => x.q), s, t).then(out => {
+    measured(viaGoogle5, (Date.now() - t0) / 2); // une demande groupée est plus lourde : sa durée compte pour moitié
+    out.forEach((v, i) => { if (ok(st[i], v)) { batchWon++; relayWon = viaGoogle5.name; } });
+  }, e => {
+    if (/\b(429|403)\b/.test(e?.message || '')) cool.set(viaGoogle5, Date.now() + 120000);
+    else if (e?.name === 'TypeError') cool.set(viaGoogle5, Date.now() + 60000);
+  }).finally(() => {
+    over = true; clearTimeout(timer);
+    if (!alone) each(); // échec, ou réponses vides : ces phrases repartent seules
+    else for (const o of st) if (!o.done && o.err) { o.done = true; o.x.rej(o.err); }
+  });
+}
 async function viaMyMemory(q, s, t) {
   if (q.length > 480) return null;
   const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${MM[s] || s}|${MM[t] || t}`, { signal: timeout(8000) });
@@ -314,15 +363,15 @@ const viaOwn = (q, s, t) => {
   run.catch(() => {});
   return Promise.race([run, new Promise(r => setTimeout(() => r(null), ownWarm(s, t) ? 1500 : 10000))]);
 };
-const ONLINE = new Set([viaGoogleRelay, viaMyMemory]);
-export const translators = [viaOwn, viaDevice, viaGoogleRelay, viaMyMemory, viaChrome];
+const ONLINE = new Set([viaGoogleBatch, viaMyMemory]);
+export const translators = [viaOwn, viaDevice, viaGoogleBatch, viaMyMemory, viaChrome];
 const OTHERS = translators.filter(f => f !== viaOwn);
 // Sens où notre moteur égale Google (écart mesuré de 3,5 points chrF au plus) : il démarre plus tôt. Les autres sens
 // (vers l'anglais, et ceux qui passent par l'anglais) : il ne sert que si internet tarde vraiment. « iw » : l'hébreu (v58).
 export const OWN_GOOD = new Set(['fr>es', 'en>fr', 'es>fr', 'en>es', 'en>iw', 'fr>iw', 'iw>es']);
 export const OWN_HEDGE = { good: 300, other: 800 };
 const offline = () => globalThis.navigator?.onLine === false;
-const viaName = f => f === viaGoogleRelay ? relayWon : f === viaDevice ? 'device' : f === viaOwn ? 'multichat' : f.name;
+const viaName = f => f === viaGoogleBatch ? relayWon : f === viaDevice ? 'device' : f === viaOwn ? 'multichat' : f.name;
 async function chain(list, q, s, t) {
   for (const f of list) {
     if (strict && ONLINE.has(f)) continue;
@@ -394,8 +443,9 @@ export async function pretranslate(list, from, to) {
 // Ouvre la connexion au service de traduction avant la première phrase (gagne ~0,1 à 0,3 s).
 let lastCall = 0;
 // Celle des deux adresses qui partira d'abord (la plus rapide ces derniers temps).
+// « Jamais Google » (strict) : rien, pas même ce « ok ».
 export function warm(to) {
-  if (Date.now() - lastCall < 45000 || typeof fetch !== 'function') return;
+  if (strict || Date.now() - lastCall < 45000 || typeof fetch !== 'function') return;
   const first = [...GOOGLE].sort((a, b) => speedOf(a) - speedOf(b)).find(f => !((cool.get(f) || 0) > Date.now()));
   if (!first) return;
   lastCall = Date.now();

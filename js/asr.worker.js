@@ -1,6 +1,6 @@
 // Notre reconnaissance de la voix, à part de l'écran : Whisper écrit chaque phrase dite, sur l'appareil.
 // Rien ne quitte l'appareil : seul le modèle se télécharge (une fois ; le navigateur le garde ensuite).
-import { keepOffline } from './hub.js';
+import { keepOffline, useCores, pin } from './hub.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 // rapide : whisper-tiny (≈ 41 Mo) ; précis : whisper-base (≈ 80 Mo, le même que pour écrire les vidéos), versions figées
 const MODELS = {
@@ -9,8 +9,10 @@ const MODELS = {
 };
 let lib = null;
 const pipes = new Map();
-const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; keepOffline(m.env); return m; }).catch(e => { lib = null; throw e; }));
-function load(kind, id) {
+const tf = () => lib || (lib = import(LIB).then(m => { m.env.allowLocalModels = false; keepOffline(m.env); useCores(m.env); return m; }).catch(e => { lib = null; throw e; }));
+for (const [name, rev] of Object.values(MODELS)) pin(name, rev);
+// dl : on télécharge (installAsr) ; sinon pas de suivi du téléchargement (voir mt.worker.js : démarrage bien plus rapide)
+function load(kind, id, dl) {
   if (!pipes.has(kind)) {
     const [name, rev] = MODELS[kind] || MODELS.fast, files = new Map();
     const progress = e => {
@@ -21,7 +23,7 @@ function load(kind, id) {
     };
     // une demi-seconde de silence, tout de suite : la toute première phrase écrite prend des secondes de plus (le moteur de
     // calcul se prépare) ; ainsi, la première vraie phrase est écrite aussi vite que les suivantes
-    const p = tf().then(({ pipeline }) => pipeline('automatic-speech-recognition', name, { revision: rev, dtype: 'q8', device: 'wasm', progress_callback: progress }))
+    const p = tf().then(({ pipeline }) => pipeline('automatic-speech-recognition', name, { revision: rev, dtype: 'q8', device: 'wasm', ...(dl ? { progress_callback: progress } : {}) }))
       .then(async run => { try { await run(new Float32Array(8000), { task: 'transcribe', language: 'en', max_new_tokens: 2 }); } catch { /* il servira quand même */ } return run; });
     p.catch(() => pipes.delete(kind));
     pipes.set(kind, p);
@@ -32,7 +34,7 @@ let chain = Promise.resolve();
 self.onmessage = ({ data }) => { chain = chain.then(() => work(data)); };
 async function work(m) {
   try {
-    const run = await load(m.kind, m.id);
+    const run = await load(m.kind, m.id, m.dl);
     if (m.op === 'tr') {
       const opt = { task: 'transcribe' };
       let out;

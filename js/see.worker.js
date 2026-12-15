@@ -15,7 +15,7 @@ function progress(p) {
   if (pct > shown) { shown = pct; self.postMessage({ id: cur, type: 'load', pct }); }
 }
 const opt = () => ({ revision: REV, dtype: DT, device: 'wasm', progress_callback: progress });
-function lib() { return Promise.all([import(LIB), import('./hub.js')]).then(([m, h]) => { m.env.allowLocalModels = false; h.keepOffline(m.env); return m; }); }
+function lib() { return Promise.all([import(LIB), import('./hub.js')]).then(([m, h]) => { m.env.allowLocalModels = false; h.keepOffline(m.env); h.pin(MODEL, REV); return m; }); }
 function loadVis() {
   return vis || (vis = lib().then(async m => ({ m, proc: await m.AutoProcessor.from_pretrained(MODEL, { revision: REV }), model: await m.CLIPVisionModelWithProjection.from_pretrained(MODEL, opt()) }))
     .catch(e => { vis = null; throw e; }));

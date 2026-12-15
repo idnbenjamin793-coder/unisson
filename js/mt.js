@@ -124,9 +124,13 @@ export async function remove(models, still = []) {
 
 // Les longs textes sont traduits phrase par phrase (un modèle de traduction travaille mieux sur des phrases courtes)
 export const pieces = text => String(text).match(/[^.!?。！？\n]+[.!?。！？]*\s*|\n+/g)?.map(x => x) || [String(text)];
+// Une traduction n'est jamais beaucoup plus longue que la phrase de départ. Sans limite à sa mesure, une phrase où le modèle
+// se met à répéter un mot en calculait jusqu'à 256 (plusieurs secondes sur un téléphone) avant de s'arrêter. Marge large :
+// 1,5 « mot de modèle » par caractère (un mot de modèle fait souvent 3 à 4 caractères), plus 24.
+export const maxTokens = text => Math.min(256, 24 + Math.ceil(String(text).length * 1.5));
 async function one(text, r) {
   let x = text;
-  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], repo: repoOf(m), text: x })).text; loaded.add(m); if (!x) return ''; }
+  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], repo: repoOf(m), text: x, max: maxTokens(x) })).text; loaded.add(m); if (!x) return ''; }
   return x;
 }
 // La traduction par notre moteur : null si la langue n'est pas installée (on passe alors au service suivant)
