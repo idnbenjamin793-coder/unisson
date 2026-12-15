@@ -461,7 +461,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v63';
+const VERSION = 'v64';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -4857,6 +4857,14 @@ function memberLeft(c, mm, quiet = false) {
   const name = firstName(mm.p);
   if (c.mode === 'meet') { toast(t('mt.left', { name })); return meetNext(false); }
   closePeer(mm); c.ms.delete(mm.p.id);
+  // un appel à deux (depuis une conversation) : l'autre raccroche, l'appel se termine ici aussi (avant : on restait seul,
+  // « en attente », comme dans un salon). Retour à la conversation.
+  if (c.dmUser && !c.ms.size) {
+    if (!quiet) toast(t('cl.ended', { name }));
+    const u = c.dmUser; endCall();
+    if (location.hash.startsWith('#vc/')) location.hash = '#chat/' + u; else render();
+    return;
+  }
   if (!c.ms.size) { c.phase = 'wait'; syncListen(c); }
   if (!quiet) toast(t('rm.left', { name }));
   capVideo(c);

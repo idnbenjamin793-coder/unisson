@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -882,4 +882,5 @@
 "dr.nocap":"Sense subtítol",
 "dr.full":"Ja teniu {n} esborranys: suprimiu-ne un abans de desar-ne un altre.",
 "dr.noroom":"No hi ha prou espai en aquest dispositiu per conservar aquest esborrany.",
-"dr.gone":"Aquest esborrany ja no està disponible."}
+"dr.gone":"Aquest esborrany ja no està disponible.",
+"cl.ended":"{name} ha penjat"}

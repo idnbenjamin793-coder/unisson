@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -882,4 +882,5 @@
 "dr.nocap":"Awekho amazwibela",
 "dr.full":"Usuvele unayo {n} okusalungiswa: susa eyodwa ngaphambi kokulondoloza enye.",
 "dr.noroom":"Asikho isikhala esanele kule divayisi ukugcina lokhu okusalungiswa.",
-"dr.gone":"Lokhu okusalungiswa akusatholakali."}
+"dr.gone":"Lokhu okusalungiswa akusatholakali.",
+"cl.ended":"{name} wavala ucingo"}

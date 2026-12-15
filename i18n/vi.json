@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -882,4 +882,5 @@
 "dr.nocap":"Không có chú thích",
 "dr.full":"Bạn đã có {n} bản nháp: hãy xóa một bản trước khi lưu bản nháp khác.",
 "dr.noroom":"Không đủ chỗ trên thiết bị này để lưu giữ bản nháp này.",
-"dr.gone":"Bản nháp này không còn nữa."}
+"dr.gone":"Bản nháp này không còn nữa.",
+"cl.ended":"{name} đã gác máy"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -882,4 +882,5 @@
 "dr.nocap":"Ingen bildetekst",
 "dr.full":"Du har allerede {n} utkast: slett ett før du lagrer et annet.",
 "dr.noroom":"Ikke nok plass på denne enheten til å beholde dette utkastet.",
-"dr.gone":"Dette utkastet er ikke lenger tilgjengelig."}
+"dr.gone":"Dette utkastet er ikke lenger tilgjengelig.",
+"cl.ended":"{name} la på"}

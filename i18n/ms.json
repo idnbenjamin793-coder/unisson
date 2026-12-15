@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -881,4 +881,5 @@
 "dr.nocap":"Tiada kapsyen",
 "dr.full":"Anda sudah mempunyai {n} draf: padamkan satu sebelum menyimpan yang lain.",
 "dr.noroom":"Tidak cukup ruang pada peranti ini untuk menyimpan draf ini.",
-"dr.gone":"Draf ini tidak tersedia lagi."}
+"dr.gone":"Draf ini tidak tersedia lagi.",
+"cl.ended":"{name} menutup telefon"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -882,4 +882,5 @@
 "dr.nocap":"Žádný popisek",
 "dr.full":"Již máte {n} konceptů: smažte jeden před uložením dalšího.",
 "dr.noroom":"K uchování tohoto konceptu v tomto zařízení není dostatek místa.",
-"dr.gone":"Tento koncept již není k dispozici."}
+"dr.gone":"Tento koncept již není k dispozici.",
+"cl.ended":"{name} zavěsil"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Fala o teu idioma. O mundo escóitate.",
 "ob.sub":"Comparte as túas fotos e fala en voz alta con todo o mundo: cada un fala a súa lingua e escoita aos demais na súa, en directo.",
 "ob.start":"Comeza",
@@ -882,4 +882,5 @@
 "dr.nocap":"Sen subtítulo",
 "dr.full":"Xa tes {n} borradores: elimina un antes de gardar outro.",
 "dr.noroom":"Non hai espazo suficiente neste dispositivo para manter este borrador.",
-"dr.gone":"Este borrador xa non está dispoñible."}
+"dr.gone":"Este borrador xa non está dispoñible.",
+"cl.ended":"{name} colgou"}

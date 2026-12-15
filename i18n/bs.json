@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -882,4 +882,5 @@
 "dr.nocap":"Nema natpisa",
 "dr.full":"Već imate {n} nacrta: izbrišite jednu prije nego sačuvate drugu.",
 "dr.noroom":"Nema dovoljno prostora na ovom uređaju da zadrži ovu nedovršenu verziju.",
-"dr.gone":"Ovaj nacrt više nije dostupan."}
+"dr.gone":"Ovaj nacrt više nije dostupan.",
+"cl.ended":"{name} je prekinuo vezu"}

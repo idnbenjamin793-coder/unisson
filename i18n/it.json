@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -882,4 +882,5 @@
 "dr.nocap":"Nessuna didascalia",
 "dr.full":"Hai già {n} bozze: eliminane una prima di salvarne un'altra.",
 "dr.noroom":"Spazio insufficiente su questo dispositivo per conservare questa bozza.",
-"dr.gone":"Questa bozza non è più disponibile."}
+"dr.gone":"Questa bozza non è più disponibile.",
+"cl.ended":"{name} ha riattaccato"}

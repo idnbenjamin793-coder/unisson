@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -882,4 +882,5 @@
 "dr.nocap":"Başlıq yoxdur",
 "dr.full":"Artıq {n} qaralamanız var: birini yadda saxlamazdan əvvəl digərini silin.",
 "dr.noroom":"Bu qaralama saxlamaq üçün bu cihazda kifayət qədər yer yoxdur.",
-"dr.gone":"Bu qaralama artıq mövcud deyil."}
+"dr.gone":"Bu qaralama artıq mövcud deyil.",
+"cl.ended":"{name} telefonu bağladı"}

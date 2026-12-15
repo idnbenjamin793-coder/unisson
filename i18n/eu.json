@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -882,4 +882,5 @@
 "dr.nocap":"Ez dago epigraferik",
 "dr.full":"Dagoeneko {n} zirriborro dituzu: ezabatu bat beste bat gorde aurretik.",
 "dr.noroom":"Ez dago nahikoa toki gailu honetan zirriborroa gordetzeko.",
-"dr.gone":"Zirriborro hau jada ez dago erabilgarri."}
+"dr.gone":"Zirriborro hau jada ez dago erabilgarri.",
+"cl.ended":"{name} zintzilikatu zen"}

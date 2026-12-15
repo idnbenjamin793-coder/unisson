@@ -1,4 +1,4 @@
-{"_v":"20261215T2235-885",
+{"_v":"20261215T2336-886",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -882,4 +882,5 @@
 "dr.nocap":"Žiadny titulok",
 "dr.full":"Už máte {n} konceptov: odstráňte jeden pred uložením ďalšieho.",
 "dr.noroom":"V tomto zariadení nie je dostatok miesta na uchovanie tohto konceptu.",
-"dr.gone":"Tento koncept už nie je k dispozícii."}
+"dr.gone":"Tento koncept už nie je k dispozícii.",
+"cl.ended":"Používateľ {name} zavesil"}
