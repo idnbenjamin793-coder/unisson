@@ -1689,3 +1689,6 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 .ddel::before { content: ""; position: absolute; inset: 4px; border-radius: 999px; background: rgba(0, 0, 0, .52); }
 .ddel .i { position: relative; width: 16px; height: 16px; }
 .dopen:focus-visible, .ddel:focus-visible { outline: 2px solid var(--o); outline-offset: -2px; }
+/* Appels de groupe (v66) */
+.ringov .ringg { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; opacity: .9; }
+.gms .callp.gcp { margin: 2px 0; }

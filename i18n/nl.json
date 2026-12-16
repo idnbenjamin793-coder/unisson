@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -884,4 +884,7 @@
 "dr.noroom":"Er is niet genoeg ruimte op dit apparaat om deze tocht te behouden.",
 "dr.gone":"Dit ontwerp is niet langer beschikbaar.",
 "cl.ended":"{name} heeft opgehangen",
-"cl.ringT":"{name} belt je"}
+"cl.ringT":"{name} belt je",
+"gc.audio":"Groepsoproep",
+"gc.video":"Groepsvideogesprek",
+"gc.in":"Bel '{g}' in"}

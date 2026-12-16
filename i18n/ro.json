@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -884,4 +884,7 @@
 "dr.noroom":"Nu este suficient spațiu pe acest dispozitiv pentru a păstra acest proiect.",
 "dr.gone":"Această schiță nu mai este disponibilă.",
 "cl.ended":"{name} a închis",
-"cl.ringT":"{name} vă sună"}
+"cl.ringT":"{name} vă sună",
+"gc.audio":"Apel de grup",
+"gc.video":"Apel video de grup",
+"gc.in":"Apelați „{g}”"}

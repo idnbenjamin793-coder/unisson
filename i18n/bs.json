@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -884,4 +884,7 @@
 "dr.noroom":"Nema dovoljno prostora na ovom uređaju da zadrži ovu nedovršenu verziju.",
 "dr.gone":"Ovaj nacrt više nije dostupan.",
 "cl.ended":"{name} je prekinuo vezu",
-"cl.ringT":"{name} vas zove"}
+"cl.ringT":"{name} vas zove",
+"gc.audio":"Grupni poziv",
+"gc.video":"Grupni video poziv",
+"gc.in":"Pozovi u \"{g}\""}

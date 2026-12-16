@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -884,4 +884,7 @@
 "dr.noroom":"Ez dago nahikoa toki gailu honetan zirriborroa gordetzeko.",
 "dr.gone":"Zirriborro hau jada ez dago erabilgarri.",
 "cl.ended":"{name} zintzilikatu zen",
-"cl.ringT":"{name} deitzen ari zaitu"}
+"cl.ringT":"{name} deitzen ari zaitu",
+"gc.audio":"Talde-deia",
+"gc.video":"Taldeko bideo-deia",
+"gc.in":"Deitu \"{g}\"-ra"}

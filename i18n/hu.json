@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -884,4 +884,7 @@
 "dr.noroom":"Nincs elég hely ezen az eszközön a piszkozat megtartásához.",
 "dr.gone":"Ez a piszkozat már nem érhető el.",
 "cl.ended":"{name} letette a telefont",
-"cl.ringT":"{name} hívja Önt"}
+"cl.ringT":"{name} hívja Önt",
+"gc.audio":"Csoportos hívás",
+"gc.video":"Csoportos videohívás",
+"gc.in":"Hívja be a következőt: „{g}”"}

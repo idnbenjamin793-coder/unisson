@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -844,4 +844,7 @@
 "dr.noroom":"Šajā ierīcē nepietiek vietas, lai saglabātu šo melnrakstu.",
 "dr.gone":"Šis melnraksts vairs nav pieejams.",
 "cl.ended":"{name} nolika klausuli",
-"cl.ringT":"{name} jums zvana"}
+"cl.ringT":"{name} jums zvana",
+"gc.audio":"Grupas zvans",
+"gc.video":"Grupas videozvans",
+"gc.in":"Zvanīt “{g}”"}

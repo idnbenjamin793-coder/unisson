@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Sprechen Sie Ihre Sprache. Die Welt hört Sie.",
 "ob.sub":"Teilen Sie Ihre Fotos und sprechen Sie laut mit der ganzen Welt: Jeder spricht seine eigene Sprache und hört die anderen live in ihrer eigenen.",
 "ob.start":"Fangen Sie an",
@@ -883,4 +883,7 @@
 "dr.noroom":"Auf diesem Gerät ist nicht genügend Platz, um diesen Entwurf aufzubewahren.",
 "dr.gone":"Dieser Entwurf ist nicht mehr verfügbar.",
 "cl.ended":"{name} hat aufgelegt",
-"cl.ringT":"{name} ruft Sie an"}
+"cl.ringT":"{name} ruft Sie an",
+"gc.audio":"Gruppenanruf",
+"gc.video":"Gruppenvideoanruf",
+"gc.in":"Rufen Sie „{g}“ an"}

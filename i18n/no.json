@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -884,4 +884,7 @@
 "dr.noroom":"Ikke nok plass på denne enheten til å beholde dette utkastet.",
 "dr.gone":"Dette utkastet er ikke lenger tilgjengelig.",
 "cl.ended":"{name} la på",
-"cl.ringT":"{name} ringer deg"}
+"cl.ringT":"{name} ringer deg",
+"gc.audio":"Gruppeanrop",
+"gc.video":"Gruppevideosamtale",
+"gc.in":"Ring inn «{g}»"}

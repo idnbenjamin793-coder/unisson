@@ -461,7 +461,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v65';
+const VERSION = 'v66';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -2810,7 +2810,7 @@ function messages(keep = false) {
     if (x.gid) {
       const last = x.last; let prev = '';
       if (last?.kind === 'sys' || last?.kind === 'add') prev = esc(gSys(last));
-      else if (last) { const pv = last.kind === 'sticker' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : last.me ? `<span dir="auto">${esc(last.text)}</span>` : tr(last.text, last.lang).body); }
+      else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : last.me ? `<span dir="auto">${esc(last.text)}</span>` : tr(last.text, last.lang).body); }
       return `<a class="row thread${S.unread['g:' + x.gid] ? ' unread' : ''}" href="#grp/${esc(x.gid)}">${groupAv(x.gid, 50)}<span><span class="tn"><b dir="auto">${esc(x.g.name)}</b><span class="lc">${esc(t('gr.members', { n: x.g.members.length }))}</span><time>${esc(agoShort(x.ts))}</time></span><small class="one tb">${prev}</small></span></a>`;
     }
     const { u, msgs } = x, p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
@@ -2995,6 +2995,22 @@ function dmCall(user, video) {
   AUTOCALL = { code, audio: !video, user };
   location.hash = '#vc/' + code;
 }
+// Appel de groupe : le code part dans le groupe (chiffré avec sa clé) ; chez les autres membres, ça sonne. Pas d'« appel à
+// deux » ici : quand quelqu'un raccroche, les autres restent (c'est un salon à plusieurs, 6 au plus : MAXV).
+function gCall(gid, video) {
+  const g = S.groups[gid]; if (!g) return;
+  notifAsk();
+  const code = callCode();
+  speaker.unlock();
+  gPush(gid, { kind: 'call', code, video });
+  AUTOCALL = { code, audio: !video };
+  location.hash = '#vc/' + code;
+}
+function joinGroupCall(code, video) {
+  speaker.unlock();
+  AUTOCALL = { code, audio: !video };
+  location.hash = '#vc/' + code;
+}
 function joinDmCall(user, code, video) {
   speaker.unlock();
   AUTOCALL = { code, audio: !video, user };
@@ -3020,14 +3036,14 @@ function callNo(user, code) {
   if (c.me && CALL && CALL.dmCode === code && !CALL.met) toast(t('cl.noAnswer'));
 }
 // La sonnerie : en plein écran, « Répondre » ou « Refuser » ; elle s'arrête seule au bout de 45 s.
-function ringShow(user, code, video) {
+function ringShow(user, code, video, gid = '') {
   ringStop();
-  const p = person(user), el = document.createElement('div');
+  const p = person(user), el = document.createElement('div'), g = gid && S.groups[gid];
   el.className = 'ringov'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', t(video ? 'cl.inVideo' : 'cl.inAudio'));
-  el.innerHTML = `<div class="ringc"><span class="ringav">${avatar(p, 104)}</span><b dir="auto">${esc(p.name)}</b><small>${esc(t(video ? 'cl.inVideo' : 'cl.inAudio'))}</small>
+  el.innerHTML = `<div class="ringc"><span class="ringav">${avatar(p, 104)}</span><b dir="auto">${esc(p.name)}</b><small>${esc(t(video ? 'cl.inVideo' : 'cl.inAudio'))}</small>${g ? `<small class="ringg" dir="auto">${groupAv(gid, 18)} ${esc(t('gc.in', { g: g.name }))}</small>` : ''}
     <div class="ringb"><button class="rno" data-act="ringno"><span>${icon('hangup')}</span>${esc(t('cl.decline'))}</button><button class="ryes" data-act="ringyes"><span>${icon(video ? 'video' : 'phone')}</span>${esc(t('cl.answer'))}</button></div></div>`;
   layer.append(el); requestAnimationFrame(() => el.classList.add('in'));
-  RING = { el, user, code, video, t: setTimeout(() => ringStop(), 45e3), stop: ringTone(), title: ringTitle(p.name), note: ringNote(user, p, video) };
+  RING = { el, user, code, video, gid, t: setTimeout(() => ringStop(), 45e3), stop: ringTone(), title: ringTitle(p.name), note: ringNote(user, p, video, g ? g.name : '') };
   buzz(400);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && RING) navigator.serviceWorker?.ready.then(reg => reg.getNotifications({ tag: 'ring-' + RING?.user })).then(l => l.forEach(x => x.close())).catch(() => {}); });
@@ -3072,9 +3088,9 @@ function ringTitle(name) {
 }
 // une notification du système, si l'appli n'est pas sous les yeux (autre onglet, fenêtre réduite, appli en arrière-plan) ;
 // un clic dessus ramène l'appli. Par le service worker (Android ne connaît que celle-là), sinon directement.
-function ringNote(user, p, video) {
+function ringNote(user, p, video, gname = '') {
   if (!('Notification' in window) || Notification.permission !== 'granted' || (!document.hidden && document.hasFocus())) return null;
-  const tag = 'ring-' + user, o = { body: t(video ? 'cl.inVideo' : 'cl.inAudio'), tag, renotify: true, requireInteraction: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { hash: '#chat/' + user } };
+  const tag = 'ring-' + user, o = { body: t(video ? 'cl.inVideo' : 'cl.inAudio') + (gname ? ' · ' + t('gc.in', { g: gname }) : ''), tag, renotify: true, requireInteraction: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { hash: '#chat/' + user } };
   let n = null;
   navigator.serviceWorker?.ready.then(reg => reg.showNotification(p.name, o)).catch(() => {
     try { n = new Notification(p.name, o); n.onclick = () => { focus(); n.close(); }; } catch {}
@@ -3309,11 +3325,13 @@ function gIn(m) {
   if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
   const e = { id: m.id, me: mine, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'members']) if (m[f] !== undefined) e[f] = m[f];
+  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video']) if (m[f] !== undefined) e[f] = m[f];
   l.push(e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
+  // un appel de groupe qui commence : ça sonne (pas chez moi, pas si je suis déjà en appel, pas s'il est vieux)
+  if (m.kind === 'call' && !mine && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video, m.gid);
   if (!mine && m.kind === 'text') pretr(e.text, e.lang);
   const here = location.hash === '#grp/' + m.gid;
-  if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
+  if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker' || m.kind === 'call')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
   save();
   if (here) { if (!VR) groupChat(m.gid); return; }
   badgeUI();
@@ -3326,10 +3344,17 @@ function gSys(m, g) {
   if (m.kind === 'add') return m.me ? t('gr.addedMe', { who }) : t('gr.added', { name: m.name, who });
   return '';
 }
+const GCALL_MS = 2 * 3600e3;
+function gCallPill(m) {
+  const open = Date.now() - m.ts < GCALL_MS && m.code;
+  return `<div class="callp gcp"><span class="cpi">${icon(m.video ? 'video' : 'phone')}</span><span><b>${esc(t(m.video ? 'gc.video' : 'gc.audio'))}</b><small>${esc(agoShort(m.ts))}</small></span>`
+    + (open ? `<button class="btn sm" data-act="gjoin" data-code="${esc(m.code)}" data-v="${m.video ? 1 : 0}">${esc(t('cl.join'))}</button>` : '') + '</div>';
+}
 function gmHTML(m, i, prev) {
   if (m.kind === 'sys' || m.kind === 'add') return `<p class="gsys">${esc(gSys(m))}</p>`;
   let inner;
-  if (m.kind === 'sticker') inner = stickerHTML(m);
+  if (m.kind === 'call') inner = gCallPill(m);
+  else if (m.kind === 'sticker') inner = stickerHTML(m);
   else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
   else { const x = tr(m.text, m.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
   const head = !m.me && prev?.by !== m.by ? `<b class="gwho" style="color:${esc(person(m.by).color || '#888')}" dir="auto">${esc(m.name)}</b>` : '';
@@ -3341,7 +3366,8 @@ function groupChat(gid) {
   if (S.unread['g:' + gid]) { delete S.unread['g:' + gid]; save(); }
   shell({
     head: `<header class="top"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>
-      <button class="who gwhoh" data-act="ginfo" data-g="${esc(gid)}">${groupAv(gid, 34)}<span><b dir="auto">${esc(g.name)}</b><small>${esc(t('gr.members', { n: g.members.length }))}</small></span></button></header>`,
+      <button class="who gwhoh" data-act="ginfo" data-g="${esc(gid)}">${groupAv(gid, 34)}<span><b dir="auto">${esc(g.name)}</b><small>${esc(t('gr.members', { n: g.members.length }))}</small></span></button>
+      <button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="0" aria-label="${esc(t('gc.audio'))}" title="${esc(t('gc.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="1" aria-label="${esc(t('gc.video'))}" title="${esc(t('gc.video'))}">${icon('video')}</button></header>`,
     nav: false, cls: 'chatv',
     body: `<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1])).join('')}</div>
       <form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
@@ -4875,11 +4901,11 @@ function startPeer(c, mm) {
     },
   });
   if (!c.cam || !c.mic || c.trVoice) c.room.send({ t: 'rtc', to: id, cam: c.cam, mic: c.mic, tts: c.trVoice || undefined });
-  // toujours rien au bout de 8 s, puis 13 s (un message de mise en relation perdu par les relais) : on relance
-  const kick = n => { mm.retryT = setTimeout(() => { if (!here() || mm.connected) return; mm.peer?.kick(); if (n) kick(n - 1); }, n ? 8000 : 5000); };
-  kick(1);
-  // pas d'image au bout de 16 s : réseau trop fermé ; la conversation traduite continue quand même
-  mm.rtcT = setTimeout(() => { if (here() && !mm.connected) { mm.rtcFail = true; netCallUI(); remoteUI(); } }, 16000);
+  // toujours rien au bout de 5 s, 9 s, 14 s puis 20 s (un message de mise en relation perdu par les relais) : on relance
+  const kick = n => { mm.retryT = setTimeout(() => { if (!here() || mm.connected) return; mm.peer?.kick(); if (n < 3) kick(n + 1); }, [5000, 4000, 5000, 6000][n]); };
+  kick(0);
+  // pas d'image au bout de 24 s : réseau trop fermé ; la conversation traduite continue quand même
+  mm.rtcT = setTimeout(() => { if (here() && !mm.connected) { mm.rtcFail = true; netCallUI(); remoteUI(); } }, 24000);
 }
 // À plusieurs, mon image part autant de fois qu'il y a d'autres personnes : on la rend plus légère.
 function capVideo(c) {
@@ -5450,9 +5476,11 @@ const ACT = {
   'ed-lang': () => langSheet(EDIT.lang, code => { EDIT.lang = code; keepEdit(); editProfile(); }),
   mylang: () => langSheet(S.me.lang, code => setMyLang(code)),
   dmcall: el => dmCall(el.dataset.u, el.dataset.v === '1'),
+  gcall: el => gCall(el.dataset.g, el.dataset.v === '1'),
+  gjoin: el => joinGroupCall(el.dataset.code, el.dataset.v === '1'),
   joincall: el => joinDmCall(el.dataset.u, el.dataset.code, el.dataset.v === '1'),
-  ringyes: () => { const r = RING; if (!r) return; ringStop(); notifAsk(); joinDmCall(r.user, r.code, r.video); },
-  ringno: () => { const r = RING; if (!r) return; ringStop(); callNo(r.user, r.code); dmControl(r.user, { kind: 'callno', code: r.code }); },
+  ringyes: () => { const r = RING; if (!r) return; ringStop(); notifAsk(); if (r.gid) joinGroupCall(r.code, r.video); else joinDmCall(r.user, r.code, r.video); },
+  ringno: () => { const r = RING; if (!r) return; ringStop(); if (r.gid) return; callNo(r.user, r.code); dmControl(r.user, { kind: 'callno', code: r.code }); },
   wreview: () => reviewSheet(),
   wsay: el => { const w = S.words[+el.dataset.i]; if (w) speaker.say(w.w, w.lang, null, { cloud: PHONE }).catch(() => {}); },
   wdel: el => { S.words.splice(+el.dataset.i, 1); save(); wordsScreen(); },

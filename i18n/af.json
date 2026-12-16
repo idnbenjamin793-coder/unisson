@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -884,4 +884,7 @@
 "dr.noroom":"Nie genoeg spasie op hierdie toestel om hierdie konsep te hou nie.",
 "dr.gone":"Hierdie konsep is nie meer beskikbaar nie.",
 "cl.ended":"{name} het afgelui",
-"cl.ringT":"{name} bel jou"}
+"cl.ringT":"{name} bel jou",
+"gc.audio":"Groepoproep",
+"gc.video":"Groep video-oproep",
+"gc.in":"Bel \"{g}\" in"}

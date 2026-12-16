@@ -20,7 +20,7 @@ export class Peer {
   // send(o) : envoie { sdp } ou { cand } à l'autre ; polite : cède en cas d'offres croisées
   constructor({ send, polite, stream, onStream = () => {}, onState = () => {} }) {
     Object.assign(this, { send, polite, onStream, onState });
-    this.makingOffer = false; this.ignoreOffer = false; this.cands = []; this.closed = false;
+    this.makingOffer = false; this.ignoreOffer = false; this.cands = []; this.mine = []; this.kicks = 0; this.closed = false;
     const pc = this.pc = new RTCPeerConnection({ iceServers: iceServers() });
     this.senders = {};
     for (const tr of stream?.getTracks() || []) this.senders[tr.kind] = pc.addTrack(tr, stream);
@@ -29,7 +29,11 @@ export class Peer {
       if (!streams[0]) s.addTrack(track);
       this.remote = s; this.onStream(s);
     };
-    pc.onicecandidate = ({ candidate }) => { if (candidate && !this.closed) this.send({ cand: candidate.toJSON() }); };
+    pc.onicecandidate = ({ candidate }) => {
+      if (!candidate || this.closed) return;
+      const c = candidate.toJSON(); this.mine.push(c); if (this.mine.length > 40) this.mine.shift(); // gardés pour les renvoyer si un relais les perd
+      this.send({ cand: c });
+    };
     pc.onnegotiationneeded = async () => {
       try {
         this.makingOffer = true;
@@ -72,12 +76,16 @@ export class Peer {
     if (s) await s.replaceTrack(track).catch(() => {});
   }
   // Rien ne passe encore : un message s'est sans doute perdu en route. Offre restée sans réponse → on la renvoie ;
-  // sinon (côté qui mène) → on relance la recherche d'un chemin réseau, ce qui refait une offre toute neuve.
+  // offre et réponse échangées mais aucun chemin essayé → nos chemins réseau se sont perdus : on les renvoie ;
+  // toujours rien la fois d'après → on relance la recherche d'un chemin (le côté qui mène d'abord, puis l'autre aussi).
   kick() {
     const pc = this.pc;
     if (this.closed) return;
-    if (pc.signalingState === 'have-local-offer' && pc.localDescription) this.send({ sdp: { type: 'offer', sdp: pc.localDescription.sdp } });
-    else if (pc.signalingState === 'stable' && !this.polite) { try { pc.restartIce(); } catch { /* ancien navigateur */ } }
+    const n = this.kicks++;
+    if (pc.signalingState === 'have-local-offer' && pc.localDescription) { this.send({ sdp: { type: 'offer', sdp: pc.localDescription.sdp } }); for (const c of this.mine) this.send({ cand: c }); return; }
+    if (pc.signalingState !== 'stable' || !pc.remoteDescription) return;
+    if (n === 0 || (n === 1 && this.polite)) { for (const c of this.mine) this.send({ cand: c }); return; }
+    this.mine = []; try { pc.restartIce(); } catch { /* ancien navigateur */ }
   }
   // débit maximum de mon image vers cette personne (kbit/s ; 0 = libre) : à plusieurs, on l'allège
   async cap(kbps) {

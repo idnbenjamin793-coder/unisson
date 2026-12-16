@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -884,4 +884,7 @@
 "dr.noroom":"Tidak cukup ruang di perangkat ini untuk menyimpan draf ini.",
 "dr.gone":"Draf ini tidak lagi tersedia.",
 "cl.ended":"{name} menutup telepon",
-"cl.ringT":"{name} menelepon Anda"}
+"cl.ringT":"{name} menelepon Anda",
+"gc.audio":"Panggilan grup",
+"gc.video":"Panggilan video grup",
+"gc.in":"Panggil “{g}”"}

@@ -978,7 +978,7 @@ export class Board {
     const g = this.groups.get(gid), me = this.me();
     if (!g || !me || !ID.test(msg?.id || '')) return false;
     const m = { v: 1, id: msg.id, from: me.id, by: me.user, name: me.name, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'members']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
     const t = `${this.prefix}/g/${gid}/${msg.id}`;
     return this.bus.retain(t, await sealRaw(g.key, enc.encode(JSON.stringify(await this._signed(t, m)))), KEEPS);
   }
@@ -990,7 +990,7 @@ export class Board {
     let m; try { m = parseNet(dec.decode(raw)); } catch { return; }
     const now = Date.now();
     if (!m || m.v !== 1 || m.id !== id || !ID.test(m.from || '') || !USER.test(m.by || '') || !okTs(m.ts, now) || now - m.ts > DM_DAYS * 864e5) return;
-    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys'].includes(m.kind)) return;
+    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call'].includes(m.kind)) return;
     const o = { id, gid, from: m.from, by: m.by, name: str(m.name, 40).trim() || m.by, lang: m.lang, ts: m.ts, kind: m.kind };
     const text = str(m.text, 1000).trim();
     if (text) o.text = text;
@@ -1000,6 +1000,8 @@ export class Board {
       else if (typeof m.emoji === 'string' && m.emoji.trim() && m.emoji.length <= 16) o.emoji = m.emoji.trim();
       else return;
     }
+    // un appel de groupe : son code (tiré au hasard, 12 caractères) et vocal ou vidéo
+    if (m.kind === 'call') { if (typeof m.code !== 'string' || !/^[a-z0-9]{12}$/.test(m.code)) return; o.code = m.code; o.video = m.video === true; }
     if (m.kind === 'add') { const l = cleanMembers(m.members); if (!l) return; o.members = l.map(x => ({ ...x, by: this.handle(x.uid, x.by, false) })); }
     const t = `${this.prefix}/g/${gid}/${id}`;
     if (!await ownsId(m.from, id)) return; // un membre ne prend pas la place du message d'un autre

@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -884,4 +884,7 @@
 "dr.noroom":"Nuk ka hapësirë ​​të mjaftueshme në këtë pajisje për të mbajtur këtë draft.",
 "dr.gone":"Ky draft nuk është më i disponueshëm.",
 "cl.ended":"{name} mbylli telefonin",
-"cl.ringT":"{name} po ju telefonon"}
+"cl.ringT":"{name} po ju telefonon",
+"gc.audio":"Thirrje në grup",
+"gc.video":"Video thirrje në grup",
+"gc.in":"Telefono në \"{g}\""}

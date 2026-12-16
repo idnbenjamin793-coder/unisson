@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -884,4 +884,7 @@
 "dr.noroom":"Não há espaço suficiente neste dispositivo para manter esta corrente de ar.",
 "dr.gone":"Este rascunho não está mais disponível.",
 "cl.ended":"{name} desligou",
-"cl.ringT":"{name} está ligando para você"}
+"cl.ringT":"{name} está ligando para você",
+"gc.audio":"Chamada em grupo",
+"gc.video":"Videochamada em grupo",
+"gc.in":"Ligue para “{g}”"}

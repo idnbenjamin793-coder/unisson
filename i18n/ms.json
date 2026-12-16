@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -883,4 +883,7 @@
 "dr.noroom":"Tidak cukup ruang pada peranti ini untuk menyimpan draf ini.",
 "dr.gone":"Draf ini tidak tersedia lagi.",
 "cl.ended":"{name} menutup telefon",
-"cl.ringT":"{name} sedang memanggil anda"}
+"cl.ringT":"{name} sedang memanggil anda",
+"gc.audio":"Panggilan kumpulan",
+"gc.video":"Panggilan video berkumpulan",
+"gc.in":"Panggil \"{g}\""}

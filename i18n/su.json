@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -884,4 +884,7 @@
 "dr.noroom":"Teu cukup rohangan dina alat ieu pikeun nyimpen draf ieu.",
 "dr.gone":"Draf ieu henteu sayogi.",
 "cl.ended":"{name} ditutup",
-"cl.ringT":"{name} nelepon anjeun"}
+"cl.ringT":"{name} nelepon anjeun",
+"gc.audio":"Telepon grup",
+"gc.video":"Telepon pidéo grup",
+"gc.in":"Telepon \"{g}\""}

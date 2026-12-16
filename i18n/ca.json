@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -884,4 +884,7 @@
 "dr.noroom":"No hi ha prou espai en aquest dispositiu per conservar aquest esborrany.",
 "dr.gone":"Aquest esborrany ja no està disponible.",
 "cl.ended":"{name} ha penjat",
-"cl.ringT":"{name} t'està trucant"}
+"cl.ringT":"{name} t'està trucant",
+"gc.audio":"Trucada grupal",
+"gc.video":"Videotrucada grupal",
+"gc.in":"Truca a \"{g}\""}

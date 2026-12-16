@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -884,4 +884,7 @@
 "dr.noroom":"K uchování tohoto konceptu v tomto zařízení není dostatek místa.",
 "dr.gone":"Tento koncept již není k dispozici.",
 "cl.ended":"{name} zavěsil",
-"cl.ringT":"Volá vám {name}"}
+"cl.ringT":"Volá vám {name}",
+"gc.audio":"Skupinový hovor",
+"gc.video":"Skupinový videohovor",
+"gc.in":"Zavolejte „{g}“"}

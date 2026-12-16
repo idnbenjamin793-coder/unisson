@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -884,4 +884,7 @@
 "dr.noroom":"Šiame įrenginyje nepakanka vietos šiam juodraščiui išlaikyti.",
 "dr.gone":"Šis juodraštis nebepasiekiamas.",
 "cl.ended":"{name} padėjo ragelį",
-"cl.ringT":"{name} jums skambina"}
+"cl.ringT":"{name} jums skambina",
+"gc.audio":"Grupinis skambutis",
+"gc.video":"Grupinis vaizdo skambutis",
+"gc.in":"Skambinti „{g}“"}

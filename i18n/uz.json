@@ -1,4 +1,4 @@
-{"_v":"20261216T0030-887",
+{"_v":"20261216T2135-890",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -884,4 +884,7 @@
 "dr.noroom":"Bu qoralama saqlash uchun bu qurilmada joy yetarli emas.",
 "dr.gone":"Bu qoralama endi mavjud emas.",
 "cl.ended":"{name} go‘shakni o‘chirdi",
-"cl.ringT":"{name} sizga qo‘ng‘iroq qilmoqda"}
+"cl.ringT":"{name} sizga qo‘ng‘iroq qilmoqda",
+"gc.audio":"Guruh qo'ng'irog'i",
+"gc.video":"Guruh video qo'ng'iroq",
+"gc.in":"“{g}” raqamiga qo‘ng‘iroq qiling"}
