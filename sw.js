@@ -2,7 +2,7 @@
 // L'outil d'écriture des vidéos (« transformers-cache », ≈ 80 Mo) n'est jamais effacé : il ne se télécharge qu'une fois.
 // Les bibliothèques des moteurs (versions figées, sur cdn.jsdelivr.net) sont gardées aussi (« transformers-lib ») : nos moteurs
 // démarrent sans les reprendre sur le réseau (plus vite sur téléphone) et marchent hors connexion.
-const CACHE = 'multichat-v64';
+const CACHE = 'multichat-v65';
 const LIBS = 'transformers-lib';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/look.js', 'js/splash.js', 'js/net.js', 'js/voice.js', 'js/idioms.js', 'js/i18n.js', 'js/data.js', 'js/media.js', 'js/fx.js', 'js/match.js', 'js/rtc.js', 'js/board.js', 'js/timbre.js', 'js/stt.js', 'js/stt.worker.js', 'js/ocr.js', 'js/ocr.worker.js', 'js/metrics.js', 'js/taste.js', 'js/topics.js', 'js/see.js', 'js/see.worker.js', 'js/door.js', 'js/qr.js', 'js/mt.js', 'js/mt.worker.js', 'js/drafts.js', 'js/asr.js', 'js/asr.worker.js', 'js/hub.js', 'js/search.js', 'js/seed.js', 'js/words.js', 'js/admin.js', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', e => {
@@ -26,6 +26,15 @@ const isolate = res => {
 };
 // une bibliothèque à version figée (…/npm/nom@1.2.3/…) ne change jamais : gardée sur l'appareil
 const pinned = url => url.hostname === 'cdn.jsdelivr.net' && /^\/npm\/(@[^/]+\/)?[^/@]+@\d[^/]*\//.test(url.pathname);
+// un clic sur une notification (« Dana t'appelle ») : l'appli revient au premier plan (ou s'ouvre)
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const hash = e.notification.data?.hash || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const w = l.find(c => c.url.startsWith(self.registration.scope)) || l[0];
+    return w ? w.focus() : self.clients.openWindow('./' + hash);
+  }));
+});
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;

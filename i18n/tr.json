@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -883,4 +883,5 @@
 "dr.full":"Zaten {n} taslağınız var: diğerini kaydetmeden önce birini silin.",
 "dr.noroom":"Bu taslağı saklamak için bu cihazda yeterli yer yok.",
 "dr.gone":"Bu taslak artık mevcut değil.",
-"cl.ended":"{name} telefonu kapattı"}
+"cl.ended":"{name} telefonu kapattı",
+"cl.ringT":"{name} sizi arıyor"}

@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -883,4 +883,5 @@
 "dr.full":"Sizda allaqachon {n} ta qoralama bor: birini saqlashdan oldin birini oʻchirib tashlang.",
 "dr.noroom":"Bu qoralama saqlash uchun bu qurilmada joy yetarli emas.",
 "dr.gone":"Bu qoralama endi mavjud emas.",
-"cl.ended":"{name} go‘shakni o‘chirdi"}
+"cl.ended":"{name} go‘shakni o‘chirdi",
+"cl.ringT":"{name} sizga qo‘ng‘iroq qilmoqda"}

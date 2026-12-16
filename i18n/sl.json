@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -883,4 +883,5 @@
 "dr.full":"Imate že {n} osnutkov: izbrišite enega, preden shranite drugega.",
 "dr.noroom":"V tej napravi ni dovolj prostora za shranjevanje tega osnutka.",
 "dr.gone":"Ta osnutek ni več na voljo.",
-"cl.ended":"{name} je odložil slušalko"}
+"cl.ended":"{name} je odložil slušalko",
+"cl.ringT":"{name} vas kliče"}

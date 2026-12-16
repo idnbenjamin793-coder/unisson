@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Govori svojim jezikom. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i razgovarajte naglas s cijelim svijetom: svatko govori svojim jezikom i čuje druge na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -883,4 +883,5 @@
 "dr.full":"Već imate {n} skica: izbrišite jednu prije spremanja druge.",
 "dr.noroom":"Nema dovoljno prostora na ovom uređaju za čuvanje ove skice.",
 "dr.gone":"Ova skica više nije dostupna.",
-"cl.ended":"{name} je spustio slušalicu"}
+"cl.ended":"{name} je spustio slušalicu",
+"cl.ringT":"{name} vas zove"}

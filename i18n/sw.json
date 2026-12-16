@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -883,4 +883,5 @@
 "dr.full":"Tayari una rasimu {n}: futa moja kabla ya kuhifadhi nyingine.",
 "dr.noroom":"Hakuna nafasi ya kutosha kwenye kifaa hiki kuhifadhi rasimu hii.",
 "dr.gone":"Rasimu hii haipatikani tena.",
-"cl.ended":"{name} akakata simu"}
+"cl.ended":"{name} akakata simu",
+"cl.ringT":"{name} anakupigia simu"}

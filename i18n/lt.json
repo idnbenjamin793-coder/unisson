@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -883,4 +883,5 @@
 "dr.full":"Jau turite {n} juodraščių: prieš išsaugodami kitą ištrinkite vieną.",
 "dr.noroom":"Šiame įrenginyje nepakanka vietos šiam juodraščiui išlaikyti.",
 "dr.gone":"Šis juodraštis nebepasiekiamas.",
-"cl.ended":"{name} padėjo ragelį"}
+"cl.ended":"{name} padėjo ragelį",
+"cl.ringT":"{name} jums skambina"}

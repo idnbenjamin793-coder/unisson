@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -878,4 +878,5 @@
 "dr.full":"Sampeyan wis duwe {n} konsep: mbusak siji sadurunge nyimpen liyane.",
 "dr.noroom":"Ora cukup ruang ing piranti iki kanggo nyimpen konsep iki.",
 "dr.gone":"Draf iki ora kasedhiya maneh.",
-"cl.ended":"{name} nutup telpon"}
+"cl.ended":"{name} nutup telpon",
+"cl.ringT":"{name} lagi nelpon sampeyan"}

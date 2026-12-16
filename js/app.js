@@ -461,7 +461,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v64';
+const VERSION = 'v65';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -2988,6 +2988,7 @@ let AUTOCALL = null, RING = null, LENS = null;
 const callCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => (b % 36).toString(36)).join('');
 function dmCall(user, video) {
   const to = netTo(user); if (!to) return toast(t('ms.notYet', { name: person(user).name }));
+  notifAsk();
   const code = callCode();
   speaker.unlock();
   pushDm(user, { kind: 'call', code, video });
@@ -3026,29 +3027,63 @@ function ringShow(user, code, video) {
   el.innerHTML = `<div class="ringc"><span class="ringav">${avatar(p, 104)}</span><b dir="auto">${esc(p.name)}</b><small>${esc(t(video ? 'cl.inVideo' : 'cl.inAudio'))}</small>
     <div class="ringb"><button class="rno" data-act="ringno"><span>${icon('hangup')}</span>${esc(t('cl.decline'))}</button><button class="ryes" data-act="ringyes"><span>${icon(video ? 'video' : 'phone')}</span>${esc(t('cl.answer'))}</button></div></div>`;
   layer.append(el); requestAnimationFrame(() => el.classList.add('in'));
-  RING = { el, user, code, video, t: setTimeout(() => ringStop(), 45e3), stop: ringTone() };
+  RING = { el, user, code, video, t: setTimeout(() => ringStop(), 45e3), stop: ringTone(), title: ringTitle(p.name), note: ringNote(user, p, video) };
   buzz(400);
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && RING) navigator.serviceWorker?.ready.then(reg => reg.getNotifications({ tag: 'ring-' + RING?.user })).then(l => l.forEach(x => x.close())).catch(() => {}); });
 function ringStop() {
   const r = RING; if (!r) return;
-  RING = null; clearTimeout(r.t); r.stop?.();
+  RING = null; clearTimeout(r.t); r.stop?.(); r.title?.(); r.note?.();
   r.el.classList.remove('in'); setTimeout(() => r.el.remove(), 300);
 }
+// Le son de la sonnerie : le navigateur ne laisse jouer un son qu'à une page déjà touchée. Avant, la sonnerie créait son
+// lecteur au moment de sonner (souvent muet : personne n'avait encore touché la page) ; maintenant un seul lecteur, débloqué
+// au premier toucher (clic, touche, doigt), sert à toutes les sonneries.
+let RING_AC = null;
+function ringAc() {
+  try { RING_AC ||= new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+  if (RING_AC.state === 'suspended') RING_AC.resume().catch(() => {});
+  return RING_AC;
+}
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, function first() { ringAc(); removeEventListener(ev, first, true); }, { capture: true });
 function ringTone() {
-  let ac = null, iv = 0;
+  const ac = ringAc(); let iv = 0, out = null;
   try {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (!ac) throw 0;
+    out = ac.createGain(); out.connect(ac.destination);
     const beep = () => {
       if (ac.state === 'suspended') ac.resume().catch(() => {});
       for (const [f, at] of [[880, 0], [660, .22], [880, .9], [660, 1.12]]) {
         const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
         o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .02); g.gain.linearRampToValueAtTime(0, t0 + .2);
-        o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + .22);
+        o.connect(g).connect(out); o.start(t0); o.stop(t0 + .22);
       }
     };
     beep(); iv = setInterval(() => { beep(); buzz(300); }, 2600);
   } catch { /* pas de son : la sonnerie reste visible */ }
-  return () => { clearInterval(iv); ac?.close().catch(() => {}); };
+  return () => { clearInterval(iv); try { out?.disconnect(); } catch {} };
+}
+// le titre de l'onglet clignote : « 📞 Dana t'appelle » (on le voit d'un autre onglet, ou dans la barre des tâches)
+function ringTitle(name) {
+  const was = document.title, msg = '📞 ' + t('cl.ringT', { name: String(name || '').split(' ')[0] });
+  let on = false; const iv = setInterval(() => { on = !on; document.title = on ? msg : was; }, 1000);
+  document.title = msg;
+  return () => { clearInterval(iv); document.title = was; };
+}
+// une notification du système, si l'appli n'est pas sous les yeux (autre onglet, fenêtre réduite, appli en arrière-plan) ;
+// un clic dessus ramène l'appli. Par le service worker (Android ne connaît que celle-là), sinon directement.
+function ringNote(user, p, video) {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || (!document.hidden && document.hasFocus())) return null;
+  const tag = 'ring-' + user, o = { body: t(video ? 'cl.inVideo' : 'cl.inAudio'), tag, renotify: true, requireInteraction: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { hash: '#chat/' + user } };
+  let n = null;
+  navigator.serviceWorker?.ready.then(reg => reg.showNotification(p.name, o)).catch(() => {
+    try { n = new Notification(p.name, o); n.onclick = () => { focus(); n.close(); }; } catch {}
+  });
+  return () => { n?.close(); navigator.serviceWorker?.ready.then(reg => reg.getNotifications({ tag })).then(l => l.forEach(x => x.close())).catch(() => {}); };
+}
+// la permission : demandée une fois, à un geste (j'appelle, je réponds, j'écris à quelqu'un) ; jamais en arrivant
+function notifAsk() {
+  try { if ('Notification' in window && Notification.permission === 'default' && !S.set.notifAsked) { S.set.notifAsked = 1; save(); Notification.requestPermission().catch(() => {}); } } catch {}
 }
 
 /* ---------- « Vu » ---------- */
@@ -5416,7 +5451,7 @@ const ACT = {
   mylang: () => langSheet(S.me.lang, code => setMyLang(code)),
   dmcall: el => dmCall(el.dataset.u, el.dataset.v === '1'),
   joincall: el => joinDmCall(el.dataset.u, el.dataset.code, el.dataset.v === '1'),
-  ringyes: () => { const r = RING; if (!r) return; ringStop(); joinDmCall(r.user, r.code, r.video); },
+  ringyes: () => { const r = RING; if (!r) return; ringStop(); notifAsk(); joinDmCall(r.user, r.code, r.video); },
   ringno: () => { const r = RING; if (!r) return; ringStop(); callNo(r.user, r.code); dmControl(r.user, { kind: 'callno', code: r.code }); },
   wreview: () => reviewSheet(),
   wsay: el => { const w = S.words[+el.dataset.i]; if (w) speaker.say(w.w, w.lang, null, { cloud: PHONE }).catch(() => {}); },
@@ -5893,6 +5928,7 @@ const FORMS = {
   },
   dm: f => {
     const text = f.m.value.trim(), user = f.dataset.u; if (!text) return;
+    notifAsk();
     typeOut(user, false);
     pushDm(user, { text });
     $('form[data-form=dm] input[name=m]')?.focus();

@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -883,4 +883,5 @@
 "dr.full":"Þú ert nú þegar með {n} drög: eyddu einu áður en þú vistar annað.",
 "dr.noroom":"Ekki nóg pláss á þessu tæki til að halda þessum drögum.",
 "dr.gone":"Þessi drög eru ekki lengur tiltæk.",
-"cl.ended":"{name} lagði á"}
+"cl.ended":"{name} lagði á",
+"cl.ringT":"{name} er að hringja í þig"}

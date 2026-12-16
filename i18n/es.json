@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -883,4 +883,5 @@
 "dr.full":"Ya tienes {n} borradores: elimina uno antes de guardar otro.",
 "dr.noroom":"No hay suficiente espacio en este dispositivo para guardar este borrador.",
 "dr.gone":"Este borrador ya no está disponible.",
-"cl.ended":"{name} colgó"}
+"cl.ended":"{name} colgó",
+"cl.ringT":"{name} te está llamando"}

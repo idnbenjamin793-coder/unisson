@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -883,4 +883,5 @@
 "dr.full":"Mayroon ka nang {n} (na) draft: tanggalin ang isa bago i-save ang isa pa.",
 "dr.noroom":"Walang sapat na espasyo sa device na ito para panatilihin ang draft na ito.",
 "dr.gone":"Hindi na available ang draft na ito.",
-"cl.ended":"Ibinaba ni {name} ang tawag"}
+"cl.ended":"Ibinaba ni {name} ang tawag",
+"cl.ringT":"Tinatawagan ka ni {name}."}

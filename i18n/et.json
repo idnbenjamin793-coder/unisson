@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -883,4 +883,5 @@
 "dr.full":"Teil on juba {n} mustandit: enne teise salvestamist kustutage üks.",
 "dr.noroom":"Selles seadmes ei ole mustandi säilitamiseks piisavalt ruumi.",
 "dr.gone":"See mustand pole enam saadaval.",
-"cl.ended":"{name} katkestas kõne"}
+"cl.ended":"{name} katkestas kõne",
+"cl.ringT":"{name} helistab teile"}

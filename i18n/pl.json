@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -883,4 +883,5 @@
 "dr.full":"Masz już {n} wersji roboczych: usuń jedną, zanim zapiszesz kolejną.",
 "dr.noroom":"Za mało miejsca na tym urządzeniu, aby zachować tę wersję roboczą.",
 "dr.gone":"Ta wersja robocza nie jest już dostępna.",
-"cl.ended":"{name} rozłączył się"}
+"cl.ended":"{name} rozłączył się",
+"cl.ringT":"{name} do Ciebie dzwoni"}

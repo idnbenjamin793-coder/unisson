@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -883,4 +883,5 @@
 "dr.full":"Sinulla on jo {n} luonnosta: poista yksi ennen kuin tallennat toisen.",
 "dr.noroom":"Tässä laitteessa ei ole tarpeeksi tilaa tämän luonnoksen säilyttämiseen.",
 "dr.gone":"Tämä luonnos ei ole enää saatavilla.",
-"cl.ended":"{name} katkaisi puhelun"}
+"cl.ended":"{name} katkaisi puhelun",
+"cl.ringT":"{name} soittaa sinulle"}

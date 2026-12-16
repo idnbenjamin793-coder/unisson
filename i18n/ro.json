@@ -1,4 +1,4 @@
-{"_v":"20261215T2336-886",
+{"_v":"20261216T0030-887",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -883,4 +883,5 @@
 "dr.full":"Aveți deja {n} schițe: ștergeți una înainte de a salva alta.",
 "dr.noroom":"Nu este suficient spațiu pe acest dispozitiv pentru a păstra acest proiect.",
 "dr.gone":"Această schiță nu mai este disponibilă.",
-"cl.ended":"{name} a închis"}
+"cl.ended":"{name} a închis",
+"cl.ringT":"{name} vă sună"}
