@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -895,4 +895,6 @@
 "gp.send":"Skicka enkät",
 "gp.votes":"Röster: {n}",
 "gp.hint":"Tryck på ett svar för att rösta; tryck på den igen för att ta tillbaka din röst. Gruppmedlemmar ser vem som röstade på vad.",
-"gp.need":"Du behöver en fråga och minst 2 olika svar"}
+"gp.need":"Du behöver en fråga och minst 2 olika svar",
+"gp.multi":"Tillåt flera svar",
+"gp.multiH":"Du kan välja flera svar"}

@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -895,4 +895,6 @@
 "gp.send":"Pošalji anketu",
 "gp.votes":"Glasovi: {n}",
 "gp.hint":"Dodirnite odgovor da biste glasali; dodirnite ga ponovo da vratite svoj glas. Članovi grupe vide ko je za šta glasao.",
-"gp.need":"Potrebno vam je pitanje i najmanje 2 različita odgovora"}
+"gp.need":"Potrebno vam je pitanje i najmanje 2 različita odgovora",
+"gp.multi":"Dozvolite nekoliko odgovora",
+"gp.multiH":"Možete odabrati nekoliko odgovora"}

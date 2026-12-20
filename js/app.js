@@ -462,7 +462,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v67';
+const VERSION = 'v68';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -3320,7 +3320,7 @@ function groupInvite(m) {
 }
 function gIn(m) {
   const g = S.groups[m.gid]; if (!g || isBlocked(m.by)) return;
-  if (m.kind === 'vote') return gVoteIn(m.gid, m.ref, m.from, m.pick, m.ts, m.name);
+  if (m.kind === 'vote') return gVoteIn(m.gid, m.ref, m.from, m.picks, m.ts, m.name);
   const l = S.gthreads[m.gid] ||= [];
   if (l.some(x => x.id === m.id)) return;
   const mine = m.from === S.me.id;
@@ -3328,7 +3328,7 @@ function gIn(m) {
   if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
   const e = { id: m.id, me: mine, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts']) if (m[f] !== undefined) e[f] = m[f];
+  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi']) if (m[f] !== undefined) e[f] = m[f];
   l.push(e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
   // un appel de groupe qui commence : ça sonne (pas chez moi, pas si je suis déjà en appel, pas s'il est vieux)
   if (m.kind === 'call' && !mine && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video, m.gid);
@@ -3349,11 +3349,12 @@ function gSys(m, g) {
 }
 /* ----- Sondages de groupe : une question, 2 à 6 réponses. Chaque vote est un petit message signé du groupe
          (le dernier de chaque personne compte) : les membres voient qui a voté quoi, personne d'autre. ----- */
-// S.gvotes[gid][id du sondage][compte] = [réponse, heure, prénom]
-function gVoteIn(gid, ref, uid, pick, ts, name) {
+// S.gvotes[gid][id du sondage][compte] = [[réponses], heure, prénom]  (v67 : une seule réponse, un nombre, -1 = aucune)
+const picksOf = x => Array.isArray(x?.[0]) ? x[0] : Number.isInteger(x?.[0]) && x[0] >= 0 ? [x[0]] : [];
+function gVoteIn(gid, ref, uid, picks, ts, name) {
   const all = S.gvotes[gid] ||= {}, v = all[ref] ||= {}, old = v[uid];
   if (old && old[1] >= ts) return;
-  v[uid] = [pick, ts, String(name || '').slice(0, 40)];
+  v[uid] = [picks, ts, String(name || '').slice(0, 40)];
   const ids = Object.keys(all);
   if (ids.length > 200) { const keep = new Set((S.gthreads[gid] || []).map(x => x.id)); for (const k of ids) if (!keep.has(k)) delete all[k]; }
   save();
@@ -3363,25 +3364,31 @@ function gVoteIn(gid, ref, uid, pick, ts, name) {
 function gRedraw(gid) { const box = $('#dms'), y = box?.scrollTop; groupChat(gid); if (box && $('#dms')) $('#dms').scrollTop = y; }
 function gVote(gid, pid, i) {
   const p = (S.gthreads[gid] || []).find(x => x.id === pid && x.kind === 'poll'); if (!p || !S.groups[gid]) return;
-  const mine = S.gvotes[gid]?.[pid]?.[S.me.id], pick = mine && mine[0] === i ? -1 : i, ts = Math.max(Date.now(), (mine?.[1] || 0) + 1);
-  gVoteIn(gid, pid, S.me.id, pick, ts, S.me.name);
-  gSend(gid, { id: board.newId('m'), ts, lang: S.me.lang, kind: 'vote', ref: pid, pick });
+  const mine = S.gvotes[gid]?.[pid]?.[S.me.id], had = picksOf(mine), ts = Math.max(Date.now(), (mine?.[1] || 0) + 1);
+  // une seule réponse : toucher la mienne la retire, une autre la remplace ; plusieurs : chaque touche ajoute ou retire celle-là
+  const picks = p.multi ? (had.includes(i) ? had.filter(x => x !== i) : [...had, i].sort((a, b) => a - b)) : had.includes(i) ? [] : [i];
+  gVoteIn(gid, pid, S.me.id, picks, ts, S.me.name);
+  const msg = { id: board.newId('m'), ts, lang: S.me.lang, kind: 'vote', ref: pid, picks };
+  if (!p.multi) msg.pick = picks.length ? picks[0] : -1; // compris aussi par la v67 (pas encore mise à jour)
+  gSend(gid, msg);
 }
 function gPollCard(gid, m) {
-  const v = Object.values(S.gvotes[gid]?.[m.id] || {}).filter(x => x[0] >= 0 && x[0] < m.opts.length), n = v.length;
-  const me = S.gvotes[gid]?.[m.id]?.[S.me.id]?.[0];
+  // pourcentage : part des personnes qui ont voté (à plusieurs réponses, le total peut dépasser 100 %)
+  const ok = x => x.filter(i => i < m.opts.length), v = Object.values(S.gvotes[gid]?.[m.id] || {}).map(x => [ok(picksOf(x)), x[1], x[2]]).filter(x => x[0].length), n = v.length;
+  const mine = ok(picksOf(S.gvotes[gid]?.[m.id]?.[S.me.id]));
   const q = m.me ? `<span dir="auto">${esc(m.text)}</span>` : tr(m.text, m.lang).body;
-  return `<div class="gpoll"><b class="gpq">${icon('poll')} ${q}</b>${m.opts.map((o, i) => {
-    const who = v.filter(x => x[0] === i), k = who.length, pc = n ? Math.round(k * 100 / n) : 0;
+  return `<div class="gpoll${m.multi ? ' multi' : ''}"><b class="gpq">${icon('poll')} ${q}</b>${m.multi ? `<small class="gpmh">${esc(t('gp.multiH'))}</small>` : ''}${m.opts.map((o, i) => {
+    const me = mine.includes(i), who = v.filter(x => x[0].includes(i)), k = who.length, pc = n ? Math.round(k * 100 / n) : 0;
     const names = who.map(x => x[2].split(' ')[0]).slice(0, 3).join(', ') + (k > 3 ? ` +${k - 3}` : '');
-    return `<button class="gpo${me === i ? ' on' : ''}" data-act="gvote" data-g="${esc(gid)}" data-p="${esc(m.id)}" data-o="${i}" aria-pressed="${me === i}" style="--p:${pc}%">
-      <span class="gpt">${me === i ? icon('check') : ''}${m.me ? `<span dir="auto">${esc(o)}</span>` : tr(o, m.lang).body}</span><span class="gpn">${k ? pc + '%' : ''}</span>${k ? `<small dir="auto">${esc(names)}</small>` : ''}</button>`;
+    return `<button class="gpo${me ? ' on' : ''}" data-act="gvote" data-g="${esc(gid)}" data-p="${esc(m.id)}" data-o="${i}" aria-pressed="${me}" style="--p:${pc}%">
+      <span class="gpt">${me ? icon('check') : ''}${m.me ? `<span dir="auto">${esc(o)}</span>` : tr(o, m.lang).body}</span><span class="gpn">${k ? pc + '%' : ''}</span>${k ? `<small dir="auto">${esc(names)}</small>` : ''}</button>`;
   }).join('')}<small class="gpc">${esc(t('gp.votes', { n }))}</small></div>`;
 }
 function gPollSheet(gid) {
   const row = i => `<input class="field" name="o" maxlength="80" placeholder="${esc(t('gp.opt', { n: i }))}" aria-label="${esc(t('gp.opt', { n: i }))}" dir="auto">`;
   const el = sheet(`<h3>${icon('poll')} ${esc(t('gp.new'))}</h3><form class="gform gpf"><input class="field" name="q" maxlength="200" placeholder="${esc(t('gp.q'))}" aria-label="${esc(t('gp.q'))}" required dir="auto">
     <div class="gpos">${row(1)}${row(2)}</div><button type="button" class="btn soft" data-a="add">${icon('add')} ${esc(t('gp.add'))}</button>
+    <label class="row gpm"><input type="checkbox" name="multi"><span>${esc(t('gp.multi'))}</span></label>
     <p class="hint">${esc(t('gp.hint'))}</p><button class="btn big">${esc(t('gp.send'))}</button></form>`, { cls: 'tall' });
   const f = el.querySelector('form'), box = f.querySelector('.gpos'), add = f.querySelector('[data-a=add]');
   add.addEventListener('click', () => { const n = box.children.length; if (n >= 6) return; box.insertAdjacentHTML('beforeend', row(n + 1)); box.lastElementChild.focus(); if (n + 1 >= 6) add.hidden = true; });
@@ -3389,7 +3396,7 @@ function gPollSheet(gid) {
     e.preventDefault(); e.stopPropagation();
     const text = f.q.value.trim(), opts = [...box.querySelectorAll('input')].map(x => x.value.trim()).filter(Boolean);
     if (!text || !cleanOpts(opts)) return toast(t('gp.need'));
-    closeSheet(); gPush(gid, { kind: 'poll', text, opts }); groupChat(gid);
+    closeSheet(); gPush(gid, f.multi.checked ? { kind: 'poll', text, opts, multi: true } : { kind: 'poll', text, opts }); groupChat(gid);
   });
   f.q.focus();
 }

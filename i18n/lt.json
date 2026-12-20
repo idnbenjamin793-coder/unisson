@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -895,4 +895,6 @@
 "gp.send":"Siųsti apklausą",
 "gp.votes":"Balsai: {n}",
 "gp.hint":"Norėdami balsuoti, bakstelėkite atsakymą; bakstelėkite dar kartą, kad atšauktumėte balsą. Grupės nariai mato, kas už ką balsavo.",
-"gp.need":"Jums reikia klausimo ir bent 2 skirtingų atsakymų"}
+"gp.need":"Jums reikia klausimo ir bent 2 skirtingų atsakymų",
+"gp.multi":"Leiskite kelis atsakymus",
+"gp.multiH":"Galite pasirinkti kelis atsakymus"}

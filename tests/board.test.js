@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, cleanProfile, cleanPinned, MAX_PINNED, cleanOpts, MAX_OPTS, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
+import { cleanPost, cleanComment, cleanProfile, cleanPinned, MAX_PINNED, cleanOpts, cleanPicks, MAX_OPTS, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -564,4 +564,18 @@ test('sondage de groupe : 2 à 6 réponses différentes, pas vides', () => {
   assert.equal(cleanOpts(['a', 5]), null);
   assert.equal(cleanOpts(['x'.repeat(200), 'b'])[0].length, 80);
   assert.equal(MAX_OPTS, 6);
+});
+
+test('vote de sondage : plusieurs réponses, ou l’ancien « pick »', () => {
+  assert.deepEqual(cleanPicks({ picks: [2, 0] }), [0, 2]);
+  assert.deepEqual(cleanPicks({ picks: [] }), []);
+  assert.equal(cleanPicks({ picks: [1, 1] }), null);
+  assert.equal(cleanPicks({ picks: [6] }), null);
+  assert.equal(cleanPicks({ picks: [-1] }), null);
+  assert.equal(cleanPicks({ picks: [0.5] }), null);
+  assert.equal(cleanPicks({ picks: [0, 1, 2, 3, 4, 5, 0] }), null);
+  assert.deepEqual(cleanPicks({ pick: 3 }), [3]);
+  assert.deepEqual(cleanPicks({ pick: -1 }), []);
+  assert.equal(cleanPicks({ pick: 9 }), null);
+  assert.equal(cleanPicks({}), null);
 });

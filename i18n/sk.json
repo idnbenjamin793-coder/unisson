@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -895,4 +895,6 @@
 "gp.send":"Odoslať anketu",
 "gp.votes":"Počet hlasov: {n}",
 "gp.hint":"Hlasujte klepnutím na odpoveď; opätovným klepnutím svoj hlas vezmete späť. Členovia skupiny vidia, kto za čo hlasoval.",
-"gp.need":"Potrebujete otázku a aspoň 2 rôzne odpovede"}
+"gp.need":"Potrebujete otázku a aspoň 2 rôzne odpovede",
+"gp.multi":"Dovoľte niekoľko odpovedí",
+"gp.multiH":"Môžete si vybrať niekoľko odpovedí"}

@@ -1706,3 +1706,7 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 .gpo small { grid-column: 1 / -1; opacity: .75; font-size: .78em; }
 .gpc { opacity: .7; font-size: .8em; }
 .gpos { display: grid; gap: 8px; }
+.gpm { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.gpm input { width: 20px; height: 20px; accent-color: var(--o); }
+.gpmh { opacity: .75; font-size: .8em; margin-top: -2px; }
+.gpoll.multi .gpt .i { border-radius: 4px; }

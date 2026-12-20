@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -895,4 +895,6 @@
 "gp.send":"Sorğu göndərin",
 "gp.votes":"Səslər: {n}",
 "gp.hint":"Səs vermək üçün cavaba toxunun; səsinizi geri almaq üçün yenidən klikləyin. Qrup üzvləri kimin nəyə səs verdiyini görür.",
-"gp.need":"Sizə bir sual və ən azı 2 fərqli cavab lazımdır"}
+"gp.need":"Sizə bir sual və ən azı 2 fərqli cavab lazımdır",
+"gp.multi":"Bir neçə cavaba icazə verin",
+"gp.multiH":"Bir neçə cavab seçə bilərsiniz"}

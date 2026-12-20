@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -895,4 +895,6 @@
 "gp.send":"Lähetä kysely",
 "gp.votes":"Äänet: {n}",
 "gp.hint":"Äänestä napauttamalla vastausta; napauta sitä uudelleen palauttaaksesi äänesi. Ryhmän jäsenet näkevät kuka äänesti mitäkin.",
-"gp.need":"Tarvitset kysymyksen ja vähintään 2 erilaista vastausta"}
+"gp.need":"Tarvitset kysymyksen ja vähintään 2 erilaista vastausta",
+"gp.multi":"Salli useita vastauksia",
+"gp.multiH":"Voit valita useita vastauksia"}

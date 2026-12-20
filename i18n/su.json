@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -895,4 +895,6 @@
 "gp.send":"Kirimkeun polling",
 "gp.votes":"Sora: {n}",
 "gp.hint":"Ketok jawaban pikeun milih; ketok deui pikeun nyandak deui sora anjeun. Anggota grup ningali saha milih naon.",
-"gp.need":"Anjeun peryogi patarosan sareng sahenteuna 2 jawaban anu béda"}
+"gp.need":"Anjeun peryogi patarosan sareng sahenteuna 2 jawaban anu béda",
+"gp.multi":"Ngidinan sababaraha waleran",
+"gp.multiH":"Anjeun tiasa milih sababaraha jawaban"}

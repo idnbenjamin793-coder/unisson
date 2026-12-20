@@ -1,4 +1,4 @@
-{"_v":"20261220T1225-898",
+{"_v":"20261220T1237-900",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -895,4 +895,6 @@
 "gp.send":"Szavazás küldése",
 "gp.votes":"Szavazatok: {n}",
 "gp.hint":"Koppintson egy válaszra a szavazáshoz; koppintson rá ismét a szavazat visszavételéhez. A csoport tagjai látják, ki mire szavazott.",
-"gp.need":"Egy kérdésre és legalább 2 különböző válaszra van szüksége"}
+"gp.need":"Egy kérdésre és legalább 2 különböző válaszra van szüksége",
+"gp.multi":"Engedjen meg több választ",
+"gp.multiH":"Többféle választ is választhat"}

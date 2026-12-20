@@ -333,6 +333,16 @@ export function cleanOpts(a) {
   if (l.some(x => !x) || new Set(l.map(x => x.toLowerCase())).size !== l.length) return null;
   return l;
 }
+// les réponses d'un vote : une liste (0 à 5, sans doublon), ou l'ancien « pick » (une réponse, -1 = aucune)
+export function cleanPicks(m) {
+  if (Array.isArray(m?.picks)) {
+    const l = m.picks;
+    if (l.length > MAX_OPTS || !l.every(i => Number.isInteger(i) && i >= 0 && i < MAX_OPTS) || new Set(l).size !== l.length) return null;
+    return [...l].sort((a, b) => a - b);
+  }
+  if (Number.isInteger(m?.pick) && m.pick >= -1 && m.pick < MAX_OPTS) return m.pick < 0 ? [] : [m.pick];
+  return null;
+}
 export async function ownsId(uid, id) { const m = BOUND.exec(id || ''); return !m || m[2] === await idTag(uid); }
 // empreinte d'un morceau de photo ou de vidéo (16 octets de SHA-256)
 const chunkHash = async b => b64(new Uint8Array(await crypto.subtle.digest('SHA-256', b)).subarray(0, 16));
@@ -986,7 +996,7 @@ export class Board {
     const g = this.groups.get(gid), me = this.me();
     if (!g || !me || !ID.test(msg?.id || '')) return false;
     const m = { v: 1, id: msg.id, from: me.id, by: me.user, name: me.name, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'ref', 'pick']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'ref', 'pick', 'picks']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
     const t = `${this.prefix}/g/${gid}/${msg.id}`;
     return this.bus.retain(t, await sealRaw(g.key, enc.encode(JSON.stringify(await this._signed(t, m)))), KEEPS);
   }
@@ -1010,9 +1020,10 @@ export class Board {
     }
     // un appel de groupe : son code (tiré au hasard, 12 caractères) et vocal ou vidéo
     if (m.kind === 'call') { if (typeof m.code !== 'string' || !/^[a-z0-9]{12}$/.test(m.code)) return; o.code = m.code; o.video = m.video === true; }
-    // un sondage : la question et 2 à 6 réponses différentes ; un vote : quel sondage, quelle réponse (-1 = je retire mon vote)
-    if (m.kind === 'poll') { const l = cleanOpts(m.opts); if (!text || !l) return; o.opts = l; }
-    if (m.kind === 'vote') { if (!ID.test(m.ref || '') || !Number.isInteger(m.pick) || m.pick < -1 || m.pick >= MAX_OPTS) return; o.ref = m.ref; o.pick = m.pick; }
+    // un sondage : la question, 2 à 6 réponses différentes, et si on peut en choisir plusieurs ;
+    // un vote : quel sondage, et toutes mes réponses (vide = je retire mon vote ; « pick » seul : ancienne version, une réponse ou -1)
+    if (m.kind === 'poll') { const l = cleanOpts(m.opts); if (!text || !l) return; o.opts = l; if (m.multi === true) o.multi = true; }
+    if (m.kind === 'vote') { const p = cleanPicks(m); if (!ID.test(m.ref || '') || !p) return; o.ref = m.ref; o.picks = p; }
     if (m.kind === 'add') { const l = cleanMembers(m.members); if (!l) return; o.members = l.map(x => ({ ...x, by: this.handle(x.uid, x.by, false) })); }
     const t = `${this.prefix}/g/${gid}/${id}`;
     if (!await ownsId(m.from, id)) return; // un membre ne prend pas la place du message d'un autre
