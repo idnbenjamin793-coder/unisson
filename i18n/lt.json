@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} jums skambina",
 "gc.audio":"Grupinis skambutis",
 "gc.video":"Grupinis vaizdo skambutis",
-"gc.in":"Skambinti „{g}“"}
+"gc.in":"Skambinti „{g}“",
+"gp.new":"Apklausa",
+"gp.q":"Klausimas",
+"gp.opt":"Atsakymas {n}",
+"gp.add":"Pridėkite atsakymą",
+"gp.send":"Siųsti apklausą",
+"gp.votes":"Balsai: {n}",
+"gp.hint":"Norėdami balsuoti, bakstelėkite atsakymą; bakstelėkite dar kartą, kad atšauktumėte balsą. Grupės nariai mato, kas už ką balsavo.",
+"gp.need":"Jums reikia klausimo ir bent 2 skirtingų atsakymų"}

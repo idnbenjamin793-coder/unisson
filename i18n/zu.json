@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -887,4 +887,12 @@
 "cl.ringT":"U-{name} uyakufonela",
 "gc.audio":"Ucingo lweqembu",
 "gc.video":"Ikholi yevidiyo yeqembu",
-"gc.in":"Shayela ku-“{g}”"}
+"gc.in":"Shayela ku-“{g}”",
+"gp.new":"Ipholi",
+"gp.q":"Umbuzo",
+"gp.opt":"Phendula {n}",
+"gp.add":"Engeza impendulo",
+"gp.send":"Thumela inhlolovo",
+"gp.votes":"Amavoti: {n}",
+"gp.hint":"Thepha impendulo ukuze uvote; yithephe futhi ukuze ubuyisele ivoti lakho. Amalungu eqembu abona ukuthi ubani ovotele ini.",
+"gp.need":"Udinga umbuzo nezimpendulo okungenani ezi-2 ezihlukene"}

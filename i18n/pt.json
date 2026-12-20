@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} está ligando para você",
 "gc.audio":"Chamada em grupo",
 "gc.video":"Videochamada em grupo",
-"gc.in":"Ligue para “{g}”"}
+"gc.in":"Ligue para “{g}”",
+"gp.new":"Enquete",
+"gp.q":"Pergunta",
+"gp.opt":"Resposta {n}",
+"gp.add":"Adicione uma resposta",
+"gp.send":"Enviar enquete",
+"gp.votes":"Votos: {n}",
+"gp.hint":"Toque em uma resposta para votar; toque novamente para retirar seu voto. Os membros do grupo veem quem votou em quê.",
+"gp.need":"Você precisa de uma pergunta e pelo menos 2 respostas diferentes"}

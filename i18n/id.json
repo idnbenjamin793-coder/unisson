@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} menelepon Anda",
 "gc.audio":"Panggilan grup",
 "gc.video":"Panggilan video grup",
-"gc.in":"Panggil “{g}”"}
+"gc.in":"Panggil “{g}”",
+"gp.new":"Pemilihan",
+"gp.q":"Pertanyaan",
+"gp.opt":"Jawaban {n}",
+"gp.add":"Tambahkan jawaban",
+"gp.send":"Kirim jajak pendapat",
+"gp.votes":"Suara: {n}",
+"gp.hint":"Ketuk jawaban untuk memilih; ketuk lagi untuk mengambil kembali suara Anda. Anggota kelompok melihat siapa yang memilih apa.",
+"gp.need":"Anda memerlukan pertanyaan dan setidaknya 2 jawaban berbeda"}

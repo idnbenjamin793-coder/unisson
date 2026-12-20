@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} do Ciebie dzwoni",
 "gc.audio":"Połączenie grupowe",
 "gc.video":"Grupowa rozmowa wideo",
-"gc.in":"Zadzwoń „{g}”"}
+"gc.in":"Zadzwoń „{g}”",
+"gp.new":"Głosowanie",
+"gp.q":"Pytanie",
+"gp.opt":"Odpowiedź {n}",
+"gp.add":"Dodaj odpowiedź",
+"gp.send":"Wyślij ankietę",
+"gp.votes":"Głosy: {n}",
+"gp.hint":"Kliknij odpowiedź, aby zagłosować; dotknij go ponownie, aby cofnąć swój głos. Członkowie grupy widzą, kto na co głosował.",
+"gp.need":"Potrzebujesz pytania i co najmniej 2 różnych odpowiedzi"}

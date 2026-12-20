@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} t'està trucant",
 "gc.audio":"Trucada grupal",
 "gc.video":"Videotrucada grupal",
-"gc.in":"Truca a \"{g}\""}
+"gc.in":"Truca a \"{g}\"",
+"gp.new":"Enquesta",
+"gp.q":"Pregunta",
+"gp.opt":"Respon {n}",
+"gp.add":"Afegeix una resposta",
+"gp.send":"Enviar enquesta",
+"gp.votes":"Vots: {n}",
+"gp.hint":"Toca una resposta per votar; Toqueu-lo de nou per recuperar el vostre vot. Els membres del grup veuen qui va votar per què.",
+"gp.need":"Necessites una pregunta i almenys 2 respostes diferents"}

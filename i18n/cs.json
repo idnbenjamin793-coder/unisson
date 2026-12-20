@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -887,4 +887,12 @@
 "cl.ringT":"Volá vám {name}",
 "gc.audio":"Skupinový hovor",
 "gc.video":"Skupinový videohovor",
-"gc.in":"Zavolejte „{g}“"}
+"gc.in":"Zavolejte „{g}“",
+"gp.new":"Hlasování",
+"gp.q":"Otázka",
+"gp.opt":"Odpověď {n}",
+"gp.add":"Přidejte odpověď",
+"gp.send":"Odeslat anketu",
+"gp.votes":"Hlasy: {n}",
+"gp.hint":"Klepnutím na odpověď hlasujte; klepněte na něj znovu, abyste svůj hlas vzali zpět. Členové skupiny vidí, kdo pro co hlasoval.",
+"gp.need":"Potřebujete otázku a alespoň 2 různé odpovědi"}

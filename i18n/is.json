@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} er að hringja í þig",
 "gc.audio":"Hópsímtal",
 "gc.video":"Hópmyndsímtal",
-"gc.in":"Hringdu í „{g}“"}
+"gc.in":"Hringdu í „{g}“",
+"gp.new":"Könnun",
+"gp.q":"Spurning",
+"gp.opt":"Svar {n}",
+"gp.add":"Bættu við svari",
+"gp.send":"Sendu skoðanakönnun",
+"gp.votes":"Atkvæði: {n}",
+"gp.hint":"Bankaðu á svar til að kjósa; bankaðu á það aftur til að taka atkvæði þitt til baka. Hópmeðlimir sjá hver kaus hvað.",
+"gp.need":"Þú þarft spurningu og að minnsta kosti 2 mismunandi svör"}

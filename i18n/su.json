@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} nelepon anjeun",
 "gc.audio":"Telepon grup",
 "gc.video":"Telepon pidéo grup",
-"gc.in":"Telepon \"{g}\""}
+"gc.in":"Telepon \"{g}\"",
+"gp.new":"Polling",
+"gp.q":"Patarosan",
+"gp.opt":"Jawab {n}",
+"gp.add":"Tambahkeun jawaban",
+"gp.send":"Kirimkeun polling",
+"gp.votes":"Sora: {n}",
+"gp.hint":"Ketok jawaban pikeun milih; ketok deui pikeun nyandak deui sora anjeun. Anggota grup ningali saha milih naon.",
+"gp.need":"Anjeun peryogi patarosan sareng sahenteuna 2 jawaban anu béda"}

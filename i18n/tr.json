@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} sizi arıyor",
 "gc.audio":"Grup görüşmesi",
 "gc.video":"Grup görüntülü görüşmesi",
-"gc.in":"“{g}”ı arayın"}
+"gc.in":"“{g}”ı arayın",
+"gp.new":"Anket",
+"gp.q":"Soru",
+"gp.opt":"{n}'ı yanıtla",
+"gp.add":"Yanıt ekleyin",
+"gp.send":"Anket gönder",
+"gp.votes":"Oylar: {n}",
+"gp.hint":"Oy vermek için bir cevaba dokunun; Oyunuzu geri almak için tekrar dokunun. Grup üyeleri kimin neye oy verdiğini görüyor.",
+"gp.need":"Bir soruya ve en az 2 farklı cevaba ihtiyacınız var"}

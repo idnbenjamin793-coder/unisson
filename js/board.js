@@ -325,6 +325,14 @@ export function idTag(uid) {
   if (!TAGS.has(uid)) { if (TAGS.size > 5000) TAGS.clear(); TAGS.set(uid, sha('multichat-id|' + uid).then(d => hex(d).slice(0, 16))); }
   return TAGS.get(uid);
 }
+// réponses d'un sondage de groupe : 2 à 6, chacune 1 à 80 caractères, toutes différentes
+export const MAX_OPTS = 6;
+export function cleanOpts(a) {
+  if (!Array.isArray(a) || a.length < 2 || a.length > MAX_OPTS) return null;
+  const l = a.map(x => typeof x === 'string' ? x.trim().slice(0, 80) : '');
+  if (l.some(x => !x) || new Set(l.map(x => x.toLowerCase())).size !== l.length) return null;
+  return l;
+}
 export async function ownsId(uid, id) { const m = BOUND.exec(id || ''); return !m || m[2] === await idTag(uid); }
 // empreinte d'un morceau de photo ou de vidéo (16 octets de SHA-256)
 const chunkHash = async b => b64(new Uint8Array(await crypto.subtle.digest('SHA-256', b)).subarray(0, 16));
@@ -978,7 +986,7 @@ export class Board {
     const g = this.groups.get(gid), me = this.me();
     if (!g || !me || !ID.test(msg?.id || '')) return false;
     const m = { v: 1, id: msg.id, from: me.id, by: me.user, name: me.name, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'ref', 'pick']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
     const t = `${this.prefix}/g/${gid}/${msg.id}`;
     return this.bus.retain(t, await sealRaw(g.key, enc.encode(JSON.stringify(await this._signed(t, m)))), KEEPS);
   }
@@ -990,7 +998,7 @@ export class Board {
     let m; try { m = parseNet(dec.decode(raw)); } catch { return; }
     const now = Date.now();
     if (!m || m.v !== 1 || m.id !== id || !ID.test(m.from || '') || !USER.test(m.by || '') || !okTs(m.ts, now) || now - m.ts > DM_DAYS * 864e5) return;
-    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call'].includes(m.kind)) return;
+    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call', 'poll', 'vote'].includes(m.kind)) return;
     const o = { id, gid, from: m.from, by: m.by, name: str(m.name, 40).trim() || m.by, lang: m.lang, ts: m.ts, kind: m.kind };
     const text = str(m.text, 1000).trim();
     if (text) o.text = text;
@@ -1002,6 +1010,9 @@ export class Board {
     }
     // un appel de groupe : son code (tiré au hasard, 12 caractères) et vocal ou vidéo
     if (m.kind === 'call') { if (typeof m.code !== 'string' || !/^[a-z0-9]{12}$/.test(m.code)) return; o.code = m.code; o.video = m.video === true; }
+    // un sondage : la question et 2 à 6 réponses différentes ; un vote : quel sondage, quelle réponse (-1 = je retire mon vote)
+    if (m.kind === 'poll') { const l = cleanOpts(m.opts); if (!text || !l) return; o.opts = l; }
+    if (m.kind === 'vote') { if (!ID.test(m.ref || '') || !Number.isInteger(m.pick) || m.pick < -1 || m.pick >= MAX_OPTS) return; o.ref = m.ref; o.pick = m.pick; }
     if (m.kind === 'add') { const l = cleanMembers(m.members); if (!l) return; o.members = l.map(x => ({ ...x, by: this.handle(x.uid, x.by, false) })); }
     const t = `${this.prefix}/g/${gid}/${id}`;
     if (!await ownsId(m.from, id)) return; // un membre ne prend pas la place du message d'un autre

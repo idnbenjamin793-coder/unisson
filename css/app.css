@@ -1692,3 +1692,17 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 /* Appels de groupe (v66) */
 .ringov .ringg { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; opacity: .9; }
 .gms .callp.gcp { margin: 2px 0; }
+
+/* sondages de groupe (v67) */
+.gpoll { display: grid; gap: 6px; min-width: min(260px, 64vw); }
+.gpq { display: flex; gap: 6px; align-items: flex-start; font-weight: 600; }
+.gpq .i { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.gpo { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; text-align: start; padding: 8px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--o) 28%, transparent) var(--p), transparent var(--p)); color: inherit; font: inherit; cursor: pointer; }
+[dir=rtl] .gpo { background: linear-gradient(270deg, color-mix(in srgb, var(--o) 28%, transparent) var(--p), transparent var(--p)); }
+.gpo.on { border-color: var(--o); border-width: 2px; padding: 7px 9px; }
+.gpt { display: flex; gap: 6px; align-items: center; }
+.gpt .i { width: 16px; height: 16px; flex: none; }
+.gpn { font-weight: 600; font-variant-numeric: tabular-nums; }
+.gpo small { grid-column: 1 / -1; opacity: .75; font-size: .78em; }
+.gpc { opacity: .7; font-size: .8em; }
+.gpos { display: grid; gap: 8px; }

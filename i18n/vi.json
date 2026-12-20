@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} đang gọi cho bạn",
 "gc.audio":"Cuộc gọi nhóm",
 "gc.video":"Cuộc gọi video nhóm",
-"gc.in":"Gọi vào “{g}”"}
+"gc.in":"Gọi vào “{g}”",
+"gp.new":"Thăm dò ý kiến",
+"gp.q":"Câu hỏi",
+"gp.opt":"Trả lời {n}",
+"gp.add":"Thêm câu trả lời",
+"gp.send":"Gửi cuộc thăm dò ý kiến",
+"gp.votes":"Phiếu bầu: {n}",
+"gp.hint":"Nhấn vào một câu trả lời để bình chọn; chạm vào nó một lần nữa để lấy lại phiếu bầu của bạn. Các thành viên trong nhóm xem ai đã bình chọn cho cái gì.",
+"gp.need":"Bạn cần một câu hỏi và ít nhất 2 câu trả lời khác nhau"}

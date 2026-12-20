@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} vă sună",
 "gc.audio":"Apel de grup",
 "gc.video":"Apel video de grup",
-"gc.in":"Apelați „{g}”"}
+"gc.in":"Apelați „{g}”",
+"gp.new":"Sondaj",
+"gp.q":"Întrebare",
+"gp.opt":"Răspuns {n}",
+"gp.add":"Adăugați un răspuns",
+"gp.send":"Trimite sondaj",
+"gp.votes":"Voturi: {n}",
+"gp.hint":"Atingeți un răspuns pentru a vota; atingeți-l din nou pentru a vă lua votul înapoi. Membrii grupului văd cine a votat pentru ce.",
+"gp.need":"Ai nevoie de o întrebare și de cel puțin 2 răspunsuri diferite"}

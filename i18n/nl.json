@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} belt je",
 "gc.audio":"Groepsoproep",
 "gc.video":"Groepsvideogesprek",
-"gc.in":"Bel '{g}' in"}
+"gc.in":"Bel '{g}' in",
+"gp.new":"Opiniepeiling",
+"gp.q":"Vraag",
+"gp.opt":"Antwoord {n}",
+"gp.add":"Voeg een antwoord toe",
+"gp.send":"Poll verzenden",
+"gp.votes":"Stemmen: {n}",
+"gp.hint":"Tik op een antwoord om te stemmen; tik er nogmaals op om uw stem terug te krijgen. Groepsleden zien wie op wat heeft gestemd.",
+"gp.need":"Je hebt een vraag en minimaal 2 verschillende antwoorden nodig"}

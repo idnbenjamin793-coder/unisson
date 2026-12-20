@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -882,4 +882,12 @@
 "cl.ringT":"{name} lagi nelpon sampeyan",
 "gc.audio":"Telpon grup",
 "gc.video":"Panggilan video grup",
-"gc.in":"Telpon \"{g}\""}
+"gc.in":"Telpon \"{g}\"",
+"gp.new":"Jajak pendapat",
+"gp.q":"Pitakonan",
+"gp.opt":"Wangsulan {n}",
+"gp.add":"Tambah jawaban",
+"gp.send":"Kirim jajak pendapat",
+"gp.votes":"Suara: {n}",
+"gp.hint":"Tutul jawaban kanggo milih; tutul maneh kanggo njupuk swara maneh. Anggota grup ndeleng sapa sing milih apa.",
+"gp.need":"Sampeyan butuh pitakonan lan paling ora 2 jawaban sing beda"}

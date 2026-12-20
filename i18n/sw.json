@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} anakupigia simu",
 "gc.audio":"Simu ya kikundi",
 "gc.video":"Hangout ya video ya kikundi",
-"gc.in":"Piga simu kwa “{g}”"}
+"gc.in":"Piga simu kwa “{g}”",
+"gp.new":"Kura ya maoni",
+"gp.q":"Swali",
+"gp.opt":"Jibu {n}",
+"gp.add":"Ongeza jibu",
+"gp.send":"Tuma kura",
+"gp.votes":"Kura: {n}",
+"gp.hint":"Gusa jibu ili kupiga kura; iguse tena ili kurudisha kura yako. Wanakikundi wanaona nani alipigia kura nini.",
+"gp.need":"Unahitaji swali na angalau majibu 2 tofauti"}

@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} ti sta chiamando",
 "gc.audio":"Chiamata di gruppo",
 "gc.video":"Videochiamata di gruppo",
-"gc.in":"Chiama \"{g}\""}
+"gc.in":"Chiama \"{g}\"",
+"gp.new":"Sondaggio",
+"gp.q":"Domanda",
+"gp.opt":"Rispondi {n}",
+"gp.add":"Aggiungi una risposta",
+"gp.send":"Invia sondaggio",
+"gp.votes":"Voti: {n}",
+"gp.hint":"Tocca una risposta per votare; toccalo di nuovo per riprendere il tuo voto. I membri del gruppo vedono chi ha votato per cosa.",
+"gp.need":"Hai bisogno di una domanda e almeno 2 risposte diverse"}

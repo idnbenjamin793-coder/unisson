@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} deitzen ari zaitu",
 "gc.audio":"Talde-deia",
 "gc.video":"Taldeko bideo-deia",
-"gc.in":"Deitu \"{g}\"-ra"}
+"gc.in":"Deitu \"{g}\"-ra",
+"gp.new":"Inkesta",
+"gp.q":"Galdera",
+"gp.opt":"Erantzun {n}",
+"gp.add":"Gehitu erantzun bat",
+"gp.send":"Inkesta bidali",
+"gp.votes":"Botoak: {n}",
+"gp.hint":"Sakatu erantzun bat botoa emateko; sakatu berriro botoa itzultzeko. Taldekideek ikusten dute nork bozkatu duen zertarako.",
+"gp.need":"Galdera bat eta gutxienez 2 erantzun desberdin behar dituzu"}

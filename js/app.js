@@ -15,7 +15,7 @@ import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate, RKEY } from './door.j
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
 import { matches } from './search.js';
-import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp, MAX_PINNED } from './board.js';
+import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp, MAX_PINNED, cleanOpts } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -94,6 +94,7 @@ const I = {
   star: '<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  poll: '<path d="M4.5 20.5h15"/><rect x="5.5" y="11" width="3" height="6.5" rx=".8"/><rect x="10.5" y="5" width="3" height="12.5" rx=".8"/><rect x="15.5" y="8.5" width="3" height="9" rx=".8"/>',
   draft: '<path d="M5 4.5h9l5 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><path d="M13.5 4.5v5h5M8 14h8M8 17.5h5"/>',
   hangup: '<path d="M3 14.5c5-4.7 13-4.7 18 0l-2.4 2.6-3.6-1.8v-2.5a12 12 0 0 0-6 0v2.5L5.4 17.1z"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
@@ -125,7 +126,7 @@ const DEF = { device: true, voice: true, likeVoice: true, rate: 1, mode: 'hands'
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gleft: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gvotes: {}, gleft: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -461,7 +462,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v66';
+const VERSION = 'v67';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -2776,6 +2777,7 @@ const stickerTray = () => `<div class="sks">${STICKERS.map(k => `<button type="b
 function preview(m) {
   if (m.del) return '🚫 ' + t('ms.deleted');
   if (m.kind === 'call') return (m.video ? '🎥 ' : '📞 ') + t(m.video ? 'cl.video' : 'cl.audio');
+  if (m.kind === 'poll') return '📊 ' + m.text;
   if (m.kind === 'img') return '📷 ' + t('dm.photo');
   if (m.kind === 'vid') return '🎥 ' + t('dm.video');
   if (m.kind === 'voice') return '🎤 ' + t('vm.title');
@@ -2810,7 +2812,7 @@ function messages(keep = false) {
     if (x.gid) {
       const last = x.last; let prev = '';
       if (last?.kind === 'sys' || last?.kind === 'add') prev = esc(gSys(last));
-      else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : last.me ? `<span dir="auto">${esc(last.text)}</span>` : tr(last.text, last.lang).body); }
+      else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' || last.kind === 'poll' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : last.me ? `<span dir="auto">${esc(last.text)}</span>` : tr(last.text, last.lang).body); }
       return `<a class="row thread${S.unread['g:' + x.gid] ? ' unread' : ''}" href="#grp/${esc(x.gid)}">${groupAv(x.gid, 50)}<span><span class="tn"><b dir="auto">${esc(x.g.name)}</b><span class="lc">${esc(t('gr.members', { n: x.g.members.length }))}</span><time>${esc(agoShort(x.ts))}</time></span><small class="one tb">${prev}</small></span></a>`;
     }
     const { u, msgs } = x, p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
@@ -3318,6 +3320,7 @@ function groupInvite(m) {
 }
 function gIn(m) {
   const g = S.groups[m.gid]; if (!g || isBlocked(m.by)) return;
+  if (m.kind === 'vote') return gVoteIn(m.gid, m.ref, m.from, m.pick, m.ts, m.name);
   const l = S.gthreads[m.gid] ||= [];
   if (l.some(x => x.id === m.id)) return;
   const mine = m.from === S.me.id;
@@ -3325,13 +3328,13 @@ function gIn(m) {
   if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
   const e = { id: m.id, me: mine, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video']) if (m[f] !== undefined) e[f] = m[f];
+  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts']) if (m[f] !== undefined) e[f] = m[f];
   l.push(e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
   // un appel de groupe qui commence : ça sonne (pas chez moi, pas si je suis déjà en appel, pas s'il est vieux)
   if (m.kind === 'call' && !mine && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video, m.gid);
   if (!mine && m.kind === 'text') pretr(e.text, e.lang);
   const here = location.hash === '#grp/' + m.gid;
-  if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker' || m.kind === 'call')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
+  if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker' || m.kind === 'call' || m.kind === 'poll')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
   save();
   if (here) { if (!VR) groupChat(m.gid); return; }
   badgeUI();
@@ -3344,16 +3347,63 @@ function gSys(m, g) {
   if (m.kind === 'add') return m.me ? t('gr.addedMe', { who }) : t('gr.added', { name: m.name, who });
   return '';
 }
+/* ----- Sondages de groupe : une question, 2 à 6 réponses. Chaque vote est un petit message signé du groupe
+         (le dernier de chaque personne compte) : les membres voient qui a voté quoi, personne d'autre. ----- */
+// S.gvotes[gid][id du sondage][compte] = [réponse, heure, prénom]
+function gVoteIn(gid, ref, uid, pick, ts, name) {
+  const all = S.gvotes[gid] ||= {}, v = all[ref] ||= {}, old = v[uid];
+  if (old && old[1] >= ts) return;
+  v[uid] = [pick, ts, String(name || '').slice(0, 40)];
+  const ids = Object.keys(all);
+  if (ids.length > 200) { const keep = new Set((S.gthreads[gid] || []).map(x => x.id)); for (const k of ids) if (!keep.has(k)) delete all[k]; }
+  save();
+  if (location.hash === '#grp/' + gid && !VR) gRedraw(gid);
+}
+// redessine la conversation sans sauter en bas (un vote sur un vieux sondage)
+function gRedraw(gid) { const box = $('#dms'), y = box?.scrollTop; groupChat(gid); if (box && $('#dms')) $('#dms').scrollTop = y; }
+function gVote(gid, pid, i) {
+  const p = (S.gthreads[gid] || []).find(x => x.id === pid && x.kind === 'poll'); if (!p || !S.groups[gid]) return;
+  const mine = S.gvotes[gid]?.[pid]?.[S.me.id], pick = mine && mine[0] === i ? -1 : i, ts = Math.max(Date.now(), (mine?.[1] || 0) + 1);
+  gVoteIn(gid, pid, S.me.id, pick, ts, S.me.name);
+  gSend(gid, { id: board.newId('m'), ts, lang: S.me.lang, kind: 'vote', ref: pid, pick });
+}
+function gPollCard(gid, m) {
+  const v = Object.values(S.gvotes[gid]?.[m.id] || {}).filter(x => x[0] >= 0 && x[0] < m.opts.length), n = v.length;
+  const me = S.gvotes[gid]?.[m.id]?.[S.me.id]?.[0];
+  const q = m.me ? `<span dir="auto">${esc(m.text)}</span>` : tr(m.text, m.lang).body;
+  return `<div class="gpoll"><b class="gpq">${icon('poll')} ${q}</b>${m.opts.map((o, i) => {
+    const who = v.filter(x => x[0] === i), k = who.length, pc = n ? Math.round(k * 100 / n) : 0;
+    const names = who.map(x => x[2].split(' ')[0]).slice(0, 3).join(', ') + (k > 3 ? ` +${k - 3}` : '');
+    return `<button class="gpo${me === i ? ' on' : ''}" data-act="gvote" data-g="${esc(gid)}" data-p="${esc(m.id)}" data-o="${i}" aria-pressed="${me === i}" style="--p:${pc}%">
+      <span class="gpt">${me === i ? icon('check') : ''}${m.me ? `<span dir="auto">${esc(o)}</span>` : tr(o, m.lang).body}</span><span class="gpn">${k ? pc + '%' : ''}</span>${k ? `<small dir="auto">${esc(names)}</small>` : ''}</button>`;
+  }).join('')}<small class="gpc">${esc(t('gp.votes', { n }))}</small></div>`;
+}
+function gPollSheet(gid) {
+  const row = i => `<input class="field" name="o" maxlength="80" placeholder="${esc(t('gp.opt', { n: i }))}" aria-label="${esc(t('gp.opt', { n: i }))}" dir="auto">`;
+  const el = sheet(`<h3>${icon('poll')} ${esc(t('gp.new'))}</h3><form class="gform gpf"><input class="field" name="q" maxlength="200" placeholder="${esc(t('gp.q'))}" aria-label="${esc(t('gp.q'))}" required dir="auto">
+    <div class="gpos">${row(1)}${row(2)}</div><button type="button" class="btn soft" data-a="add">${icon('add')} ${esc(t('gp.add'))}</button>
+    <p class="hint">${esc(t('gp.hint'))}</p><button class="btn big">${esc(t('gp.send'))}</button></form>`, { cls: 'tall' });
+  const f = el.querySelector('form'), box = f.querySelector('.gpos'), add = f.querySelector('[data-a=add]');
+  add.addEventListener('click', () => { const n = box.children.length; if (n >= 6) return; box.insertAdjacentHTML('beforeend', row(n + 1)); box.lastElementChild.focus(); if (n + 1 >= 6) add.hidden = true; });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); e.stopPropagation();
+    const text = f.q.value.trim(), opts = [...box.querySelectorAll('input')].map(x => x.value.trim()).filter(Boolean);
+    if (!text || !cleanOpts(opts)) return toast(t('gp.need'));
+    closeSheet(); gPush(gid, { kind: 'poll', text, opts }); groupChat(gid);
+  });
+  f.q.focus();
+}
 const GCALL_MS = 2 * 3600e3;
 function gCallPill(m) {
   const open = Date.now() - m.ts < GCALL_MS && m.code;
   return `<div class="callp gcp"><span class="cpi">${icon(m.video ? 'video' : 'phone')}</span><span><b>${esc(t(m.video ? 'gc.video' : 'gc.audio'))}</b><small>${esc(agoShort(m.ts))}</small></span>`
     + (open ? `<button class="btn sm" data-act="gjoin" data-code="${esc(m.code)}" data-v="${m.video ? 1 : 0}">${esc(t('cl.join'))}</button>` : '') + '</div>';
 }
-function gmHTML(m, i, prev) {
+function gmHTML(m, i, prev, gid) {
   if (m.kind === 'sys' || m.kind === 'add') return `<p class="gsys">${esc(gSys(m))}</p>`;
   let inner;
   if (m.kind === 'call') inner = gCallPill(m);
+  else if (m.kind === 'poll' && m.opts) inner = gPollCard(gid, m);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
   else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
   else { const x = tr(m.text, m.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
@@ -3369,8 +3419,8 @@ function groupChat(gid) {
       <button class="who gwhoh" data-act="ginfo" data-g="${esc(gid)}">${groupAv(gid, 34)}<span><b dir="auto">${esc(g.name)}</b><small>${esc(t('gr.members', { n: g.members.length }))}</small></span></button>
       <button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="0" aria-label="${esc(t('gc.audio'))}" title="${esc(t('gc.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="1" aria-label="${esc(t('gc.video'))}" title="${esc(t('gc.video'))}">${icon('video')}</button></header>`,
     nav: false, cls: 'chatv',
-    body: `<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1])).join('')}</div>
-      <form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
+    body: `<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1], gid)).join('')}</div>
+      <form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
   });
   const box = $('#dms'); box.scrollTop = box.scrollHeight;
 }
@@ -3384,7 +3434,7 @@ function groupInfo(gid) {
   el.querySelector('[data-a=leave]').addEventListener('click', async () => {
     if (!await ask(t('gr.leaveQ'), t('gr.leave'))) return;
     await gSend(gid, { id: board.newId('m'), ts: Date.now(), lang: S.me.lang, kind: 'sys', text: 'left' });
-    board.leaveGroup(gid); delete S.groups[gid]; delete S.gthreads[gid]; delete S.unread['g:' + gid]; S.gleft[gid] = 1; save();
+    board.leaveGroup(gid); delete S.groups[gid]; delete S.gthreads[gid]; delete S.gvotes[gid]; delete S.unread['g:' + gid]; S.gleft[gid] = 1; save();
     location.hash = '#msgs';
   });
 }
@@ -5478,6 +5528,8 @@ const ACT = {
   dmcall: el => dmCall(el.dataset.u, el.dataset.v === '1'),
   gcall: el => gCall(el.dataset.g, el.dataset.v === '1'),
   gjoin: el => joinGroupCall(el.dataset.code, el.dataset.v === '1'),
+  gpoll: el => gPollSheet(el.dataset.g),
+  gvote: el => gVote(el.dataset.g, el.dataset.p, +el.dataset.o),
   joincall: el => joinDmCall(el.dataset.u, el.dataset.code, el.dataset.v === '1'),
   ringyes: () => { const r = RING; if (!r) return; ringStop(); notifAsk(); if (r.gid) joinGroupCall(r.code, r.video); else joinDmCall(r.user, r.code, r.video); },
   ringno: () => { const r = RING; if (!r) return; ringStop(); if (r.gid) return; callNo(r.user, r.code); dmControl(r.user, { kind: 'callno', code: r.code }); },

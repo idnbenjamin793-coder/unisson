@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} ringer dig",
 "gc.audio":"Gruppsamtal",
 "gc.video":"Gruppvideosamtal",
-"gc.in":"Ring in \"{g}\""}
+"gc.in":"Ring in \"{g}\"",
+"gp.new":"Röstning",
+"gp.q":"Fråga",
+"gp.opt":"Svar {n}",
+"gp.add":"Lägg till ett svar",
+"gp.send":"Skicka enkät",
+"gp.votes":"Röster: {n}",
+"gp.hint":"Tryck på ett svar för att rösta; tryck på den igen för att ta tillbaka din röst. Gruppmedlemmar ser vem som röstade på vad.",
+"gp.need":"Du behöver en fråga och minst 2 olika svar"}

@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -847,4 +847,12 @@
 "cl.ringT":"{name} jums zvana",
 "gc.audio":"Grupas zvans",
 "gc.video":"Grupas videozvans",
-"gc.in":"Zvanīt “{g}”"}
+"gc.in":"Zvanīt “{g}”",
+"gp.new":"Aptauja",
+"gp.q":"Jautājums",
+"gp.opt":"Atbilde {n}",
+"gp.add":"Pievienojiet atbildi",
+"gp.send":"Sūtīt aptauju",
+"gp.votes":"Balsis: {n}",
+"gp.hint":"Pieskarieties atbildei, lai balsotu; pieskarieties tam vēlreiz, lai atsauktu savu balsi. Grupas dalībnieki redz, kurš par ko balsojis.",
+"gp.need":"Jums ir nepieciešams jautājums un vismaz 2 dažādas atbildes"}

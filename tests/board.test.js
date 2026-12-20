@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, cleanProfile, cleanPinned, MAX_PINNED, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
+import { cleanPost, cleanComment, cleanProfile, cleanPinned, MAX_PINNED, cleanOpts, MAX_OPTS, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -552,4 +552,16 @@ test('à la une : mes abonnés voient le changement sans que la photo reparte ; 
   // retirée de la une (encore dans ses 24 h) : chez Bob, l'étiquette s'en va
   assert.ok(await A.storyHead({ ...st })); await tick(); await tick();
   assert.equal(B.stories.get('sh1').hl, undefined);
+});
+
+test('sondage de groupe : 2 à 6 réponses différentes, pas vides', () => {
+  assert.deepEqual(cleanOpts([' Pizza ', 'Sushi']), ['Pizza', 'Sushi']);
+  assert.equal(cleanOpts(['Pizza']), null);
+  assert.equal(cleanOpts(['Pizza', 'pizza']), null);
+  assert.equal(cleanOpts(['Pizza', ' ']), null);
+  assert.equal(cleanOpts(['a', 'b', 'c', 'd', 'e', 'f', 'g']), null);
+  assert.equal(cleanOpts('ab'), null);
+  assert.equal(cleanOpts(['a', 5]), null);
+  assert.equal(cleanOpts(['x'.repeat(200), 'b'])[0].length, 80);
+  assert.equal(MAX_OPTS, 6);
 });

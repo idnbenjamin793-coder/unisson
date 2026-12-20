@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -887,4 +887,12 @@
 "cl.ringT":"Tinatawagan ka ni {name}.",
 "gc.audio":"Panggrupong tawag",
 "gc.video":"Panggrupong video call",
-"gc.in":"Tumawag sa \"{g}\""}
+"gc.in":"Tumawag sa \"{g}\"",
+"gp.new":"Poll",
+"gp.q":"Tanong",
+"gp.opt":"Sagot {n}",
+"gp.add":"Magdagdag ng sagot",
+"gp.send":"Magpadala ng poll",
+"gp.votes":"Mga boto: {n}",
+"gp.hint":"Mag-tap ng sagot para bumoto; i-tap itong muli para bawiin ang iyong boto. Makikita ng mga miyembro ng grupo kung sino ang bumoto para sa ano.",
+"gp.need":"Kailangan mo ng tanong at hindi bababa sa 2 magkaibang sagot"}

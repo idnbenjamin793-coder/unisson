@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -886,4 +886,12 @@
 "cl.ringT":"{name} sedang memanggil anda",
 "gc.audio":"Panggilan kumpulan",
 "gc.video":"Panggilan video berkumpulan",
-"gc.in":"Panggil \"{g}\""}
+"gc.in":"Panggil \"{g}\"",
+"gp.new":"Tinjauan pendapat",
+"gp.q":"Soalan",
+"gp.opt":"Jawab {n}",
+"gp.add":"Tambah jawapan",
+"gp.send":"Hantar tinjauan pendapat",
+"gp.votes":"Undian: {n}",
+"gp.hint":"Ketik jawapan untuk mengundi; ketik sekali lagi untuk mengambil semula undi anda. Ahli kumpulan melihat siapa yang mengundi untuk apa.",
+"gp.need":"Anda memerlukan soalan dan sekurang-kurangnya 2 jawapan berbeza"}

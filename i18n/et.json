@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} helistab teile",
 "gc.audio":"Grupikõne",
 "gc.video":"Grupivideokõne",
-"gc.in":"Helista \"{g}\""}
+"gc.in":"Helista \"{g}\"",
+"gp.new":"Küsitlus",
+"gp.q":"Küsimus",
+"gp.opt":"Vastus {n}",
+"gp.add":"Lisa vastus",
+"gp.send":"Saada küsitlus",
+"gp.votes":"Hääled: {n}",
+"gp.hint":"Hääletamiseks puudutage vastust; puudutage seda uuesti, et oma hääl tagasi võtta. Rühmaliikmed näevad, kes mille poolt hääletas.",
+"gp.need":"Teil on vaja küsimust ja vähemalt 2 erinevat vastust"}

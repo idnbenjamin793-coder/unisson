@@ -1,4 +1,4 @@
-{"_v":"20261216T2135-890",
+{"_v":"20261220T1225-898",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -887,4 +887,12 @@
 "cl.ringT":"{name} sizga qo‘ng‘iroq qilmoqda",
 "gc.audio":"Guruh qo'ng'irog'i",
 "gc.video":"Guruh video qo'ng'iroq",
-"gc.in":"“{g}” raqamiga qo‘ng‘iroq qiling"}
+"gc.in":"“{g}” raqamiga qo‘ng‘iroq qiling",
+"gp.new":"So'rov",
+"gp.q":"Savol",
+"gp.opt":"Javob: {n}",
+"gp.add":"Javob qo'shing",
+"gp.send":"So'rovnoma yuboring",
+"gp.votes":"Ovozlar: {n}",
+"gp.hint":"Ovoz berish uchun javobni bosing; ovozingizni qaytarib olish uchun yana bosing. Guruh a'zolari kim nimaga ovoz berganini ko'rishadi.",
+"gp.need":"Sizga savol va kamida 2 xil javob kerak"}
