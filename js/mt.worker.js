@@ -23,7 +23,7 @@ function load(name, rev, id, repo, mb) {
       let a = 0, b = 0; for (const [l, t] of files.values()) { a += l; b += t; }
       self.postMessage({ id, type: 'progress', pct: Math.min(99, Math.floor(a / Math.max(b, (mb || 100) * 0.95e6) * 100)) });
     };
-    const id2 = /^(Xenova|multichat)\/opus-mt-[a-z-]+$/.test(repo || '') ? repo : 'Xenova/opus-mt-' + name;
+    const id2 = /^(Xenova|multichat)\/opus-mt-[A-Za-z-]+$/.test(repo || '') ? repo : 'Xenova/opus-mt-' + name;
     // le suivi du téléchargement (progress_callback) seulement quand on télécharge (mb, donné par install) : avec lui,
     // transformers.js vérifie d'abord chaque fichier du modèle, même déjà gardé sur l'appareil (sous Node : démarrage
     // 14,3 s avec, 0,8 s sans)
@@ -39,6 +39,16 @@ function load(name, rev, id, repo, mb) {
   }
   return pipes.get(name);
 }
+// Un modèle à plusieurs langues d'arrivée (anglais → romanes) veut en tête la marque de la langue (« >>pt_BR<< »). Le découpage
+// en mots de transformers.js ne la reconnaît pas comme un seul mot (le modèle la recopierait, en espagnol) : on la pose nous-mêmes.
+async function tagged(run, tag, text, max) {
+  const { Tensor } = await tf(), tk = run.tokenizer, id = tk.convert_tokens_to_ids(tag);
+  if (!(id >= 0)) throw new Error('mt-tag');
+  const ids = Array.from(tk(text, { padding: true, truncation: true }).input_ids.data, Number), n = ids.length + 1;
+  const input_ids = new Tensor('int64', BigInt64Array.from([BigInt(id), ...ids.map(BigInt)]), [1, n]);
+  const attention_mask = new Tensor('int64', new BigInt64Array(n).fill(1n), [1, n]);
+  return tk.batch_decode(await run.model.generate({ input_ids, attention_mask, max_new_tokens: max }), { skip_special_tokens: true })[0];
+}
 // une demande à la fois : le moteur ne traduit pas deux phrases en même temps
 let chain = Promise.resolve();
 self.onmessage = ({ data }) => { chain = chain.then(() => work(data)); };
@@ -47,8 +57,9 @@ async function work(m) {
     const run = await load(m.name, m.rev, m.id, m.repo, m.mb);
     if (m.op === 'tr') {
       // m.max : la longueur que la traduction ne dépassera pas (voir maxTokens dans mt.js)
-      const out = await run(m.text, { max_new_tokens: Math.min(256, m.max || 256) });
-      self.postMessage({ id: m.id, type: 'done', ok: true, text: String(out?.[0]?.translation_text || '').trim() });
+      const max = Math.min(256, m.max || 256);
+      const text = m.tag ? await tagged(run, m.tag, m.text, max) : (await run(m.text, { max_new_tokens: max }))?.[0]?.translation_text;
+      self.postMessage({ id: m.id, type: 'done', ok: true, text: String(text || '').trim() });
     } else self.postMessage({ id: m.id, type: 'done', ok: true });
   } catch (e) {
     self.postMessage({ id: m.id, type: 'done', ok: false, err: String(e?.message || e) });

@@ -236,6 +236,36 @@ chargée en 1,0 s. Hébreu : français → hébreu et hébreu → espagnol tél�
 local ; la barre de progression arrive à 100 %), puis 0,45 à 0,59 s par phrase vers l'hébreu et 0,39 à 0,76 s vers l'espagnol.
 Aucune erreur de l'appli (seul avertissement : le mot `interactive-widget` de la balise viewport, inconnu de ce WebKit).
 
+## Comparaison de modèles libres : portugais, hébreu, chinois (21 décembre 2026, v69)
+
+Pour savoir quoi ajouter, sans deviner : les mêmes 300 premières phrases de FLORES-200 (devtest, CC-BY-SA, 1012 phrases parallèles dans les 6 langues), traduites par chaque modèle libre candidat (PyTorch, 32 bits, recherche en faisceau à 4, carte graphique), score chrF (0 à 100, plus haut = plus proche de la référence humaine). Ce n'est pas notre moteur (8 bits, un seul candidat à chaque mot) : environ 2 à 3 points de moins dans l'appli (vérifié sur le portugais, ci-dessous). Sert à comparer les modèles entre eux, pas à promettre un score.
+
+| Sens | Chemin actuel / retenu | chrF | Meilleur modèle libre trouvé | chrF | Décision |
+|---|---|---|---|---|---|
+| anglais → portugais | (rien avant v69) | | en-ROMANCE `>>pt_BR<<` (base, 8 bits ≈ 119 Mo) | 69,4 (appli 8 bits : 66,4) | **retenu** |
+| | | | tc-big-en-pt (grand, ≈ 3 fois plus lourd) | 71,6 | trop lourd |
+| portugais → anglais | (rien avant v69) | | ROMANCE-en (base) | 69,1 (appli 8 bits : 66,7) | **retenu** |
+| français → portugais | par l'anglais | 60,7 | tc-big-itc-itc (grand) / itc-itc (base) | 62,3 / 55,2 | par l'anglais (le grand gagne 1,6 pour ≈ 3 fois la taille ; le petit perd) |
+| portugais → français | par l'anglais | 63,1 | tc-big-itc-itc / itc-itc | 64,3 / 57,6 | par l'anglais |
+| espagnol → portugais | par l'anglais | 55,0 | tc-big-itc-itc / itc-itc | 57,0 / 51,6 | par l'anglais |
+| portugais → espagnol | par l'anglais | 52,8 | tc-big-itc-itc / itc-itc | 53,8 / 51,2 | par l'anglais |
+| hébreu → anglais | par l'espagnol | 56,9 | tc-bible-big-afa (grand) / afa-en (base) | **63,0** / 51,1 | grand non retenu (poids), base pire |
+| hébreu → français | par l'espagnol | 53,9 | tc-bible-big-afa / tc-big-he-itc | **58,7** / 57,2 | non retenu (poids) |
+| hébreu → portugais | par l'espagnol et l'anglais | | tc-big-he-itc | 57,9 | non retenu (poids) |
+| anglais → hébreu | direct (nôtre) | 56,0 | tc-bible-big-…-afa | 57,7 | gain trop faible |
+| français / espagnol / portugais → hébreu | direct (nôtre) ou par l'anglais | 46,7 / 43,8 / 49,8 | tc-big-itc-he (grand) | **52,6 / 47,7 / 53,9** | non retenu (poids) |
+| chinois → anglais | direct | 54,1 | tc-bible-big-zhx | 51,5 | direct gardé |
+| chinois → français / espagnol / portugais | par l'anglais | 52,4 / 45,8 / 50,2 | tc-bible-big-zhx | 33,0 / 29,3 / 32,1 | par l'anglais (le modèle libre est bien pire) |
+| chinois → hébreu | par l'anglais | 43,2 | zh-he | 32,6 | par l'anglais |
+| français / espagnol / hébreu → chinois | par l'anglais | 26,6 / 25,3 / 22,7 | (aucun modèle libre direct) | | par l'anglais |
+
+Ce qu'on en tire :
+- **Le portugais est ajouté** : deux modèles « famille » de 119 Mo (un par sens), qui servent aussi à toutes les langues romanes ; vers ou depuis le français, l'espagnol, l'hébreu ou le chinois, on passe par l'anglais comme pour les autres langues. Les modèles « grands » (tc-big) font 1 à 2 points de mieux mais pèsent environ 300 Mo chacun et calculent 3 fois moins vite : trop pour un téléphone et pour un dossier `models/` qui fait déjà 560 Mo (GitHub Pages : 1 Go au plus).
+- **L'hébreu** : les meilleurs modèles libres (tc-bible-big-afa vers l'anglais et le français, tc-big-itc-he vers l'hébreu) gagnent 4 à 6 points, mais pèsent environ 300 Mo chacun. Même constat que pour v58 : trop lourd tant qu'on ne les héberge pas ailleurs (Hugging Face) et qu'on n'en fait pas un téléchargement à part (« haute qualité »).
+- **Le chinois** : aucun modèle libre ne bat les chemins actuels (direct vers l'anglais, par l'anglais pour le reste). Le chinois vers le français ou l'espagnol direct est 20 points plus bas.
+- La recherche en faisceau est sans effet dans transformers.js 4.3.2 (`num_beams` est ignoré : même sortie, même durée) ; notre moteur calcule donc toujours au plus probable à chaque mot.
+- Pour aller plus loin que ces modèles libres (fine-tuning de nos propres modèles avec une carte de 8 Go) : possible à petite échelle, mais la licence des données d'entraînement et du modèle « professeur » est le vrai verrou.
+
 ## Ajouts du 9 décembre 2026 : charge, réseau dégradé, qualité
 
 Trois bancs de plus, tous reproductibles et écrits dans `docs/bench/`. Même réserve que plus haut : un seul PC, un seul réseau,

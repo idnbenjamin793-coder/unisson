@@ -27,6 +27,8 @@ export const MODELS = {
   'ru-fr': 'c7275f468246036d24bfe14ce8465e94e1037af9',   'ru-uk': '6d8a744ed6eafd9003bcc2b052c4575de0485e1e',   'sv-en': '63a40256869b6a2b29a84e47aa7f03524fa5f3a2',
   'uk-en': 'b2ad6afa424aaeff8913ff350860b7a7b7c0a607',   'uk-ru': 'cfb76ccd207734d7847679664fa4538cda5ed597',   'vi-en': '541dfd72ec07e8f1563795e0224408ad8d729e80',
   'xh-en': 'f2950c1503ae17ba532ea858914ea13838bc2ab1',   'zh-en': '39d480d52a9ea3065a1f117adfe4dbc55de10e6f',
+  // le portugais : un seul modèle pour toutes les langues romanes, dans chaque sens (voir PAIR et TAG plus bas)
+  'en-ROMANCE': '9d2ba69ac80c8e8453c3d9a1e2323a0e7b8ca3cd',   'ROMANCE-en': 'f60feaabe8bb435a5871e7702b25f53a01e770f8',
 };
 // L'hébreu : personne ne proposait ces modèles pour le navigateur. Nous les avons convertis nous-mêmes, depuis les modèles
 // OPUS-MT d'Helsinki (licence Apache 2.0), avec la même recette que les autres (8 bits), et ils sont sur notre site (models/).
@@ -37,9 +39,17 @@ export const OURS = new Set(Object.keys(HE));
 // les nôtres (sur notre site) et ceux de Xenova (sur Hugging Face) : le nom du dépôt que lit transformers.js
 export const repoOf = m => (OURS.has(m) ? 'multichat/opus-mt-' : 'Xenova/opus-mt-') + m;
 export const MB_PER_MODEL = 102; // modèle allégé (q8) : encodeur ≈ 48 Mo + décodeur ≈ 55 Mo
-export const mbOf = m => HE[m] || MB_PER_MODEL;
+export const mbOf = m => HE[m] || (FAMILY[m] ? 119 : MB_PER_MODEL);
 export const mbFor = ms => ms.reduce((a, m) => a + mbOf(m), 0);
 const VIA = 'en';
+// Les modèles « famille » : un modèle pour plusieurs langues. Un sens (anglais → portugais) → le modèle qui le fait ; vers
+// une langue romane, la phrase commence par la marque de la langue voulue. Mesuré (FLORES, chrF, 8 bits) : anglais → portugais
+// 66, portugais → anglais 67 ; la variante « pt_BR » (portugais du Brésil, le plus répandu) est la meilleure des marques.
+const PAIR = { 'en-pt': 'en-ROMANCE', 'pt-en': 'ROMANCE-en' };
+const FAMILY = { 'en-ROMANCE': 1, 'ROMANCE-en': 1 };
+const TAG = { pt: '>>pt_BR<<' };
+export const tagOf = (m, t) => (m === 'en-ROMANCE' ? TAG[code(t)] || '' : '');
+const step = (a, b) => (MODELS[a + '-' + b] ? a + '-' + b : PAIR[a + '-' + b] || null);
 // codes de l'appli et de Google (zh-CN, iw…) → codes des modèles
 const CODE = { 'zh-CN': 'zh', 'zh-TW': 'zh', iw: 'he' };
 export const code = c => CODE[c] || String(c || '').split('-')[0].toLowerCase();
@@ -53,15 +63,15 @@ export function route(s, t) {
   s = code(s); t = code(t);
   if (!s || !t) return null;
   if (s === t) return [];
-  if (MODELS[s + '-' + t]) return [s + '-' + t];
-  if (s !== VIA && t !== VIA && MODELS[s + '-' + VIA] && MODELS[VIA + '-' + t]) return [s + '-' + VIA, VIA + '-' + t];
+  if (step(s, t)) return [step(s, t)];
+  if (s !== VIA && t !== VIA && step(s, VIA) && step(VIA, t)) return [step(s, VIA), step(VIA, t)];
   const g = GATE[s];
-  if (g && g !== t && MODELS[s + '-' + g]) { const rest = route(g, t); if (rest?.length) return [s + '-' + g, ...rest]; }
+  if (g && g !== t && step(s, g)) { const rest = route(g, t); if (rest?.length) return [step(s, g), ...rest]; }
   return null;
 }
 // Les langues qu'on peut installer pour échanger avec ma langue, dans les deux sens
 export function packsFor(me) {
-  const m = code(me), langs = new Set(Object.keys(MODELS).flatMap(k => k.split('-')));
+  const m = code(me), langs = new Set([...Object.keys(MODELS), ...Object.keys(PAIR)].flatMap(k => k.split('-')).filter(l => l !== 'ROMANCE'));
   return [...langs].filter(l => l !== m && route(m, l) && route(l, m)).sort();
 }
 export const modelsFor = (me, l) => [...new Set([...(route(me, l) || []), ...(route(l, me) || [])])];
@@ -128,9 +138,9 @@ export const pieces = text => String(text).match(/[^.!?。！？\n]+[.!?。！�
 // se met à répéter un mot en calculait jusqu'à 256 (plusieurs secondes sur un téléphone) avant de s'arrêter. Marge large :
 // 1,5 « mot de modèle » par caractère (un mot de modèle fait souvent 3 à 4 caractères), plus 24.
 export const maxTokens = text => Math.min(256, 24 + Math.ceil(String(text).length * 1.5));
-async function one(text, r) {
+async function one(text, r, t) {
   let x = text;
-  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], repo: repoOf(m), text: x, max: maxTokens(x) })).text; loaded.add(m); if (!x) return ''; }
+  for (const m of r) { x = (await call({ op: 'tr', name: m, rev: MODELS[m], repo: repoOf(m), text: x, max: maxTokens(x), tag: tagOf(m, t) })).text; loaded.add(m); if (!x) return ''; }
   return x;
 }
 // La traduction par notre moteur : null si la langue n'est pas installée (on passe alors au service suivant)
@@ -141,7 +151,7 @@ export async function translateOwn(q, s, t) {
   for (const p of parts) {
     if (!p.trim()) { out.push(p); continue; }
     const lead = p.match(/^\s*/)[0], tail = p.match(/\s*$/)[0];
-    out.push(lead + (await one(p.trim(), r)) + tail);
+    out.push(lead + (await one(p.trim(), r, t)) + tail);
   }
   later();
   const res = out.join('').trim();

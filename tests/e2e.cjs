@@ -1095,7 +1095,7 @@ async function onboard(page, name, langCode, query) {
     for (const end = Date.now() + 45000; !pv && Date.now() < end;) {
       pv = await P.evaluate(() => {
         const mine = [...document.querySelectorAll('.post')].filter(e => e.querySelector('.who[href="#u/benjamin"]'));
-        const hit = mine.find(e => e.querySelector('.talkb'));
+        const hit = mine.find(e => e.querySelector('.talkb') && !(window.__bad || []).includes(e.id));
         if (hit) return hit.id;
         const vids = mine.filter(e => e.querySelector('.vwait, video'));
         vids[(window.__pi = ((window.__pi ?? -1) + 1) % Math.max(1, vids.length))]?.scrollIntoView({ block: 'center' });
@@ -1109,12 +1109,30 @@ async function onboard(page, name, langCode, query) {
     if (pv) {
       await P.$eval('#' + pv, e => e.scrollIntoView({ block: 'center' }));
       await P.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.readyState >= 1; }, { timeout: 25000 }, pv).catch(() => {});
+      // une petite vidéo d'un autre scénario (≈ 2 s, une seule phrase) arrive parfois avant celle-ci, ou sans ses morceaux : elle ne
+      // peut pas donner deux phrases dites. On la met de côté et on prend la suivante (jusqu'à 3 fois).
+      for (let i = 0; i < 3; i++) {
+        const dur = await P.evaluate(id => { const v = document.querySelector('#' + id + ' video'); return v && v.readyState >= 1 ? v.duration : 0; }, pv).catch(() => 0);
+        if (dur >= 6) break;
+        await P.evaluate(id => { (window.__bad = window.__bad || []).push(id); }, pv);
+        let next = '';
+        for (const end = Date.now() + 25000; !next && Date.now() < end;) {
+          next = await P.evaluate(() => [...document.querySelectorAll('.post')].filter(e => e.querySelector('.who[href="#u/benjamin"]') && e.querySelector('.talkb') && !window.__bad.includes(e.id)).map(e => e.id)[0] || '').catch(() => '');
+          if (!next) await sleep(1000);
+        }
+        if (!next) break;
+        pv = next;
+        await P.$eval('#' + pv, e => e.scrollIntoView({ block: 'center' }));
+        await P.waitForFunction(id => { const v = document.querySelector('#' + id + ' video'); return v && v.readyState >= 1; }, { timeout: 25000 }, pv).catch(() => {});
+      }
       await P.evaluate(() => { window.__spoken = []; });
       await P.$eval('#' + pv + ' .talkb', e => e.click());
-      await P.waitForFunction(() => window.__spoken.length >= 2, { timeout: 20000 }).catch(() => {});
+      // la vidéo se lit à son rythme : sur une machine chargée (les autres pages travaillent encore), elle avance parfois à 1/6 de sa vitesse
+      await P.waitForFunction(() => window.__spoken.length >= 2, { timeout: 70000 }).catch(() => {});
       const ps = await P.evaluate(() => window.__spoken);
       ok(ps.length >= 2 && ps.every(x => x.cloud && /^es/i.test(x.lang)), 'sur Android, la vidéo se dit en espagnol par la voix en ligne : « ' + ps.map(x => x.text).join(' / ') + ' »');
       // en cas d'échec : où en est la vidéo (position, pause, fin), et les traductions demandées à Google
+      if (ps.length < 2) console.log('    caches :', await P.evaluate(async () => JSON.stringify(await Promise.all((await caches.keys()).map(async k => [k, (await (await caches.open(k)).keys()).length]))) + ' sw=' + (navigator.serviceWorker.controller ? 'oui' : 'non') + ' iso=' + self.crossOriginIsolated + ' coeurs=' + navigator.hardwareConcurrency).catch(e => String(e)));
       if (ps.length < 2) console.log('    vidéo :', await P.evaluate(id => { const b = document.querySelector('#' + id), v = b?.querySelector('video'); return v ? JSON.stringify({ t: +v.currentTime.toFixed(2), d: +(v.duration || 0).toFixed(2), paused: v.paused, ended: v.ended, rs: v.readyState, err: v.error?.code || 0, talking: !!b.querySelector('.pimg.talking'), connected: v.isConnected, spoken: window.__spoken.map(x => x.at), now: Math.round(performance.now()), goog: performance.getEntriesByType('resource').filter(e => /clients5|translate_a|translate_tts/.test(e.name)).slice(-8).map(e => e.name.slice(8, 30) + ' ' + Math.round(e.startTime) + '+' + Math.round(e.duration)) }) : 'pas de vidéo'; }, pv));
       const sub = await P.$eval('#' + pv + ' .tsub', e => e.textContent).catch(() => '');
       ok(/[a-záéíóúñ]/i.test(sub), 'avec les sous-titres en espagnol : « ' + sub + ' »');

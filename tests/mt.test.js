@@ -8,12 +8,12 @@ const { translate, setOwn, setStrict } = await import('../js/voice.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Faux moteur : charge un modèle en 2 étapes de progression, traduit en préfixant le nom du modèle
-const seen = [], repos = new Map();
+const seen = [], repos = new Map(), tags = new Map();
 let slow = 0;
 MT._setWorker(() => {
   const w = { terminate() { w.dead = true; } };
   w.postMessage = m => {
-    seen.push(m.op + ':' + m.name); repos.set(m.name, m.repo);
+    seen.push(m.op + ':' + m.name); repos.set(m.name, m.repo); if (m.op === 'tr') tags.set(m.name, m.tag);
     setTimeout(() => {
       if (m.op === 'load') { w.onmessage({ data: { id: m.id, type: 'progress', pct: 50 } }); w.onmessage({ data: { id: m.id, type: 'done', ok: true } }); }
       else setTimeout(() => w.onmessage({ data: { id: m.id, type: 'done', ok: true, text: `[${m.name}] ${m.text}` } }), slow);
@@ -58,6 +58,30 @@ test('l’hébreu : nos modèles, servis par notre site ; vers l’hébreu direc
   assert.equal(repos.get('fr-he'), 'multichat/opus-mt-fr-he', 'le moteur sait où les prendre');
   assert.equal(await MT.translateOwn('Salut', 'fr', 'iw'), '[fr-he] Salut');
   await MT.remove(['fr-he']);
+});
+
+test('portugais : un modèle « famille » par sens ; la marque de langue seulement pour le dernier pas vers le portugais', async () => {
+  assert.deepEqual(MT.route('en', 'pt-BR'), ['en-ROMANCE']);
+  assert.deepEqual(MT.route('pt-PT', 'en'), ['ROMANCE-en']);
+  assert.deepEqual(MT.route('pt', 'fr'), ['ROMANCE-en', 'en-fr']);
+  assert.deepEqual(MT.route('fr', 'pt'), ['fr-en', 'en-ROMANCE']);
+  assert.deepEqual(MT.route('pt', 'he'), ['ROMANCE-en', 'en-he']);
+  assert.deepEqual(MT.route('he', 'pt'), ['he-es', 'es-en', 'en-ROMANCE']);
+  assert.deepEqual(MT.route('zh-CN', 'pt'), ['zh-en', 'en-ROMANCE']);
+  for (const me of ['fr-FR', 'he-IL', 'es-ES', 'zh-CN', 'en-US']) assert.ok(MT.packsFor(me).includes('pt'), me);
+  assert.ok(MT.packsFor('pt-BR').includes('fr') && MT.packsFor('pt-BR').includes('en') && !MT.packsFor('pt-BR').includes('pt'));
+  assert.ok(!MT.packsFor('fr-FR').includes('ROMANCE'), 'le nom du modèle n’est pas une langue');
+  assert.equal(MT.tagOf('en-ROMANCE', 'pt-BR'), '>>pt_BR<<');
+  assert.equal(MT.tagOf('en-ROMANCE', 'fr'), ''); assert.equal(MT.tagOf('en-fr', 'fr'), ''); assert.equal(MT.tagOf('ROMANCE-en', 'en'), '');
+  assert.equal(MT.mbFor(['en-ROMANCE', 'ROMANCE-en']), 238);
+  assert.equal(MT.repoOf('en-ROMANCE'), 'Xenova/opus-mt-en-ROMANCE');
+  await MT.install(MT.modelsFor('fr', 'pt'));
+  assert.ok(MT.ready('fr', 'pt') && MT.ready('pt', 'fr'));
+  assert.equal(await MT.translateOwn('Salut', 'fr', 'pt-BR'), '[en-ROMANCE] [fr-en] Salut');
+  assert.equal(tags.get('en-ROMANCE'), '>>pt_BR<<'); assert.equal(tags.get('fr-en'), '');
+  assert.equal(await MT.translateOwn('Olá', 'pt', 'fr'), '[en-fr] [ROMANCE-en] Olá');
+  assert.equal(tags.get('ROMANCE-en'), ''); assert.equal(tags.get('en-fr'), '');
+  await MT.remove(MT.modelsFor('fr', 'pt'));
 });
 
 test('nos modèles : leurs adresses vont vers notre site (models/), pas ailleurs', async () => {

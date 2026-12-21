@@ -462,7 +462,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v68';
+const VERSION = 'v69';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -4361,7 +4361,7 @@ function asrRow(k) {
     <span class="mtl"><b>${esc(t('asr.' + k))}</b><small>${esc(t('asr.' + k + 'X'))}</small><small class="mtst">${esc(st)}</small>${dl ? `<i class="mtbar" style="--p:${(ASRDL.pct || 0) / 100}"></i>` : ''}</span>${btn}</div>`;
 }
 // les langues les plus parlées d'abord (après celles déjà sur l'appareil), puis les autres par leur nom
-const MT_FIRST = ['en', 'he', 'es', 'de', 'it', 'ar', 'ru', 'zh', 'hi', 'nl', 'uk', 'vi', 'id'];
+const MT_FIRST = ['en', 'he', 'es', 'pt', 'zh', 'de', 'it', 'ar', 'ru', 'hi', 'nl', 'uk', 'vi', 'id'];
 function mtPage() {
   const me = S.me.lang, rank = l => (packReady(me, l) ? -100 : 0) + (MT_FIRST.includes(l) ? MT_FIRST.indexOf(l) : 50);
   const packs = packsFor(me).sort((a, b) => rank(a) - rank(b) || langName(a).localeCompare(langName(b), uiLang()));
