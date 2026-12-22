@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -897,4 +897,7 @@
 "gp.hint":"Toca una resposta per votar; Toqueu-lo de nou per recuperar el vostre vot. Els membres del grup veuen qui va votar per què.",
 "gp.need":"Necessites una pregunta i almenys 2 respostes diferents",
 "gp.multi":"Permet diverses respostes",
-"gp.multiH":"Podeu triar diverses respostes"}
+"gp.multiH":"Podeu triar diverses respostes",
+"tr.do":"Traduir",
+"tr.orig":"Veure original",
+"vm.wait":"El missatge de veu encara arriba..."}

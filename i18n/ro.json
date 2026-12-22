@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -897,4 +897,7 @@
 "gp.hint":"Atingeți un răspuns pentru a vota; atingeți-l din nou pentru a vă lua votul înapoi. Membrii grupului văd cine a votat pentru ce.",
 "gp.need":"Ai nevoie de o întrebare și de cel puțin 2 răspunsuri diferite",
 "gp.multi":"Permite mai multe răspunsuri",
-"gp.multiH":"Puteți alege mai multe răspunsuri"}
+"gp.multiH":"Puteți alege mai multe răspunsuri",
+"tr.do":"Traduce",
+"tr.orig":"Vezi originalul",
+"vm.wait":"Mesajul vocal încă sosește..."}

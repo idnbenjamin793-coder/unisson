@@ -1710,3 +1710,6 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 .gpm input { width: 20px; height: 20px; accent-color: var(--o); }
 .gpmh { opacity: .75; font-size: .8em; margin-top: -2px; }
 .gpoll.multi .gpt .i { border-radius: 4px; }
+/* traduction à la demande et messages vocaux de groupe (v69) */
+.trm { display: inline-flex; }
+.vm.wait .vplay { opacity: .45; }

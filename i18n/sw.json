@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -897,4 +897,7 @@
 "gp.hint":"Gusa jibu ili kupiga kura; iguse tena ili kurudisha kura yako. Wanakikundi wanaona nani alipigia kura nini.",
 "gp.need":"Unahitaji swali na angalau majibu 2 tofauti",
 "gp.multi":"Ruhusu majibu kadhaa",
-"gp.multiH":"Unaweza kuchagua majibu kadhaa"}
+"gp.multiH":"Unaweza kuchagua majibu kadhaa",
+"tr.do":"Tafsiri",
+"tr.orig":"Angalia asili",
+"vm.wait":"Ujumbe wa sauti bado unafika..."}

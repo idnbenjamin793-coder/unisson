@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -897,4 +897,7 @@
 "gp.hint":"Prekni një përgjigje për të votuar; trokisni përsëri për të kthyer votën tuaj. Anëtarët e grupit shohin se kush ka votuar për çfarë.",
 "gp.need":"Ju duhet një pyetje dhe të paktën 2 përgjigje të ndryshme",
 "gp.multi":"Lejo disa përgjigje",
-"gp.multiH":"Ju mund të zgjidhni disa përgjigje"}
+"gp.multiH":"Ju mund të zgjidhni disa përgjigje",
+"tr.do":"Përkthejeni",
+"tr.orig":"Shihni origjinalin",
+"vm.wait":"Mesazhi zanor është ende duke mbërritur…"}

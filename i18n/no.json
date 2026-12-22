@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -897,4 +897,7 @@
 "gp.hint":"Trykk på et svar for å stemme; trykk på den igjen for å ta tilbake stemmen din. Gruppemedlemmer ser hvem som stemte på hva.",
 "gp.need":"Du trenger et spørsmål og minst 2 forskjellige svar",
 "gp.multi":"Tillat flere svar",
-"gp.multiH":"Du kan velge flere svar"}
+"gp.multiH":"Du kan velge flere svar",
+"tr.do":"Oversett",
+"tr.orig":"Se original",
+"vm.wait":"Talemeldingen kommer fortsatt..."}

@@ -996,7 +996,18 @@ export class Board {
     const g = this.groups.get(gid), me = this.me();
     if (!g || !me || !ID.test(msg?.id || '')) return false;
     const m = { v: 1, id: msg.id, from: me.id, by: me.user, name: me.name, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'ref', 'pick', 'picks']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'ref', 'pick', 'picks', 'dur']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    // un message vocal : le son part en morceaux chiffrés avec la clé du groupe (comme dans un message privé), avant l'en-tête
+    if (msg.blob) {
+      const bytes = new Uint8Array(await msg.blob.arrayBuffer());
+      if (!bytes.length || bytes.length > MAX_MEDIA) return false;
+      const n = chunksOf(bytes.length);
+      Object.assign(m, { mt: (msg.blob.type || '').slice(0, 80), n, size: bytes.length, hs: await hashesOf(bytes) });
+      for (let i = 0; i < n; i++) {
+        this.bus.retain(`${this.prefix}/g/${gid}/f/${msg.id}/${i}`, await sealRaw(g.key, bytes.subarray(i * CHUNK, (i + 1) * CHUNK)), KEEPS);
+        if (i % 4 === 3) await sleep(30);
+      }
+    }
     const t = `${this.prefix}/g/${gid}/${msg.id}`;
     return this.bus.retain(t, await sealRaw(g.key, enc.encode(JSON.stringify(await this._signed(t, m)))), KEEPS);
   }
@@ -1008,7 +1019,7 @@ export class Board {
     let m; try { m = parseNet(dec.decode(raw)); } catch { return; }
     const now = Date.now();
     if (!m || m.v !== 1 || m.id !== id || !ID.test(m.from || '') || !USER.test(m.by || '') || !okTs(m.ts, now) || now - m.ts > DM_DAYS * 864e5) return;
-    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call', 'poll', 'vote'].includes(m.kind)) return;
+    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call', 'poll', 'vote', 'voice'].includes(m.kind)) return;
     const o = { id, gid, from: m.from, by: m.by, name: str(m.name, 40).trim() || m.by, lang: m.lang, ts: m.ts, kind: m.kind };
     const text = str(m.text, 1000).trim();
     if (text) o.text = text;
@@ -1024,6 +1035,15 @@ export class Board {
     // un vote : quel sondage, et toutes mes réponses (vide = je retire mon vote ; « pick » seul : ancienne version, une réponse ou -1)
     if (m.kind === 'poll') { const l = cleanOpts(m.opts); if (!text || !l) return; o.opts = l; if (m.multi === true) o.multi = true; }
     if (m.kind === 'vote') { const p = cleanPicks(m); if (!ID.test(m.ref || '') || !p) return; o.ref = m.ref; o.picks = p; }
+    // un message vocal : sa durée, ce qui a été dit (pour le traduire) et son fichier (un son, en morceaux vérifiés) ;
+    // sans fichier (Android muet pendant la reconnaissance), il faut au moins le texte
+    if (m.kind === 'voice') {
+      o.dur = int(m.dur, 0, 3600e3) ? m.dur : 0;
+      if (m.n !== undefined) {
+        if (typeof m.mt !== 'string' || !AUD.test(m.mt) || !int(m.size, 1, MAX_MEDIA) || m.n !== chunksOf(m.size) || !okHs(m.hs, m.n)) return;
+        Object.assign(o, { mt: m.mt, n: m.n, size: m.size, hs: m.hs });
+      } else if (!text) return;
+    }
     if (m.kind === 'add') { const l = cleanMembers(m.members); if (!l) return; o.members = l.map(x => ({ ...x, by: this.handle(x.uid, x.by, false) })); }
     const t = `${this.prefix}/g/${gid}/${id}`;
     if (!await ownsId(m.from, id)) return; // un membre ne prend pas la place du message d'un autre
@@ -1158,6 +1178,13 @@ export class Board {
     const m = this.stories.get(id);
     if (!m?.au || !this.key) return Promise.resolve(null);
     return this._gather(k, `${this.prefix}/d/${k}/`, m.au, this.skeys.get(id) || this.key);
+  }
+  // le son d'un message vocal de groupe : m = { id, n, size, mt, hs }
+  gFile(gid, m) {
+    const g = this.groups.get(gid), k = 'g:' + m?.id;
+    if (!g || !ID.test(m?.id || '') || !m.n) return Promise.resolve(null);
+    if (this.files.has(k)) return this.files.get(k);
+    return this._gather(k, `${this.prefix}/g/${gid}/f/${m.id}/`, m, g.key);
   }
   // la photo, la vidéo ou le son d'un message privé reçu : m = { id, from, n, size, mt }
   async dmFile(m) {

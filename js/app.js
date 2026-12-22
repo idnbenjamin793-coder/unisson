@@ -462,7 +462,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v69';
+const VERSION = 'v70';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -695,6 +695,18 @@ function tr(text, lang, cls = '', links = false) {
   };
 }
 // Traduit d'avance (un message qui arrive) : la conversation s'ouvrira avec la traduction déjà là, sans attendre
+// Conversations (v69) : un message reste dans sa langue ; « Traduire » le traduit, « Voir l'original » le rend.
+// Le choix tient pour ce message tant que l'appli est ouverte (TRON), même quand la conversation se redessine.
+const TRT = new Map(), TRON = new Set(); let trtSeq = 0;
+function mtx(text, lang, on, links = false) {
+  const id = 'm' + (++trtSeq); TRT.set(id, { text, lang, links });
+  if (TRT.size > 4000) TRT.delete(TRT.keys().next().value);
+  const v = on ? TRC.get(trKey(text, lang)) || text : text;
+  return `<span dir="auto" data-trt="${id}">${links ? richHtml(v, v === text ? null : tagsOf(text)) : esc(v)}</span>`;
+}
+const trOn = (key, lang, texts) => TRON.has(key) && texts.every(x => TRC.has(trKey(x, lang)));
+const needTr = (lang, texts) => !!lang && !sameLang(lang, S.me.lang) && texts.some(Boolean);
+const trBtn = (key, on) => `<button class="trnote trm" data-act="trm" data-k="${esc(key)}">${icon('translate')}<span>${esc(t(on ? 'tr.orig' : 'tr.do'))}</span></button>`;
 function pretr(text, lang) {
   if (!text || !lang || !S.set.feedTr || sameLang(lang, S.me.lang) || TRC.has(trKey(text, lang))) return;
   translate(text, lang, S.me.lang).then(out => { TRC.set(trKey(text, lang), out); }, () => {});
@@ -2812,11 +2824,11 @@ function messages(keep = false) {
     if (x.gid) {
       const last = x.last; let prev = '';
       if (last?.kind === 'sys' || last?.kind === 'add') prev = esc(gSys(last));
-      else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' || last.kind === 'poll' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : last.me ? `<span dir="auto">${esc(last.text)}</span>` : tr(last.text, last.lang).body); }
+      else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' || last.kind === 'poll' || last.kind === 'voice' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : `<span dir="auto">${esc(last.text)}</span>`); }
       return `<a class="row thread${S.unread['g:' + x.gid] ? ' unread' : ''}" href="#grp/${esc(x.gid)}">${groupAv(x.gid, 50)}<span><span class="tn"><b dir="auto">${esc(x.g.name)}</b><span class="lc">${esc(t('gr.members', { n: x.g.members.length }))}</span><time>${esc(agoShort(x.ts))}</time></span><small class="one tb">${prev}</small></span></a>`;
     }
     const { u, msgs } = x, p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
-    const prev = pv ? { body: esc(pv) } : last.me ? { body: `<span dir="auto">${esc(last.text)}</span>` } : tr(last.text, last.lang || p.lang);
+    const prev = pv ? { body: esc(pv) } : { body: `<span dir="auto">${esc(last.text)}</span>` };
     return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
   };
   const listHTML = () => all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`;
@@ -2886,13 +2898,13 @@ function addToGroup(f) {
   closeSheet(); groupChat(gid);
 }
 const vbars = seed => { let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Array.from({ length: 22 }, (_, i) => `<i style="--h:${25 + ((h >> (i % 24)) + i * 37) % 70}%"></i>`).join(''); };
-function voiceHTML(m, p, i, user) {
-  const lang = m.lang || p.lang;
-  const tx = !m.text ? { body: `<em>${esc(t('vm.noText'))}</em>`, note: '' } : m.me ? { body: `<span dir="auto">${esc(m.text)}</span>`, note: '' } : tr(m.text, lang);
-  const other = !m.me && m.text && !sameLang(lang, S.me.lang);
-  return `<div class="vm"><button class="vplay" data-act="vplay" data-u="${esc(user)}" data-i="${i}" aria-label="${esc(t('vm.play'))}">${icon('play')}</button><span class="vbars" aria-hidden="true">${vbars(m.ts)}</span><small>${fmtDur(m.dur || 0)}</small></div>
-    <p class="vtx">${tx.body}</p>${tx.note}
-    ${other ? `<button class="vhear" data-act="vhear" data-u="${esc(user)}" data-i="${i}">${icon('volume')} ${esc(t('vm.hearIn', { lang: ll(S.me.lang, true) }))}</button>` : ''}`;
+function voiceHTML(m, p, i, user, gid = '') {
+  const lang = m.lang || p.lang, src = gid ? `data-g="${esc(gid)}"` : `data-u="${esc(user)}"`, key = gid ? 'g:' + gid + ':' + m.id : 'd:' + user + ':' + (m.id || m.ts);
+  const other = !m.me && m.text && !sameLang(lang, S.me.lang), on = other && trOn(key, lang, [m.text]);
+  const tx = !m.text ? `<em>${esc(t('vm.noText'))}</em>` : m.me ? `<span dir="auto">${esc(m.text)}</span>` : mtx(m.text, lang, on);
+  return `<div class="vm${m.net ? ' wait' : ''}"><button class="vplay" data-act="vplay" ${src} data-i="${i}" aria-label="${esc(t('vm.play'))}">${icon('play')}</button><span class="vbars" aria-hidden="true">${vbars(m.ts)}</span><small>${fmtDur(m.dur || 0)}</small></div>
+    <p class="vtx">${tx}</p>${other ? trBtn(key, on) : ''}
+    ${other ? `<button class="vhear" data-act="vhear" ${src} data-i="${i}">${icon('volume')} ${esc(t('vm.hearIn', { lang: ll(S.me.lang, true) }))}</button>` : ''}`;
 }
 function dmHTML(m, p, i, user, tail = '') {
   let inner;
@@ -2904,7 +2916,7 @@ function dmHTML(m, p, i, user, tail = '') {
   else if (m.kind === 'voice') inner = voiceHTML(m, p, i, user);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
   else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
-  else { const x = tr(m.text, m.lang || p.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
+  else { const lang = m.lang || p.lang, key = 'd:' + user + ':' + (m.id || m.ts), on = trOn(key, lang, [m.text]); inner = `<p>${mtx(m.text, lang, on, true)}</p>` + (needTr(lang, [m.text]) ? trBtn(key, on) : ''); }
   const to = m.me && (!m.kind || m.kind === 'voice') && m.text && !m.del ? `<small dir="auto" data-dmto="${i}"></small>` : '';
   const pend = m.me && m.pend ? `<small class="pend">${esc(t('ms.pending'))}</small>` : '';
   // une réponse à une story : la petite image de la story au-dessus
@@ -3298,8 +3310,10 @@ function newGroupSheet() {
   sheet(`<h3>${esc(t('gr.new'))}</h3><form class="gform" data-form="newgrp"><input class="field" name="n" maxlength="60" placeholder="${esc(t('gr.name'))}" aria-label="${esc(t('gr.name'))}" required dir="auto">${pickList(knownPeople())}<button class="btn big">${esc(t('gr.create'))}</button></form>`, { cls: 'tall' });
 }
 async function gSend(gid, m) {
+  let blob = null;
+  if (m.mid) { blob = (await idb.getMedia(m.mid).catch(() => null))?.blob || null; if (!blob) return false; if (blob.size > MAX_MEDIA) { toast(t('dm.tooBig')); return false; } }
   await openBoard();
-  return board.gsend(gid, m).catch(() => false);
+  return board.gsend(gid, blob ? { ...m, blob } : m).catch(() => false);
 }
 function gPush(gid, m) {
   const e = { id: board.newId('m'), me: true, by: S.me.user, name: S.me.name, lang: S.me.lang, ts: Date.now(), ...m };
@@ -3328,17 +3342,31 @@ function gIn(m) {
   if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
   const e = { id: m.id, me: mine, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi']) if (m[f] !== undefined) e[f] = m[f];
-  l.push(e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
+  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'dur']) if (m[f] !== undefined) e[f] = m[f];
+  if (m.kind === 'voice' && m.n) e.net = { mt: m.mt, n: m.n, size: m.size, hs: m.hs };
+  l.push(e);
+  if (e.net) gMedia(m.gid, e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
   // un appel de groupe qui commence : ça sonne (pas chez moi, pas si je suis déjà en appel, pas s'il est vieux)
   if (m.kind === 'call' && !mine && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video, m.gid);
   if (!mine && m.kind === 'text') pretr(e.text, e.lang);
   const here = location.hash === '#grp/' + m.gid;
-  if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker' || m.kind === 'call' || m.kind === 'poll')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
+  if (!here && !mine && (m.kind === 'text' || m.kind === 'sticker' || m.kind === 'call' || m.kind === 'poll' || m.kind === 'voice')) S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1;
   save();
   if (here) { if (!VR) groupChat(m.gid); return; }
   badgeUI();
   if (location.hash === '#msgs') messages(true);
+}
+// le son d'un message vocal de groupe : il arrive en morceaux, puis il est rangé sur l'appareil
+const gLoading = new Set();
+async function gMedia(gid, e) {
+  if (!e.net || gLoading.has(e.id)) return;
+  gLoading.add(e.id);
+  await openBoard();
+  const blob = await board.gFile(gid, { id: e.id, ...e.net }).catch(() => null);
+  gLoading.delete(e.id);
+  if (!blob || !e.net) return;
+  e.mid = await saveMedia(blob); delete e.net; save();
+  if (location.hash === '#grp/' + gid && !VR) gRedraw(gid);
 }
 function gSys(m, g) {
   const who = (m.members || []).map(x => x.name).join(', ');
@@ -3376,12 +3404,13 @@ function gPollCard(gid, m) {
   // pourcentage : part des personnes qui ont voté (à plusieurs réponses, le total peut dépasser 100 %)
   const ok = x => x.filter(i => i < m.opts.length), v = Object.values(S.gvotes[gid]?.[m.id] || {}).map(x => [ok(picksOf(x)), x[1], x[2]]).filter(x => x[0].length), n = v.length;
   const mine = ok(picksOf(S.gvotes[gid]?.[m.id]?.[S.me.id]));
-  const q = m.me ? `<span dir="auto">${esc(m.text)}</span>` : tr(m.text, m.lang).body;
-  return `<div class="gpoll${m.multi ? ' multi' : ''}"><b class="gpq">${icon('poll')} ${q}</b>${m.multi ? `<small class="gpmh">${esc(t('gp.multiH'))}</small>` : ''}${m.opts.map((o, i) => {
+  const key = 'g:' + gid + ':' + m.id, tx = !m.me && needTr(m.lang, [m.text]), on = tx && trOn(key, m.lang, [m.text, ...m.opts]);
+  const q = m.me ? `<span dir="auto">${esc(m.text)}</span>` : mtx(m.text, m.lang, on);
+  return `<div class="gpoll${m.multi ? ' multi' : ''}"><b class="gpq">${icon('poll')} ${q}</b>${tx ? trBtn(key, on) : ''}${m.multi ? `<small class="gpmh">${esc(t('gp.multiH'))}</small>` : ''}${m.opts.map((o, i) => {
     const me = mine.includes(i), who = v.filter(x => x[0].includes(i)), k = who.length, pc = n ? Math.round(k * 100 / n) : 0;
     const names = who.map(x => x[2].split(' ')[0]).slice(0, 3).join(', ') + (k > 3 ? ` +${k - 3}` : '');
     return `<button class="gpo${me ? ' on' : ''}" data-act="gvote" data-g="${esc(gid)}" data-p="${esc(m.id)}" data-o="${i}" aria-pressed="${me}" style="--p:${pc}%">
-      <span class="gpt">${me ? icon('check') : ''}${m.me ? `<span dir="auto">${esc(o)}</span>` : tr(o, m.lang).body}</span><span class="gpn">${k ? pc + '%' : ''}</span>${k ? `<small dir="auto">${esc(names)}</small>` : ''}</button>`;
+      <span class="gpt">${me ? icon('check') : ''}${m.me ? `<span dir="auto">${esc(o)}</span>` : mtx(o, m.lang, on)}</span><span class="gpn">${k ? pc + '%' : ''}</span>${k ? `<small dir="auto">${esc(names)}</small>` : ''}</button>`;
   }).join('')}<small class="gpc">${esc(t('gp.votes', { n }))}</small></div>`;
 }
 function gPollSheet(gid) {
@@ -3411,9 +3440,10 @@ function gmHTML(m, i, prev, gid) {
   let inner;
   if (m.kind === 'call') inner = gCallPill(m);
   else if (m.kind === 'poll' && m.opts) inner = gPollCard(gid, m);
+  else if (m.kind === 'voice') inner = voiceHTML(m, { lang: m.lang }, i, '', gid);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
   else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
-  else { const x = tr(m.text, m.lang, '', true); inner = `<p>${x.body}</p>${x.note}`; }
+  else { const key = 'g:' + gid + ':' + m.id, on = trOn(key, m.lang, [m.text]); inner = `<p>${mtx(m.text, m.lang, on, true)}</p>` + (needTr(m.lang, [m.text]) ? trBtn(key, on) : ''); }
   const head = !m.me && prev?.by !== m.by ? `<b class="gwho" style="color:${esc(person(m.by).color || '#888')}" dir="auto">${esc(m.name)}</b>` : '';
   return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}" data-i="${i}">${head}${inner}</div>`;
 }
@@ -3427,9 +3457,14 @@ function groupChat(gid) {
       <button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="0" aria-label="${esc(t('gc.audio'))}" title="${esc(t('gc.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="1" aria-label="${esc(t('gc.video'))}" title="${esc(t('gc.video'))}">${icon('video')}</button></header>`,
     nav: false, cls: 'chatv',
     body: `<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1], gid)).join('')}</div>
-      <form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
+      <form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button type="button" class="ib accent dmmic" data-act="vrec" data-g="${esc(gid)}" aria-label="${esc(t('vm.record'))}" title="${esc(t('vm.record'))}">${icon('mic')}</button><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
   });
   const box = $('#dms'); box.scrollTop = box.scrollHeight;
+  for (const m of msgs) if (m.net) gMedia(gid, m);
+  fillMedia(app);
+  const input = $('.dmf input[name=m]');
+  input?.addEventListener('input', () => $('.dmf')?.classList.toggle('typing', !!input.value.trim()));
+  cleanup.push(() => { stopVoice(true); stopPlay(); });
 }
 function groupInfo(gid) {
   const g = S.groups[gid]; if (!g) return;
@@ -3779,14 +3814,14 @@ function dmSent(id) {
 
 /* ---------- Messages vocaux (enregistrés, transcrits, traduits) ---------- */
 let VR = null;
-async function startVoice(user) {
+async function startVoice(user, gid = '') {
   if (VR) return;
   if (!canRecord || !navigator.mediaDevices?.getUserMedia) return toast(t('vm.noRec'));
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { if (!micBlocked(e)) return toast(t('rm.micErr')); return micHelp(() => startVoice(user)); }
+  catch (e) { if (!micBlocked(e)) return toast(t('rm.micErr')); return micHelp(() => startVoice(user, gid)); }
   stopPlay(); speaker.stop();
-  const v = VR = { user, stream, text: '', part: '' };
+  const v = VR = { user, gid, stream, text: '', part: '' };
   if (!IOS) v.vx = voiceMeter(stream, { gate: () => !speaker.pending });
   v.rec = recorder(stream, 'audio', { maxMs: 120000, onTick: ms => { const el = $('#vrt'); if (el) el.textContent = fmtDur(ms); }, onAuto: () => stopVoice(false) });
   // en même temps, la reconnaissance vocale écrit ce qui est dit (pour le traduire)
@@ -3798,7 +3833,7 @@ async function startVoice(user) {
     });
     v.listener.start();
   }
-  const f = $('form[data-form=dm]');
+  const f = $(gid ? 'form[data-form=gmsg]' : 'form[data-form=dm]');
   f?.classList.add('rec');
   f?.insertAdjacentHTML('beforeend', `<div class="vrbar" id="vrbar"><button type="button" class="ib" data-act="vcancel" aria-label="${esc(t('vm.cancel'))}">${icon('trash')}</button><span class="vrdot"></span><b id="vrt">0:00</b><span class="vrtx" id="vrtx" dir="auto">${esc(t(canListen ? 'rm.listening' : 'vm.recording'))}</span><button type="button" class="ib accent" data-act="vsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></div>`);
 }
@@ -3814,20 +3849,24 @@ async function stopVoice(cancel) {
   // on laisse un instant à la reconnaissance vocale pour rendre la fin de la phrase
   const [{ blob, ms }] = await Promise.all([done, sleep(700)]);
   stopStream(v.stream);
-  if (ms < 700 || !blob.size) { toast(t('vm.short')); if (location.hash === '#chat/' + v.user) chat(v.user); return; }
+  if (ms < 700 || !blob.size) { toast(t('vm.short')); if (v.gid) { if (location.hash === '#grp/' + v.gid) groupChat(v.gid); } else if (location.hash === '#chat/' + v.user) chat(v.user); return; }
   const raw = (v.text + ' ' + v.part).trim(), text = raw ? polish(raw, S.me.lang) : '';
   // Android : pendant que la reconnaissance vocale écoute, l'enregistrement reste muet. Le message part alors
   // sans son, et il est lu avec la voix qui me ressemble.
-  if (ANDROID && v.vx?.live && v.vx.frames > 20 && v.vx.peak < 0.004 && text) return pushDm(v.user, { kind: 'voice', dur: ms, text });
-  pushDm(v.user, { kind: 'voice', mid: await saveMedia(blob), dur: ms, text });
+  const out = ANDROID && v.vx?.live && v.vx.frames > 20 && v.vx.peak < 0.004 && text ? { kind: 'voice', dur: ms, text } : { kind: 'voice', mid: await saveMedia(blob), dur: ms, text };
+  if (!v.gid) return pushDm(v.user, out);
+  if (!S.groups[v.gid]) return;
+  gPush(v.gid, out);
+  if (location.hash === '#grp/' + v.gid) groupChat(v.gid);
 }
 let VP = null;
 function vplay(btn) {
-  const user = btn.dataset.u, m = S.threads[user]?.[+btn.dataset.i]; if (!m) return;
-  const key = user + ':' + btn.dataset.i;
+  const g = btn.dataset.g, user = btn.dataset.u, m = (g ? S.gthreads[g] : S.threads[user])?.[+btn.dataset.i]; if (!m) return;
+  const key = (g ? 'g:' + g : user) + ':' + btn.dataset.i, sel = g ? `[data-g="${CSS.escape(g)}"]` : `[data-u="${CSS.escape(user)}"]`;
   if (VP?.key === key) return stopPlay();
+  if (!m.mid && m.net) { if (g) gMedia(g, m); return toast(t('vm.wait')); } // le son n'est pas encore arrivé
   stopPlay(); speaker.unlock();
-  const setIcon = on => { const b = $(`[data-act=vplay][data-u="${CSS.escape(user)}"][data-i="${btn.dataset.i}"]`); if (b) { b.innerHTML = icon(on ? 'pause' : 'play'); b.closest('.vm')?.classList.toggle('on', on); } };
+  const setIcon = on => { const b = $(`[data-act=vplay]${sel}[data-i="${btn.dataset.i}"]`); if (b) { b.innerHTML = icon(on ? 'pause' : 'play'); b.closest('.vm')?.classList.toggle('on', on); } };
   const vp = VP = { key, setIcon };
   setIcon(true);
   if (m.mid) {
@@ -3835,7 +3874,7 @@ function vplay(btn) {
     mediaURL(m.mid).then(u => { if (VP !== vp || !u) return; vp.a.src = u; vp.a.play().catch(() => stopPlay()); });
   } else { // message vocal d'un compte de démo : sa voix (synthèse) dans sa langue
     vp.tts = true; speaker.stop();
-    speaker.say(m.text, m.lang || (m.me ? S.me.lang : person(user).lang), m.me ? S.me.user : user, { cloud: PHONE }).then(() => { if (VP === vp) stopPlay(); });
+    speaker.say(m.text, m.lang || (m.me ? S.me.lang : person(user).lang), m.me ? S.me.user : g ? m.by : user, { cloud: PHONE }).then(() => { if (VP === vp) stopPlay(); });
   }
 }
 function stopPlay() { const v = VP; VP = null; if (!v) return; try { v.a?.pause(); } catch { /* rien */ } if (v.tts) speaker.stop(); v.setIcon(false); }
@@ -5598,6 +5637,23 @@ const ACT = {
     });
   },
 
+  // Traduire ↔ Voir l'original (conversations) : tout ce qui se traduit dans ce message (texte, question et réponses d'un sondage)
+  trm: async el => {
+    const key = el.dataset.k, box = el.closest('.dm') || el.parentElement, lab = $('span', el);
+    const parts = [...box.querySelectorAll('[data-trt]')].map(s => [s, TRT.get(s.dataset.trt)]).filter(x => x[1]);
+    const show = on => {
+      for (const [s, q] of parts) { const v = on ? TRC.get(trKey(q.text, q.lang)) || q.text : q.text; if (q.links) s.innerHTML = richHtml(v, v === q.text ? null : tagsOf(q.text)); else s.textContent = v; }
+      lab.textContent = t(on ? 'tr.orig' : 'tr.do');
+    };
+    if (TRON.has(key)) { TRON.delete(key); return show(false); }
+    if (el.dataset.busy || !parts.length) return;
+    el.dataset.busy = '1'; lab.textContent = t('feed.translating');
+    try {
+      await Promise.all(parts.map(async ([, q]) => { const k = trKey(q.text, q.lang); if (!TRC.has(k)) TRC.set(k, await translate(q.text, q.lang, S.me.lang)); }));
+      TRON.add(key); if (el.isConnected) show(true);
+    } catch { toast(t('rm.trFail')); if (el.isConnected) lab.textContent = t('tr.do'); }
+    delete el.dataset.busy;
+  },
   trflip: el => {
     const id = el.dataset.for, span = $(`[data-tr="${id}"]`), q = TRQ.get(id);
     if (!span || !q || span.classList.contains('pending')) return;
@@ -5779,14 +5835,14 @@ const ACT = {
   // messages : stickers, vocaux, photos
   sktray: () => { const el = $('#dmtray'); if (el) el.hidden = !el.hidden; },
   sticker: el => { const u = $('form[data-form=dm]')?.dataset.u; if (u) pushDm(u, el.dataset.e ? { kind: 'sticker', emoji: el.dataset.e } : { kind: 'sticker', sticker: el.dataset.s }); },
-  vrec: el => startVoice(el.dataset.u),
-  vcancel: async () => { const u = VR?.user; await stopVoice(true); if (u && location.hash === '#chat/' + u) chat(u); },
+  vrec: el => startVoice(el.dataset.u, el.dataset.g),
+  vcancel: async () => { const u = VR?.user, g = VR?.gid; await stopVoice(true); if (g) { if (location.hash === '#grp/' + g) groupChat(g); } else if (u && location.hash === '#chat/' + u) chat(u); },
   vsend: () => stopVoice(false),
   vplay: el => vplay(el),
   vhear: el => {
-    const u = el.dataset.u, m = S.threads[u]?.[+el.dataset.i]; if (!m?.text) return;
+    const g = el.dataset.g, u = el.dataset.u, m = (g ? S.gthreads[g] : S.threads[u])?.[+el.dataset.i]; if (!m?.text) return;
     stopPlay(); speaker.unlock(); speaker.stop();
-    translate(m.text, m.lang || person(u).lang, S.me.lang).then(out => speaker.say(out, S.me.lang, u, { cloud: PHONE }), () => toast(t('rm.trFail')));
+    translate(m.text, m.lang || person(u).lang, S.me.lang).then(out => speaker.say(out, S.me.lang, g ? m.by : u, { cloud: PHONE }), () => toast(t('rm.trFail')));
   },
   viewimg: el => viewImage(el.dataset.mid),
   vsound: el => {

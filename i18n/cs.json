@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -897,4 +897,7 @@
 "gp.hint":"Klepnutím na odpověď hlasujte; klepněte na něj znovu, abyste svůj hlas vzali zpět. Členové skupiny vidí, kdo pro co hlasoval.",
 "gp.need":"Potřebujete otázku a alespoň 2 různé odpovědi",
 "gp.multi":"Dovolte několik odpovědí",
-"gp.multiH":"Můžete vybrat několik odpovědí"}
+"gp.multiH":"Můžete vybrat několik odpovědí",
+"tr.do":"Přeložit",
+"tr.orig":"Viz originál",
+"vm.wait":"Hlasová zpráva stále přichází…"}

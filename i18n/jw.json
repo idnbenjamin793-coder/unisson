@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -892,4 +892,7 @@
 "gp.hint":"Tutul jawaban kanggo milih; tutul maneh kanggo njupuk swara maneh. Anggota grup ndeleng sapa sing milih apa.",
 "gp.need":"Sampeyan butuh pitakonan lan paling ora 2 jawaban sing beda",
 "gp.multi":"Ngidini sawetara jawaban",
-"gp.multiH":"Sampeyan bisa milih sawetara jawaban"}
+"gp.multiH":"Sampeyan bisa milih sawetara jawaban",
+"tr.do":"Nerjemahake",
+"tr.orig":"Ndeleng asli",
+"vm.wait":"Pesen swara isih teka…"}

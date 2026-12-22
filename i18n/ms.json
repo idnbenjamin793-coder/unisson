@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -896,4 +896,7 @@
 "gp.hint":"Ketik jawapan untuk mengundi; ketik sekali lagi untuk mengambil semula undi anda. Ahli kumpulan melihat siapa yang mengundi untuk apa.",
 "gp.need":"Anda memerlukan soalan dan sekurang-kurangnya 2 jawapan berbeza",
 "gp.multi":"Benarkan beberapa jawapan",
-"gp.multiH":"Anda boleh memilih beberapa jawapan"}
+"gp.multiH":"Anda boleh memilih beberapa jawapan",
+"tr.do":"Terjemah",
+"tr.orig":"Lihat asal",
+"vm.wait":"Mesej suara masih tiba…"}

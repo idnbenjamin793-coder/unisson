@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -897,4 +897,7 @@
 "gp.hint":"Ovoz berish uchun javobni bosing; ovozingizni qaytarib olish uchun yana bosing. Guruh a'zolari kim nimaga ovoz berganini ko'rishadi.",
 "gp.need":"Sizga savol va kamida 2 xil javob kerak",
 "gp.multi":"Bir nechta javoblarga ruxsat bering",
-"gp.multiH":"Siz bir nechta javoblarni tanlashingiz mumkin"}
+"gp.multiH":"Siz bir nechta javoblarni tanlashingiz mumkin",
+"tr.do":"Tarjima",
+"tr.orig":"Asl nusxaga qarang",
+"vm.wait":"Ovozli xabar hali ham kelyapti..."}

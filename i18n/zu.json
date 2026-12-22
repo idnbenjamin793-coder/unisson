@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -897,4 +897,7 @@
 "gp.hint":"Thepha impendulo ukuze uvote; yithephe futhi ukuze ubuyisele ivoti lakho. Amalungu eqembu abona ukuthi ubani ovotele ini.",
 "gp.need":"Udinga umbuzo nezimpendulo okungenani ezi-2 ezihlukene",
 "gp.multi":"Vumela izimpendulo ezimbalwa",
-"gp.multiH":"Ungakhetha izimpendulo ezimbalwa"}
+"gp.multiH":"Ungakhetha izimpendulo ezimbalwa",
+"tr.do":"Humusha",
+"tr.orig":"Bona okwangempela",
+"vm.wait":"Umlayezo wezwi usafika..."}

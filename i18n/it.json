@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -897,4 +897,7 @@
 "gp.hint":"Tocca una risposta per votare; toccalo di nuovo per riprendere il tuo voto. I membri del gruppo vedono chi ha votato per cosa.",
 "gp.need":"Hai bisogno di una domanda e almeno 2 risposte diverse",
 "gp.multi":"Consenti più risposte",
-"gp.multiH":"Puoi scegliere diverse risposte"}
+"gp.multiH":"Puoi scegliere diverse risposte",
+"tr.do":"Tradurre",
+"tr.orig":"Vedi originale",
+"vm.wait":"Il messaggio vocale continua ad arrivare..."}

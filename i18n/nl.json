@@ -1,4 +1,4 @@
-{"_v":"20261220T1237-900",
+{"_v":"20261220T2059-903",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -897,4 +897,7 @@
 "gp.hint":"Tik op een antwoord om te stemmen; tik er nogmaals op om uw stem terug te krijgen. Groepsleden zien wie op wat heeft gestemd.",
 "gp.need":"Je hebt een vraag en minimaal 2 verschillende antwoorden nodig",
 "gp.multi":"Laat meerdere antwoorden toe",
-"gp.multiH":"Je kunt meerdere antwoorden kiezen"}
+"gp.multiH":"Je kunt meerdere antwoorden kiezen",
+"tr.do":"Vertalen",
+"tr.orig":"Zie origineel",
+"vm.wait":"Het gesproken bericht komt nog steeds binnen..."}
