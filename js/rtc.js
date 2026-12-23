@@ -5,6 +5,7 @@
 // Serveurs STUN publics : ils aident chaque appareil à trouver son adresse vue d'Internet.
 // Un serveur TURN (relais) rend l'appel possible sur les réseaux très fermés : on peut en ajouter un
 // dans localStorage « un.turn » = [{"urls":"turn:…","username":"…","credential":"…"}].
+const MAX_CANDS = 30; // comme js/net.js : un message « tous mes chemins » en porte 30 au plus
 export const STUN = [
   { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
   { urls: 'stun:stun.cloudflare.com:3478' },
@@ -20,7 +21,7 @@ export class Peer {
   // send(o) : envoie { sdp } ou { cand } à l'autre ; polite : cède en cas d'offres croisées
   constructor({ send, polite, stream, onStream = () => {}, onState = () => {} }) {
     Object.assign(this, { send, polite, onStream, onState });
-    this.makingOffer = false; this.ignoreOffer = false; this.cands = []; this.mine = []; this.kicks = 0; this.closed = false;
+    this.makingOffer = false; this.ignoreOffer = false; this.cands = []; this.mine = []; this.kicks = 0; this.closed = false; this.bt = [];
     const pc = this.pc = new RTCPeerConnection({ iceServers: iceServers() });
     this.senders = {};
     for (const tr of stream?.getTracks() || []) this.senders[tr.kind] = pc.addTrack(tr, stream);
@@ -29,10 +30,15 @@ export class Peer {
       if (!streams[0]) s.addTrack(track);
       this.remote = s; this.onStream(s);
     };
+    // Chaque chemin réseau part tout de suite (un par message), puis tous ensemble dans un seul message : un peu après
+    // le premier, à la fin de la recherche, et encore deux fois tant que rien ne passe. Les relais publics perdent
+    // parfois des messages envoyés en rafale (vu en test : 1 chemin reçu sur 8) ; sans eux, pas d'appel.
     pc.onicecandidate = ({ candidate }) => {
-      if (!candidate || this.closed) return;
-      const c = candidate.toJSON(); this.mine.push(c); if (this.mine.length > 40) this.mine.shift(); // gardés pour les renvoyer si un relais les perd
+      if (this.closed) return;
+      if (!candidate) { this._bundle(0); for (const ms of [2500, 6000]) this.bt.push(setTimeout(() => { if (!this.up) this._bundle(0); }, ms)); return; }
+      const c = candidate.toJSON(); this.mine.push(c); if (this.mine.length > MAX_CANDS) this.mine.shift(); // gardés pour les renvoyer
       this.send({ cand: c });
+      this._bundle(700);
     };
     pc.onnegotiationneeded = async () => {
       try {
@@ -49,7 +55,13 @@ export class Peer {
     pc.onconnectionstatechange = st; pc.oniceconnectionstatechange = st;
   }
   get state() { return this.pc.connectionState || this.pc.iceConnectionState; }
-  async signal({ sdp, cand }) {
+  get up() { const s = this.state; return s === 'connected' || s === 'completed'; }
+  // tous mes chemins dans un seul message (après « wait » ms sans nouveau chemin)
+  _bundle(wait) {
+    clearTimeout(this.bwait);
+    this.bwait = setTimeout(() => { if (!this.closed && this.mine.length) this.send({ cands: this.mine.slice() }); }, wait);
+  }
+  async signal({ sdp, cand, cands }) {
     const pc = this.pc;
     if (this.closed) return;
     try {
@@ -63,10 +75,11 @@ export class Peer {
           await pc.setLocalDescription();
           this.send({ sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
         }
-      } else if (cand) {
-        // un chemin peut arriver avant l'offre (trois relais, pas forcément dans l'ordre)
-        if (!pc.remoteDescription) { this.cands.push(cand); return; }
-        await pc.addIceCandidate(cand).catch(() => {});
+      } else if (cand || cands) {
+        // un chemin peut arriver avant l'offre (trois relais, pas forcément dans l'ordre) ; un chemin déjà connu : sans effet
+        const l = cands || [cand];
+        if (!pc.remoteDescription) { this.cands.push(...l); if (this.cands.length > 120) this.cands.splice(0, this.cands.length - 120); return; }
+        for (const c of l) await pc.addIceCandidate(c).catch(() => {});
       }
     } catch { /* message tardif ou en double : on l'ignore */ }
   }
@@ -82,9 +95,9 @@ export class Peer {
     const pc = this.pc;
     if (this.closed) return;
     const n = this.kicks++;
-    if (pc.signalingState === 'have-local-offer' && pc.localDescription) { this.send({ sdp: { type: 'offer', sdp: pc.localDescription.sdp } }); for (const c of this.mine) this.send({ cand: c }); return; }
+    if (pc.signalingState === 'have-local-offer' && pc.localDescription) { this.send({ sdp: { type: 'offer', sdp: pc.localDescription.sdp } }); this._bundle(300); return; }
     if (pc.signalingState !== 'stable' || !pc.remoteDescription) return;
-    if (n === 0 || (n === 1 && this.polite)) { for (const c of this.mine) this.send({ cand: c }); return; }
+    if (n === 0 || (n === 1 && this.polite)) { this._bundle(0); return; }
     this.mine = []; try { pc.restartIce(); } catch { /* ancien navigateur */ }
   }
   // débit maximum de mon image vers cette personne (kbit/s ; 0 = libre) : à plusieurs, on l'allège
@@ -98,7 +111,7 @@ export class Peer {
     } catch { /* navigateur qui ne sait pas : tant pis */ }
   }
   close() {
-    this.closed = true;
+    this.closed = true; clearTimeout(this.bwait); this.bt.forEach(clearTimeout);
     try { this.pc.close(); } catch { /* déjà fermé */ }
   }
 }

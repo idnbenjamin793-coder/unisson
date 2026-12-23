@@ -230,6 +230,14 @@ test('messages d’appel vidéo (WebRTC) : validés avant d’être utilisés', 
   const c = cleanMsg({ ...base, cand: { candidate: 'candidate:1 1 udp 1 1.2.3.4 5 typ host', sdpMid: '0', sdpMLineIndex: 0, usernameFragment: 'zz' } }, ok);
   assert.deepEqual(c.cand, { candidate: 'candidate:1 1 udp 1 1.2.3.4 5 typ host', sdpMid: '0', sdpMLineIndex: 0 });
   assert.equal(cleanMsg({ ...base, cand: { candidate: 'x'.repeat(801) } }, ok), null);
+  // tous les chemins d'un coup (v71) : 30 au plus, chacun vérifié comme un seul
+  const h = i => ({ candidate: `candidate:${i} 1 udp 1 1.2.3.4 ${i} typ host`, sdpMid: '0', sdpMLineIndex: 0, extra: 1 });
+  const cs = cleanMsg({ ...base, cands: [h(1), h(2)] }, ok);
+  assert.deepEqual(cs.cands, [{ candidate: 'candidate:1 1 udp 1 1.2.3.4 1 typ host', sdpMid: '0', sdpMLineIndex: 0 }, { candidate: 'candidate:2 1 udp 1 1.2.3.4 2 typ host', sdpMid: '0', sdpMLineIndex: 0 }]);
+  assert.equal(cleanMsg({ ...base, cands: Array.from({ length: 31 }, (_, i) => h(i)) }, ok), null);
+  assert.equal(cleanMsg({ ...base, cands: [h(1), { candidate: 'x'.repeat(801) }] }, ok), null);
+  assert.equal(cleanMsg({ ...base, cands: 'candidate:1' }, ok), null);
+  assert.equal(cleanMsg({ ...base, cands: [] }, ok), null); // rien d'autre : message vide
   const st = cleanMsg({ ...base, cam: 0, mic: 'yes' }, ok);
   assert.equal(st.cam, false); assert.equal(st.mic, true);
   // appel à plusieurs : « lis mes phrases à voix haute » et « je raccroche avec toi seulement »

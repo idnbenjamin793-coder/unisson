@@ -462,7 +462,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v70';
+const VERSION = 'v71';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -4965,7 +4965,7 @@ function callEvent(c, k, p, m, x) {
     if (m.tts !== undefined) mm.tts = m.tts;
     if (m.cam !== undefined) { mm.cam = m.cam; remoteUI(); }
     if (m.mic !== undefined) { mm.mic = m.mic; whoUI(); remoteUI(); }
-    if (m.sdp || m.cand) mm.peer?.signal(m);
+    if (m.sdp || m.cand || m.cands) mm.peer?.signal(m);
   }
 }
 // Quand chacun a parlé (les dernières phrases) : sert à reconnaître l'écho de sa voix dans mon micro.

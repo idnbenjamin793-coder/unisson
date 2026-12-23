@@ -349,6 +349,11 @@ export function cleanMsg(m, validLang) {
   return o;
 }
 // Appel vidéo : offre/réponse (SDP), chemins réseau (ICE) et état caméra/micro, adressés à une seule personne.
+export const MAX_CANDS = 30;
+function cleanCand(c) {
+  if (!c || typeof c !== 'object' || typeof c.candidate !== 'string' || c.candidate.length > 800) return null;
+  return { candidate: c.candidate, sdpMid: typeof c.sdpMid === 'string' ? c.sdpMid.slice(0, 32) : null, sdpMLineIndex: Number.isInteger(c.sdpMLineIndex) ? c.sdpMLineIndex : null };
+}
 function cleanRtc(m, o) {
   if (typeof m.to !== 'string' || !m.to || m.to.length > 40) return false;
   o.to = m.to;
@@ -357,16 +362,18 @@ function cleanRtc(m, o) {
     if (!d || typeof d !== 'object' || !['offer', 'answer'].includes(d.type) || typeof d.sdp !== 'string' || d.sdp.length > 24000) return false;
     o.sdp = { type: d.type, sdp: d.sdp };
   }
-  if (m.cand !== undefined) {
-    const c = m.cand;
-    if (!c || typeof c !== 'object' || typeof c.candidate !== 'string' || c.candidate.length > 800) return false;
-    o.cand = { candidate: c.candidate, sdpMid: typeof c.sdpMid === 'string' ? c.sdpMid.slice(0, 32) : null, sdpMLineIndex: Number.isInteger(c.sdpMLineIndex) ? c.sdpMLineIndex : null };
+  if (m.cand !== undefined) { o.cand = cleanCand(m.cand); if (!o.cand) return false; }
+  // tous mes chemins réseau d'un coup (un relais perd parfois des messages : un seul message a plus de chances d'arriver)
+  if (m.cands !== undefined) {
+    if (!Array.isArray(m.cands) || m.cands.length > MAX_CANDS) return false;
+    o.cands = m.cands.map(cleanCand);
+    if (o.cands.some(c => !c)) return false;
   }
   if (m.cam !== undefined) o.cam = !!m.cam;
   if (m.mic !== undefined) o.mic = !!m.mic;
   if (m.tts !== undefined) o.tts = !!m.tts; // ma vraie voix ne passe pas : lis mes phrases à voix haute
   if (m.end) o.end = true;                  // je raccroche avec toi (les autres restent dans l'appel)
-  return o.sdp || o.cand || o.cam !== undefined || o.mic !== undefined || o.tts !== undefined || !!o.end;
+  return o.sdp || o.cand || o.cands?.length || o.cam !== undefined || o.mic !== undefined || o.tts !== undefined || !!o.end;
 }
 
 /* ---------- Salon ---------- */
