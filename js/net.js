@@ -373,7 +373,10 @@ function cleanRtc(m, o) {
   if (m.mic !== undefined) o.mic = !!m.mic;
   if (m.tts !== undefined) o.tts = !!m.tts; // ma vraie voix ne passe pas : lis mes phrases à voix haute
   if (m.end) o.end = true;                  // je raccroche avec toi (les autres restent dans l'appel)
-  return o.sdp || o.cand || o.cands?.length || o.cam !== undefined || o.mic !== undefined || o.tts !== undefined || !!o.end;
+  // la connexion refaite à neuf : son numéro (les messages d'une connexion plus ancienne sont ignorés)
+  if (m.e !== undefined) { if (!Number.isInteger(m.e) || m.e < 0 || m.e > 1000) return false; o.e = m.e; }
+  if (m.reset) o.reset = true;
+  return o.reset || o.sdp || o.cand || o.cands?.length || o.cam !== undefined || o.mic !== undefined || o.tts !== undefined || !!o.end;
 }
 
 /* ---------- Salon ---------- */

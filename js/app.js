@@ -462,7 +462,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v71';
+const VERSION = 'v72';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -4962,6 +4962,13 @@ function callEvent(c, k, p, m, x) {
   if (k === 'say') { endTalk(mm); callHear(c, mm, m); }
   if (k === 'rtc') {
     if (m.end) { c.gone.add(p.id); return memberLeft(c, mm); } // elle raccroche avec moi (elle m'a bloqué) : les autres restent
+    // l'autre a refait la connexion à neuf (même si son message « reset » s'est perdu) : moi aussi ; un message
+    // d'avant (ancienne connexion) arrive en retard : ignoré. Une ancienne version n'envoie pas de numéro.
+    if (m.e !== undefined) {
+      if (m.e > (mm.epoch || 0)) { mm.epoch = m.e; peerReset(c, mm, false); }
+      else if (m.e < (mm.epoch || 0) && (m.sdp || m.cand || m.cands)) return;
+    }
+    if (m.reset) return;
     if (m.tts !== undefined) mm.tts = m.tts;
     if (m.cam !== undefined) { mm.cam = m.cam; remoteUI(); }
     if (m.mic !== undefined) { mm.mic = m.mic; whoUI(); remoteUI(); }
@@ -4981,7 +4988,7 @@ function startPeer(c, mm) {
   mm.peer = new Peer({
     polite: (c.room?.me?.id || S.me.id) > id, // l'identifiant du salon (jetable dans la Rencontre), pas celui du compte
     stream: tracks.length ? new MediaStream(tracks) : null,
-    send: o => c.room?.send({ t: 'rtc', to: id, ...o }),
+    send: o => c.room?.send({ t: 'rtc', to: id, e: mm.epoch || 0, ...o }),
     onStream: s => { if (!here()) return; mm.remote = s; remoteUI(); },
     onState: st => {
       if (!here()) return;
@@ -4997,16 +5004,27 @@ function startPeer(c, mm) {
     },
   });
   if (!c.cam || !c.mic || c.trVoice) c.room.send({ t: 'rtc', to: id, cam: c.cam, mic: c.mic, tts: c.trVoice || undefined });
-  // toujours rien au bout de 5 s, 9 s, 14 s puis 20 s (un message de mise en relation perdu par les relais) : on relance
-  const kick = n => { mm.retryT = setTimeout(() => { if (!here() || mm.connected) return; mm.peer?.kick(); if (n < 3) kick(n + 1); }, [5000, 4000, 5000, 6000][n]); };
+  // toujours rien au bout de 5 s, 9 s, 14 s puis 20 s (un message de mise en relation perdu par les relais) : on relance ;
+  // à 24 s, on refait la connexion à neuf (peerReset)
+  const kick = n => { mm.retryT = setTimeout(() => { if (!here() || mm.connected) return; if (n < 4) { mm.peer?.kick(); kick(n + 1); } else peerReset(c, mm, true); }, [5000, 4000, 5000, 6000, 4000][n]); };
   kick(0);
-  // pas d'image au bout de 24 s : réseau trop fermé ; la conversation traduite continue quand même
-  mm.rtcT = setTimeout(() => { if (here() && !mm.connected) { mm.rtcFail = true; netCallUI(); remoteUI(); } }, 24000);
+  // pas d'image au bout de 26 s (après la connexion refaite) : réseau trop fermé ; la conversation traduite continue quand même
+  mm.rtcT = setTimeout(() => { if (here() && !mm.connected) { mm.rtcFail = true; netCallUI(); remoteUI(); } }, 26000);
 }
 // À plusieurs, mon image part autant de fois qu'il y a d'autres personnes : on la rend plus légère.
 function capVideo(c) {
   const n = c.ms.size, kb = n >= 4 ? 250 : n === 3 ? 350 : n === 2 ? 550 : 0;
   for (const mm of c.ms.values()) if (mm.connected) mm.peer?.cap(kb);
+}
+// Toujours rien au bout de 24 s : la connexion elle-même est coincée (vu en test : un côté ne trouvait plus aucun
+// chemin réseau, même relancé). On la refait à neuf des deux côtés (deux fois au plus), avec un nouveau numéro.
+function peerReset(c, mm, tell) {
+  if (tell) {
+    if ((mm.resets = (mm.resets || 0) + 1) > 2) return;
+    mm.epoch = (mm.epoch || 0) + 1;
+    c.room?.send({ t: 'rtc', to: mm.p.id, reset: true, e: mm.epoch });
+  }
+  closePeer(mm); startPeer(c, mm); remoteUI();
 }
 function closePeer(mm) { mm.peer?.close(); mm.peer = null; mm.remote = null; mm.connected = false; clearTimeout(mm.rtcT); clearTimeout(mm.dropT); clearTimeout(mm.retryT); }
 function closePeers(c) { for (const mm of c.ms.values()) closePeer(mm); c.ms.clear(); }
