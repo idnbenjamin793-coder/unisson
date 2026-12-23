@@ -21,7 +21,7 @@ export class Peer {
   // send(o) : envoie { sdp } ou { cand } à l'autre ; polite : cède en cas d'offres croisées
   constructor({ send, polite, stream, onStream = () => {}, onState = () => {} }) {
     Object.assign(this, { send, polite, onStream, onState });
-    this.makingOffer = false; this.ignoreOffer = false; this.cands = []; this.mine = []; this.kicks = 0; this.closed = false; this.bt = [];
+    this.makingOffer = false; this.ignoreOffer = false; this.cands = []; this.mine = []; this.kicks = 0; this.closed = false; this.bt = []; this.found = 0;
     const pc = this.pc = new RTCPeerConnection({ iceServers: iceServers() });
     this.senders = {};
     for (const tr of stream?.getTracks() || []) this.senders[tr.kind] = pc.addTrack(tr, stream);
@@ -36,6 +36,7 @@ export class Peer {
     pc.onicecandidate = ({ candidate }) => {
       if (this.closed) return;
       if (!candidate) { this._bundle(0); for (const ms of [2500, 6000]) this.bt.push(setTimeout(() => { if (!this.up) this._bundle(0); }, ms)); return; }
+      this.found++;
       const c = candidate.toJSON(); this.mine.push(c); if (this.mine.length > MAX_CANDS) this.mine.shift(); // gardés pour les renvoyer
       this.send({ cand: c });
       this._bundle(700);
@@ -55,6 +56,9 @@ export class Peer {
     pc.onconnectionstatechange = st; pc.oniceconnectionstatechange = st;
   }
   get state() { return this.pc.connectionState || this.pc.iceConnectionState; }
+  // coincée : la mise en relation a commencé (offre ou réponse faite) mais aucun chemin réseau trouvé, alors
+  // qu'un appareil en trouve d'habitude en moins d'une seconde
+  get stuck() { return !this.closed && !!this.pc.localDescription && !this.found; }
   get up() { const s = this.state; return s === 'connected' || s === 'completed'; }
   // tous mes chemins dans un seul message (après « wait » ms sans nouveau chemin)
   _bundle(wait) {
@@ -87,6 +91,8 @@ export class Peer {
   async replace(kind, track) {
     const s = this.senders[kind];
     if (s) await s.replaceTrack(track).catch(() => {});
+    // pas encore de piste de ce genre (connexion refaite pendant que ma voix ne passait pas) : on l'ajoute
+    else if (track && !this.closed) { try { this.senders[kind] = this.pc.addTrack(track); } catch { /* déjà là */ } }
   }
   // Rien ne passe encore : un message s'est sans doute perdu en route. Offre restée sans réponse → on la renvoie ;
   // offre et réponse échangées mais aucun chemin essayé → nos chemins réseau se sont perdus : on les renvoie ;

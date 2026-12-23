@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -900,4 +900,6 @@
 "gp.multiH":"Puedes elegir varias respuestas.",
 "tr.do":"Traducir",
 "tr.orig":"Ver original",
-"vm.wait":"El mensaje de voz sigue llegando..."}
+"vm.wait":"El mensaje de voz sigue llegando...",
+"call.realVoice":"Mi verdadera voz",
+"call.voiceBack":"Los demás vuelven a escuchar tu verdadera voz."}

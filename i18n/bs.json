@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Govori svoj jezik. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i pričajte naglas sa cijelim svijetom: svako govori svoj jezik, a druge čuje na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -900,4 +900,6 @@
 "gp.multiH":"Možete odabrati nekoliko odgovora",
 "tr.do":"Prevedi",
 "tr.orig":"Vidi original",
-"vm.wait":"Glasovna poruka i dalje stiže…"}
+"vm.wait":"Glasovna poruka i dalje stiže…",
+"call.realVoice":"Moj pravi glas",
+"call.voiceBack":"Ostali ponovo čuju tvoj pravi glas."}

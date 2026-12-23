@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -900,4 +900,6 @@
 "gp.multiH":"Puteți alege mai multe răspunsuri",
 "tr.do":"Traduce",
 "tr.orig":"Vezi originalul",
-"vm.wait":"Mesajul vocal încă sosește..."}
+"vm.wait":"Mesajul vocal încă sosește...",
+"call.realVoice":"Vocea mea adevărată",
+"call.voiceBack":"Ceilalți aud din nou vocea ta adevărată."}

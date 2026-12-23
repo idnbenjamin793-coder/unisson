@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -900,4 +900,6 @@
 "gp.multiH":"Hainbat erantzun hauta ditzakezu",
 "tr.do":"Itzuli",
 "tr.orig":"Ikusi jatorrizkoa",
-"vm.wait":"Ahots-mezua iristen ari da oraindik..."}
+"vm.wait":"Ahots-mezua iristen ari da oraindik...",
+"call.realVoice":"Nire benetako ahotsa",
+"call.voiceBack":"Besteek zure benetako ahotsa entzuten dute berriro."}

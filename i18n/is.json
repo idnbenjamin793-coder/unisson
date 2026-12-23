@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -900,4 +900,6 @@
 "gp.multiH":"Þú getur valið nokkur svör",
 "tr.do":"Þýða",
 "tr.orig":"Sjá frumrit",
-"vm.wait":"Talskilaboðin eru enn að berast…"}
+"vm.wait":"Talskilaboðin eru enn að berast…",
+"call.realVoice":"Raunverulega röddin mín",
+"call.voiceBack":"Hinir heyra alvöru rödd þína aftur."}

@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -900,4 +900,6 @@
 "gp.multiH":"Du kan vælge flere svar",
 "tr.do":"Oversætte",
 "tr.orig":"Se original",
-"vm.wait":"Talebeskeden ankommer stadig..."}
+"vm.wait":"Talebeskeden ankommer stadig...",
+"call.realVoice":"Min rigtige stemme",
+"call.voiceBack":"De andre hører din rigtige stemme igen."}

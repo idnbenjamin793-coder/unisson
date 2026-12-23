@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -900,4 +900,6 @@
 "gp.multiH":"Możesz wybrać kilka odpowiedzi",
 "tr.do":"Tłumaczyć",
 "tr.orig":"Zobacz oryginał",
-"vm.wait":"Wiadomość głosowa wciąż przychodzi…"}
+"vm.wait":"Wiadomość głosowa wciąż przychodzi…",
+"call.realVoice":"Mój prawdziwy głos",
+"call.voiceBack":"Inni znów słyszą Twój prawdziwy głos."}

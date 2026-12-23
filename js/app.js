@@ -462,7 +462,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v72';
+const VERSION = 'v73';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -5008,6 +5008,9 @@ function startPeer(c, mm) {
   // à 24 s, on refait la connexion à neuf (peerReset)
   const kick = n => { mm.retryT = setTimeout(() => { if (!here() || mm.connected) return; if (n < 4) { mm.peer?.kick(); kick(n + 1); } else peerReset(c, mm, true); }, [5000, 4000, 5000, 6000, 4000][n]); };
   kick(0);
+  // au bout de 6 s, la mise en relation a commencé mais je n'ai trouvé aucun chemin réseau : ma connexion est coincée
+  // (vu en test : elle ne s'en remet pas) ; on la refait à neuf tout de suite, sans attendre 24 s
+  mm.stuckT = setTimeout(() => { if (here() && !mm.connected && mm.peer?.stuck) peerReset(c, mm, true); }, 6000);
   // pas d'image au bout de 26 s (après la connexion refaite) : réseau trop fermé ; la conversation traduite continue quand même
   mm.rtcT = setTimeout(() => { if (here() && !mm.connected) { mm.rtcFail = true; netCallUI(); remoteUI(); } }, 26000);
 }
@@ -5026,7 +5029,7 @@ function peerReset(c, mm, tell) {
   }
   closePeer(mm); startPeer(c, mm); remoteUI();
 }
-function closePeer(mm) { mm.peer?.close(); mm.peer = null; mm.remote = null; mm.connected = false; clearTimeout(mm.rtcT); clearTimeout(mm.dropT); clearTimeout(mm.retryT); }
+function closePeer(mm) { mm.peer?.close(); mm.peer = null; mm.remote = null; mm.connected = false; clearTimeout(mm.rtcT); clearTimeout(mm.dropT); clearTimeout(mm.retryT); clearTimeout(mm.stuckT); }
 function closePeers(c) { for (const mm of c.ms.values()) closePeer(mm); c.ms.clear(); }
 function memberLeft(c, mm, quiet = false) {
   const name = firstName(mm.p);
@@ -5076,11 +5079,11 @@ function callListen(c) {
       // d'essayer. Sinon, le micro est sans doute pris par l'appel : on le rend à la reconnaissance vocale.
       if (code === 'restart') {
         if (c.srAt) return;
-        if (shared) return voiceByText(c);
+        if (shared && !c.keepVoice) return voiceByText(c);
         if (!c.srErr) { c.srErr = t('call.srFail'); c.text = true; drawCall(); }
         return;
       }
-      if (code === 'audio-capture' && shared) return voiceByText(c);
+      if (code === 'audio-capture' && shared && !c.keepVoice) return voiceByText(c);
       const k = { 'not-allowed': 'rm.micDenied', 'service-not-allowed': 'rm.micDenied', 'audio-capture': 'call.srFail', restart: 'call.srFail', network: 'rm.netErr', 'language-not-supported': 'rm.langErr' }[code];
       if (k) { c.srErr = t(k); c.text = true; drawCall(); }
       if (code === 'not-allowed') micHelp();
@@ -5117,9 +5120,27 @@ function heardOver(c, from, to) {
 }
 // Certains téléphones ne laissent pas l'appel vidéo et la reconnaissance vocale utiliser le micro en même temps :
 // on le rend à la reconnaissance. Les autres n'entendent plus ma vraie voix, mais ma phrase traduite, lue à voix haute.
+// Revenir à ma vraie voix (après un passage au texte décidé par l'appli) : un micro tout neuf pour l'appel ;
+// l'appli ne repasse plus au texte toute seule pendant cet appel.
+async function voiceBack(c) {
+  if (CALL !== c || !c.trVoice || !c.autoText) return;
+  let s;
+  try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch { return toast(t('rm.micErr')); }
+  const tr = s.getAudioTracks()[0];
+  if (CALL !== c || !tr) return stopStream(s);
+  tr.enabled = c.mic;
+  if (c.local) c.local.addTrack(tr); else c.local = s;
+  c.trVoice = false; c.autoText = false; c.keepVoice = true;
+  for (const mm of c.ms.values()) await mm.peer?.replace('audio', tr);
+  sendCallState(c);
+  c.listener?.stop(); c.listener = null; c.srErr = '';
+  setTimeout(() => { if (CALL === c) { callListen(c); startMeter(c); drawCall(); } }, 300);
+  toast(t('call.voiceBack'));
+}
 function voiceByText(c) {
-  if (CALL !== c || c.trVoice) return;
-  c.trVoice = true;
+  if (CALL !== c || c.trVoice || c.keepVoice) return;
+  c.trVoice = true; c.autoText = true; // décidé par l'appli : on peut revenir à sa vraie voix (bouton dans la barre)
   stopMeter(c);
   for (const tr of c.local?.getAudioTracks() || []) { tr.stop(); c.local.removeTrack(tr); }
   for (const mm of c.ms.values()) mm.peer?.replace('audio', null);
@@ -5144,7 +5165,9 @@ function startMeter(c) {
       let s = 0; for (const x of buf) s += x * x;
       const now = Date.now(), L = c.listener, isLoud = Math.sqrt(s / buf.length) > 0.02;
       if (c.uttFrom) { c.uttTicks++; if (isLoud) c.uttLoud++; } // pendant une de mes phrases : est-ce bien moi qui parle ?
-      const fair = c.phase === 'live' && c.mic && L?.state === 'listening' && !speaker.pending && !mates(c).some(m => m.talkOn);
+      // seulement quand l'appel passe vraiment (avant, le son de quelqu'un qui attend, musique ou bruit, déclenchait le
+      // passage au texte et coupait sa vraie voix pour tout l'appel), et pas si j'ai choisi de garder ma voix
+      const fair = c.phase === 'live' && c.mic && !c.keepVoice && L?.state === 'listening' && !speaker.pending && mates(c).some(m => m.connected) && !mates(c).some(m => m.talkOn);
       loud.push(fair && isLoud); if (loud.length > 64) loud.shift();
       if (fair && now - (c.srSince || now) > 8000 && now - (c.srAt || 0) > 8000 && loud.filter(Boolean).length >= 28) voiceByText(c);
     }, 125);
@@ -5343,6 +5366,7 @@ function drawCall() {
         ${live && !c.demo ? `<button class="ib" data-act="callreport" aria-label="${esc(t('rp.report'))}" title="${esc(t('rp.report'))}">${icon('flag')}</button>` : ''}
         ${!meet && c.phase === 'wait' ? '' : !meet && !c.demo ? `<button class="ib" data-act="vcinvite" data-id="${esc(c.id)}" aria-label="${esc(t('rm.invite'))}">${icon('link')}</button>` : ''}</header>
       <p class="cnet" id="cnet" hidden></p>
+      ${c.autoText && c.trVoice ? `<button class="realv" data-act="crealv">${icon('mic')}<span>${esc(t('call.realVoice'))}</span></button>` : ''}
       ${c.err || c.srErr ? `<p class="cerr">${esc(c.err || c.srErr)}</p>` : ''}
       <div class="subs" id="subs" aria-live="polite"></div>
       <div class="cpanel" id="cpanel" ${c.panel ? '' : 'hidden'}>${panelHTML(c)}</div>
@@ -5989,6 +6013,7 @@ const ACT = {
   talkmode: el => talkMode(el.dataset.id),
   unveil: () => { const c = CALL; if (!c) return; c.veil = false; clearTimeout(c.veilT); remoteUI(); },
   callreport: () => callReport(),
+  crealv: () => voiceBack(CALL),
   cmic: () => {
     const c = CALL; if (!c || (c.noMic && !canListen)) return;
     c.mic = !c.mic;

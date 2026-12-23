@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -900,4 +900,6 @@
 "gp.multiH":"Többféle választ is választhat",
 "tr.do":"Fordítás",
 "tr.orig":"Lásd az eredetit",
-"vm.wait":"Még mindig érkezik a hangüzenet…"}
+"vm.wait":"Még mindig érkezik a hangüzenet…",
+"call.realVoice":"Az igazi hangom",
+"call.voiceBack":"A többiek újra hallják az igazi hangodat."}

@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -900,4 +900,6 @@
 "gp.multiH":"Ju mund të zgjidhni disa përgjigje",
 "tr.do":"Përkthejeni",
 "tr.orig":"Shihni origjinalin",
-"vm.wait":"Mesazhi zanor është ende duke mbërritur…"}
+"vm.wait":"Mesazhi zanor është ende duke mbërritur…",
+"call.realVoice":"Zëri im i vërtetë",
+"call.voiceBack":"Të tjerët e dëgjojnë sërish zërin tënd të vërtetë."}

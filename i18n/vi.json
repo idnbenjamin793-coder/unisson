@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -900,4 +900,6 @@
 "gp.multiH":"Bạn có thể chọn nhiều câu trả lời",
 "tr.do":"Dịch",
 "tr.orig":"Xem bản gốc",
-"vm.wait":"Tin nhắn thoại vẫn đang đến…"}
+"vm.wait":"Tin nhắn thoại vẫn đang đến…",
+"call.realVoice":"Giọng thật của tôi",
+"call.voiceBack":"Những người khác lại nghe thấy giọng nói thật của bạn."}

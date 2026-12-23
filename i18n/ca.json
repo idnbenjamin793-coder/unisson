@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -900,4 +900,6 @@
 "gp.multiH":"Podeu triar diverses respostes",
 "tr.do":"Traduir",
 "tr.orig":"Veure original",
-"vm.wait":"El missatge de veu encara arriba..."}
+"vm.wait":"El missatge de veu encara arriba...",
+"call.realVoice":"La meva veu real",
+"call.voiceBack":"Els altres tornen a sentir la teva veu real."}

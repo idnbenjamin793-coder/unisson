@@ -1713,3 +1713,6 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 /* traduction à la demande et messages vocaux de groupe (v69) */
 .trm { display: inline-flex; }
 .vm.wait .vplay { opacity: .45; }
+/* revenir à sa vraie voix après le passage au texte (v73) : à part, sous l'avis réseau, pour ne pas pousser la barre */
+.realv { position: absolute; z-index: 4; top: calc(112px + env(safe-area-inset-top)); inset-inline-start: 12px; display: inline-flex; gap: 6px; align-items: center; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--o); color: #fff; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.realv .i { width: 18px; height: 18px; }

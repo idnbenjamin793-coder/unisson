@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -900,4 +900,6 @@
 "gp.multiH":"Birkaç cevap seçebilirsiniz",
 "tr.do":"Çevir",
 "tr.orig":"Orijinali görün",
-"vm.wait":"Sesli mesaj hâlâ geliyor…"}
+"vm.wait":"Sesli mesaj hâlâ geliyor…",
+"call.realVoice":"Benim gerçek sesim",
+"call.voiceBack":"Diğerleri yine senin gerçek sesini duyuyor."}

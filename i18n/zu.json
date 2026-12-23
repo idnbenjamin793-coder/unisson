@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -900,4 +900,6 @@
 "gp.multiH":"Ungakhetha izimpendulo ezimbalwa",
 "tr.do":"Humusha",
 "tr.orig":"Bona okwangempela",
-"vm.wait":"Umlayezo wezwi usafika..."}
+"vm.wait":"Umlayezo wezwi usafika...",
+"call.realVoice":"Izwi lami langempela",
+"call.voiceBack":"Abanye bayalizwa izwi lakho langempela futhi."}

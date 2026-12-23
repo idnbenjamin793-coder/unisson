@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -899,4 +899,6 @@
 "gp.multiH":"Anda boleh memilih beberapa jawapan",
 "tr.do":"Terjemah",
 "tr.orig":"Lihat asal",
-"vm.wait":"Mesej suara masih tiba…"}
+"vm.wait":"Mesej suara masih tiba…",
+"call.realVoice":"Suara saya yang sebenar",
+"call.voiceBack":"Yang lain mendengar suara sebenar anda semula."}

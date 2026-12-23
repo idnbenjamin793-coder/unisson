@@ -1,4 +1,4 @@
-{"_v":"20261220T2059-903",
+{"_v":"20261223T1740-905",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -900,4 +900,6 @@
 "gp.multiH":"Jy kan verskeie antwoorde kies",
 "tr.do":"Vertaal",
 "tr.orig":"Sien oorspronklike",
-"vm.wait":"Die stemboodskap kom nog aan..."}
+"vm.wait":"Die stemboodskap kom nog aan...",
+"call.realVoice":"My regte stem",
+"call.voiceBack":"Die ander hoor weer jou regte stem."}
