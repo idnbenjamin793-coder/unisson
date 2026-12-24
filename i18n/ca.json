@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -902,4 +902,10 @@
 "tr.orig":"Veure original",
 "vm.wait":"El missatge de veu encara arriba...",
 "call.realVoice":"La meva veu real",
-"call.voiceBack":"Els altres tornen a sentir la teva veu real."}
+"call.voiceBack":"Els altres tornen a sentir la teva veu real.",
+"mm.reply":"Respon",
+"rx.title":"Reacciona",
+"sr.title":"Cerca al xat",
+"sr.ph":"Busca una paraula...",
+"sr.n":"S'han trobat {n}",
+"sr.none":"No s'han trobat missatges"}

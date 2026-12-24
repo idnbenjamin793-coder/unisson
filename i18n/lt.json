@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -902,4 +902,10 @@
 "tr.orig":"Žiūrėti originalą",
 "vm.wait":"Balso žinutė vis dar ateina…",
 "call.realVoice":"Mano tikras balsas",
-"call.voiceBack":"Kiti vėl girdi tavo tikrąjį balsą."}
+"call.voiceBack":"Kiti vėl girdi tavo tikrąjį balsą.",
+"mm.reply":"Atsakyti",
+"rx.title":"Reaguoti",
+"sr.title":"Ieškokite pokalbyje",
+"sr.ph":"Ieškok žodžio…",
+"sr.n":"Rasta {n}",
+"sr.none":"Nerasta jokių pranešimų"}

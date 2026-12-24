@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -862,4 +862,10 @@
 "tr.orig":"Skatīt oriģinālu",
 "vm.wait":"Balss ziņa joprojām tiek saņemta…",
 "call.realVoice":"Mana īstā balss",
-"call.voiceBack":"Pārējie atkal dzird tavu īsto balsi."}
+"call.voiceBack":"Pārējie atkal dzird tavu īsto balsi.",
+"mm.reply":"Atbildēt",
+"rx.title":"Reaģēt",
+"sr.title":"Meklēt tērzēšanā",
+"sr.ph":"Meklējiet vārdu…",
+"sr.n":"{n} atrasts",
+"sr.none":"Nav atrasts neviens ziņojums"}

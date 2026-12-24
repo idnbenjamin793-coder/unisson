@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Spreek uw taal. De wereld hoort je.",
 "ob.sub":"Deel uw foto's en praat hardop met de hele wereld: iedereen spreekt zijn eigen taal en hoort de anderen in de hunne, live.",
 "ob.start":"Ga aan de slag",
@@ -902,4 +902,10 @@
 "tr.orig":"Zie origineel",
 "vm.wait":"Het gesproken bericht komt nog steeds binnen...",
 "call.realVoice":"Mijn echte stem",
-"call.voiceBack":"De anderen horen je echte stem weer."}
+"call.voiceBack":"De anderen horen je echte stem weer.",
+"mm.reply":"Antwoord",
+"rx.title":"Reageren",
+"sr.title":"Zoek in chat",
+"sr.ph":"Zoek een woord…",
+"sr.n":"{n} gevonden",
+"sr.none":"Geen berichten gevonden"}

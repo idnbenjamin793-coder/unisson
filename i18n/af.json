@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -902,4 +902,10 @@
 "tr.orig":"Sien oorspronklike",
 "vm.wait":"Die stemboodskap kom nog aan...",
 "call.realVoice":"My regte stem",
-"call.voiceBack":"Die ander hoor weer jou regte stem."}
+"call.voiceBack":"Die ander hoor weer jou regte stem.",
+"mm.reply":"Antwoord",
+"rx.title":"Reageer",
+"sr.title":"Soek in klets",
+"sr.ph":"Soek vir 'n woord...",
+"sr.n":"{n} gevind",
+"sr.none":"Geen boodskappe gevind nie"}

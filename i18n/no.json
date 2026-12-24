@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -902,4 +902,10 @@
 "tr.orig":"Se original",
 "vm.wait":"Talemeldingen kommer fortsatt...",
 "call.realVoice":"Min ekte stemme",
-"call.voiceBack":"De andre hører din virkelige stemme igjen."}
+"call.voiceBack":"De andre hører din virkelige stemme igjen.",
+"mm.reply":"Svar",
+"rx.title":"Reagere",
+"sr.title":"Søk i chat",
+"sr.ph":"Søk etter et ord...",
+"sr.n":"{n} funnet",
+"sr.none":"Ingen meldinger funnet"}

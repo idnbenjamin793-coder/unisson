@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -902,4 +902,10 @@
 "tr.orig":"Tempo aslina",
 "vm.wait":"Pesen sora masih sumping…",
 "call.realVoice":"Sora nyata kuring",
-"call.voiceBack":"Nu séjén ngadéngé deui sora anjeun nu sabenerna."}
+"call.voiceBack":"Nu séjén ngadéngé deui sora anjeun nu sabenerna.",
+"mm.reply":"Ngawaler",
+"rx.title":"Réaksi",
+"sr.title":"Pilarian dina obrolan",
+"sr.ph":"Pilarian kecap…",
+"sr.n":"{n} kapanggih",
+"sr.none":"Teu kapanggih pesen"}

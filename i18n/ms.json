@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -901,4 +901,10 @@
 "tr.orig":"Lihat asal",
 "vm.wait":"Mesej suara masih tiba…",
 "call.realVoice":"Suara saya yang sebenar",
-"call.voiceBack":"Yang lain mendengar suara sebenar anda semula."}
+"call.voiceBack":"Yang lain mendengar suara sebenar anda semula.",
+"mm.reply":"Balas",
+"rx.title":"Bertindak balas",
+"sr.title":"Cari dalam sembang",
+"sr.ph":"Cari perkataan…",
+"sr.n":"{n} ditemui",
+"sr.none":"Tiada mesej ditemui"}

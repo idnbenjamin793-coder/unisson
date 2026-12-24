@@ -203,10 +203,19 @@ export async function findAccount(bus, name, { uid, cid, bkId, bkKey, dh }, { ms
 }
 // call : « je t'appelle » (code de l'appel) ; callno : appel refusé ou annulé ; edit / del : je corrige ou j'efface
 // un de mes messages (ref) ; grp : je t'ajoute à un groupe (sa clé n'est lisible que par toi)
-const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room', 'report']);
+const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room', 'report', 'react']);
 const RDOOR = shape(/^[a-z0-9]{6}$/), RKEY = shape(/^[a-z2-9]{26}$/); // salon privé : son code (la porte) et sa vraie clé (js/door.js)
 const CALLC = shape(/^[a-z0-9]{6,40}$/), GID = shape(/^g[\w-]{4,40}$/), GKEY = shape(/^[A-Za-z0-9+/]{43}=$/);
-export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members', 'reason', 'tu', 'tuid', 'post', 'where'];
+export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members', 'reason', 'tu', 'tuid', 'post', 'where', 'rp', 'rpt'];
+// les réactions possibles à un message (une par personne et par message)
+export const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+// une réponse à un message : son identifiant, et quelques mots de lui (s'il n'est pas sur l'appareil de l'autre)
+export function cleanReply(b, o) {
+  if (!ID.test(b?.rp || '')) return o;
+  o.rp = b.rp;
+  const s = str(b.rpt, 120).trim(); if (s) o.rpt = s;
+  return o;
+}
 // signalement envoyé aux administrateurs (js/admin.js)
 export const REPORT_REASONS = ['nudity', 'minor', 'harass', 'hate', 'violence', 'spam', 'other'];
 const REPORT_WHERE = new Set(['profile', 'post', 'story', 'live', 'meet', 'vc', 'comment']);
@@ -229,6 +238,9 @@ export function cleanDmBody(b) {
   if (text) o.text = text;
   if ((kind === 'text' || kind === 'edit') && !text) return null;
   if (kind === 'edit' || kind === 'del') { if (!ID.test(b.ref || '')) return null; o.ref = b.ref; }
+  // une réaction à un message (sans emoji : je retire la mienne)
+  if (kind === 'react') { if (!ID.test(b.ref || '') || (b.emoji !== undefined && !REACTS.includes(b.emoji))) return null; return { kind, ref: b.ref, emoji: b.emoji || '' }; }
+  if (kind === 'text' || kind === 'voice' || kind === 'sticker') cleanReply(b, o);
   if (kind === 'call' || kind === 'callno') { if (!CALLC.test(b.code || '')) return null; o.code = b.code; if (kind === 'call') o.video = b.video !== false; }
   if (kind === 'grp') {
     const members = cleanMembers(b.members), gname = str(b.gname, 60).trim();
@@ -989,6 +1001,11 @@ export class Board {
     return true;
   }
   leaveGroup(gid) { const g = this.groups.get(gid); g?.off?.(); this.groups.delete(gid); }
+  // un de mes messages effacé : les relais l'oublient (ceux qui arrivent plus tard ne le reçoivent plus)
+  gErase(gid, id) {
+    if (!this.groups.has(gid) || !ID.test(id || '')) return false;
+    return this.bus.retain(`${this.prefix}/g/${gid}/${id}`, new Uint8Array(0), KEEPS);
+  }
   // msg = { id, ts, lang, kind: 'text' | 'sticker' | 'add' | 'sys', text, sticker, emoji, members }
   // Un message de groupe est chiffré avec la clé du groupe (seuls les membres le lisent) ET signé par son auteur :
   // un membre ne peut pas écrire au nom d'un autre.
@@ -996,7 +1013,7 @@ export class Board {
     const g = this.groups.get(gid), me = this.me();
     if (!g || !me || !ID.test(msg?.id || '')) return false;
     const m = { v: 1, id: msg.id, from: me.id, by: me.user, name: me.name, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'ref', 'pick', 'picks', 'dur']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'ref', 'pick', 'picks', 'dur', 'rp', 'rpt']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
     // un message vocal : le son part en morceaux chiffrés avec la clé du groupe (comme dans un message privé), avant l'en-tête
     if (msg.blob) {
       const bytes = new Uint8Array(await msg.blob.arrayBuffer());
@@ -1019,7 +1036,7 @@ export class Board {
     let m; try { m = parseNet(dec.decode(raw)); } catch { return; }
     const now = Date.now();
     if (!m || m.v !== 1 || m.id !== id || !ID.test(m.from || '') || !USER.test(m.by || '') || !okTs(m.ts, now) || now - m.ts > DM_DAYS * 864e5) return;
-    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call', 'poll', 'vote', 'voice'].includes(m.kind)) return;
+    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call', 'poll', 'vote', 'voice', 'react', 'edit', 'del'].includes(m.kind)) return;
     const o = { id, gid, from: m.from, by: m.by, name: str(m.name, 40).trim() || m.by, lang: m.lang, ts: m.ts, kind: m.kind };
     const text = str(m.text, 1000).trim();
     if (text) o.text = text;
@@ -1035,6 +1052,10 @@ export class Board {
     // un vote : quel sondage, et toutes mes réponses (vide = je retire mon vote ; « pick » seul : ancienne version, une réponse ou -1)
     if (m.kind === 'poll') { const l = cleanOpts(m.opts); if (!text || !l) return; o.opts = l; if (m.multi === true) o.multi = true; }
     if (m.kind === 'vote') { const p = cleanPicks(m); if (!ID.test(m.ref || '') || !p) return; o.ref = m.ref; o.picks = p; }
+    // une réaction (sans emoji : retirée) ; corriger ou effacer un de mes messages (l'appli vérifie que c'est bien le mien)
+    if (m.kind === 'react') { if (!ID.test(m.ref || '') || (m.emoji !== undefined && !REACTS.includes(m.emoji))) return; o.ref = m.ref; o.emoji = m.emoji || ''; }
+    if (m.kind === 'edit' || m.kind === 'del') { if (!ID.test(m.ref || '') || (m.kind === 'edit' && !text)) return; o.ref = m.ref; }
+    if (m.kind === 'text' || m.kind === 'voice' || m.kind === 'sticker') cleanReply(m, o);
     // un message vocal : sa durée, ce qui a été dit (pour le traduire) et son fichier (un son, en morceaux vérifiés) ;
     // sans fichier (Android muet pendant la reconnaissance), il faut au moins le texte
     if (m.kind === 'voice') {

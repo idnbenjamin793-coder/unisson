@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -902,4 +902,10 @@
 "tr.orig":"Asl nusxaga qarang",
 "vm.wait":"Ovozli xabar hali ham kelyapti...",
 "call.realVoice":"Mening haqiqiy ovozim",
-"call.voiceBack":"Boshqalar sizning haqiqiy ovozingizni yana eshitadilar."}
+"call.voiceBack":"Boshqalar sizning haqiqiy ovozingizni yana eshitadilar.",
+"mm.reply":"Javob bering",
+"rx.title":"Reaksiya qilish",
+"sr.title":"Chatda qidirish",
+"sr.ph":"Soʻzni qidiring…",
+"sr.n":"{n} topildi",
+"sr.none":"Hech qanday xabar topilmadi"}

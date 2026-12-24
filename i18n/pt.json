@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -902,4 +902,10 @@
 "tr.orig":"Ver original",
 "vm.wait":"A mensagem de voz ainda está chegando…",
 "call.realVoice":"Minha verdadeira voz",
-"call.voiceBack":"Os outros ouvem sua voz verdadeira novamente."}
+"call.voiceBack":"Os outros ouvem sua voz verdadeira novamente.",
+"mm.reply":"Responder",
+"rx.title":"Reagir",
+"sr.title":"Pesquisar no bate-papo",
+"sr.ph":"Procure uma palavra…",
+"sr.n":"{n} encontrado",
+"sr.none":"Nenhuma mensagem encontrada"}

@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Flisni gjuhën tuaj. Bota ju dëgjon.",
 "ob.sub":"Ndani fotot tuaja dhe flisni me zë të lartë me të gjithë botën: të gjithë flasin gjuhën e tyre dhe dëgjojnë të tjerët në gjuhën e tyre, live.",
 "ob.start":"Filloni",
@@ -902,4 +902,10 @@
 "tr.orig":"Shihni origjinalin",
 "vm.wait":"Mesazhi zanor është ende duke mbërritur…",
 "call.realVoice":"Zëri im i vërtetë",
-"call.voiceBack":"Të tjerët e dëgjojnë sërish zërin tënd të vërtetë."}
+"call.voiceBack":"Të tjerët e dëgjojnë sërish zërin tënd të vërtetë.",
+"mm.reply":"Përgjigju",
+"rx.title":"Reagoni",
+"sr.title":"Kërko në chat",
+"sr.ph":"Kërkoni një fjalë…",
+"sr.n":"{n} u gjet",
+"sr.none":"Nuk u gjet asnjë mesazh"}

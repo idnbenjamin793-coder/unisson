@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -902,4 +902,10 @@
 "tr.orig":"Glej original",
 "vm.wait":"Glasovno sporočilo še vedno prihaja ...",
 "call.realVoice":"Moj pravi glas",
-"call.voiceBack":"Ostali spet slišijo tvoj pravi glas."}
+"call.voiceBack":"Ostali spet slišijo tvoj pravi glas.",
+"mm.reply":"Odgovori",
+"rx.title":"Reagiraj",
+"sr.title":"Išči v klepetu",
+"sr.ph":"Iskanje besede ...",
+"sr.n":"{n} najden",
+"sr.none":"Ni sporočil"}

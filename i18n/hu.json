@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -902,4 +902,10 @@
 "tr.orig":"Lásd az eredetit",
 "vm.wait":"Még mindig érkezik a hangüzenet…",
 "call.realVoice":"Az igazi hangom",
-"call.voiceBack":"A többiek újra hallják az igazi hangodat."}
+"call.voiceBack":"A többiek újra hallják az igazi hangodat.",
+"mm.reply":"Válasz",
+"rx.title":"Reagál",
+"sr.title":"Keresés a chatben",
+"sr.ph":"Keress egy szót…",
+"sr.n":"{n} található",
+"sr.none":"Nem található üzenet"}

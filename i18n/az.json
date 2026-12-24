@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -902,4 +902,10 @@
 "tr.orig":"Orijinala baxın",
 "vm.wait":"Səsli mesaj hələ də gəlir...",
 "call.realVoice":"Mənim əsl səsim",
-"call.voiceBack":"Başqaları sənin əsl səsini yenidən eşidirlər."}
+"call.voiceBack":"Başqaları sənin əsl səsini yenidən eşidirlər.",
+"mm.reply":"Cavab verin",
+"rx.title":"Reaksiya",
+"sr.title":"Çatda axtar",
+"sr.ph":"Söz axtarın...",
+"sr.n":"{n} tapıldı",
+"sr.none":"Mesaj tapılmadı"}

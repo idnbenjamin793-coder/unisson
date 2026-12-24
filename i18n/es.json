@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -902,4 +902,10 @@
 "tr.orig":"Ver original",
 "vm.wait":"El mensaje de voz sigue llegando...",
 "call.realVoice":"Mi verdadera voz",
-"call.voiceBack":"Los demás vuelven a escuchar tu verdadera voz."}
+"call.voiceBack":"Los demás vuelven a escuchar tu verdadera voz.",
+"mm.reply":"Responder",
+"rx.title":"Reaccionar",
+"sr.title":"Buscar en el chat",
+"sr.ph":"Busca una palabra…",
+"sr.n":"{n} encontrado",
+"sr.none":"No se encontraron mensajes"}

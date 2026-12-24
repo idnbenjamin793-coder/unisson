@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -902,4 +902,10 @@
 "tr.orig":"Sjá frumrit",
 "vm.wait":"Talskilaboðin eru enn að berast…",
 "call.realVoice":"Raunverulega röddin mín",
-"call.voiceBack":"Hinir heyra alvöru rödd þína aftur."}
+"call.voiceBack":"Hinir heyra alvöru rödd þína aftur.",
+"mm.reply":"Svaraðu",
+"rx.title":"Bregðast við",
+"sr.title":"Leitaðu í spjalli",
+"sr.ph":"Leitaðu að orði…",
+"sr.n":"{n} fannst",
+"sr.none":"Engin skilaboð fundust"}

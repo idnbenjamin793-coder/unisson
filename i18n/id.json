@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -902,4 +902,10 @@
 "tr.orig":"Lihat yang asli",
 "vm.wait":"Pesan suara masih masuk…",
 "call.realVoice":"Suara asliku",
-"call.voiceBack":"Yang lain mendengar suara asli Anda lagi."}
+"call.voiceBack":"Yang lain mendengar suara asli Anda lagi.",
+"mm.reply":"Membalas",
+"rx.title":"Bereaksi",
+"sr.title":"Cari di obrolan",
+"sr.ph":"Cari kata…",
+"sr.n":"{n} ditemukan",
+"sr.none":"Tidak ada pesan yang ditemukan"}

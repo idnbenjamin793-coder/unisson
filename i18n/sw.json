@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -902,4 +902,10 @@
 "tr.orig":"Angalia asili",
 "vm.wait":"Ujumbe wa sauti bado unafika...",
 "call.realVoice":"Sauti yangu halisi",
-"call.voiceBack":"Wengine wanasikia sauti yako halisi tena."}
+"call.voiceBack":"Wengine wanasikia sauti yako halisi tena.",
+"mm.reply":"Jibu",
+"rx.title":"Jibu",
+"sr.title":"Tafuta kwenye gumzo",
+"sr.ph":"Tafuta neno...",
+"sr.n":"{n} imepatikana",
+"sr.none":"Hakuna ujumbe uliopatikana"}

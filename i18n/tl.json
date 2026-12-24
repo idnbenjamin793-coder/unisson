@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -902,4 +902,10 @@
 "tr.orig":"Tingnan ang orihinal",
 "vm.wait":"Dumarating pa rin ang voice message...",
 "call.realVoice":"Ang tunay kong boses",
-"call.voiceBack":"Naririnig na naman ng iba ang totoong boses mo."}
+"call.voiceBack":"Naririnig na naman ng iba ang totoong boses mo.",
+"mm.reply":"Sumagot",
+"rx.title":"Magreact",
+"sr.title":"Maghanap sa chat",
+"sr.ph":"Maghanap ng salita…",
+"sr.n":"Nahanap ang {n}.",
+"sr.none":"Walang nakitang mga mensahe"}

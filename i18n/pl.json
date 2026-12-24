@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -902,4 +902,10 @@
 "tr.orig":"Zobacz oryginał",
 "vm.wait":"Wiadomość głosowa wciąż przychodzi…",
 "call.realVoice":"Mój prawdziwy głos",
-"call.voiceBack":"Inni znów słyszą Twój prawdziwy głos."}
+"call.voiceBack":"Inni znów słyszą Twój prawdziwy głos.",
+"mm.reply":"Odpowiedź",
+"rx.title":"Zareagować",
+"sr.title":"Szukaj na czacie",
+"sr.ph":"Szukaj słowa…",
+"sr.n":"Znaleziono {n}",
+"sr.none":"Nie znaleziono żadnych wiadomości"}

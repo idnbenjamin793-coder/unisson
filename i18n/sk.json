@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -902,4 +902,10 @@
 "tr.orig":"Pozri originál",
 "vm.wait":"Hlasová správa stále prichádza...",
 "call.realVoice":"Môj skutočný hlas",
-"call.voiceBack":"Ostatní opäť počujú váš skutočný hlas."}
+"call.voiceBack":"Ostatní opäť počujú váš skutočný hlas.",
+"mm.reply":"Odpovedzte",
+"rx.title":"Reagovať",
+"sr.title":"Hľadajte v chate",
+"sr.ph":"Hľadaj slovo…",
+"sr.n":"Nájdené: {n}",
+"sr.none":"Nenašli sa žiadne správy"}

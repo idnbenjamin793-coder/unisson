@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -902,4 +902,10 @@
 "tr.orig":"Ikusi jatorrizkoa",
 "vm.wait":"Ahots-mezua iristen ari da oraindik...",
 "call.realVoice":"Nire benetako ahotsa",
-"call.voiceBack":"Besteek zure benetako ahotsa entzuten dute berriro."}
+"call.voiceBack":"Besteek zure benetako ahotsa entzuten dute berriro.",
+"mm.reply":"Erantzun",
+"rx.title":"Erreakzionatu",
+"sr.title":"Bilatu txatean",
+"sr.ph":"Bilatu hitz bat...",
+"sr.n":"{n} aurkitu da",
+"sr.none":"Ez da mezurik aurkitu"}

@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -902,4 +902,10 @@
 "tr.orig":"Vaata originaali",
 "vm.wait":"Häälsõnum saabub ikka veel…",
 "call.realVoice":"Minu tõeline hääl",
-"call.voiceBack":"Teised kuulevad taas sinu tõelist häält."}
+"call.voiceBack":"Teised kuulevad taas sinu tõelist häält.",
+"mm.reply":"Vasta",
+"rx.title":"Reageerige",
+"sr.title":"Otsige vestlusest",
+"sr.ph":"Otsi sõna…",
+"sr.n":"{n} leitud",
+"sr.none":"Sõnumeid ei leitud"}

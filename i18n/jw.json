@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -897,4 +897,10 @@
 "tr.orig":"Ndeleng asli",
 "vm.wait":"Pesen swara isih teka…",
 "call.realVoice":"Suara asliku",
-"call.voiceBack":"Sing liyane krungu maneh swara asli sampeyan."}
+"call.voiceBack":"Sing liyane krungu maneh swara asli sampeyan.",
+"mm.reply":"Wangsulane",
+"rx.title":"Reaksi",
+"sr.title":"Telusuri ing chatting",
+"sr.ph":"Telusuri tembung…",
+"sr.n":"{n} ketemu",
+"sr.none":"Ora ana pesen sing ditemokake"}

@@ -579,3 +579,46 @@ test('vote de sondage : plusieurs réponses, ou l’ancien « pick »', () => {
   assert.equal(cleanPicks({ pick: 9 }), null);
   assert.equal(cleanPicks({}), null);
 });
+
+test('v74 : réaction et réponse dans un message privé', () => {
+  assert.deepEqual(cleanDmBody({ kind: 'react', ref: 'x123', emoji: '❤️', text: 'non' }), { kind: 'react', ref: 'x123', emoji: '❤️' });
+  assert.deepEqual(cleanDmBody({ kind: 'react', ref: 'x123' }), { kind: 'react', ref: 'x123', emoji: '' }, 'sans emoji : réaction retirée');
+  assert.equal(cleanDmBody({ kind: 'react', ref: 'x123', emoji: '<img>' }), null, 'seulement les emojis prévus');
+  assert.equal(cleanDmBody({ kind: 'react', ref: '../x', emoji: '👍' }), null);
+  const r = cleanDmBody({ kind: 'text', text: 'oui !', rp: 'x9', rpt: 'On se voit demain ?'.repeat(20) });
+  assert.equal(r.rp, 'x9'); assert.ok(r.rpt.length <= 120 && r.rpt.length > 100, 'quelques mots seulement');
+  assert.equal(cleanDmBody({ kind: 'text', text: 'oui', rp: 'a b', rpt: 'z' }).rp, undefined, 'identifiant invalide : pas de citation');
+  assert.equal(cleanDmBody({ kind: 'text', text: 'oui', rp: 'a b', rpt: 'z' }).rpt, undefined);
+  assert.equal(cleanDmBody({ kind: 'call', code: 'abcdef', rp: 'x9' }).rp, undefined, 'un appel ne cite rien');
+});
+
+test('v74 : groupe — réaction, réponse, correction, effacement', async () => {
+  const bus = fakeBus(), ev = { A: [], B: [] };
+  const mk = (id, user, lang, k) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang }), validLang: () => true, store: mem(), onEvent: (e, ...x) => ev[k].push([e, ...x]) }).open('g74');
+  const A = await mk('uA', 'alice.t', 'fr-FR', 'A'), B = await mk('uB', 'bob.t', 'en-US', 'B');
+  await tick();
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  await A.joinGroup('gtest74', key); await B.joinGroup('gtest74', key);
+  assert.ok(await A.gsend('gtest74', { id: 'm1', text: 'Qui vient samedi ?', lang: 'fr-FR' }));
+  assert.ok(await B.gsend('gtest74', { id: 'm2', text: 'Me!', lang: 'en-US', rp: 'm1', rpt: 'Qui vient samedi ?' }));
+  assert.ok(await B.gsend('gtest74', { id: 'm3', kind: 'react', ref: 'm1', emoji: '👍', lang: 'en-US' }));
+  assert.ok(await B.gsend('gtest74', { id: 'm4', kind: 'react', ref: 'm1', lang: 'en-US' }));
+  assert.ok(await A.gsend('gtest74', { id: 'm5', kind: 'edit', ref: 'm1', text: 'Qui vient dimanche ?', lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest74', { id: 'm6', kind: 'del', ref: 'm1', lang: 'fr-FR' }));
+  assert.ok(await B.gsend('gtest74', { id: 'm7', kind: 'react', ref: 'm1', emoji: '💩', lang: 'en-US' }));
+  assert.ok(await A.gsend('gtest74', { id: 'm8', kind: 'edit', ref: 'm1', lang: 'fr-FR' }));
+  await tick();
+  const gm = Object.fromEntries(ev.A.filter(([e]) => e === 'gmsg').map(([, m]) => [m.id, m]));
+  assert.equal(gm.m2.rp, 'm1'); assert.equal(gm.m2.rpt, 'Qui vient samedi ?');
+  assert.equal(gm.m3.emoji, '👍'); assert.equal(gm.m3.ref, 'm1');
+  assert.equal(gm.m4.emoji, '', 'réaction retirée');
+  assert.equal(gm.m5.text, 'Qui vient dimanche ?'); assert.equal(gm.m5.from, 'uA');
+  assert.equal(gm.m6.kind, 'del'); assert.equal(gm.m6.ref, 'm1');
+  assert.equal(gm.m7, undefined, 'emoji non prévu : refusé');
+  assert.equal(gm.m8, undefined, 'correction sans texte : refusée');
+  // l'effacement : le relais oublie le message (un membre qui arrive plus tard ne le reçoit plus)
+  const t1 = [...bus.kept.keys()].find(t => t.endsWith('/g/gtest74/m1'));
+  assert.ok(A.gErase('gtest74', 'm1'));
+  assert.equal(bus.kept.get(t1)?.length || 0, 0);
+  assert.equal(A.gErase('gautre', 'm1'), false, 'pas dans ce groupe');
+});

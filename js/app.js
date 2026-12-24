@@ -15,7 +15,7 @@ import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate, RKEY } from './door.j
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
 import { matches } from './search.js';
-import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp, MAX_PINNED, cleanOpts } from './board.js';
+import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp, MAX_PINNED, cleanOpts, REACTS } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -58,6 +58,7 @@ const I = {
   heart: '<path d="M12 20.5s-7.5-4.6-9.3-9.4A5.1 5.1 0 0 1 12 7.2a5.1 5.1 0 0 1 9.3 3.9c-1.8 4.8-9.3 9.4-9.3 9.4z"/>',
   send: '<path d="M21.5 2.5 10.6 13.4M21.5 2.5 14.6 21.5l-4-8.1-8.1-4z"/>',
   bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
+  reply: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -126,7 +127,7 @@ const DEF = { device: true, voice: true, likeVoice: true, rate: 1, mode: 'hands'
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gvotes: {}, gleft: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gvotes: {}, greacts: {}, dreacts: {}, gOps: {}, gleft: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -462,7 +463,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v73';
+const VERSION = 'v74';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -2922,7 +2923,8 @@ function dmHTML(m, p, i, user, tail = '') {
   // une réponse à une story : la petite image de la story au-dessus
   const re = typeof m.re === 'string' && /^data:image\/jpeg;base64,/.test(m.re) ? `<span class="dmre"><img src="${esc(m.re)}" alt=""><small>${esc(t(m.me ? 'sy.reMe' : 'sy.re'))}</small></span>` : '';
   const ed = m.edited && !m.del ? `<small class="edited">${esc(t('ms.edited'))}</small>` : '';
-  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}${re ? ' hasre' : ''}${m.del ? ' del' : ''}" data-i="${i}">${re}${inner}${m.del ? '' : to}${ed}${pend}${tail}</div>`;
+  const q = quoteHTML(m, S.threads[user] || [], p.name), rx = m.del ? '' : rxHTML(S.dreacts[user]?.[m.id || 't' + m.ts], 'me', k => k === 'me' ? t('gr.you') : p.name);
+  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}${re ? ' hasre' : ''}${m.del ? ' del' : ''}" data-i="${i}" data-id="${esc(m.id || '')}">${re}${q}${inner}${m.del ? '' : to}${ed}${rx}${pend}${tail}</div>`;
 }
 // photos, vidéos et sons rangés sur l'appareil : on les branche une fois la page dessinée
 function fillMedia(root = document) {
@@ -2950,10 +2952,10 @@ function chat(user) {
       <a class="who" href="#u/${esc(user)}">${avatar(p, 34)}<span><b>${esc(p.name)}</b><small>${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</small></span></a>
       ${!blocked && real && netTo(user) ? `<button class="ib accent" data-act="dmcall" data-u="${esc(user)}" data-v="0" aria-label="${esc(t('cl.audio'))}" title="${esc(t('cl.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="dmcall" data-u="${esc(user)}" data-v="1" aria-label="${esc(t('cl.video'))}" title="${esc(t('cl.video'))}">${icon('video')}</button>` : ''}
       ${blocked || real ? '' : `<a class="ib accent" href="#demo/${esc(user)}" aria-label="${esc(t('ms.call'))}" title="${esc(t('ms.call'))}">${icon('phone')}</a><a class="ib accent" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a>`}
-      <button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button></header>`,
+      <button class="ib" data-act="csearch" data-u="${esc(user)}" aria-label="${esc(t('sr.title'))}" title="${esc(t('sr.title'))}">${icon('search')}</button><button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button></header>`,
     nav: false, cls: 'chatv',
     body: `<div class="dms" id="dms">${real ? `<p class="dmlock">${esc(t('ms.private'))}</p>` : ''}${msgs.map((m, i) => dmHTML(m, p, i, user, real && i === lastMine(msgs) ? `<small class="seen" id="dmseen">${seenText(user, m)}</small>` : '')).join('')}<div class="typing" id="typing" hidden><i></i><i></i><i></i></div></div>
-      ${blocked ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('rp.youBlocked'))}</span><button class="btn soft" data-act="unblock" data-u="${esc(user)}">${esc(t('rp.unblock'))}</button></div>` : dmForm(user)}`,
+      ${blocked ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('rp.youBlocked'))}</span><button class="btn soft" data-act="unblock" data-u="${esc(user)}">${esc(t('rp.unblock'))}</button></div>` : replyBar('d:' + user) + dmForm(user)}`,
   });
   fillDmTo(user); fillMedia(app); readyFor(p.lang);
   const box = $('#dms'), down = () => { box.scrollTop = box.scrollHeight; };
@@ -2962,7 +2964,7 @@ function chat(user) {
   const input = $('.dmf input[name=m]');
   input?.addEventListener('input', () => { $('.dmf')?.classList.toggle('typing', !!input.value.trim()); if (real) typeOut(user, !!input.value.trim()); });
   if (real) { typingUI(user, true); readOut(user); }
-  cleanup.push(() => { stopVoice(true); stopPlay(); if (real) typeOut(user, false); });
+  cleanup.push(() => { stopVoice(true); stopPlay(); if (real) typeOut(user, false); if (REPLY?.key === 'd:' + user && location.hash !== '#chat/' + user) REPLY = null; });
 }
 // « … écrit » entre vrais comptes : j'envoie « j'écris » (au plus toutes les 3 s), puis « j'ai fini » (message envoyé,
 // champ vidé, ou 5 s sans taper). Chez l'autre, les trois points s'effacent d'eux-mêmes au bout de 6 s.
@@ -3143,7 +3145,7 @@ function readIn(uid, ts) {
 document.addEventListener('visibilitychange', () => { const m = location.hash.match(/^#chat\/(.+)$/); if (m && !document.hidden) { readOut(decodeURIComponent(m[1])); readyFor(person(decodeURIComponent(m[1])).lang); } });
 
 /* ---------- Corriger, effacer, copier : le menu d'un message (appui long) ---------- */
-const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited'];
+const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited', 'rp', 'rpt', 'opts', 'multi'];
 function applyOp(x, k, text) {
   if (k === 'edit' && !x.del && (!x.kind || x.kind === 'text')) { x.text = text; x.edited = true; }
   if (k === 'del') { if (x.mid) idb.delMedia(x.mid).catch(() => {}); x.del = true; for (const f of DROP) delete x[f]; }
@@ -3161,30 +3163,39 @@ function msgCtx(el) {
   if (c) { const user = decodeURIComponent(c[1]); return { user, i, m: S.threads[user]?.[i] }; }
   return null;
 }
+// réagir et répondre : à tout message qui en est un (pas aux appels ni aux lignes « X a rejoint le groupe »)
+const canRx = (x, m) => !m.del && !['call', 'sys', 'add'].includes(m.kind) && (x.gid ? !!m.id : true);
+const myRx = (x, m) => (x.gid ? S.greacts[x.gid]?.[m.id]?.[S.me.id]?.[0] : S.dreacts[x.user]?.[m.id || 't' + m.ts]?.me?.[0]) || '';
 function msgMenu(el) {
   const x = msgCtx(el); if (!x?.m || x.m.del) return;
-  const { m } = x, real = x.user && !PEOPLE[x.user], text = m.text && (!m.kind || m.kind === 'text' || m.kind === 'voice') ? m.text : '';
+  const { m } = x, real = x.gid || (x.user && !PEOPLE[x.user]), text = m.text && (!m.kind || m.kind === 'text' || m.kind === 'voice') ? m.text : '';
   const lang = m.lang || (x.user ? person(x.user).lang : S.me.lang);
+  const rx = canRx(x, m), cur = rx ? myRx(x, m) : '';
+  // dans un groupe, on corrige ou on efface ses propres messages (pas les lignes du groupe ni les appels)
+  const canDel = x.user ? m.me : m.me && !!m.id && !['sys', 'add', 'call'].includes(m.kind);
   buzz(12);
   const row = (a, ic, label, cls = '') => `<button class="mmi${cls}" data-a="${a}">${icon(ic)}<span>${esc(label)}</span></button>`;
-  const el2 = sheet(`<div class="mmprev" dir="auto">${esc(text || preview(m) || '')}</div><div class="mm">
+  const el2 = sheet(`${rx ? `<div class="mmrx" role="group" aria-label="${esc(t('rx.title'))}">${REACTS.map(e => `<button class="${cur === e ? 'on' : ''}" data-rx="${e}" aria-label="${e}" aria-pressed="${cur === e}">${e}</button>`).join('')}</div>` : ''}<div class="mmprev" dir="auto">${esc(text || preview(m) || '')}</div><div class="mm">
+    ${rx ? row('reply', 'reply', t('mm.reply')) : ''}
     ${text ? row('copy', 'link', t('mm.copy')) : ''}
     ${!m.me && text && !sameLang(lang, S.me.lang) ? row('learn', 'translate', t('mm.learn')) : ''}
     ${m.kind === 'img' && m.mid ? row('lens', 'camera', t('mm.lens')) : ''}
-    ${x.user && m.me && (!m.kind || m.kind === 'text') ? row('edit', 'keyboard', t('mm.edit')) : ''}
-    ${x.user && m.me ? row('del', 'trash', t(real ? 'mm.del' : 'mm.delMe'), ' danger') : ''}</div>`, { cls: 'mms' });
+    ${canDel && (!m.kind || m.kind === 'text') ? row('edit', 'keyboard', t('mm.edit')) : ''}
+    ${canDel ? row('del', 'trash', t(real ? 'mm.del' : 'mm.delMe'), ' danger') : ''}</div>`, { cls: 'mms' });
   el2.addEventListener('click', async e => {
+    const r = e.target.closest('[data-rx]')?.dataset.rx; if (r) { closeSheet(); return react(x, r); }
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'reply') { closeSheet(); return setReply(x); }
     if (a === 'copy') { closeSheet(); try { await navigator.clipboard.writeText(text); toast(t('mm.copied')); } catch { toast('✕'); } }
     if (a === 'learn') wordsSheet(text, lang);
     if (a === 'lens') { closeSheet(); const r = await idb.getMedia(m.mid).catch(() => null); if (r?.blob) { LENS = { blob: r.blob }; location.hash = '#lens'; } }
-    const at = () => S.threads[x.user]?.indexOf(x.m) ?? -1; // un message arrivé entre-temps peut avoir décalé les places
-    if (a === 'edit') editSheet(x.user, at());
-    if (a === 'del') { const ok = await ask(t('mm.delQ'), t(real ? 'mm.del' : 'mm.delMe')); if (ok) delDm(x.user, at()); }
+    const at = () => (x.gid ? S.gthreads[x.gid] : S.threads[x.user])?.indexOf(x.m) ?? -1; // un message arrivé entre-temps peut avoir décalé les places
+    if (a === 'edit') editSheet(x, at());
+    if (a === 'del') { const ok = await ask(t('mm.delQ'), t(real ? 'mm.del' : 'mm.delMe')); if (ok) { if (x.gid) gDel(x.gid, at()); else delDm(x.user, at()); } }
   });
 }
-function editSheet(user, i) {
-  const m = S.threads[user]?.[i]; if (!m?.me) return;
+function editSheet(x, i) {
+  const m = (x.gid ? S.gthreads[x.gid] : S.threads[x.user])?.[i]; if (!m?.me) return;
   const el = sheet(`<h3>${esc(t('mm.edit'))}</h3><form class="edf"><textarea class="field" rows="3" maxlength="1000" dir="auto">${esc(m.text)}</textarea><button class="btn big">${esc(t('mm.save'))}</button></form>`);
   const ta = el.querySelector('textarea'); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 350);
   el.querySelector('form').addEventListener('submit', e => {
@@ -3192,8 +3203,9 @@ function editSheet(user, i) {
     const text = ta.value.trim(); closeSheet();
     if (!text || text === m.text) return;
     m.text = text; m.edited = true; save();
-    if (netTo(user) && m.id) dmControl(user, { kind: 'edit', ref: m.id, text });
-    chat(user);
+    if (x.gid) { if (m.id) gSend(x.gid, { id: board.newId('m'), ts: Date.now(), lang: S.me.lang, kind: 'edit', ref: m.id, text }); return gRedraw(x.gid); }
+    if (netTo(x.user) && m.id) dmControl(x.user, { kind: 'edit', ref: m.id, text });
+    dRedraw(x.user);
   });
 }
 function delDm(user, i) {
@@ -3201,7 +3213,122 @@ function delDm(user, i) {
   const to = netTo(user);
   if (to && m.id) { dmControl(user, { kind: 'del', ref: m.id }); openBoard()?.then(() => board.dmErase(to.uid, m.id, m.n || 0)); }
   applyOp(m, 'del'); delete m.pend; save();
-  chat(user);
+  dRedraw(user);
+}
+/* ----- Groupes : corriger ou effacer un de mes messages ----- */
+// La demande est un message signé du groupe ; chacun vérifie qu'elle vient bien du compte qui a écrit le message.
+function gDel(gid, i) {
+  const m = S.gthreads[gid]?.[i]; if (!m?.me || !m.id) return;
+  gSend(gid, { id: board.newId('m'), ts: Date.now(), lang: S.me.lang, kind: 'del', ref: m.id });
+  openBoard()?.then(() => board.gErase(gid, m.id));
+  applyOp(m, 'del'); save(); gRedraw(gid);
+}
+function gOpIn(m) {
+  const x = (S.gthreads[m.gid] || []).find(y => y.id === m.ref);
+  if (!x) { holdOp(S.gOps, { from: m.from, ref: m.ref, kind: m.kind, text: m.text }); save(); return; } // le message n'est pas encore là
+  if (x.from ? x.from !== m.from : x.by !== m.by) return; // seul son auteur
+  if (['sys', 'add', 'call'].includes(x.kind)) return;
+  applyOp(x, m.kind, m.text); save();
+  if (location.hash === '#grp/' + m.gid && !VR) gRedraw(m.gid); else if (location.hash === '#msgs') messages(true);
+}
+// redessine la conversation privée sans sauter en bas
+function dRedraw(user) { const box = $('#dms'), y = box?.scrollTop; chat(user); if (box && $('#dms')) $('#dms').scrollTop = y; }
+
+/* ----- Réactions : un emoji par personne et par message ----- */
+// S.dreacts[compte][message] = { me: [emoji, heure], them: [emoji, heure] } ; S.greacts[groupe][message][compte] = [emoji, heure, prénom]
+// (emoji vide : retirée ; la plus récente de chaque personne compte, même si elle arrive avant le message)
+function rxSet(all, ref, who, emoji, ts, name = '') {
+  const v = all[ref] ||= {};
+  if ((v[who]?.[1] || 0) >= ts) return false;
+  v[who] = [emoji, ts, String(name || '').slice(0, 40)];
+  const ks = Object.keys(all); if (ks.length > 400) for (const k of ks.slice(0, ks.length - 400)) delete all[k];
+  return true;
+}
+function react(x, e) {
+  const m = x.m; if (!m || !canRx(x, m) || !REACTS.includes(e)) return;
+  const emoji = myRx(x, m) === e ? '' : e, ts = Date.now(); // toucher ma réaction la retire
+  buzz(10);
+  if (x.gid) {
+    if (!S.groups[x.gid]) return;
+    rxSet(S.greacts[x.gid] ||= {}, m.id, S.me.id, emoji, ts, S.me.name); save(); gRedraw(x.gid);
+    gSend(x.gid, { id: board.newId('m'), ts, lang: S.me.lang, kind: 'react', ref: m.id, emoji: emoji || undefined });
+    return;
+  }
+  rxSet(S.dreacts[x.user] ||= {}, m.id || 't' + m.ts, 'me', emoji, ts); save(); dRedraw(x.user);
+  if (m.id && !PEOPLE[x.user] && netTo(x.user)) dmControl(x.user, emoji ? { kind: 'react', ref: m.id, emoji } : { kind: 'react', ref: m.id });
+}
+function rxHTML(v, me, nameOf) {
+  if (!v) return '';
+  const by = new Map();
+  for (const [k, x] of Object.entries(v)) if (x?.[0] && REACTS.includes(x[0])) { if (!by.has(x[0])) by.set(x[0], []); by.get(x[0]).push(k); }
+  if (!by.size) return '';
+  return `<div class="rxs">${[...by].map(([e, ks]) => `<button type="button" class="rx${ks.includes(me) ? ' on' : ''}" data-act="rxt" data-e="${e}" title="${esc(ks.map(nameOf).join(', '))}" aria-label="${e} ${esc(ks.map(nameOf).join(', '))}">${e}${ks.length > 1 ? `<b>${ks.length}</b>` : ''}</button>`).join('')}</div>`;
+}
+
+/* ----- Répondre à un message : il est cité au-dessus de ma réponse ----- */
+let REPLY = null; // la réponse en cours : { key: 'd:compte' | 'g:groupe', id, text, who }
+const snip = m => String((m.kind === 'voice' ? '🎤 ' + (m.text || t('vm.title')) : (m.kind && m.kind !== 'text' ? preview(m) : null) || m.text) || '').slice(0, 120);
+function setReply(x) {
+  const m = x.m;
+  REPLY = { key: x.gid ? 'g:' + x.gid : 'd:' + x.user, id: m.id || '', text: snip(m), who: m.me ? t('gr.you') : x.gid ? m.name : person(x.user).name };
+  if (x.gid) gRedraw(x.gid); else dRedraw(x.user);
+  $('.dmf input[name=m]')?.focus();
+}
+const replyBar = key => REPLY?.key === key ? `<div class="rpbar">${icon('reply')}<span><b dir="auto">${esc(REPLY.who)}</b><small dir="auto">${esc(REPLY.text)}</small></span><button type="button" class="ib sm" data-act="rpx" aria-label="${esc(t('vm.cancel'))}">${icon('close')}</button></div>` : '';
+// au moment d'envoyer (un texte, un message vocal, un sticker) : la réponse en cours part avec, puis elle s'efface
+function takeReply(key, kind) {
+  if (REPLY?.key !== key || !['text', 'voice', 'sticker'].includes(kind)) return null;
+  const r = REPLY, o = {}; REPLY = null;
+  if (r.id) o.rp = r.id;
+  if (r.text) o.rpt = r.text;
+  return o;
+}
+function quoteHTML(m, list, other) {
+  if ((!m.rp && !m.rpt) || m.del) return '';
+  const o = m.rp ? list.find(y => y.id === m.rp) : null;
+  const who = o ? (o.me ? t('gr.you') : o.name || other) : '';
+  // le message cité n'est pas (ou plus) sur l'appareil mais son effacement est arrivé : ses mots ne s'affichent pas
+  const gone = !o && m.rp && [S.gOps, S.dmOps].some(ops => Object.entries(ops || {}).some(([k, x]) => x.k === 'del' && k.endsWith(':' + m.rp)));
+  const txt = o ? (o.del ? '🚫 ' + t('ms.deleted') : snip(o)) : gone ? '🚫 ' + t('ms.deleted') : m.rpt;
+  return `<button type="button" class="dmq" data-act="rpgo" data-r="${esc(m.rp || '')}">${who ? `<b dir="auto">${esc(who)}</b>` : ''}<span dir="auto">${esc(String(txt || '').slice(0, 120))}</span></button>`;
+}
+function flashMsg(el) {
+  el.scrollIntoView({ block: 'center', behavior: CALM ? 'auto' : 'smooth' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+/* ----- Chercher dans une conversation (le texte d'origine, et sa traduction si elle est déjà faite) ----- */
+const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function srMark(s, q) {
+  const j = s.toLowerCase().indexOf(q.toLowerCase());
+  if (j < 0) return esc(s.length > 140 ? s.slice(0, 140) + '…' : s);
+  const a = Math.max(0, j - 40), pre = (a ? '…' : '') + s.slice(a, j), b = j + q.length;
+  return esc(pre) + '<mark>' + esc(s.slice(j, b)) + '</mark>' + esc(s.slice(b, b + 80)) + (s.length > b + 80 ? '…' : '');
+}
+function searchSheet(kind, id) {
+  const p = kind === 'g' ? null : person(id);
+  const el = sheet(`<h3>${icon('search')} ${esc(t('sr.title'))}</h3><input class="field" type="search" maxlength="80" placeholder="${esc(t('sr.ph'))}" aria-label="${esc(t('sr.ph'))}" dir="auto" enterkeyhint="search"><p class="hint" id="srn" aria-live="polite"></p><div class="srl" id="srl"></div>`, { cls: 'tall srs' });
+  const inp = el.querySelector('input'), out = el.querySelector('#srl'), n = el.querySelector('#srn');
+  const run = () => {
+    const raw = inp.value.trim(), q = fold(raw), list = (kind === 'g' ? S.gthreads[id] : S.threads[id]) || [];
+    if (q.length < 2) { out.innerHTML = ''; n.textContent = ''; return; }
+    const hits = [];
+    for (let i = list.length - 1; i >= 0 && hits.length < 60; i--) {
+      const m = list[i]; if (m.del || !m.text || ['sys', 'add', 'call'].includes(m.kind)) continue;
+      const lang = m.lang || (m.me ? S.me.lang : p?.lang), all = m.kind === 'poll' && m.opts ? m.text + ' · ' + m.opts.join(' · ') : m.text;
+      const tr = m.me ? '' : TRC.get(trKey(m.text, lang)) || '';
+      if (fold(all).includes(q)) hits.push({ i, m, s: all }); else if (tr && fold(tr).includes(q)) hits.push({ i, m, s: tr });
+    }
+    n.textContent = hits.length ? t('sr.n', { n: hits.length }) : t('sr.none');
+    out.innerHTML = hits.map(h => `<button type="button" class="srr" data-i="${h.i}"><span class="srh"><b dir="auto">${esc(h.m.me ? t('gr.you') : h.m.name || p?.name || '')}</b><small>${esc(agoShort(h.m.ts))}</small></span><span class="srt" dir="auto">${srMark(h.s, raw)}</span></button>`).join('');
+  };
+  inp.addEventListener('input', run);
+  out.addEventListener('click', e => {
+    const b = e.target.closest('.srr'); if (!b) return;
+    closeSheet();
+    setTimeout(() => { const d = $(`#dms .dm[data-i="${b.dataset.i}"]`); if (d) flashMsg(d); }, 320);
+  });
+  setTimeout(() => inp.focus(), 300);
 }
 // appui long sur un message (ou clic droit) : son menu
 let mmT = 0, mmAt = null, mmDone = false;
@@ -3316,7 +3443,7 @@ async function gSend(gid, m) {
   return board.gsend(gid, blob ? { ...m, blob } : m).catch(() => false);
 }
 function gPush(gid, m) {
-  const e = { id: board.newId('m'), me: true, by: S.me.user, name: S.me.name, lang: S.me.lang, ts: Date.now(), ...m };
+  const e = { id: board.newId('m'), me: true, from: S.me.id, by: S.me.user, name: S.me.name, lang: S.me.lang, ts: Date.now(), ...m, ...takeReply('g:' + gid, m.kind || 'text') };
   (S.gthreads[gid] ||= []).push(e); save();
   gSend(gid, { ...e, kind: e.kind || 'text' });
   return e;
@@ -3335,15 +3462,18 @@ function groupInvite(m) {
 function gIn(m) {
   const g = S.groups[m.gid]; if (!g || isBlocked(m.by)) return;
   if (m.kind === 'vote') return gVoteIn(m.gid, m.ref, m.from, m.picks, m.ts, m.name);
+  if (m.kind === 'react') { if (rxSet(S.greacts[m.gid] ||= {}, m.ref, m.from, m.emoji || '', m.ts, m.name)) { save(); if (location.hash === '#grp/' + m.gid && !VR) gRedraw(m.gid); } return; }
+  if (m.kind === 'edit' || m.kind === 'del') return gOpIn(m);
   const l = S.gthreads[m.gid] ||= [];
   if (l.some(x => x.id === m.id)) return;
   const mine = m.from === S.me.id;
   if (m.kind === 'add') for (const x of m.members) if (g.members.length < 32 && !g.members.some(y => y.uid === x.uid)) g.members.push(x);
   if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
-  const e = { id: m.id, me: mine, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
+  const e = { id: m.id, me: mine, from: m.from, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'dur']) if (m[f] !== undefined) e[f] = m[f];
+  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'dur', 'rp', 'rpt']) if (m[f] !== undefined) e[f] = m[f];
   if (m.kind === 'voice' && m.n) e.net = { mt: m.mt, n: m.n, size: m.size, hs: m.hs };
+  const op = takeOp(S.gOps, m); if (op && !['sys', 'add', 'call'].includes(m.kind)) applyOp(e, op.k, op.text); // corrigé ou effacé avant d'arriver
   l.push(e);
   if (e.net) gMedia(m.gid, e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
   // un appel de groupe qui commence : ça sonne (pas chez moi, pas si je suis déjà en appel, pas s'il est vieux)
@@ -3438,14 +3568,18 @@ function gCallPill(m) {
 function gmHTML(m, i, prev, gid) {
   if (m.kind === 'sys' || m.kind === 'add') return `<p class="gsys">${esc(gSys(m))}</p>`;
   let inner;
-  if (m.kind === 'call') inner = gCallPill(m);
+  if (m.del) inner = `<p class="gone"><em>${icon('block')} ${esc(t('ms.deleted'))}</em></p>`;
+  else if (m.kind === 'call') inner = gCallPill(m);
   else if (m.kind === 'poll' && m.opts) inner = gPollCard(gid, m);
   else if (m.kind === 'voice') inner = voiceHTML(m, { lang: m.lang }, i, '', gid);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
   else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
   else { const key = 'g:' + gid + ':' + m.id, on = trOn(key, m.lang, [m.text]); inner = `<p>${mtx(m.text, m.lang, on, true)}</p>` + (needTr(m.lang, [m.text]) ? trBtn(key, on) : ''); }
   const head = !m.me && prev?.by !== m.by ? `<b class="gwho" style="color:${esc(person(m.by).color || '#888')}" dir="auto">${esc(m.name)}</b>` : '';
-  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}" data-i="${i}">${head}${inner}</div>`;
+  const q = quoteHTML(m, S.gthreads[gid] || [], ''), v = S.greacts[gid]?.[m.id];
+  const ed = m.edited && !m.del ? `<small class="edited">${esc(t('ms.edited'))}</small>` : '';
+  const rx = m.del ? '' : rxHTML(v, S.me.id, k => k === S.me.id ? t('gr.you') : v[k][2] || '?');
+  return `<div class="dm ${m.me ? 'me' : 'them'}${m.kind ? ' k-' + m.kind : ''}${m.del ? ' del' : ''}" data-i="${i}" data-id="${esc(m.id || '')}">${head}${q}${inner}${ed}${rx}</div>`;
 }
 function groupChat(gid) {
   const g = S.groups[gid]; if (!g) return messages();
@@ -3454,17 +3588,17 @@ function groupChat(gid) {
   shell({
     head: `<header class="top"><button class="ib" data-act="back" aria-label="${esc(t('g.back'))}">${icon('back', 'flip')}</button>
       <button class="who gwhoh" data-act="ginfo" data-g="${esc(gid)}">${groupAv(gid, 34)}<span><b dir="auto">${esc(g.name)}</b><small>${esc(t('gr.members', { n: g.members.length }))}</small></span></button>
-      <button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="0" aria-label="${esc(t('gc.audio'))}" title="${esc(t('gc.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="1" aria-label="${esc(t('gc.video'))}" title="${esc(t('gc.video'))}">${icon('video')}</button></header>`,
+      <button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="0" aria-label="${esc(t('gc.audio'))}" title="${esc(t('gc.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="1" aria-label="${esc(t('gc.video'))}" title="${esc(t('gc.video'))}">${icon('video')}</button><button class="ib" data-act="csearch" data-g="${esc(gid)}" aria-label="${esc(t('sr.title'))}" title="${esc(t('sr.title'))}">${icon('search')}</button></header>`,
     nav: false, cls: 'chatv',
     body: `<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1], gid)).join('')}</div>
-      <form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button type="button" class="ib accent dmmic" data-act="vrec" data-g="${esc(gid)}" aria-label="${esc(t('vm.record'))}" title="${esc(t('vm.record'))}">${icon('mic')}</button><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
+      ${replyBar('g:' + gid)}<form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button type="button" class="ib accent dmmic" data-act="vrec" data-g="${esc(gid)}" aria-label="${esc(t('vm.record'))}" title="${esc(t('vm.record'))}">${icon('mic')}</button><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`,
   });
   const box = $('#dms'); box.scrollTop = box.scrollHeight;
   for (const m of msgs) if (m.net) gMedia(gid, m);
   fillMedia(app);
   const input = $('.dmf input[name=m]');
   input?.addEventListener('input', () => $('.dmf')?.classList.toggle('typing', !!input.value.trim()));
-  cleanup.push(() => { stopVoice(true); stopPlay(); });
+  cleanup.push(() => { stopVoice(true); stopPlay(); if (REPLY?.key === 'g:' + gid && location.hash !== '#grp/' + gid) REPLY = null; });
 }
 function groupInfo(gid) {
   const g = S.groups[gid]; if (!g) return;
@@ -3617,7 +3751,7 @@ function fillDmTo(user) {
 function pushDm(user, m) {
   const to = netTo(user);
   if (!PEOPLE[user] && !to) { toast(t('ms.notYet', { name: person(user).name })); return; }
-  const e = { ...m, me: true, lang: S.me.lang, ts: Date.now() };
+  const e = { ...m, ...takeReply('d:' + user, m.kind || 'text'), me: true, lang: S.me.lang, ts: Date.now() };
   if (to) { e.id = 'x' + rid(); e.to = to; e.pend = true; S.contacts[user] = contactOf(user); addContact(user); }
   (S.threads[user] ||= []).push(e); save();
   if (location.hash === '#chat/' + user) chat(user);
@@ -3747,6 +3881,7 @@ function dmIn(m) {
   if (isBlocked(m.by) || PEOPLE[m.by] || m.by === S.me.user) return;
   if (m.kind === 'callno') return callNo(m.by, m.code);
   if (m.kind === 'edit' || m.kind === 'del') return dmOp(m.by, m);
+  if (m.kind === 'react') { if (rxSet(S.dreacts[m.by] ||= {}, m.ref, 'them', m.emoji || '', m.ts)) { save(); if (location.hash === '#chat/' + m.by && !VR) dRedraw(m.by); } return; }
   if (m.kind === 'grp') return groupInvite(m);
   if (m.kind === 'room') return roomGrant(m);
   if (m.kind === 'report') return reportIn(m);
@@ -5680,6 +5815,10 @@ const ACT = {
   },
 
   // Traduire ↔ Voir l'original (conversations) : tout ce qui se traduit dans ce message (texte, question et réponses d'un sondage)
+  rxt: el => { const x = msgCtx(el.closest('.dm')); if (x?.m) react(x, el.dataset.e); },
+  rpx: () => { REPLY = null; $('.rpbar')?.remove(); $('.dmf input[name=m]')?.focus(); },
+  rpgo: el => { const id = el.dataset.r, d = id && $(`#dms .dm[data-id="${CSS.escape(id)}"]`); if (d) flashMsg(d); },
+  csearch: el => searchSheet(el.dataset.g ? 'g' : 'd', el.dataset.g || el.dataset.u),
   trm: async el => {
     const key = el.dataset.k, box = el.closest('.dm') || el.parentElement, lab = $('span', el);
     const parts = [...box.querySelectorAll('[data-trt]')].map(s => [s, TRT.get(s.dataset.trt)]).filter(x => x[1]);
@@ -6318,7 +6457,7 @@ async function loadMine(wait) {
   render();
   if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); backupNow(true); setTimeout(banHeal, 12e3); }); gatesOn(); }, 1200);
   setInterval(() => backupNow(false), 30e3); // la sauvegarde suit mes changements (abonnements, groupes, salons, profil)
-  for (const [k, o] of Object.entries(S.dmOps)) if (Date.now() - o.ts > (DM_DAYS + 1) * 864e5) delete S.dmOps[k];
+  for (const ops of [S.dmOps, S.gOps]) for (const [k, o] of Object.entries(ops)) if (Date.now() - o.ts > (DM_DAYS + 1) * 864e5) delete ops[k];
   setInterval(purgeStories, 60e3); // une story vit 24 heures
   myVoice();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,4 +1,4 @@
-{"_v":"20261223T1740-905",
+{"_v":"20261224T2146-911",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -902,4 +902,10 @@
 "tr.orig":"Katso alkuperäinen",
 "vm.wait":"Ääniviesti saapuu edelleen…",
 "call.realVoice":"Oikea ääneni",
-"call.voiceBack":"Muut kuulevat jälleen oikean äänesi."}
+"call.voiceBack":"Muut kuulevat jälleen oikean äänesi.",
+"mm.reply":"Vastata",
+"rx.title":"Reagoi",
+"sr.title":"Hae chatissa",
+"sr.ph":"Hae sanaa…",
+"sr.n":"{n} löytyi",
+"sr.none":"Viestejä ei löytynyt"}
