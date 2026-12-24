@@ -463,7 +463,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v74';
+const VERSION = 'v75';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -3153,7 +3153,11 @@ function applyOp(x, k, text) {
 function dmOp(by, op) {
   const x = (S.threads[by] || []).find(y => y.id === op.ref && !y.me);
   if (x && !mayOp(x, op)) return; // seul le compte qui a écrit un message peut le corriger ou l'effacer
-  if (!x) { holdOp(S.dmOps, op); save(); return; } // le message n'est pas encore là : la demande l'attend (liée à son auteur)
+  if (!x) { // le message n'est pas encore là : la demande l'attend (liée à son auteur)
+    holdOp(S.dmOps, op); save();
+    if (op.kind === 'del' && location.hash === '#chat/' + by && !VR && (S.threads[by] || []).some(y => y.rp === op.ref)) dRedraw(by);
+    return;
+  }
   applyOp(x, op.kind, op.text); save();
   if (location.hash === '#chat/' + by && !VR) chat(by); else if (location.hash === '#msgs') messages(true);
 }
@@ -3225,7 +3229,11 @@ function gDel(gid, i) {
 }
 function gOpIn(m) {
   const x = (S.gthreads[m.gid] || []).find(y => y.id === m.ref);
-  if (!x) { holdOp(S.gOps, { from: m.from, ref: m.ref, kind: m.kind, text: m.text }); save(); return; } // le message n'est pas encore là
+  if (!x) { // le message n'est pas encore là (ou plus) : la demande l'attend ; une réponse qui le cite ne montre plus ses mots
+    holdOp(S.gOps, { from: m.from, ref: m.ref, kind: m.kind, text: m.text }); save();
+    if (m.kind === 'del' && location.hash === '#grp/' + m.gid && !VR && (S.gthreads[m.gid] || []).some(y => y.rp === m.ref)) gRedraw(m.gid);
+    return;
+  }
   if (x.from ? x.from !== m.from : x.by !== m.by) return; // seul son auteur
   if (['sys', 'add', 'call'].includes(x.kind)) return;
   applyOp(x, m.kind, m.text); save();
