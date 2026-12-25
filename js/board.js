@@ -279,7 +279,9 @@ export const mayOp = (msg, op) => !msg.from || msg.from === op.from;
 export const OPS_MAX = 300;
 // la demande arrive avant le message : on la garde, liée à son auteur, et en nombre borné (n'importe qui peut en envoyer)
 export function holdOp(ops, op, now = Date.now()) {
-  ops[op.from + ':' + op.ref] = { k: op.kind, text: op.text, ts: now };
+  const k = op.from + ':' + op.ref;
+  if (ops[k]?.k === 'del') return; // effacé : une correction arrivée après ne le fait pas revenir
+  ops[k] = { k: op.kind, text: op.text, ts: now };
   const ks = Object.keys(ops);
   if (ks.length > OPS_MAX) for (const k of ks.slice(0, ks.length - OPS_MAX)) delete ops[k];
 }

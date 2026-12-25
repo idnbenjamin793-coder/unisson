@@ -463,7 +463,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v75';
+const VERSION = 'v76';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -764,13 +764,27 @@ function setMyLang(code) {
 
 /* ---------- Coquille ---------- */
 let lastPage = '';
+// Une conversation qui se redessine (message ou réaction qui arrive, « Répondre ») garde ce que j'étais en train d'écrire
+const dmfKey = f => f.dataset.form + ':' + (f.dataset.u || f.dataset.g || '');
+function keepTyping() {
+  const i = $('.dmf input[name=m]'); if (!i?.form) return null;
+  const focus = document.activeElement === i;
+  return i.value || focus ? { k: dmfKey(i.form), v: i.value, focus, a: i.selectionStart, b: i.selectionEnd } : null;
+}
+function restoreTyping(o) {
+  const i = $('.dmf input[name=m]'); if (!i?.form || dmfKey(i.form) !== o.k) return;
+  if (o.v) { i.value = o.v; i.form.classList.toggle('typing', !!o.v.trim()); }
+  if (o.focus) { i.focus({ preventScroll: true }); try { i.setSelectionRange(o.a, o.b); } catch { /* rien */ } }
+}
 function shell({ head = '', body = '', nav = true, cls = '' }) {
   const page = location.hash.split('/').slice(0, 2).join('/'), fresh = page !== lastPage;
   lastPage = page;
   app.className = cls;
+  const kept = keepTyping();
   const slide = /fwd|back/.test(document.documentElement.dataset.nav || '');
   app.innerHTML = `${head}<main id="main" class="${fresh && !document.documentElement.dataset.nav ? 'enter' : ''}">${body}</main>${nav ? navBar() : ''}`;
   hydrate(app);
+  if (kept) restoreTyping(kept);
   if (fresh && !slide) reveal(app);
   badgeUI();
 }
@@ -3618,7 +3632,7 @@ function groupInfo(gid) {
   el.querySelector('[data-a=leave]').addEventListener('click', async () => {
     if (!await ask(t('gr.leaveQ'), t('gr.leave'))) return;
     await gSend(gid, { id: board.newId('m'), ts: Date.now(), lang: S.me.lang, kind: 'sys', text: 'left' });
-    board.leaveGroup(gid); delete S.groups[gid]; delete S.gthreads[gid]; delete S.gvotes[gid]; delete S.unread['g:' + gid]; S.gleft[gid] = 1; save();
+    board.leaveGroup(gid); delete S.groups[gid]; delete S.gthreads[gid]; delete S.gvotes[gid]; delete S.greacts[gid]; delete S.unread['g:' + gid]; S.gleft[gid] = 1; save();
     location.hash = '#msgs';
   });
 }
@@ -6261,6 +6275,7 @@ const FORMS = {
   },
   dm: f => {
     const text = f.m.value.trim(), user = f.dataset.u; if (!text) return;
+    f.m.value = ''; // avant que la conversation se redessine (elle garde ce qui est écrit)
     notifAsk();
     typeOut(user, false);
     pushDm(user, { text });

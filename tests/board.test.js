@@ -622,3 +622,13 @@ test('v74 : groupe — réaction, réponse, correction, effacement', async () =>
   assert.equal(bus.kept.get(t1)?.length || 0, 0);
   assert.equal(A.gErase('gautre', 'm1'), false, 'pas dans ce groupe');
 });
+
+test('v76 : une correction arrivée après l’effacement ne fait pas revenir le message', () => {
+  const ops = {};
+  holdOp(ops, { from: 'uA', ref: 'm1', kind: 'del' });
+  holdOp(ops, { from: 'uA', ref: 'm1', kind: 'edit', text: 'revenu' });
+  assert.equal(takeOp(ops, { from: 'uA', id: 'm1' }).k, 'del');
+  holdOp(ops, { from: 'uA', ref: 'm2', kind: 'edit', text: 'a' });
+  holdOp(ops, { from: 'uA', ref: 'm2', kind: 'del' });
+  assert.equal(takeOp(ops, { from: 'uA', id: 'm2' }).k, 'del');
+});
