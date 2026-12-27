@@ -56,6 +56,7 @@ const I = {
   chat: '<path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.3-4.8A8.5 8.5 0 1 1 21 12z"/>',
   plus: '<rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M12 8v8M8 12h8"/>',
   heart: '<path d="M12 20.5s-7.5-4.6-9.3-9.4A5.1 5.1 0 0 1 12 7.2a5.1 5.1 0 0 1 9.3 3.9c-1.8 4.8-9.3 9.4-9.3 9.4z"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2.2H4.4z"/><path d="M10 21.2h4"/>',
   send: '<path d="M21.5 2.5 10.6 13.4M21.5 2.5 14.6 21.5l-4-8.1-8.1-4z"/>',
   bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
   reply: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
@@ -463,7 +464,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v76';
+const VERSION = 'v77';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -853,7 +854,7 @@ function navBar() {
   lastTab = cur;
   const it = (tab, ic, label) => `<a href="#${tab}" class="${cur === tab ? 'on' : ''}" ${cur === tab ? 'aria-current="page"' : ''} aria-label="${esc(label)}" title="${esc(label)}"><b class="dki">${ic}</b><span>${esc(label)}</span>${cur === tab ? '<i class="dkdot"></i>' : ''}</a>`;
   const live = `<a href="#live" class="dkc${cur === 'live' ? ' on' : ''}" ${cur === 'live' ? 'aria-current="page"' : ''} aria-label="${esc(t('nav.live'))}" title="${esc(t('nav.live'))}"><b class="dkcb">${icon('waves')}</b><span>${esc(t('nav.live'))}</span></a>`;
-  return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${live}${it('msgs', icon('chat'), t('nav.msgs'))}${it('activity', icon('heart'), t('act.title'))}</div></nav>`;
+  return `<nav class="nav${moved ? ' moved' : ''}"><div class="dk">${it('home', icon('home'), t('nav.home'))}${it('explore', icon('search'), t('nav.explore'))}${live}${it('msgs', icon('chat'), t('nav.msgs'))}${it('activity', icon('bell'), t('act.title'))}</div></nav>`;
 }
 // Toucher l'onglet où l'on est déjà remonte en haut de la page (comme partout)
 document.addEventListener('click', e => {
@@ -1264,10 +1265,10 @@ function postHTML(p, solo = false) {
   return `<article class="post${solo ? ' solo' : ''}${justLiked === p.id ? ' justliked' : ''}" id="post-${id}">
     <header class="ph"><a href="#u/${esc(p.by)}" class="who">${avatar(a, 36)}<span><b dir="auto">${esc(a.name || p.by)}</b><small dir="auto">${demoTag(p.by)}${p.place ? `${esc(p.place)} · ` : ''}${esc(agoShort(p.ts))}</small></span></a>
       <div class="pcorner"><span class="lc${other ? ' pair' : ''}" title="${esc(other ? t('feed.translated', { lang: ll(lang, true) }) : ll(lang))}">${lc(lang)}${other ? `<svg class="arr flip" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>${lc(S.me.lang)}` : ''}</span>${p.mine ? `<button class="ib sm" data-act="postmenu" data-id="${id}" aria-label="${esc(t('feed.delete'))}">${icon('more')}</button>` : `<button class="ib sm" data-act="postmore" data-id="${id}" aria-label="${esc(t('rp.post'))}">${icon('more')}</button>`}</div></header>
+    ${p.text ? `<div class="say"><p class="cap">${c.body}</p>${hear || c.note ? `<div class="sayf">${hear}${c.note}</div>` : ''}</div>` : ''}
     <div class="pfr">
       <div class="pimg" data-act="dbl" data-id="${id}" style="aspect-ratio:${ratio(p)}">${postMedia(p)}<span class="burst">${icon('heart')}</span></div>
     </div>
-    ${p.text ? `<div class="say"><p class="cap">${c.body}</p>${hear || c.note ? `<div class="sayf">${hear}${c.note}</div>` : ''}</div>` : ''}
     <div class="pa"><div class="acts">
         <button class="pbtn ${liked ? 'liked' : ''}" data-act="like" data-id="${id}" aria-pressed="${liked}" aria-label="${esc(t('feed.likes', { n: fmtN(likes) }))}">${icon('heart')}<b class="likes">${fmtN(likes)}</b></button>
         <button class="pbtn" data-act="comments" data-id="${id}" aria-label="${esc(t('cm.title'))}">${icon('chat')}${n ? `<b>${fmtN(n)}</b>` : ''}</button>
@@ -2322,9 +2323,8 @@ function profile(user) {
     head: topBar(esc(p.user), { back: !mine, right: mine ? `<a class="ib" href="#saved" aria-label="${esc(t('sv.title'))}" title="${esc(t('sv.title'))}">${icon('bookmark')}</a><a class="ib" href="#settings" aria-label="${esc(t('pf.settings'))}">${icon('sliders')}</a>` : more }),
     body: `<section class="prof">
       <div class="ptop">${storyRing(user) ? `<button class="plain" data-act="story" data-g="${esc(storyKey(user))}" aria-label="${esc(t('sy.see', { name: p.name.split(' ')[0] }))}">${avatar(p, 92, storyRing(user))}</button>` : avatar(p, 92)}</div>
-      <b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>${mine ? '' : demoTag(user)}
+      <div class="pid"><b class="pname" dir="auto">${esc(p.name)}</b><span class="handle" dir="ltr">@${esc(user)}</span>${mine ? '' : demoTag(user)}<span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span></div>
       ${net && user.includes('~') ? `<p class="hint twin" role="note">${icon('flag')} ${esc(t('pf.twin', { u: user.split('~')[0] }))}</p>` : ''}
-      <span class="speaks">${icon('globe')} ${esc(t('pf.speaks', { lang: ll(p.lang, true) }))}</span>
       ${bio.body ? `<p class="bio">${bio.body}</p>${bio.note}` : ''}
       <div class="stats"><span><b>${fmtN(posts.length)}</b>${esc(t('pf.posts'))}</span><span><b>${fmtN(followers)}</b>${esc(t('pf.followers'))}</span><span><b>${fmtN(following)}</b>${esc(t('pf.following'))}</span></div>
       ${hlRow(user)}
