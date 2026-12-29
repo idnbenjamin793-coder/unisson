@@ -318,7 +318,7 @@ async function seedSig() {
 let bkLast = '', bkBusy = false;
 function backupData() {
   const m = S.me, keep = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v));
-  const groups = Object.fromEntries(Object.entries(S.groups || {}).filter(([g]) => !S.gleft?.[g]).map(([g, x]) => [g, { name: x.name, key: x.key, members: x.members, by: x.by, ts: x.ts, admins: x.admins, snap: x.snap, keyTs: x.keyTs }]));
+  const groups = Object.fromEntries(Object.entries(S.groups || {}).filter(([g, x]) => !S.gleft?.[g] && !x.out).map(([g, x]) => [g, { name: x.name, key: x.key, members: x.members, by: x.by, ts: x.ts, admins: x.admins, snap: x.snap, keyTs: x.keyTs }]));
   const contacts = Object.fromEntries(Object.entries(S.contacts || {}).filter(([, c]) => c?.uid && c?.pub).slice(-150).map(([u, c]) => [u, { uid: c.uid, pub: c.pub, name: c.name, lang: c.lang, color: c.color }]));
   const d = { me: { id: m.id, user: m.user, name: m.name, lang: m.lang, color: m.color, bio: m.bio || '', since: m.since, av: m.avSmall || '', pinned: m.pinned || [] }, follows: keep(S.follows), close: keep(S.close), groups, rooms: S.rooms || {}, contacts };
   if (JSON.stringify(d).length > 50000) d.me.av = ''; // shiftr garde au moins 60 Ko
@@ -466,7 +466,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v78';
+const VERSION = 'v79';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -3507,7 +3507,11 @@ function gIn(m) {
   if (l.some(x => x.id === m.id)) return;
   const mine = m.from === S.me.id;
   if ((m.kind === 'add' || GMGMT.includes(m.kind)) && !gApply(m.gid, g, m)) return; // pas administrateur : ignoré
-  if (m.kind === 'sys' && m.text === 'left') g.members = g.members.filter(y => y.uid !== m.from);
+  if (m.kind === 'sys' && m.text === 'left') {
+    g.members = g.members.filter(y => y.uid !== m.from);
+    // il garde la clé du groupe : il ne le gère plus (s'il était le seul administrateur, le premier membre le devient)
+    if (g.admins?.includes(m.from)) { g.admins = g.admins.filter(u => u !== m.from); if (!g.admins.length && g.members[0]) g.admins = [g.members[0].uid]; }
+  }
   const e = { id: m.id, me: mine, from: m.from, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
   for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'dur', 'rp', 'rpt', 'ttl', 'fw', 'gav']) if (m[f] !== undefined) e[f] = m[f];
@@ -3707,7 +3711,7 @@ function gAdmins(gid) {
   const g = S.groups[gid]; if (!g) return null;
   if (g.admins?.length) return g.admins;
   const c = (S.gthreads[gid] || []).find(x => x.kind === 'sys' && x.text === 'new' && x.from);
-  return c ? [c.from] : null;
+  return c && g.members.some(y => y.uid === c.from) ? [c.from] : null; // parti : plus personne ne gère (tout le monde, comme avant)
 }
 const isAdmin = (gid, uid) => { const a = gAdmins(gid); return !a || a.includes(uid); };
 const amAdmin = gid => !!S.groups[gid] && !S.groups[gid].out && isAdmin(gid, S.me.id);
