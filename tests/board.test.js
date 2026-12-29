@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { topicMatch, seal, unseal, unsealRaw, sealRaw } from '../js/net.js';
-import { cleanPost, cleanComment, cleanProfile, cleanPinned, MAX_PINNED, cleanOpts, cleanPicks, MAX_OPTS, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX } from '../js/board.js';
+import { cleanPost, cleanComment, cleanProfile, cleanPinned, MAX_PINNED, cleanOpts, cleanPicks, MAX_OPTS, cleanDmBody, cleanStory, STORY_MS, dhKeys, boardKeys, boardName, chunksOf, CHUNK, MAX_MEDIA, Board, newStoryKey, mayOp, holdOp, takeOp, OPS_MAX, cleanBackup } from '../js/board.js';
 
 test('sujets avec jokers « + » et « # »', () => {
   assert.ok(topicMatch('a/b/m/+', 'a/b/m/xyz'));
@@ -631,4 +631,65 @@ test('v76 : une correction arrivée après l’effacement ne fait pas revenir le
   holdOp(ops, { from: 'uA', ref: 'm2', kind: 'edit', text: 'a' });
   holdOp(ops, { from: 'uA', ref: 'm2', kind: 'del' });
   assert.equal(takeOp(ops, { from: 'uA', id: 'm2' }).k, 'del');
+});
+
+test('v77 : messages privés — éphémère, transféré, épinglé, réglage « éphémères », invitation avec administrateurs', () => {
+  assert.deepEqual(cleanDmBody({ kind: 'text', text: 'salut', ttl: 3600, fw: true }), { kind: 'text', text: 'salut', ttl: 3600, fw: true });
+  assert.equal(cleanDmBody({ kind: 'text', text: 'x', ttl: 42 }).ttl, undefined, 'durée non prévue : ignorée');
+  assert.equal(cleanDmBody({ kind: 'text', text: 'x', fw: 'oui' }).fw, undefined);
+  assert.deepEqual(cleanDmBody({ kind: 'timer', ttl: 86400 }), { kind: 'timer', ttl: 86400 });
+  assert.deepEqual(cleanDmBody({ kind: 'timer', ttl: 0 }), { kind: 'timer', ttl: 0 });
+  assert.equal(cleanDmBody({ kind: 'timer', ttl: 5 }), null);
+  assert.deepEqual(cleanDmBody({ kind: 'pin', ref: 'x123' }), { kind: 'pin', ref: 'x123' });
+  assert.deepEqual(cleanDmBody({ kind: 'pin' }), { kind: 'pin', ref: '' }, 'sans message : désépinglé');
+  assert.equal(cleanDmBody({ kind: 'pin', ref: '../x' }), null);
+  const members = [{ uid: 'uA', by: 'alice.t', name: 'A' }, { uid: 'uB', by: 'bob.t', name: 'B' }];
+  const g = cleanDmBody({ kind: 'grp', gid: 'gabcdef', key: 'A'.repeat(43) + '=', gname: 'Club', members, admins: ['uA'], gav: 'data:image/jpeg;base64,AAAA' });
+  assert.deepEqual(g.admins, ['uA']); assert.equal(g.gav, 'data:image/jpeg;base64,AAAA');
+  const g2 = cleanDmBody({ kind: 'grp', gid: 'gabcdef', key: 'A'.repeat(43) + '=', gname: 'Club', members, admins: ['../x'], gav: 'javascript:alert(1)' });
+  assert.equal(g2.admins, undefined); assert.equal(g2.gav, undefined, 'photo qui n’est pas une image JPEG : ignorée');
+});
+
+test('v77 : groupe — gestion (nom, photo, admins, retrait), éphémère, épinglé, transféré', async () => {
+  const bus = fakeBus(), ev = { A: [], B: [] };
+  const mk = (id, user, lang, k) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang }), validLang: () => true, store: mem(), onEvent: (e, ...x) => ev[k].push([e, ...x]) }).open('g77');
+  const A = await mk('uA', 'alice.t', 'fr-FR', 'A'), B = await mk('uB', 'bob.t', 'en-US', 'B');
+  await tick();
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  await A.joinGroup('gtest77', key); await B.joinGroup('gtest77', key);
+  const jpg = 'data:image/jpeg;base64,' + 'A'.repeat(200);
+  assert.ok(await A.gsend('gtest77', { id: 'm1', kind: 'meta', text: 'Club du samedi', gav: jpg, lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm2', kind: 'meta', text: 'Club', gav: '-', lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm3', kind: 'meta', text: 'Club', gav: 'data:text/html,<b>', lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm4', kind: 'admin', admins: ['uA', 'uB'], lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm5', kind: 'kick', members: [{ uid: 'uC', by: 'carl.t', name: 'C' }], lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm6', kind: 'timer', ttl: 604800, lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm7', kind: 'timer', ttl: 99, lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm8', text: 'éphémère', ttl: 3600, fw: true, lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm9', kind: 'pin', ref: 'm8', lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm10', kind: 'pin', lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm11', kind: 'admin', admins: [], lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest77', { id: 'm12', kind: 'poll', text: 'Quand ?', opts: ['sam', 'dim'], ttl: 86400, lang: 'fr-FR' }));
+  await tick();
+  const gm = Object.fromEntries(ev.B.filter(([e]) => e === 'gmsg').map(([, m]) => [m.id, m]));
+  assert.equal(gm.m1.text, 'Club du samedi'); assert.equal(gm.m1.gav, jpg); assert.equal(gm.m1.from, 'uA');
+  assert.equal(gm.m2.gav, '-', 'photo retirée');
+  assert.equal(gm.m3, undefined, 'photo qui n’est pas une image JPEG : refusé');
+  assert.deepEqual(gm.m4.admins, ['uA', 'uB']);
+  assert.equal(gm.m5.members[0].uid, 'uC');
+  assert.equal(gm.m6.ttl, 604800); assert.equal(gm.m7, undefined, 'durée non prévue : refusé');
+  assert.equal(gm.m8.ttl, 3600); assert.equal(gm.m8.fw, true);
+  assert.equal(gm.m9.ref, 'm8'); assert.equal(gm.m10.ref, '', 'désépinglé');
+  assert.equal(gm.m11, undefined, 'aucun administrateur : refusé');
+  assert.equal(gm.m12.ttl, 86400);
+});
+
+test('v77 : la sauvegarde garde les administrateurs et l’état connu du groupe', () => {
+  const members = [{ uid: 'uA', by: 'alice.t', name: 'A' }, { uid: 'uB', by: 'bob.t', name: 'B' }];
+  const b = { v: 1, me: { id: 'uA', user: 'alice.t', lang: 'fr-FR', name: 'A' }, groups: {
+    gabcdef: { name: 'Club', key: 'A'.repeat(43) + '=', members, by: 'alice.t', ts: 1.7e12, admins: ['uA'], snap: 1.75e12, keyTs: 1.76e12 },
+    gzzzzzz: { name: 'Autre', key: 'B'.repeat(43) + '=', members, admins: ['<x>'], snap: 'hier' } } };
+  const o = cleanBackup(b, 'uA');
+  assert.deepEqual(o.groups.gabcdef.admins, ['uA']); assert.equal(o.groups.gabcdef.snap, 1.75e12); assert.equal(o.groups.gabcdef.keyTs, 1.76e12);
+  assert.equal(o.groups.gzzzzzz.admins, undefined); assert.equal(o.groups.gzzzzzz.snap, undefined);
 });
