@@ -693,3 +693,45 @@ test('v77 : la sauvegarde garde les administrateurs et l’état connu du groupe
   assert.deepEqual(o.groups.gabcdef.admins, ['uA']); assert.equal(o.groups.gabcdef.snap, 1.75e12); assert.equal(o.groups.gabcdef.keyTs, 1.76e12);
   assert.equal(o.groups.gzzzzzz.admins, undefined); assert.equal(o.groups.gzzzzzz.snap, undefined);
 });
+
+test('v80 : messages privés — fichier (toujours octet-stream, nom nettoyé), position, demande pour entrer dans un groupe', () => {
+  const f = { kind: 'file', fn: 'Rapport final.pdf', mt: 'application/octet-stream', size: 1200, n: chunksOf(1200), ttl: 3600, rp: 'x1', rpt: 'hé' };
+  assert.deepEqual(cleanDmBody(f), { kind: 'file', fn: 'Rapport final.pdf', mt: 'application/octet-stream', size: 1200, n: 1, ttl: 3600, rp: 'x1', rpt: 'hé' });
+  assert.equal(cleanDmBody({ ...f, mt: 'text/html' }), null, 'un fichier qui se dit page web : refusé');
+  assert.equal(cleanDmBody({ ...f, mt: undefined }), null, 'sans son contenu : refusé');
+  assert.equal(cleanDmBody({ ...f, fn: '   ' }), null, 'sans nom : refusé');
+  assert.equal(cleanDmBody({ ...f, fn: '../../etc/passwd' }).fn, '_.._etc_passwd', 'pas de chemin dans le nom');
+  assert.equal(cleanDmBody({ ...f, fn: 'photo‮gpj.exe' }).fn, 'photo_gpj.exe', 'pas d’inversion du sens du texte (nom trompeur)');
+  assert.equal(cleanDmBody({ kind: 'text', text: 'hé', mt: 'application/octet-stream', size: 10, n: 1 }), null, 'un texte n’emporte pas de fichier');
+  assert.equal(cleanDmBody({ kind: 'img', mt: 'application/octet-stream', size: 10, n: 1 }), null);
+  assert.deepEqual(cleanDmBody({ kind: 'loc', lat: 32.0853412, lon: 34.7818064, acc: 12 }), { kind: 'loc', lat: 32.08534, lon: 34.78181, acc: 12 });
+  assert.deepEqual(cleanDmBody({ kind: 'loc', lat: -33.9, lon: 151.2, acc: 1.5 }), { kind: 'loc', lat: -33.9, lon: 151.2 }, 'précision non entière : laissée de côté');
+  for (const bad of [{ lat: 91, lon: 0 }, { lat: 0, lon: -181 }, { lat: '32', lon: 34 }, { lat: NaN, lon: 1 }, { lat: Infinity, lon: 1 }, {}]) assert.equal(cleanDmBody({ kind: 'loc', ...bad }), null);
+  assert.deepEqual(cleanDmBody({ kind: 'gjoin', gid: 'gabc123', code: 'a1b2c3d4e5f6', text: 'x', key: 'k' }), { kind: 'gjoin', gid: 'gabc123', code: 'a1b2c3d4e5f6' });
+  for (const bad of [{ gid: 'gabc123', code: 'short' }, { gid: 'bad', code: 'a1b2c3d4e5f6' }, { gid: 'gabc123', code: 'A1B2C3D4E5F6' }]) assert.equal(cleanDmBody({ kind: 'gjoin', ...bad }), null);
+});
+
+test('v80 : groupe — fichier (morceaux vérifiés, octet-stream seulement) et position', async () => {
+  const bus = fakeBus(), ev = { A: [], B: [] };
+  const mk = (id, user, lang, k) => new Board(bus, { me: () => ({ id, user, name: user, color: '#111111', lang }), validLang: () => true, store: mem(), onEvent: (e, ...x) => ev[k].push([e, ...x]) }).open('g80');
+  const A = await mk('uA', 'alice.t', 'fr-FR', 'A'), B = await mk('uB', 'bob.t', 'en-US', 'B');
+  await tick();
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  await A.joinGroup('gtest80', key); await B.joinGroup('gtest80', key);
+  const bytes = new Uint8Array(70000); for (let i = 0; i < 70000; i += 65536) crypto.getRandomValues(bytes.subarray(i, i + 65536));
+  assert.ok(await A.gsend('gtest80', { id: 'f1', kind: 'file', fn: 'plan:v2?.pdf', blob: new Blob([bytes], { type: 'application/octet-stream' }), ttl: 86400, lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest80', { id: 'f2', kind: 'file', fn: 'page.html', blob: new Blob([bytes], { type: 'text/html' }), lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest80', { id: 'f3', kind: 'file', fn: 'vide.pdf', lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest80', { id: 'l1', kind: 'loc', lat: 48.8566, lon: 2.3522, acc: 30, lang: 'fr-FR' }));
+  assert.ok(await A.gsend('gtest80', { id: 'l2', kind: 'loc', lat: 120, lon: 2, lang: 'fr-FR' }));
+  await tick();
+  const gm = Object.fromEntries(ev.B.filter(([e]) => e === 'gmsg').map(([, m]) => [m.id, m]));
+  assert.equal(gm.f1.fn, 'plan_v2_.pdf'); assert.equal(gm.f1.mt, 'application/octet-stream'); assert.equal(gm.f1.size, 70000); assert.equal(gm.f1.ttl, 86400);
+  assert.equal(gm.f2, undefined, 'fichier qui se dit page web : refusé');
+  assert.equal(gm.f3, undefined, 'fichier sans contenu : refusé');
+  assert.deepEqual([gm.l1.lat, gm.l1.lon, gm.l1.acc], [48.8566, 2.3522, 30]);
+  assert.equal(gm.l2, undefined, 'latitude impossible : refusé');
+  const got = await B.gFile('gtest80', { id: 'f1', mt: gm.f1.mt, n: gm.f1.n, size: gm.f1.size, hs: gm.f1.hs });
+  assert.deepEqual(new Uint8Array(await got.arrayBuffer()), bytes, 'le fichier arrive entier');
+  assert.equal(got.type, 'application/octet-stream');
+});

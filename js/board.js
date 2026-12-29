@@ -207,10 +207,10 @@ export async function findAccount(bus, name, { uid, cid, bkId, bkKey, dh }, { ms
 }
 // call : « je t'appelle » (code de l'appel) ; callno : appel refusé ou annulé ; edit / del : je corrige ou j'efface
 // un de mes messages (ref) ; grp : je t'ajoute à un groupe (sa clé n'est lisible que par toi)
-const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room', 'report', 'react', 'timer', 'pin']);
+const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room', 'report', 'react', 'timer', 'pin', 'file', 'loc', 'gjoin']);
 const RDOOR = shape(/^[a-z0-9]{6}$/), RKEY = shape(/^[a-z2-9]{26}$/); // salon privé : son code (la porte) et sa vraie clé (js/door.js)
 const CALLC = shape(/^[a-z0-9]{6,40}$/), GID = shape(/^g[\w-]{4,40}$/), GKEY = shape(/^[A-Za-z0-9+/]{43}=$/);
-export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members', 'reason', 'tu', 'tuid', 'post', 'where', 'rp', 'rpt', 'ttl', 'fw', 'admins', 'gav'];
+export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members', 'reason', 'tu', 'tuid', 'post', 'where', 'rp', 'rpt', 'ttl', 'fw', 'admins', 'gav', 'fn', 'lat', 'lon', 'acc'];
 // les réactions possibles à un message (une par personne et par message)
 export const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 // une réponse à un message : son identifiant, et quelques mots de lui (s'il n'est pas sur l'appareil de l'autre)
@@ -220,6 +220,21 @@ export const TTLS = [0, 3600, 86400, 604800];
 export const cleanAdmins = l => Array.isArray(l) && l.length && l.length <= 32 && l.every(x => typeof x === 'string' && ID.test(x)) ? [...new Set(l)] : null;
 export const okGav = v => typeof v === 'string' && v.length < 40000 && JPEG.test(v);
 // ce qui accompagne un message : éphémère (ttl), transféré (fw)
+// un fichier envoyé (PDF, document…) : son nom, sans chemin ni caractère qui gêne ; il voyage toujours en
+// « application/octet-stream » (jamais ouvert dans la page : seulement enregistré)
+export const FILE_MT = 'application/octet-stream';
+export function cleanFn(s) {
+  const v = str(s, 120).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069/\\:*?"<>|]/g, '_').replace(/^[.\s]+|[.\s]+$/g, '').trim();
+  return v.slice(0, 100);
+}
+// une position partagée une fois : latitude, longitude (5 décimales : à peu près le mètre) et sa précision en mètres
+export function cleanLoc(b, o) {
+  const ok = (v, m) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= m;
+  if (!ok(b.lat, 90) || !ok(b.lon, 180)) return null;
+  o.lat = Math.round(b.lat * 1e5) / 1e5; o.lon = Math.round(b.lon * 1e5) / 1e5;
+  if (int(b.acc, 0, 100000)) o.acc = b.acc;
+  return o;
+}
 export function cleanExtra(b, o) {
   if (TTLS.includes(b.ttl) && b.ttl) o.ttl = b.ttl;
   if (b.fw === true) o.fw = true;
@@ -242,7 +257,7 @@ export function cleanMembers(l) {
   }
   return out;
 }
-const DMT = shape(/^(image\/(jpeg|png|webp|gif)|video\/(webm|mp4|quicktime|x-matroska)|audio\/(webm|mp4|ogg|mpeg|aac|x-m4a|wav))(;[\w=.,\- ]{0,60})?$/);
+const DMT = shape(/^(application\/octet-stream|image\/(jpeg|png|webp|gif)|video\/(webm|mp4|quicktime|x-matroska)|audio\/(webm|mp4|ogg|mpeg|aac|x-m4a|wav))(;[\w=.,\- ]{0,60})?$/);
 // le contenu d'un message privé (déjà déchiffré) : texte, sticker, message vocal, photo, vidéo
 export function cleanDmBody(b) {
   if (!b || typeof b !== 'object') return null;
@@ -254,8 +269,12 @@ export function cleanDmBody(b) {
   if (kind === 'edit' || kind === 'del') { if (!ID.test(b.ref || '')) return null; o.ref = b.ref; }
   // une réaction à un message (sans emoji : je retire la mienne)
   if (kind === 'react') { if (!ID.test(b.ref || '') || (b.emoji !== undefined && !REACTS.includes(b.emoji))) return null; return { kind, ref: b.ref, emoji: b.emoji || '' }; }
-  if (kind === 'text' || kind === 'voice' || kind === 'sticker') cleanReply(b, o);
-  if (['text', 'voice', 'sticker', 'img', 'vid'].includes(kind)) cleanExtra(b, o);
+  if (['text', 'voice', 'sticker', 'file', 'loc'].includes(kind)) cleanReply(b, o);
+  if (['text', 'voice', 'sticker', 'img', 'vid', 'file', 'loc'].includes(kind)) cleanExtra(b, o);
+  if (kind === 'loc' && !cleanLoc(b, o)) return null;
+  if (kind === 'file') { const fn = cleanFn(b.fn); if (!fn || b.mt !== FILE_MT) return null; o.fn = fn; }
+  // je voudrais entrer dans ton groupe (lien d'invitation) : le groupe et le code du lien
+  if (kind === 'gjoin') { if (!GID.test(b.gid || '') || typeof b.code !== 'string' || !/^[a-z0-9]{12}$/.test(b.code)) return null; return { kind, gid: b.gid, code: b.code }; }
   if (kind === 'timer') { if (!TTLS.includes(b.ttl)) return null; return { kind, ttl: b.ttl }; }
   if (kind === 'pin') { if (b.ref !== undefined && !ID.test(b.ref)) return null; return { kind, ref: b.ref || '' }; }
   if (kind === 'call' || kind === 'callno') { if (!CALLC.test(b.code || '')) return null; o.code = b.code; if (kind === 'call') o.video = b.video !== false; }
@@ -286,7 +305,7 @@ export function cleanDmBody(b) {
   if (kind === 'img' || kind === 'vid') { o.w = int(b.w, 1, 20000) ? b.w : 0; o.h = int(b.h, 1, 20000) ? b.h : 0; }
   if (b.mt !== undefined || kind === 'img' || kind === 'vid') {
     if (typeof b.mt !== 'string' || !DMT.test(b.mt) || !int(b.size, 1, MAX_MEDIA) || b.n !== chunksOf(b.size)) return null;
-    if ((kind === 'img') !== /^image\//.test(b.mt) || (kind === 'vid' && !/^video\//.test(b.mt)) || (kind === 'voice' && !/^audio\//.test(b.mt))) return null;
+    if ((kind === 'file') !== (b.mt === FILE_MT) || (kind === 'img') !== /^image\//.test(b.mt) || (kind === 'vid' && !/^video\//.test(b.mt)) || (kind === 'voice' && !/^audio\//.test(b.mt))) return null;
     Object.assign(o, { mt: b.mt, n: b.n, size: b.size });
   }
   return o;
@@ -1034,7 +1053,7 @@ export class Board {
     const g = this.groups.get(gid), me = this.me();
     if (!g || !me || !ID.test(msg?.id || '')) return false;
     const m = { v: 1, id: msg.id, from: me.id, by: me.user, name: me.name, lang: msg.lang || me.lang, ts: msg.ts || Date.now(), kind: msg.kind || 'text' };
-    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'ref', 'pick', 'picks', 'dur', 'rp', 'rpt', 'ttl', 'fw', 'admins', 'gav']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
+    for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'ref', 'pick', 'picks', 'dur', 'rp', 'rpt', 'ttl', 'fw', 'admins', 'gav', 'fn', 'lat', 'lon', 'acc']) if (msg[f] !== undefined && msg[f] !== '') m[f] = msg[f];
     // un message vocal : le son part en morceaux chiffrés avec la clé du groupe (comme dans un message privé), avant l'en-tête
     if (msg.blob) {
       const bytes = new Uint8Array(await msg.blob.arrayBuffer());
@@ -1057,7 +1076,7 @@ export class Board {
     let m; try { m = parseNet(dec.decode(raw)); } catch { return; }
     const now = Date.now();
     if (!m || m.v !== 1 || m.id !== id || !ID.test(m.from || '') || !USER.test(m.by || '') || !okTs(m.ts, now) || now - m.ts > DM_DAYS * 864e5) return;
-    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call', 'poll', 'vote', 'voice', 'react', 'edit', 'del', 'timer', 'pin', 'meta', 'admin', 'kick'].includes(m.kind)) return;
+    if (this.opts.validLang?.(m.lang) === false || !['text', 'sticker', 'add', 'sys', 'call', 'poll', 'vote', 'voice', 'react', 'edit', 'del', 'timer', 'pin', 'meta', 'admin', 'kick', 'file', 'loc'].includes(m.kind)) return;
     const o = { id, gid, from: m.from, by: m.by, name: str(m.name, 40).trim() || m.by, lang: m.lang, ts: m.ts, kind: m.kind };
     const text = str(m.text, 1000).trim();
     if (text) o.text = text;
@@ -1076,8 +1095,15 @@ export class Board {
     // une réaction (sans emoji : retirée) ; corriger ou effacer un de mes messages (l'appli vérifie que c'est bien le mien)
     if (m.kind === 'react') { if (!ID.test(m.ref || '') || (m.emoji !== undefined && !REACTS.includes(m.emoji))) return; o.ref = m.ref; o.emoji = m.emoji || ''; }
     if (m.kind === 'edit' || m.kind === 'del') { if (!ID.test(m.ref || '') || (m.kind === 'edit' && !text)) return; o.ref = m.ref; }
-    if (m.kind === 'text' || m.kind === 'voice' || m.kind === 'sticker') cleanReply(m, o);
-    if (['text', 'voice', 'sticker', 'poll'].includes(m.kind)) cleanExtra(m, o);
+    if (['text', 'voice', 'sticker', 'file', 'loc'].includes(m.kind)) cleanReply(m, o);
+    if (['text', 'voice', 'sticker', 'poll', 'file', 'loc'].includes(m.kind)) cleanExtra(m, o);
+    if (m.kind === 'loc' && !cleanLoc(m, o)) return;
+    // un fichier : son nom, et le fichier lui-même en morceaux vérifiés (toujours « application/octet-stream »)
+    if (m.kind === 'file') {
+      const fn = cleanFn(m.fn);
+      if (!fn || m.mt !== FILE_MT || !int(m.size, 1, MAX_MEDIA) || m.n !== chunksOf(m.size) || !okHs(m.hs, m.n)) return;
+      Object.assign(o, { fn, mt: m.mt, n: m.n, size: m.size, hs: m.hs });
+    }
     // la gestion du groupe (l'appli vérifie que l'auteur en est administrateur) : messages éphémères, message épinglé,
     // nom et photo, administrateurs, membres retirés
     if (m.kind === 'timer') { if (!TTLS.includes(m.ttl)) return; o.ttl = m.ttl; }

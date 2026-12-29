@@ -2,6 +2,7 @@
 import { Bus, Room, normRoom, rid } from './net.js';
 import { LANGS, LANG, validLang, guessLang, langLabel, translate, Speaker, Listener, canListen, isRtl, tlOf, polish, warm, catchUp, Turns, setDevice, prepareDevice, pretranslate } from './voice.js';
 import { qrSvg } from './qr.js';
+import { pinRecord, pinCheck, waitFor, canBio, bioCreate, bioCheck, PIN_OK, LOCK_AFTER } from './lock.js';
 import { OwnListener, asrReady, installAsr, removeAsr, ASR } from './asr.js';
 import { setOwn, setStrict, canDownload } from './voice.js';
 import { makeDrafts, DRAFT_MAX } from './drafts.js';
@@ -15,7 +16,7 @@ import { newDoor, newRoomKey, isDoor, fmtDoor, Door, Gate, RKEY } from './door.j
 import { newSeed, toWords, fromWords, seedKeys, sealSeed, openSeed } from './seed.js';
 import { ADMINS, ADMIN_CANDIDATES, adminCode, okAdmin, emptyBans, signBans, verifyBans, mergeBans, isBanned } from './admin.js';
 import { matches } from './search.js';
-import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp, MAX_PINNED, cleanOpts, REACTS, TTLS, okGav } from './board.js';
+import { Board, findAccount, chunksOf, MAX_MEDIA, DM_DAYS, STORY_MS, cleanHl, HL_LEN, DM_FIELDS, MAX_CLOSE, MAX_FANS, newStoryKey, SOUND_MS, mayOp, holdOp, takeOp, MAX_PINNED, cleanOpts, REACTS, TTLS, okGav, FILE_MT, cleanFn } from './board.js';
 import { Peer, canCall } from './rtc.js';
 import { voiceMeter, mergeVf, describeVf, cleanVf } from './timbre.js';
 import { canAuto, autoReady, transcribe } from './stt.js';
@@ -102,6 +103,11 @@ const I = {
   draft: '<path d="M5 4.5h9l5 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><path d="M13.5 4.5v5h5M8 14h8M8 17.5h5"/>',
   hangup: '<path d="M3 14.5c5-4.7 13-4.7 18 0l-2.4 2.6-3.6-1.8v-2.5a12 12 0 0 0-6 0v2.5L5.4 17.1z"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  clip: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/>',
+  file: '<path d="M6 3.5h8l4.5 4.5v12a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5v-16a.5.5 0 0 1 .5-.5z"/><path d="M13.5 3.5v5h5"/>',
+  archive: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
+  finger: '<path d="M8 20c1.5-2 2-4.5 2-7a2 2 0 0 1 4 0c0 3-.6 5.8-2 8M5.5 17c.8-1.5 1.2-3 1.2-4.5a5.3 5.3 0 0 1 10.6 0c0 1.2-.1 2.4-.4 3.5M4 9.5A8.5 8.5 0 0 1 20 10"/>',
+  exportf: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/>',
   shuffle: '<path d="M3 7h3.5c4 0 5.5 10 10 10H21M3 17h3.5c1.6 0 2.7-1.6 3.6-3.6M13.9 9.6C14.8 8.1 15.6 7 17 7h4M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/>',
 };
 const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
@@ -130,7 +136,7 @@ const DEF = { device: true, voice: true, likeVoice: true, rate: 1, mode: 'hands'
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gvotes: {}, greacts: {}, dreacts: {}, gOps: {}, gleft: {}, ttl: {}, pins: {}, stars: [], ment: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gvotes: {}, greacts: {}, dreacts: {}, gOps: {}, gleft: {}, ttl: {}, pins: {}, stars: [], ment: {}, arch: {}, cdraft: {}, gjreq: {}, gjsent: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -466,7 +472,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v79';
+const VERSION = 'v80';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -913,12 +919,14 @@ function render() {
   if (!S.me) {
     const m = h.match(/^(room|demo|vc|post)\/([\w.-]+)/); // ouvert après l'inscription
     if (m) pendingRoom = '#' + m[1] + '/' + m[2];
+    if (/^gj\/g[\w-]{4,40}\/[a-z0-9]{12}\/[a-z0-9._]{3,24}$/.test(h)) pendingRoom = '#' + h;
     return onboarding();
   }
   const [a, b] = h.split('/');
   if (R && !((a === 'room' && R.key === 'room:' + normRoom(b)) || (a === 'demo' && R.key === 'demo:' + b))) leaveRoom();
   if (CALL && CALL.key !== callKey(a, b)) endCall();
   window.scrollTo(0, 0);
+  if (a === 'gj') return gjPage(...h.split('/').slice(1));
   switch (a) {
     case 'explore': return explore();
     case 'live': return liveHub();
@@ -2484,6 +2492,7 @@ function settings() {
       <section class="grp">
         ${MEET_ON ? tog('meetBlur', t('st.meetBlur'), t('st.meetBlurHint')) : ''}
         ${tog('receipts', t('st.receipts'), t('st.receiptsHint'))}
+        <button class="gi pickl" data-act="lockset"><span class="lc">${icon('lock')}</span><span><b>${esc(t('lk.title'))}</b><small>${esc(t(S.lock?.hash ? 'lk.isOn' : 'lk.isOff'))}</small></span>${icon('back', 'rot')}</button>
         <div class="gi blks"><b class="lbl2">${esc(t('st.blocked'))}</b>
         ${Object.keys(S.blocked).length ? Object.entries(S.blocked).map(([id, b]) => `<div class="row blk">${avatar({ name: PEOPLE[id]?.name || b.name, color: PEOPLE[id]?.color || '#888' }, 36)}<span><b dir="auto">${esc(PEOPLE[id]?.name || b.name)}</b><small>${esc(ago(b.ts))}</small></span><button class="btn soft sm" data-act="unblock" data-u="${esc(id)}">${esc(t('rp.unblock'))}</button></div>`).join('') : `<p class="hint">${esc(t('st.noBlocked'))}</p>`}
         ${S.reports?.length ? `<p class="hint">${icon('flag')} ${esc(t('st.reports', { n: S.reports.length }))}</p>` : ''}</div>
@@ -2811,6 +2820,8 @@ function preview(m) {
   if (m.kind === 'img') return '📷 ' + t('dm.photo');
   if (m.kind === 'vid') return '🎥 ' + t('dm.video');
   if (m.kind === 'voice') return '🎤 ' + t('vm.title');
+  if (m.kind === 'file') return '📎 ' + (m.fn || t('af.file'));
+  if (m.kind === 'loc') return '📍 ' + t('lc.title');
   if (m.kind === 'sticker') return m.emoji || ((STICKERS.find(x => x.id === m.sticker)?.e || '') + ' ' + t('sk.' + m.sticker));
   return null;
 }
@@ -2838,22 +2849,30 @@ function messages(keep = false) {
       ...Object.entries(S.groups).map(([gid, g]) => { const l = S.gthreads[gid] || []; return { gid, g, last: l[l.length - 1], ts: l.length ? l[l.length - 1].ts : g.ts }; })].sort((a, b) => b.ts - a.ts);
   };
   compute();
+  const AR = location.hash === '#msgs/arch';
+  const draftOf = k => { const d = S.cdraft[k]; return d?.v ? `<em class="drf">${esc(t('cd.draft'))}</em> <span dir="auto">${esc(d.v)}</span>` : ''; };
   const row = x => {
     if (x.gid) {
-      const last = x.last; let prev = '';
-      if (GSYS.includes(last?.kind)) prev = esc(gSys(last));
-      else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' || last.kind === 'poll' || last.kind === 'voice' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : `<span dir="auto">${esc(last.text)}</span>`); }
+      const last = x.last; let prev = draftOf('g:' + x.gid);
+      if (prev) { /* mon brouillon d'abord */ }
+      else if (GSYS.includes(last?.kind)) prev = esc(gSys(last));
+      else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' || last.kind === 'poll' || last.kind === 'voice' || last.kind === 'file' || last.kind === 'loc' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : `<span dir="auto">${esc(last.text)}</span>`); }
       return `<a class="row thread${S.unread['g:' + x.gid] ? ' unread' : ''}" href="#grp/${esc(x.gid)}">${groupAv(x.gid, 50)}<span><span class="tn"><b dir="auto">${esc(x.g.name)}</b><span class="lc">${esc(t('gr.members', { n: x.g.members.length }))}</span>${x.g.mute ? icon('mute', 'gmut') : ''}${S.ment['g:' + x.gid] ? '<i class="gment">@</i>' : ''}<time>${esc(agoShort(x.ts))}</time></span><small class="one tb">${prev}</small></span></a>`;
     }
     const { u, msgs } = x, p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
-    const prev = pv ? { body: esc(pv) } : { body: `<span dir="auto">${esc(last.text)}</span>` };
+    const dr = draftOf('d:' + u), prev = dr ? { body: dr } : pv ? { body: esc(pv) } : { body: `<span dir="auto">${esc(last.text)}</span>` };
     return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
   };
-  const listHTML = () => all.map(row).join('') || `<p class="empty">${esc(t('ms.empty'))}</p>`;
+  const listHTML = () => {
+    const l = all.filter(x => !!S.arch[x.gid ? 'g:' + x.gid : x.u] === AR), n = AR ? 0 : all.length - l.length;
+    const un = all.filter(x => !l.includes(x)).reduce((s, x) => s + (S.unread[x.gid ? 'g:' + x.gid : x.u] || 0), 0);
+    return (n ? `<a class="row arch" href="#msgs/arch"><span class="arci">${icon('archive')}</span><span><b>${esc(t('ar.title'))}</b><small>${esc(t('ar.n', { n }))}</small></span>${un ? `<i class="arun">${un > 9 ? '9+' : un}</i>` : ''}</a>` : '')
+      + (l.map(row).join('') || `<p class="empty">${esc(t(AR ? 'ar.empty' : 'ms.empty'))}</p>`);
+  };
   const fanRow = f => `<a class="row" href="#chat/${esc(f.by)}">${avatar(f.p, 44)}<span><b dir="auto">${esc(f.p.name)}</b><small>@${esc(f.by)} · ${esc(ll(f.p.lang))}</small></span></a>`;
   shell({
-    head: topBar(esc(t('ms.title')), { right: `<button class="ib" data-act="stars" aria-label="${esc(t('sm.title'))}" title="${esc(t('sm.title'))}">${icon('star')}</button><button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>${meBtn()}` }),
-    body: `<p class="hint pad">${icon('translate')} ${esc(t('ms.hint'))}</p>`
+    head: AR ? topBar(esc(t('ar.title')), { back: true }) : topBar(esc(t('ms.title')), { right: `<button class="ib" data-act="stars" aria-label="${esc(t('sm.title'))}" title="${esc(t('sm.title'))}">${icon('star')}</button><button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>${meBtn()}` }),
+    body: `<p class="hint pad">${AR ? `${icon('archive')} ${esc(t('ar.hint'))}` : `${icon('translate')} ${esc(t('ms.hint'))}`}</p>`
       + `<div class="msearch"><label class="searchbar">${icon('search')}<input id="msq" type="search" placeholder="${esc(t('ms.find'))}" aria-label="${esc(t('ms.find'))}" autocomplete="off" dir="auto"></label></div><div id="mres" aria-live="polite" hidden></div>`
       + `<div id="mlist">${listHTML()}</div>`,
     cls: 'feedv',
@@ -2907,22 +2926,27 @@ async function newGroup(f) {
   location.hash = '#grp/' + gid;
 }
 function addToGroup(f) {
-  const gid = f.dataset.g, g = S.groups[gid]; if (!g || g.out || !amAdmin(gid)) return;
-  const users = [...f.querySelectorAll('input[name=u]:checked')].map(x => x.value).slice(0, 32 - g.members.length);
-  if (!users.length) return;
+  const gid = f.dataset.g;
+  if (gAddUsers(gid, [...f.querySelectorAll('input[name=u]:checked')].map(x => x.value))) { closeSheet(); groupChat(gid); }
+}
+function gAddUsers(gid, list) {
+  const g = S.groups[gid]; if (!g || g.out || !amAdmin(gid)) return false;
+  const users = list.filter(u => !g.members.some(y => y.by === u)).slice(0, 32 - g.members.length);
+  if (!users.length) return false;
   const add = users.map(u => { const c = contactOf(u); return { uid: c.uid, by: u, name: String(c.name || u).slice(0, 40) }; });
   g.members.push(...add); save();
   for (const u of users) dmControl(u, { kind: 'grp', gid, key: g.key, gname: g.name, members: g.members, admins: g.admins, gav: g.av });
   gPush(gid, { kind: 'add', members: add });
-  closeSheet(); groupChat(gid);
+  if (location.hash === '#grp/' + gid && !VR) gRedraw(gid);
+  return true;
 }
 const vbars = seed => { let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Array.from({ length: 22 }, (_, i) => `<i style="--h:${25 + ((h >> (i % 24)) + i * 37) % 70}%"></i>`).join(''); };
 function voiceHTML(m, p, i, user, gid = '') {
   const lang = m.lang || p.lang, src = gid ? `data-g="${esc(gid)}"` : `data-u="${esc(user)}"`, key = gid ? 'g:' + gid + ':' + m.id : 'd:' + user + ':' + (m.id || m.ts);
   const other = !m.me && m.text && !sameLang(lang, S.me.lang), on = other && trOn(key, lang, [m.text]);
-  const tx = !m.text ? `<em>${esc(t('vm.noText'))}</em>` : m.me ? `<span dir="auto">${esc(m.text)}</span>` : mtx(m.text, lang, on);
+  const tx = (!m.text ? `<em>${esc(t('vm.noText'))}</em>` : m.me ? `<span dir="auto">${esc(m.text)}</span>` : mtx(m.text, lang, on)) + (m.ttx && m.text ? `<small class="vtag">${esc(t('vt.tag'))}</small>` : '');
   return `<div class="vm${m.net ? ' wait' : ''}"><button class="vplay" data-act="vplay" ${src} data-i="${i}" aria-label="${esc(t('vm.play'))}">${icon('play')}</button><span class="vbars" aria-hidden="true">${vbars(m.ts)}</span><small>${fmtDur(m.dur || 0)}</small></div>
-    <p class="vtx">${tx}</p>${other ? trBtn(key, on) : ''}
+    <p class="vtx">${tx}</p>${vtBtn(m, src, i)}${other ? trBtn(key, on) : ''}
     ${other ? `<button class="vhear" data-act="vhear" ${src} data-i="${i}">${icon('volume')} ${esc(t('vm.hearIn', { lang: ll(S.me.lang, true) }))}</button>` : ''}`;
 }
 function dmHTML(m, p, i, user, tail = '') {
@@ -2935,6 +2959,8 @@ function dmHTML(m, p, i, user, tail = '') {
   else if (m.kind === 'vid') inner = `<video class="dmvid" data-mid="${esc(m.mid)}" controls playsinline preload="metadata" style="aspect-ratio:${((m.w || 9) / (m.h || 16)).toFixed(3)}"></video>`;
   else if (m.kind === 'voice') inner = voiceHTML(m, p, i, user);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
+  else if (m.kind === 'file') inner = fileHTML(m);
+  else if (m.kind === 'loc') inner = locHTML(m);
   else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
   else { const lang = m.lang || p.lang, key = 'd:' + user + ':' + (m.id || m.ts), on = trOn(key, lang, [m.text]); inner = `<p>${mtx(m.text, lang, on, true)}</p>` + (needTr(lang, [m.text]) ? trBtn(key, on) : ''); }
   const to = m.me && (!m.kind || m.kind === 'voice') && m.text && !m.del ? `<small dir="auto" data-dmto="${i}"></small>` : '';
@@ -2955,6 +2981,7 @@ const dmForm = user => `<div class="dmtray" id="dmtray" hidden>${stickerTray()}<
   <form class="dmf" data-form="dm" data-u="${esc(user)}">
     <label class="ib" aria-label="${esc(t('dm.gallery'))}" title="${esc(t('dm.gallery'))}">${icon('image')}<input type="file" accept="image/*,video/*" data-pick="dm" data-u="${esc(user)}" hidden></label>
     <a class="ib" href="#cam/${esc(user)}" aria-label="${esc(t('cam.open'))}" title="${esc(t('cam.open'))}">${icon('camera')}</a>
+    <button type="button" class="ib" data-act="attach" data-u="${esc(user)}" aria-label="${esc(t('af.attach'))}" title="${esc(t('af.attach'))}">${icon('clip')}</button>
     <input class="field" name="m" maxlength="1000" placeholder="${esc(t('ms.write'))}" aria-label="${esc(t('ms.write'))}" autocomplete="off" dir="auto">
     <button type="button" class="ib" data-act="sktray" aria-label="${esc(t('sk.title'))}" title="${esc(t('sk.title'))}">${icon('smile')}</button>
     <button type="button" class="ib accent dmmic" data-act="vrec" data-u="${esc(user)}" aria-label="${esc(t('vm.record'))}" title="${esc(t('vm.record'))}">${icon('mic')}</button>
@@ -2981,6 +3008,7 @@ function chat(user) {
   down();
   $$('img[data-mid], video[data-mid]', box).forEach(el => { el.addEventListener('load', down, { once: true }); el.addEventListener('loadedmetadata', down, { once: true }); });
   const input = $('.dmf input[name=m]');
+  draftWire('d:' + user, input);
   input?.addEventListener('input', () => { $('.dmf')?.classList.toggle('typing', !!input.value.trim()); if (real) typeOut(user, !!input.value.trim()); });
   if (real) { typingUI(user, true); readOut(user); }
   flashPending('d:' + user, msgs);
@@ -3165,7 +3193,7 @@ function readIn(uid, ts) {
 document.addEventListener('visibilitychange', () => { const m = location.hash.match(/^#chat\/(.+)$/); if (m && !document.hidden) { readOut(decodeURIComponent(m[1])); readyFor(person(decodeURIComponent(m[1])).lang); } });
 
 /* ---------- Corriger, effacer, copier : le menu d'un message (appui long) ---------- */
-const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited', 'rp', 'rpt', 'opts', 'multi', 'fw', 'ttl'];
+const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited', 'rp', 'rpt', 'opts', 'multi', 'fw', 'ttl', 'fn', 'lat', 'lon', 'acc', 'sz', 'ttx'];
 function applyOp(x, k, text) {
   if (k === 'edit' && !x.del && (!x.kind || x.kind === 'text')) { x.text = text; x.edited = true; }
   if (k === 'del') { if (x.mid) idb.delMedia(x.mid).catch(() => {}); x.del = true; for (const f of DROP) delete x[f]; }
@@ -3312,7 +3340,7 @@ function setReply(x) {
 const replyBar = key => REPLY?.key === key ? `<div class="rpbar">${icon('reply')}<span><b dir="auto">${esc(REPLY.who)}</b><small dir="auto">${esc(REPLY.text)}</small></span><button type="button" class="ib sm" data-act="rpx" aria-label="${esc(t('vm.cancel'))}">${icon('close')}</button></div>` : '';
 // au moment d'envoyer (un texte, un message vocal, un sticker) : la réponse en cours part avec, puis elle s'efface
 function takeReply(key, kind) {
-  if (REPLY?.key !== key || !['text', 'voice', 'sticker'].includes(kind)) return null;
+  if (REPLY?.key !== key || !['text', 'voice', 'sticker', 'file', 'loc'].includes(kind)) return null;
   const r = REPLY, o = {}; REPLY = null;
   if (r.id) o.rp = r.id;
   if (r.text) o.rpt = r.text;
@@ -3479,7 +3507,7 @@ async function gSend(gid, m) {
 }
 function gPush(gid, m) {
   const e = { id: board.newId('m'), me: true, from: S.me.id, by: S.me.user, name: S.me.name, lang: S.me.lang, ts: Date.now(), ...m, ...takeReply('g:' + gid, m.kind || 'text') };
-  const tt = ttlOf('g:' + gid); if (tt && ['text', 'voice', 'sticker', 'poll'].includes(e.kind || 'text')) e.ttl = tt; // éphémère
+  const tt = ttlOf('g:' + gid); if (tt && ['text', 'voice', 'sticker', 'poll', 'file', 'loc'].includes(e.kind || 'text')) e.ttl = tt; // éphémère
   (S.gthreads[gid] ||= []).push(e); save();
   gSend(gid, { ...e, kind: e.kind || 'text' });
   return e;
@@ -3496,6 +3524,8 @@ function groupInvite(m) {
   badgeUI();
   if (location.hash === '#msgs') messages(true);
   toast(t('gr.invited', { name: m.name || m.by, g: m.gname }));
+  delete S.gjsent[m.gid];
+  if (location.hash.startsWith('#gj/' + m.gid + '/')) location.hash = '#grp/' + m.gid;
 }
 function gIn(m) {
   const g = S.groups[m.gid]; if (!g || isBlocked(m.by)) return;
@@ -3514,18 +3544,19 @@ function gIn(m) {
   }
   const e = { id: m.id, me: mine, from: m.from, by: m.by, name: m.name, lang: m.lang, ts: Math.min(m.ts, Date.now()) };
   if (m.kind !== 'text') e.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'dur', 'rp', 'rpt', 'ttl', 'fw', 'gav']) if (m[f] !== undefined) e[f] = m[f];
+  for (const f of ['text', 'sticker', 'emoji', 'members', 'code', 'video', 'opts', 'multi', 'dur', 'rp', 'rpt', 'ttl', 'fw', 'gav', 'fn', 'lat', 'lon', 'acc']) if (m[f] !== undefined) e[f] = m[f];
   if (m.kind === 'pin') e.ref = m.ref;
   if (e.ttl && !notMsg(e) && e.ts + e.ttl * 1000 <= Date.now()) return; // éphémère, et son temps est déjà passé
   if (e.gav) e.gav = 1; // la photo est rangée dans le groupe, pas dans chaque ligne
-  if (m.kind === 'voice' && m.n) e.net = { mt: m.mt, n: m.n, size: m.size, hs: m.hs };
+  if ((m.kind === 'voice' || m.kind === 'file') && m.n) e.net = { mt: m.mt, n: m.n, size: m.size, hs: m.hs };
+  if (m.kind === 'file') e.sz = m.size;
   const op = takeOp(S.gOps, m); if (op && !notMsg(m)) applyOp(e, op.k, op.text); // corrigé ou effacé avant d'arriver
   l.push(e);
   if (e.net) gMedia(m.gid, e); l.sort((a, b) => a.ts - b.ts); if (l.length > 500) l.splice(0, l.length - 500);
   // un appel de groupe qui commence : ça sonne (pas chez moi, pas si je suis déjà en appel, pas s'il est vieux)
   if (m.kind === 'call' && !mine && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video, m.gid);
   if (!mine && m.kind === 'text') pretr(e.text, e.lang);
-  const here = location.hash === '#grp/' + m.gid, content = ['text', 'sticker', 'call', 'poll', 'voice'].includes(m.kind);
+  const here = location.hash === '#grp/' + m.gid, content = ['text', 'sticker', 'call', 'poll', 'voice', 'file', 'loc'].includes(m.kind);
   // cité·e (@moi) : je suis prévenu·e même si le groupe est en sourdine
   const ment = !mine && content && !!e.text && mentionsOf(e.text).has(S.me.user);
   if (!here && !mine && content) { S.unread['g:' + m.gid] = (S.unread['g:' + m.gid] || 0) + 1; if (ment) S.ment['g:' + m.gid] = 1; }
@@ -3629,6 +3660,8 @@ function gmHTML(m, i, prev, gid) {
   else if (m.kind === 'poll' && m.opts) inner = gPollCard(gid, m);
   else if (m.kind === 'voice') inner = voiceHTML(m, { lang: m.lang }, i, '', gid);
   else if (m.kind === 'sticker') inner = stickerHTML(m);
+  else if (m.kind === 'file') inner = fileHTML(m);
+  else if (m.kind === 'loc') inner = locHTML(m);
   else if (m.me) inner = `<p dir="auto">${richHtml(m.text)}</p>`;
   else { const key = 'g:' + gid + ':' + m.id, on = trOn(key, m.lang, [m.text]); inner = `<p>${mtx(m.text, m.lang, on, true)}</p>` + (needTr(m.lang, [m.text]) ? trBtn(key, on) : ''); }
   const head = !m.me && prev?.by !== m.by ? `<b class="gwho" style="color:${esc(person(m.by).color || '#888')}" dir="auto">${esc(m.name)}</b>` : '';
@@ -3648,8 +3681,8 @@ function groupChat(gid) {
       <button class="who gwhoh" data-act="ginfo" data-g="${esc(gid)}">${groupAv(gid, 34)}<span><b dir="auto">${esc(g.name)}</b><small>${esc(t('gr.members', { n: g.members.length }))}</small></span></button>
       ${out ? '' : `<button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="0" aria-label="${esc(t('gc.audio'))}" title="${esc(t('gc.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="1" aria-label="${esc(t('gc.video'))}" title="${esc(t('gc.video'))}">${icon('video')}</button>`}<button class="ib" data-act="csearch" data-g="${esc(gid)}" aria-label="${esc(t('sr.title'))}" title="${esc(t('sr.title'))}">${icon('search')}</button></header>`,
     nav: false, cls: 'chatv',
-    body: `${pinBar('g:' + gid, msgs)}<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${ttlNote('g:' + gid)}${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1], gid)).join('')}</div>
-      ${out ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('gm.out'))}</span></div>` : `${replyBar('g:' + gid)}<div class="mnt" id="mnt" hidden></div><form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button type="button" class="ib accent dmmic" data-act="vrec" data-g="${esc(gid)}" aria-label="${esc(t('vm.record'))}" title="${esc(t('vm.record'))}">${icon('mic')}</button><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`}`,
+    body: `${gjBar(gid)}${pinBar('g:' + gid, msgs)}<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${ttlNote('g:' + gid)}${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1], gid)).join('')}</div>
+      ${out ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('gm.out'))}</span></div>` : `${replyBar('g:' + gid)}<div class="mnt" id="mnt" hidden></div><form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><button type="button" class="ib" data-act="attach" data-g="${esc(gid)}" aria-label="${esc(t('af.attach'))}" title="${esc(t('af.attach'))}">${icon('clip')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button type="button" class="ib accent dmmic" data-act="vrec" data-g="${esc(gid)}" aria-label="${esc(t('vm.record'))}" title="${esc(t('vm.record'))}">${icon('mic')}</button><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`}`,
   });
   const box = $('#dms'); box.scrollTop = box.scrollHeight;
   for (const m of msgs) if (m.net) gMedia(gid, m);
@@ -3657,6 +3690,7 @@ function groupChat(gid) {
   flashPending('g:' + gid, msgs);
   fillMedia(app);
   const input = $('.dmf input[name=m]');
+  draftWire('g:' + gid, input);
   input?.addEventListener('input', () => $('.dmf')?.classList.toggle('typing', !!input.value.trim()));
   cleanup.push(() => { stopVoice(true); stopPlay(); if (REPLY?.key === 'g:' + gid && location.hash !== '#grp/' + gid) REPLY = null; });
 }
@@ -3670,10 +3704,13 @@ function groupInfo(gid) {
   const el = sheet(`<div class="ginfo">${groupAv(gid, 72)}<h3 dir="auto">${esc(g.name)}</h3>${adm ? `<button class="btn soft sm" data-a="edit">${icon('keyboard')} ${esc(t('gm.edit'))}</button>` : ''}</div>
     ${g.out ? `<p class="hint">${esc(t('gm.out'))}</p>` : `<label class="tog"><span><b>${esc(t('gm.mute'))}</b><small>${esc(t('gm.muteH'))}</small></span><input type="checkbox" data-a="mute" ${g.mute ? 'checked' : ''}><i></i></label>
     <button type="button" class="ttlrow" data-a="ttl" ${amAdmin(gid) ? '' : 'disabled'}>${icon('timer')}<span><b>${esc(t('dz.title'))}</b><small>${esc(ttlName(ttl))}</small></span></button>`}
+    ${adm ? `<button type="button" class="ttlrow" data-a="link">${icon('link')}<span><b>${esc(t('gj.link'))}</b><small>${esc(t('gj.linkS'))}</small></span></button>` : ''}
+    ${adm && S.gjreq[gid]?.length ? `<h4 class="sec">${esc(t('gj.reqs'))}</h4><div class="svl">${S.gjreq[gid].map(r => `<div class="gmem gjr"><a class="row" href="#u/${esc(r.by)}">${avatar(person(r.by), 36)}<span><b dir="auto">${esc(r.name)}</b><small>@${esc(r.by)}</small></span></a><button class="btn sm" data-a="jok" data-uid="${esc(r.uid)}">${esc(t('gj.yes'))}</button><button class="btn soft sm" data-a="jno" data-uid="${esc(r.uid)}">${esc(t('gj.no'))}</button></div>`).join('')}</div>` : ''}
     <h4 class="sec">${esc(t('gr.members', { n: g.members.length }))}</h4>
     <div class="svl">${g.members.map(mem).join('')}</div>
     ${adm ? `<details class="gadd"><summary class="btn soft">${icon('add')} ${esc(t('gr.add'))}</summary><form class="gform" data-form="gaddp" data-g="${esc(gid)}">${pickList(others)}${others.length ? `<button class="btn">${esc(t('gr.add'))}</button>` : ''}</form></details>` : ''}
-    <button class="btn danger soft" data-a="leave">${esc(t(g.out ? 'gm.remove' : 'gr.leave'))}</button>`, { cls: 'tall' });
+    <div class="gmore"><button class="btn soft" data-a="arch">${icon('archive')} ${esc(t(S.arch['g:' + gid] ? 'ar.out' : 'ar.in'))}</button><button class="btn soft" data-a="xp">${icon('exportf')} ${esc(t('xp.title'))}</button></div>
+    <button class="btn danger soft" data-a="leave">${esc(t(g.out ? 'gm.remove' : 'gr.leave'))}</button>`, { cls: 'tall gis' });
   el.addEventListener('change', e => {
     if (e.target.dataset.a !== 'mute') return;
     e.stopPropagation(); g.mute = e.target.checked; save(); badgeUI();
@@ -3683,6 +3720,10 @@ function groupInfo(gid) {
     if (a === 'edit') return gEditSheet(gid);
     if (a === 'ttl') return ttlSheet('g:' + gid);
     if (a === 'mem') return memMenu(gid, b.dataset.uid);
+    if (a === 'link') return gLinkSheet(gid);
+    if (a === 'jok' || a === 'jno') { gjDecide(gid, b.dataset.uid, a === 'jok'); return groupInfo(gid); }
+    if (a === 'arch') { closeSheet(); archToggle('g:' + gid); return; }
+    if (a === 'xp') { closeSheet(); return exportChat('g:' + gid); }
     if (a !== 'leave') return;
     if (!await ask(t(g.out ? 'gm.remove' : 'gr.leaveQ'), t(g.out ? 'gm.remove' : 'gr.leave'))) return;
     if (!g.out) {
@@ -3693,7 +3734,8 @@ function groupInfo(gid) {
     }
     board.leaveGroup(gid);
     for (const o of [S.groups, S.gthreads, S.gvotes, S.greacts]) delete o[gid];
-    for (const o of [S.ttl, S.pins, S.ment, S.unread]) delete o['g:' + gid];
+    for (const o of [S.ttl, S.pins, S.ment, S.unread, S.arch, S.cdraft]) delete o['g:' + gid];
+    delete S.gjreq[gid];
     S.gleft[gid] = 1; save();
     location.hash = '#msgs';
   });
@@ -3937,7 +3979,7 @@ function starsSheet() {
 
 /* ----- Transférer : une copie du message (texte, sticker, message vocal, photo, vidéo), marquée « transféré » ----- */
 const fwHTML = m => m.fw && !m.del ? `<small class="fwd">↪ ${esc(t('mm.fwd'))}</small>` : '';
-const canFw = m => !m.del && (!m.kind || m.kind === 'text' || m.kind === 'sticker' || (m.kind === 'voice' && !!(m.mid || m.text)) || ((m.kind === 'img' || m.kind === 'vid') && !!m.mid));
+const canFw = m => !m.del && (!m.kind || m.kind === 'text' || m.kind === 'sticker' || (m.kind === 'voice' && !!(m.mid || m.text)) || ((m.kind === 'img' || m.kind === 'vid' || m.kind === 'file') && !!m.mid) || m.kind === 'loc');
 function fwSheet(x) {
   const m = x.m, media = m.kind === 'img' || m.kind === 'vid'; // photos et vidéos : en privé seulement (un groupe n'en reçoit pas)
   const ts = threads().map(([u]) => u);
@@ -3952,7 +3994,7 @@ function fwSheet(x) {
 async function fwSend(m, k) {
   const o = { fw: true };
   if (m.kind) o.kind = m.kind;
-  for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h']) if (m[f] !== undefined) o[f] = m[f];
+  for (const f of ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 'fn', 'lat', 'lon', 'acc', 'sz']) if (m[f] !== undefined) o[f] = m[f];
   // sa propre copie du fichier : effacer l'original n'efface pas le message transféré
   if (m.mid) { const r = await idb.getMedia(m.mid).catch(() => null); if (!r?.blob) { toast('✕'); return false; } o.mid = await saveMedia(r.blob); }
   const keep = REPLY; REPLY = null; // une réponse en cours ailleurs ne part pas avec
@@ -3960,6 +4002,308 @@ async function fwSend(m, k) {
   else pushDm(k.slice(2), o);
   REPLY = keep;
   return true;
+}
+
+/* ----- v80 : fichiers, position, transcrire un message vocal, lien d'invitation d'un groupe, verrou, archives,
+         brouillons de conversation, exporter une conversation ----- */
+const chatKey = to => to.gid ? 'g:' + to.gid : 'd:' + to.user;
+const fmtSize = n => !n ? '' : n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB';
+// joindre : un fichier ou ma position (dans une conversation ou un groupe)
+function attachSheet(to) {
+  const d = to.gid ? `data-g="${esc(to.gid)}"` : `data-u="${esc(to.user)}"`;
+  const el = sheet(`<div class="menu attm">
+    <label class="mmi">${icon('file')}<span><b>${esc(t('af.file'))}</b><small>${esc(t('af.fileH', { n: 8 }))}</small></span><input type="file" data-pick="file" ${d} hidden></label>
+    <button data-a="loc">${icon('pin')}<span><b>${esc(t('lc.title'))}</b><small>${esc(t('lc.short'))}</small></span></button>
+    <button data-a="close">${icon('close')}<span>${esc(t('g.cancel'))}</span></button></div>`);
+  el.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'close') return closeSheet();
+    if (a === 'loc') return locSheet(to);
+  });
+}
+// Un fichier (PDF, document, archive…) : 8 Mo au plus. Il voyage chiffré comme une photo, toujours en
+// « application/octet-stream » ; chez l'autre, il n'est jamais ouvert dans la page : seulement enregistré.
+async function sendDoc(to, file) {
+  if (!file) return;
+  if (!file.size) return toast('✕');
+  if (file.size > MAX_MEDIA) return toast(t('af.big', { n: 8 }));
+  if (to.gid && (!S.groups[to.gid] || S.groups[to.gid].out)) return;
+  const fn = cleanFn(file.name) || 'file';
+  const o = { kind: 'file', mid: await saveMedia(new Blob([file], { type: FILE_MT })), fn, sz: file.size };
+  if (to.gid) { gPush(to.gid, o); if (location.hash === '#grp/' + to.gid) groupChat(to.gid); }
+  else pushDm(to.user, o);
+}
+function fileHTML(m) {
+  if (m.net || !m.mid) return `<div class="filec wait">${m.net ? '<span class="spin"></span>' : icon('file')}<span><b dir="auto">${esc(m.fn || '')}</b><small><bdi dir="ltr">${esc(fmtSize(m.sz))}</bdi></small></span></div>`;
+  return `<button class="filec" data-act="fdl" data-mid="${esc(m.mid)}" data-fn="${esc(m.fn || '')}">${icon('file')}<span><b dir="auto">${esc(m.fn || '')}</b><small><bdi dir="ltr">${esc(fmtSize(m.sz))}</bdi> · ${esc(t('af.save'))}</small></span>${icon('download')}</button>`;
+}
+async function fileSave(mid, fn) {
+  const r = await idb.getMedia(mid).catch(() => null);
+  if (!r?.blob) return toast(t('af.gone'));
+  const u = URL.createObjectURL(new Blob([r.blob], { type: FILE_MT })), a = document.createElement('a');
+  a.href = u; a.download = cleanFn(fn) || 'file'; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60e3);
+}
+// Ma position, une seule fois (pas de suivi) : demandée au moment de l'envoyer, montrée avant de partir.
+// Chez l'autre : les coordonnées et un lien vers la carte (OpenStreetMap, ouvert seulement s'il le touche).
+function locSheet(to) {
+  if (!navigator.geolocation) return toast(t('lc.fail'));
+  const el = sheet(`<h3>${icon('pin')} ${esc(t('lc.title'))}</h3><p class="hint">${esc(t('lc.hint'))}</p>
+    <p class="locw" id="locw" aria-live="polite"><span class="spin"></span> ${esc(t('lc.finding'))}</p>
+    <button class="btn big" data-a="send" disabled>${icon('send', 'flip')} ${esc(t('lc.send'))}</button>`);
+  let pos = null;
+  navigator.geolocation.getCurrentPosition(p => {
+    if (!el.isConnected) return;
+    const c = p.coords;
+    pos = { lat: Math.round(c.latitude * 1e5) / 1e5, lon: Math.round(c.longitude * 1e5) / 1e5, acc: Math.min(100000, Math.round(c.accuracy || 0)) };
+    $('#locw', el).innerHTML = `${icon('pin')} <span dir="ltr">${esc(locTxt(pos))}</span>`;
+    $('[data-a=send]', el).disabled = false;
+  }, err => { const w = $('#locw', el); if (w) w.textContent = t(err?.code === 1 ? 'lc.denied' : 'lc.fail'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+  el.addEventListener('click', e => {
+    if (!e.target.closest('[data-a=send]') || !pos) return;
+    closeSheet();
+    const o = { kind: 'loc', ...pos };
+    if (to.gid) { if (!S.groups[to.gid] || S.groups[to.gid].out) return; gPush(to.gid, o); if (location.hash === '#grp/' + to.gid) groupChat(to.gid); }
+    else pushDm(to.user, o);
+  });
+}
+const locTxt = m => `${Number(m.lat).toFixed(5)}, ${Number(m.lon).toFixed(5)}${m.acc ? ` · ±${m.acc} m` : ''}`;
+const locUrl = m => `https://www.openstreetmap.org/?mlat=${Number(m.lat)}&mlon=${Number(m.lon)}#map=17/${Number(m.lat)}/${Number(m.lon)}`;
+const locHTML = m => `<a class="locc" href="${esc(locUrl(m))}" target="_blank" rel="noopener noreferrer">${icon('pin')}<span><b>${esc(t('lc.title'))}</b><small dir="ltr">${esc(locTxt(m))}</small><small class="lco">${esc(t('lc.open'))}</small></span></a>`;
+
+// Transcrire un message vocal arrivé sans texte (la reconnaissance vocale n'était pas là pendant l'enregistrement) :
+// Whisper, sur l'appareil (js/stt.js : le son ne part nulle part ; l'outil se télécharge une fois)
+const VTX = new Map();
+async function vtrans(btn) {
+  const g = btn.dataset.g, user = btn.dataset.u, m = (g ? S.gthreads[g] : S.threads[user])?.[+btn.dataset.i];
+  if (!m || m.text || !m.mid || VTX.has(m)) return;
+  const r = await idb.getMedia(m.mid).catch(() => null);
+  if (!r?.blob) return toast(t('vt.fail'));
+  const lang = m.lang || (m.me ? S.me.lang : g ? S.me.lang : person(user).lang);
+  const redraw = () => { if (g ? location.hash === '#grp/' + g : location.hash === '#chat/' + user) { if (VR) return; if (g) gRedraw(g); else dRedraw(user); } };
+  VTX.set(m, t('vt.busy')); redraw();
+  try {
+    const lines = await transcribe(r.blob, lang, (step, pct) => {
+      VTX.set(m, step === 'load' ? t('vt.load', { n: pct || 0 }) : t('vt.busy'));
+      const b = $(`.vtb[data-i="${btn.dataset.i}"]`); if (b) b.lastChild.textContent = ' ' + VTX.get(m);
+    });
+    const text = lines.map(x => x[1]).join(' ').replace(/\s+/g, ' ').trim().slice(0, 1000);
+    if (text) { m.text = text; m.ttx = 1; save(); } else toast(t('vt.none'));
+  } catch { toast(t('vt.fail')); }
+  VTX.delete(m); redraw();
+}
+const vtBtn = (m, src, i) => !m.text && m.mid && canAuto
+  ? `<button class="vhear vtb" data-act="vtrans" ${src} data-i="${i}" ${VTX.has(m) ? 'disabled' : ''}>${icon('keyboard')}<span> ${esc(VTX.get(m) || t('vt.do'))}</span></button>` : '';
+
+/* ----- Lien d'invitation d'un groupe (et son QR code) : la personne qui l'ouvre demande à entrer ; l'administrateur
+   qui a fait le lien accepte ou non. Le lien porte un code tiré au hasard ; « Nouveau lien » rend l'ancien inutile. ----- */
+const gjUrl = (gid, g) => location.origin + location.pathname + '#gj/' + gid + '/' + g.inv + '/' + S.me.user;
+function gLinkSheet(gid) {
+  const g = S.groups[gid]; if (!g || !amAdmin(gid)) return;
+  if (!g.inv) { g.inv = callCode(); save(); }
+  const url = gjUrl(gid, g);
+  const el = sheet(`<div class="qrs"><h3>${esc(t('gj.link'))}</h3>
+    <div class="qrbox">${qrSvg(url, { label: t('gj.link') })}</div>
+    <p class="qrx">${esc(t('gj.linkH'))}</p>
+    <div class="qrb">${navigator.share ? `<button class="btn" data-a="share">${icon('share')} ${esc(t('qr.share'))}</button>` : ''}<button class="btn soft" data-a="copy">${icon('link')} ${esc(t('qr.copy'))}</button></div>
+    <input class="field gjurl" readonly value="${esc(url)}" aria-label="${esc(t('gj.link'))}" dir="ltr">
+    <button class="btn danger soft" data-a="reset">${esc(t('gj.reset'))}</button></div>`, { cls: 'tall' });
+  el.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'share') navigator.share({ title: g.name, url }).catch(() => {});
+    if (a === 'copy') { try { await navigator.clipboard.writeText(url); toast(t('mm.copied')); } catch { $('.gjurl', el)?.select(); } }
+    if (a === 'reset') { if (!await ask(t('gj.resetQ'), t('gj.reset'))) return; g.inv = callCode(); save(); gLinkSheet(gid); toast(t('gj.resetD')); }
+  });
+}
+// la page qu'ouvre le lien
+let GJT = 0;
+function gjPage(gid, code, admin) {
+  clearTimeout(GJT);
+  if (!/^g[\w-]{4,40}$/.test(gid || '') || !/^[a-z0-9]{12}$/.test(code || '') || !/^[a-z0-9._]{3,24}$/.test(admin || '')) return messages();
+  const g = S.groups[gid];
+  if (g && !g.out) { history.replaceState(null, '', '#grp/' + gid); return groupChat(gid); }
+  const p = person(admin), sent = S.gjsent[gid], can = admin !== S.me.user && !!netTo(admin);
+  shell({
+    head: topBar(esc(t('gj.title')), { back: true }),
+    body: `<div class="pad gjp">${avatar(p, 72)}<h3 dir="auto">${esc(t('gj.ask', { name: p.name || admin }))}</h3><p class="hint">${esc(t('gj.askH'))}</p>
+      ${sent ? `<p class="hint gjok">${icon('check')} ${esc(t('gj.sent'))}</p>` : ''}
+      ${admin === S.me.user ? '' : can ? `<button class="btn big" data-act="gjask" data-g="${esc(gid)}" data-c="${esc(code)}" data-u="${esc(admin)}">${esc(t(sent ? 'gj.again' : 'gj.send'))}</button>` : `<p class="hint"><span class="spin"></span> ${esc(t('gj.wait'))}</p>`}</div>`,
+    cls: 'feedv',
+  });
+  // le compte de l'administrateur n'est pas encore arrivé des relais : on regarde de nouveau
+  if (!can && admin !== S.me.user) GJT = setTimeout(() => { if (location.hash === '#gj/' + gid + '/' + code + '/' + admin) gjPage(gid, code, admin); }, 2500);
+}
+function gjAsk(gid, code, admin) {
+  if (!netTo(admin)) return toast(t('ms.notYet', { name: person(admin).name || admin }));
+  delete S.gleft[gid]; // je l'avais quitté : je demande à y revenir
+  S.gjsent[gid] = Date.now(); save();
+  dmControl(admin, { kind: 'gjoin', gid, code });
+  toast(t('gj.sentT'));
+  gjPage(gid, code, admin);
+}
+// chez l'administrateur : une demande arrive (seulement avec le code de mon lien en cours)
+function gjoinIn(m) {
+  const g = S.groups[m.gid];
+  if (!g || g.out || !g.inv || g.inv !== m.code || !amAdmin(m.gid)) return;
+  if (g.members.some(x => x.uid === m.from) || g.members.length >= 32) return;
+  const l = S.gjreq[m.gid] ||= [];
+  if (l.some(x => x.uid === m.from) || l.length >= 30) return;
+  l.push({ uid: m.from, by: m.by, name: String(m.name || m.by).slice(0, 40), ts: Date.now() }); save();
+  const s = t('gj.reqIn', { name: m.name || m.by, g: g.name });
+  toast(s); noteShow(g.name, s, '#grp/' + m.gid, 'gj-' + m.gid);
+  if (location.hash === '#grp/' + m.gid && !VR) gRedraw(m.gid);
+}
+// accepter : la personne entre comme si je l'ajoutais (elle reçoit la clé du groupe, en privé) ; son compte doit
+// être bien celui qui a demandé
+function gjDecide(gid, uid, yes) {
+  const g = S.groups[gid], l = S.gjreq[gid] || [], r = l.find(x => x.uid === uid); if (!g || !r) return;
+  if (yes) {
+    if (!amAdmin(gid)) return;
+    if (netTo(r.by)?.uid !== uid) return toast(t('ms.notYet', { name: r.name }));
+    if (!g.members.some(x => x.uid === uid)) { addContact(r.by); gAddUsers(gid, [r.by]); }
+    toast(t('gj.added', { name: r.name }));
+  }
+  S.gjreq[gid] = l.filter(x => x.uid !== uid); if (!S.gjreq[gid].length) delete S.gjreq[gid];
+  save();
+}
+const gjBar = gid => amAdmin(gid) && S.gjreq[gid]?.length ? `<button class="gjbar" data-act="ginfo" data-g="${esc(gid)}">${icon('users')} ${esc(t('gj.n', { n: S.gjreq[gid].length }))}</button>` : '';
+
+/* ----- Archives : une conversation rangée à part (sans l'effacer) ; elle y reste quand un message arrive,
+   et ne compte plus dans la pastille ----- */
+const arKey = k => k.startsWith('d:') ? k.slice(2) : k; // les clés de S.unread : le compte, ou « g:groupe »
+const isArch = k => !!S.arch[arKey(k)];
+function archToggle(k) {
+  const a = arKey(k);
+  if (S.arch[a]) delete S.arch[a]; else S.arch[a] = Date.now();
+  save(); badgeUI(); toast(t(S.arch[a] ? 'ar.done' : 'ar.undone'));
+}
+
+/* ----- Brouillons de conversation : ce que j'ai commencé à écrire reste, conversation par conversation ----- */
+let CDK = '', CDT = 0;
+function draftWire(k, input) {
+  if (!input) return;
+  CDK = k;
+  const d = S.cdraft[k];
+  if (d?.v && !input.value) { input.value = d.v; input.form?.classList.toggle('typing', !!d.v.trim()); }
+  input.addEventListener('input', () => { draftSet(k, input.value, false); });
+  cleanup.push(() => { if (CDK !== k) return; const i = $('.dmf input[name=m]'); if (i) draftSet(k, i.value, true); CDK = ''; });
+}
+function draftSet(k, v, now) {
+  const had = S.cdraft[k]?.v || '';
+  if (v.trim()) S.cdraft[k] = { v: v.slice(0, 1000), ts: Date.now() }; else delete S.cdraft[k];
+  if (had === (S.cdraft[k]?.v || '')) return;
+  clearTimeout(CDT);
+  if (now) save(); else CDT = setTimeout(save, 600);
+}
+const draftDrop = k => { clearTimeout(CDT); delete S.cdraft[k]; };
+document.addEventListener('visibilitychange', () => { if (document.hidden && CDK) { const i = $('.dmf input[name=m]'); if (i) draftSet(CDK, i.value, true); } });
+
+/* ----- Exporter une conversation : un fichier texte, sur cet appareil (il n'est plus chiffré : c'est dit) ----- */
+async function exportChat(k) {
+  const gid = k.startsWith('g:') ? k.slice(2) : '', user = gid ? '' : k.slice(2), g = gid && S.groups[gid];
+  const l = (gid ? S.gthreads[gid] : S.threads[user]) || [], title = g ? g.name : person(user).name || user;
+  if (!l.length) return toast(t('xp.empty'));
+  if (!await ask(t('xp.q'), t('xp.do'))) return;
+  const who = m => m.me ? S.me.name : gid ? m.name : person(user).name || user;
+  const body = m => m.del ? '(' + t('ms.deleted') + ')'
+    : m.kind === 'file' ? '📎 ' + (m.fn || '')
+    : m.kind === 'loc' ? '📍 ' + locTxt(m) + ' ' + locUrl(m)
+    : m.kind === 'voice' ? '🎤 ' + t('vm.title') + (m.text ? ' : ' + m.text : '')
+    : m.kind === 'poll' ? '📊 ' + m.text + ' — ' + (m.opts || []).join(' / ')
+    : preview(m) || m.text || '';
+  const when = ts => new Date(ts).toLocaleString(S.me.lang);
+  const lines = l.map(m => GSYS.includes(m.kind) || m.kind === 'ttl' ? `[${when(m.ts)}] — ${GSYS.includes(m.kind) ? gSys(m) : preview(m)}` : `[${when(m.ts)}] ${who(m)}: ${(m.fw ? '↪ ' : '') + body(m)}`);
+  const text = `Multichat — ${title}\n${t('xp.made', { d: when(Date.now()) })}\n\n${lines.join('\n')}\n`;
+  const u = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
+  a.href = u; a.download = (cleanFn('Multichat - ' + title) || 'Multichat') + '.txt';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60e3);
+  toast(t('xp.done'));
+}
+
+/* ----- Verrou de l'appli (js/lock.js) : au lancement, et en revenant après un moment (réglable) ----- */
+let LOCKED = false, HIDDEN_AT = 0;
+function lockShow() {
+  if (LOCKED || !S.lock?.hash || !S.me) return;
+  LOCKED = true; closeSheet();
+  app.inert = true; layer.inert = true; document.documentElement.classList.add('locked');
+  const el = document.createElement('div');
+  el.className = 'lockov'; el.id = 'lockov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('lk.locked'));
+  el.innerHTML = `<div class="lockc"><span class="lockic">${icon('lock')}</span><h2>${esc(t('lk.locked'))}</h2>
+    <form class="lockf"><input class="field" name="p" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${esc(t('lk.enter'))}" aria-label="${esc(t('lk.enter'))}"><button class="btn big">${esc(t('lk.open'))}</button></form>
+    <p class="lockerr" aria-live="assertive"></p>
+    ${S.lock.bio ? `<button type="button" class="btn soft" data-a="bio">${icon('finger')} ${esc(t('lk.bioUse'))}</button>` : ''}
+    <details class="lockfg"><summary>${esc(t('lk.forgot'))}</summary><p>${esc(t('lk.forgotH'))}</p></details></div>`;
+  document.body.append(el);
+  const f = $('form', el), err = $('.lockerr', el);
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); e.stopPropagation();
+    const r = await pinTry(f.p.value); f.p.value = '';
+    if (r === 'ok') return lockHide();
+    err.textContent = r === 'wait' ? t('lk.wait', { n: Math.ceil((S.lock.until - Date.now()) / 1000) }) : t('lk.wrong');
+    f.p.focus();
+  });
+  $('[data-a=bio]', el)?.addEventListener('click', async () => {
+    const ok = await bioCheck(S.lock.bio).catch(() => null);
+    if (ok && S.lock?.bio) { S.lock.bio.count = ok.count; S.lock.fails = 0; S.lock.until = 0; save(); return lockHide(); }
+    err.textContent = t('lk.bioFail');
+  });
+  setTimeout(() => f.p.focus(), 50);
+}
+function lockHide() {
+  $('#lockov')?.remove(); LOCKED = false;
+  app.inert = false; layer.inert = false; document.documentElement.classList.remove('locked');
+}
+// un essai : 'ok', 'bad' ou 'wait' (trop d'essais faux : il faut attendre)
+async function pinTry(v) {
+  const L = S.lock; if (!L) return 'ok';
+  if ((L.until || 0) > Date.now()) return 'wait';
+  if (await pinCheck(L, v)) { L.fails = 0; L.until = 0; save(); return 'ok'; }
+  L.fails = (L.fails || 0) + 1; const w = waitFor(L.fails); L.until = w ? Date.now() + w : 0; save();
+  return w ? 'wait' : 'bad';
+}
+document.addEventListener('visibilitychange', () => {
+  if (!S.lock?.hash) return;
+  if (document.hidden) HIDDEN_AT = Date.now();
+  else if (HIDDEN_AT && Date.now() - HIDDEN_AT >= (S.lock.after ?? 60) * 1000) lockShow();
+});
+async function lockSheet() {
+  const L = S.lock, bio = await canBio();
+  const pinIn = (n, ph) => `<input class="field" name="${n}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${esc(t(ph))}" aria-label="${esc(t(ph))}">`;
+  if (!L?.hash) {
+    const el = sheet(`<h3>${icon('lock')} ${esc(t('lk.title'))}</h3><p class="hint">${esc(t('lk.hint'))}</p>
+      <form class="gform lkf">${pinIn('a', 'lk.new')}${pinIn('b', 'lk.again')}<button class="btn big">${esc(t('lk.set'))}</button></form>`);
+    $('form', el).addEventListener('submit', async e => {
+      e.preventDefault(); e.stopPropagation();
+      const f = e.target, a = f.a.value, b = f.b.value;
+      if (!PIN_OK.test(a)) return toast(t('lk.bad'));
+      if (a !== b) return toast(t('lk.diff'));
+      S.lock = { ...await pinRecord(a), after: 60 }; save();
+      closeSheet(); toast(t('lk.on')); if (location.hash === '#settings') settings();
+    });
+    return;
+  }
+  const el = sheet(`<h3>${icon('lock')} ${esc(t('lk.title'))}</h3><p class="hint">${esc(t('lk.hint'))}</p>
+    <h4 class="sec">${esc(t('lk.when'))}</h4><div class="lkafter" role="radiogroup" aria-label="${esc(t('lk.when'))}">${LOCK_AFTER.map(v => `<label><input type="radio" name="after" value="${v}" ${(L.after ?? 60) === v ? 'checked' : ''}><span>${esc(v ? t('lk.afterN', { n: v / 60 }) : t('lk.after0'))}</span></label>`).join('')}</div>
+    ${bio || L.bio ? `<label class="tog"><span><b>${esc(t('lk.bio'))}</b><small>${esc(t('lk.bioH'))}</small></span><input type="checkbox" data-a="bio" ${L.bio ? 'checked' : ''}><i></i></label>` : ''}
+    <button type="button" class="btn soft" data-a="now">${icon('lock')} ${esc(t('lk.now'))}</button>
+    <form class="gform lkoff">${pinIn('p', 'lk.cur')}<button class="btn danger soft">${esc(t('lk.off'))}</button></form>`, { cls: 'tall' });
+  el.addEventListener('change', async e => {
+    e.stopPropagation();
+    if (e.target.name === 'after') { L.after = +e.target.value; save(); return; }
+    if (e.target.dataset.a !== 'bio') return;
+    if (!e.target.checked) { delete L.bio; save(); return; }
+    try { L.bio = await bioCreate(S.me.user, S.me.name); save(); toast(t('lk.bioOn')); }
+    catch { e.target.checked = false; toast(t('lk.bioFail')); }
+  });
+  $('[data-a=now]', el).addEventListener('click', () => lockShow());
+  $('form', el).addEventListener('submit', async e => {
+    e.preventDefault(); e.stopPropagation();
+    const r = await pinTry(e.target.p.value); e.target.p.value = '';
+    if (r !== 'ok') return toast(r === 'wait' ? t('lk.wait', { n: Math.ceil((S.lock.until - Date.now()) / 1000) }) : t('lk.wrong'));
+    delete S.lock; save(); closeSheet(); toast(t('lk.offD')); if (location.hash === '#settings') settings();
+  });
 }
 
 /* ----- Citer un membre (@nom) en écrivant dans un groupe : les membres proposés sous le doigt ----- */
@@ -4148,7 +4492,7 @@ function pushDm(user, m) {
   const to = netTo(user);
   if (!PEOPLE[user] && !to) { toast(t('ms.notYet', { name: person(user).name })); return; }
   const e = { ...m, ...takeReply('d:' + user, m.kind || 'text'), me: true, lang: S.me.lang, ts: Date.now() };
-  const tt = ttlOf('d:' + user); if (tt && ['text', 'voice', 'sticker', 'img', 'vid'].includes(e.kind || 'text')) e.ttl = tt; // éphémère
+  const tt = ttlOf('d:' + user); if (tt && ['text', 'voice', 'sticker', 'img', 'vid', 'file', 'loc'].includes(e.kind || 'text')) e.ttl = tt; // éphémère
   if (to) { e.id = 'x' + rid(); e.to = to; e.pend = true; S.contacts[user] = contactOf(user); addContact(user); }
   (S.threads[user] ||= []).push(e); save();
   if (location.hash === '#chat/' + user) chat(user);
@@ -4196,7 +4540,7 @@ function botReply(user, kind) {
 /* ---------- Messages privés entre vrais comptes (js/board.js : chiffrés pour les deux seulement) ---------- */
 let dmToastAt = 0;
 // un groupe en sourdine ne compte pas (sauf si on m'y a cité·e)
-const unreadN = () => Object.entries(S.unread).reduce((n, [u, k]) => n + (isBlocked(u) || (u.startsWith('g:') && S.groups[u.slice(2)]?.mute && !S.ment[u]) ? 0 : k), 0);
+const unreadN = () => Object.entries(S.unread).reduce((n, [u, k]) => n + (isBlocked(u) || S.arch[u] || (u.startsWith('g:') && S.groups[u.slice(2)]?.mute && !S.ment[u]) ? 0 : k), 0);
 function badgeUI() {
   for (const [sel, n] of [['a[href="#msgs"]', unreadN()], ['a[href="#activity"]', actUnread()]]) for (const a of $$(sel)) {
     let b = $('.badge', a);
@@ -4281,6 +4625,7 @@ function dmIn(m) {
   if (m.kind === 'edit' || m.kind === 'del') return dmOp(m.by, m);
   if (m.kind === 'react') { if (rxSet(S.dreacts[m.by] ||= {}, m.ref, 'them', m.emoji || '', m.ts)) { save(); if (location.hash === '#chat/' + m.by && !VR) dRedraw(m.by); } return; }
   if (m.kind === 'grp') return groupInvite(m);
+  if (m.kind === 'gjoin') return gjoinIn(m);
   if (m.kind === 'timer') return ttlIn(m);
   if (m.kind === 'pin') { if (setPin('d:' + m.by, m.ref, Math.min(m.ts, Date.now()))) { save(); if (location.hash === '#chat/' + m.by && !VR) dRedraw(m.by); } return; }
   if (m.kind === 'room') return roomGrant(m);
@@ -4295,6 +4640,7 @@ function dmIn(m) {
   const op = takeOp(S.dmOps, m); if (op) applyOp(e, op.k, op.text);
   if (m.kind === 'call' && Date.now() - m.ts < 45e3 && !CALL) ringShow(m.by, m.code, m.video);
   if (m.n) e.net = { n: m.n, size: m.size, mt: m.mt };
+  if (m.kind === 'file') e.sz = m.size;
   l.push(e); l.sort((a, b) => a.ts - b.ts);
   if (e.text) pretr(e.text, e.lang || person(m.by).lang);
   addContact(m.by);
@@ -6021,6 +6367,7 @@ function userMenu(user) {
   const p = person(user), blocked = isBlocked(user);
   const s = sheet(`<div class="menu"><div class="mhead">${avatar(p, 40)}<b>${esc(p.name)}</b></div>
     ${S.threads[user]?.length || netTo(user) ? `<button data-a="ttl">${icon('timer')}<span>${esc(t('dz.title'))} · ${esc(ttlName(ttlOf('d:' + user)))}</span></button>` : ''}
+    ${S.threads[user]?.length ? `<button data-a="arch">${icon('archive')}<span>${esc(t(S.arch[user] ? 'ar.out' : 'ar.in'))}</span></button><button data-a="xp">${icon('exportf')}<span>${esc(t('xp.title'))}</span></button>` : ''}
     <button data-a="report">${icon('flag')}<span>${esc(t('rp.report'))}</span></button>
     <button data-a="block" class="danger">${icon('block')}<span>${esc(t(blocked ? 'rp.unblock' : 'rp.block'))}</span></button>
     <button data-a="close">${icon('close')}<span>${esc(t('g.cancel'))}</span></button></div>`);
@@ -6028,6 +6375,8 @@ function userMenu(user) {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     if (a === 'close') return closeSheet();
     if (a === 'ttl') return ttlSheet('d:' + user);
+    if (a === 'arch') { closeSheet(); archToggle('d:' + user); return; }
+    if (a === 'xp') { closeSheet(); return exportChat('d:' + user); }
     if (a === 'report') return reportSheet({ id: user, user, uid: uidOf(user), name: p.name, where: 'profile', onDone: () => render() });
     if (blocked) { unblockUser(user); closeSheet(); toast(t('rp.unblocked', { name: p.name })); return render(); }
     if (!await ask(t('rp.blockQ', { name: p.name }), t('rp.block'))) return;
@@ -6227,6 +6576,11 @@ const ACT = {
   csearch: el => searchSheet(el.dataset.g ? 'g' : 'd', el.dataset.g || el.dataset.u),
   pingo: el => goMsg(el.dataset.r),
   stars: () => starsSheet(),
+  attach: el => attachSheet({ user: el.dataset.u, gid: el.dataset.g }),
+  vtrans: el => vtrans(el),
+  fdl: el => fileSave(el.dataset.mid, el.dataset.fn),
+  lockset: () => lockSheet(),
+  gjask: el => gjAsk(el.dataset.g, el.dataset.c, el.dataset.u),
   cscreen: () => CALL && screenShare(CALL),
   trm: async el => {
     const key = el.dataset.k, box = el.closest('.dm') || el.parentElement, lab = $('span', el);
@@ -6599,7 +6953,7 @@ function keepEdit() {
 }
 
 const FORMS = {
-  gmsg: f => { const text = f.m.value.trim(), gid = f.dataset.g; if (!text || !S.groups[gid]) return; f.m.value = ''; gPush(gid, { text }); groupChat(gid); $('form[data-form=gmsg] input')?.focus(); },
+  gmsg: f => { const text = f.m.value.trim(), gid = f.dataset.g; if (!text || !S.groups[gid]) return; f.m.value = ''; draftDrop('g:' + gid); gPush(gid, { text }); groupChat(gid); $('form[data-form=gmsg] input')?.focus(); },
   newgrp: f => newGroup(f),
   gaddp: f => addToGroup(f),
   fftype: f => { const v = f.t.value.trim(); f.t.value = ''; f.t.blur(); if (v) ffSaid(+f.dataset.side, v); },
@@ -6663,6 +7017,7 @@ const FORMS = {
   dm: f => {
     const text = f.m.value.trim(), user = f.dataset.u; if (!text) return;
     f.m.value = ''; // avant que la conversation se redessine (elle garde ce qui est écrit)
+    draftDrop('d:' + user);
     notifAsk();
     typeOut(user, false);
     pushDm(user, { text });
@@ -6719,6 +7074,7 @@ document.addEventListener('change', async e => {
     const kind = el.dataset.pick;
     try {
       if (kind === 'dm') return await sendFile(el.dataset.u, el.files[0]);
+      if (kind === 'file') { const fl = el.files[0], to = { user: el.dataset.u, gid: el.dataset.g }; el.value = ''; closeSheet(); return await sendDoc(to, fl); }
       if (kind === 'story') { const f = el.files[0]; closeSheet(); return await storyFromFile(f); }
       if (kind === 'lens') { const f = el.files[0]; el.value = ''; if (f) lensRun(f); return; }
       if (kind === 'post' && /^video\//.test(el.files[0].type)) {
@@ -6854,6 +7210,7 @@ async function loadMine(wait) {
   for (const k in S.comments) for (const c of S.comments[k]) if (!c.id) { c.id = 'c' + rid(); fixed = true; }
   if (fixed) save();
   applyLang(S.me ? S.me.lang : OB.lang);
+  if (S.me && S.lock?.hash) lockShow(); // avant d'afficher quoi que ce soit
   addEventListener('hashchange', () => {
     const h = location.hash || '#', prev = trail[trail.length - 1];
     SCROLLS.set(prev, scrollY);
@@ -6863,7 +7220,7 @@ async function loadMine(wait) {
   });
   // déjà inscrit : en arrivant sur le site, toujours l'accueil (sauf un lien partagé : salon, appel, publication ;
   // et un simple « actualiser » garde la page où l'on était)
-  if (S.me && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload' && !/^#(room|demo|vc|post)\/./.test(location.hash) && !/^#?(home)?$/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search + '#home'); trail[0] = '#home'; }
+  if (S.me && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload' && !/^#(room|demo|vc|post|gj)\/./.test(location.hash) && !/^#?(home)?$/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search + '#home'); trail[0] = '#home'; }
   render();
   if (S.me) setTimeout(() => { bus.start(); openBoard()?.then(() => { purgeStories(); groupsOn(); backupNow(true); setTimeout(banHeal, 12e3); }); gatesOn(); }, 1200);
   setInterval(() => backupNow(false), 30e3); // la sauvegarde suit mes changements (abonnements, groupes, salons, profil)

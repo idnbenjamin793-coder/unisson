@@ -1782,3 +1782,51 @@ body:has(#app.camv) .toast { bottom: auto; top: calc(78px + env(safe-area-inset-
 .gedf .field { width: 100%; }
 .fwl .row { width: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
 .tile.scr video { object-fit: contain; background: #000; }
+
+/* v80 : fichiers, position, transcrire, lien d'invitation, verrou, archives, brouillons */
+.menu label.mmi, .attm button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 8px; border-radius: 12px; cursor: pointer; font: 600 15.5px var(--f); color: var(--ink); }
+.menu label.mmi:hover { background: var(--bg2); }
+.attm span { display: grid; text-align: start; }
+.attm small { font-weight: 500; font-size: 12.5px; color: var(--mute, #888); }
+.filec { display: flex; align-items: center; gap: 10px; min-width: 210px; max-width: 280px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.filec.wait { cursor: default; opacity: .8; }
+.filec > .i { width: 26px; height: 26px; flex: none; }
+.filec span { display: grid; flex: 1; min-width: 0; }
+.filec b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.filec small { font-size: 12px; opacity: .75; }
+.locc { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent); color: inherit; text-decoration: none; min-width: 200px; }
+.locc > .i { width: 28px; height: 28px; flex: none; color: #E5372A; }
+.locc span { display: grid; }
+.locc .lco { color: var(--b); font-weight: 650; }
+.locw { display: flex; align-items: center; gap: 8px; justify-content: center; font-weight: 650; }
+.vtag { display: block; font-size: 11px; opacity: .65; margin-top: 2px; }
+.vtb[disabled] { opacity: .7; cursor: default; }
+.gjbar { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--o) 14%, var(--bg)); color: inherit; font: 650 13.5px var(--f); cursor: pointer; text-align: start; }
+.gjbar .i { width: 16px; height: 16px; }
+.gjr { gap: 6px; }
+.gjurl { font-size: 12px; width: 100%; }
+.gjp { display: grid; justify-items: center; gap: 10px; text-align: center; padding-top: 30px; }
+.gjp h3 { margin: 6px 0 0; }
+.gjok { color: var(--o); }
+.gmore { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 8px; }
+.gmore .btn { flex: 1; }
+.row.arch { margin: 0 16px; padding: 12px 0; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.row.arch .arci { width: 50px; display: grid; place-items: center; }
+.row.arch .arci .i { width: 24px; height: 24px; }
+.row.arch > span:nth-child(2) { flex: 1; display: grid; }
+.arun { font-style: normal; background: var(--o); color: #fff; border-radius: 99px; font-size: 12px; font-weight: 700; padding: 2px 8px; }
+.drf { font-style: normal; color: #E5372A; font-weight: 650; }
+.lkafter { display: grid; gap: 6px; margin-bottom: 10px; }
+.lkafter label { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.lkoff { margin-top: 14px; }
+html.locked .toast, html.locked .sheet-wrap, html.locked .ringov { visibility: hidden; }
+.lockov { position: fixed; inset: 0; z-index: 10000; background: var(--bg); display: grid; place-items: center; padding: 24px; }
+.lockc { display: grid; justify-items: center; gap: 12px; width: min(320px, 100%); text-align: center; }
+.lockc h2 { margin: 0; }
+.lockic .i { width: 46px; height: 46px; color: var(--o); }
+.lockf { display: grid; gap: 10px; width: 100%; }
+.lockf .field { text-align: center; font-size: 22px; letter-spacing: .3em; }
+.lockerr { min-height: 1.2em; margin: 0; color: #E5372A; font-weight: 650; }
+.lockfg { font-size: 13.5px; opacity: .85; }
+.lockfg summary { cursor: pointer; }
+.sheet.gis > * { flex-shrink: 0; } /* la fiche du groupe défile d'un bloc : ses listes ne s'écrasent pas */
