@@ -472,7 +472,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v80';
+const VERSION = 'v81';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -967,7 +967,7 @@ function onboarding() {
   if (OB.step === 0) {
     app.innerHTML = `<section class="ob0">
       <div class="brand">${LOGO}${WM}</div>
-      ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
+      ${pendingRoom && !pendingRoom.startsWith('#post/') && !pendingRoom.startsWith('#gj/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       <div class="duo big" aria-hidden="true">
         <div class="v o"><span class="bl" dir="auto">${say2(OB.lang)}</span><small>${esc(t('ob.n1', { lang: ll(OB.lang, true) }))}</small></div>
         <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1008,7 +1008,7 @@ function onboarding() {
     // nouvel arrivant : directement l'inscription (la langue devinée, modifiable), puis l'accueil
     app.innerHTML = `<section class="ob2">
       <header class="obtop"><div class="brand">${LOGO}${WM}</div></header>
-      ${pendingRoom && !pendingRoom.startsWith('#post/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
+      ${pendingRoom && !pendingRoom.startsWith('#post/') && !pendingRoom.startsWith('#gj/') ? `<p class="invite">${icon('waves')} ${esc(t('ob.invited'))}</p>` : ''}
       ${OB.found ? '' : obHero()}
       <h1>${esc(t('ob.you'))}</h1>
       ${OB.found ? `<p class="hint rcnote">${esc(t('rc.noProfile'))}</p>` : ''}
@@ -3207,7 +3207,7 @@ function dmOp(by, op) {
     return;
   }
   applyOp(x, op.kind, op.text); save();
-  if (location.hash === '#chat/' + by && !VR) chat(by); else if (location.hash === '#msgs') messages(true);
+  if (location.hash === '#chat/' + by && !VR) chat(by); else if (onMsgs()) messages(true);
 }
 function msgCtx(el) {
   const i = +el.dataset.i, g = location.hash.match(/^#grp\/(.+)$/), c = location.hash.match(/^#chat\/(.+)$/);
@@ -3292,7 +3292,7 @@ function gOpIn(m) {
   if (x.from ? x.from !== m.from : x.by !== m.by) return; // seul son auteur
   if (notMsg(x)) return;
   applyOp(x, m.kind, m.text); save();
-  if (location.hash === '#grp/' + m.gid && !VR) gRedraw(m.gid); else if (location.hash === '#msgs') messages(true);
+  if (location.hash === '#grp/' + m.gid && !VR) gRedraw(m.gid); else if (onMsgs()) messages(true);
 }
 // redessine la conversation privée sans sauter en bas
 function dRedraw(user) { const box = $('#dms'), y = box?.scrollTop; chat(user); if (box && $('#dms')) $('#dms').scrollTop = y; }
@@ -3522,7 +3522,7 @@ function groupInvite(m) {
   save();
   openBoard()?.then(() => board.joinGroup(m.gid, m.key)).catch(() => {});
   badgeUI();
-  if (location.hash === '#msgs') messages(true);
+  if (onMsgs()) messages(true);
   toast(t('gr.invited', { name: m.name || m.by, g: m.gname }));
   delete S.gjsent[m.gid];
   if (location.hash.startsWith('#gj/' + m.gid + '/')) location.hash = '#grp/' + m.gid;
@@ -3563,7 +3563,7 @@ function gIn(m) {
   save();
   if (here) { if (!VR) groupChat(m.gid); return; }
   badgeUI();
-  if (location.hash === '#msgs') messages(true);
+  if (onMsgs()) messages(true);
   if (mine || !content || m.kind === 'call' || Date.now() - m.ts > 5 * 60e3) return;
   if (ment) { const s = t('gm.mentioned', { name: m.name, g: g.name }); toast(s); noteShow(g.name, s, '#grp/' + m.gid, 'g-' + m.gid); }
   else if (!g.mute && Date.now() - dmToastAt > 3000) { dmToastAt = Date.now(); toast(t('gm.newIn', { g: g.name })); }
@@ -3784,7 +3784,7 @@ function gUpdate(gid, g, m) {
   const was = g.out; delete g.out;
   if (m.key !== g.key || was) { g.key = m.key; board?.leaveGroup(gid); openBoard()?.then(() => board.joinGroup(gid, m.key)).catch(() => {}); }
   save();
-  if (location.hash === '#grp/' + gid && !VR) groupChat(gid); else if (location.hash === '#msgs') messages(true);
+  if (location.hash === '#grp/' + gid && !VR) groupChat(gid); else if (onMsgs()) messages(true);
 }
 // écrire en privé à un membre (même s'il n'est pas dans mes contacts : sa clé, vue sur le réseau)
 function memTo(x) { const n = netTo(x.by); if (n) return n; const p = boardOn && board.people.get(x.uid); return p?.pub ? { uid: x.uid, pub: p.pub } : null; }
@@ -3908,7 +3908,7 @@ function purgeTtl() {
   if (!any) return;
   save();
   if (here && !VR) { const u = location.hash.match(/^#chat\/(.+)$/), g = location.hash.match(/^#grp\/(.+)$/); if (u) dRedraw(decodeURIComponent(u[1])); else if (g) gRedraw(decodeURIComponent(g[1])); }
-  else if (location.hash === '#msgs') messages(true);
+  else if (onMsgs()) messages(true);
 }
 
 /* ----- Épingler : un message en haut de la conversation, pour les deux (dans un groupe : un administrateur) ----- */
@@ -4173,6 +4173,7 @@ const gjBar = gid => amAdmin(gid) && S.gjreq[gid]?.length ? `<button class="gjba
    et ne compte plus dans la pastille ----- */
 const arKey = k => k.startsWith('d:') ? k.slice(2) : k; // les clés de S.unread : le compte, ou « g:groupe »
 const isArch = k => !!S.arch[arKey(k)];
+const onMsgs = () => location.hash === '#msgs' || location.hash === '#msgs/arch'; // la liste, ou les archives : à redessiner quand un message arrive
 function archToggle(k) {
   const a = arKey(k);
   if (S.arch[a]) delete S.arch[a]; else S.arch[a] = Date.now();
@@ -4651,7 +4652,7 @@ function dmIn(m) {
   if (e.net) dmMedia(m.by, e);
   if (here) { if (!VR) chat(m.by); return; }
   badgeUI();
-  if (location.hash === '#msgs') messages(true);
+  if (onMsgs()) messages(true);
   // une seule notification à la fois (au lancement, plusieurs messages peuvent arriver d'un coup)
   if (Date.now() - m.ts < 5 * 60e3 && Date.now() - dmToastAt > 3000) { dmToastAt = Date.now(); toast(t('ms.newFrom', { name: m.name || m.by })); }
 }
