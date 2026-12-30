@@ -103,6 +103,7 @@ const I = {
   draft: '<path d="M5 4.5h9l5 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><path d="M13.5 4.5v5h5M8 14h8M8 17.5h5"/>',
   hangup: '<path d="M3 14.5c5-4.7 13-4.7 18 0l-2.4 2.6-3.6-1.8v-2.5a12 12 0 0 0-6 0v2.5L5.4 17.1z"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  once: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="40 4"/><path d="M10.5 9.5 12.5 8v8"/>',
   clip: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/>',
   file: '<path d="M6 3.5h8l4.5 4.5v12a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5v-16a.5.5 0 0 1 .5-.5z"/><path d="M13.5 3.5v5h5"/>',
   archive: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
@@ -472,7 +473,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v81';
+const VERSION = 'v82';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -2817,6 +2818,7 @@ function preview(m) {
   if (m.kind === 'ttl') return '⏱ ' + (m.ttl ? ttlName(m.ttl) : t('dz.off0'));
   if (m.kind === 'call') return (m.video ? '🎥 ' : '📞 ') + t(m.video ? 'cl.video' : 'cl.audio');
   if (m.kind === 'poll') return '📊 ' + m.text;
+  if (m.kind === 'img' && m.once) return '📷 ' + t('vo.photo');
   if (m.kind === 'img') return '📷 ' + t('dm.photo');
   if (m.kind === 'vid') return '🎥 ' + t('dm.video');
   if (m.kind === 'voice') return '🎤 ' + t('vm.title');
@@ -2954,6 +2956,7 @@ function dmHTML(m, p, i, user, tail = '') {
   let inner;
   if (m.del) inner = `<p class="gone"><em>${icon('block')} ${esc(t('ms.deleted'))}</em></p>`;
   else if (m.kind === 'call') inner = callPill(m, user);
+  else if (m.kind === 'img' && m.once) inner = onceHTML(m, user, i);
   else if ((m.kind === 'img' || m.kind === 'vid') && m.net) inner = `<div class="dmwait" style="aspect-ratio:${((m.w || 1) / (m.h || 1)).toFixed(3)}"><span class="spin"></span></div>`;
   else if (m.kind === 'img') inner = `<button class="dmimg" data-act="viewimg" data-mid="${esc(m.mid)}" style="aspect-ratio:${((m.w || 1) / (m.h || 1)).toFixed(3)}"><img data-mid="${esc(m.mid)}" alt="${esc(t('dm.photo'))}"></button>`;
   else if (m.kind === 'vid') inner = `<video class="dmvid" data-mid="${esc(m.mid)}" controls playsinline preload="metadata" style="aspect-ratio:${((m.w || 9) / (m.h || 16)).toFixed(3)}"></video>`;
@@ -3000,7 +3003,7 @@ function chat(user) {
       ${blocked || real ? '' : `<a class="ib accent" href="#demo/${esc(user)}" aria-label="${esc(t('ms.call'))}" title="${esc(t('ms.call'))}">${icon('phone')}</a><a class="ib accent" href="#vcall/${esc(user)}" aria-label="${esc(t('call.video'))}" title="${esc(t('call.video'))}">${icon('video')}</a>`}
       <button class="ib" data-act="csearch" data-u="${esc(user)}" aria-label="${esc(t('sr.title'))}" title="${esc(t('sr.title'))}">${icon('search')}</button><button class="ib" data-act="usermenu" data-u="${esc(user)}" aria-label="${esc(t('rp.more'))}">${icon('more')}</button></header>`,
     nav: false, cls: 'chatv',
-    body: `${pinBar('d:' + user, msgs)}<div class="dms" id="dms">${real ? `<p class="dmlock">${esc(t('ms.private'))}</p>` : ''}${ttlNote('d:' + user)}${msgs.map((m, i) => dmHTML(m, p, i, user, real && i === lastMine(msgs) ? `<small class="seen" id="dmseen">${seenText(user, m)}</small>` : '')).join('')}<div class="typing" id="typing" hidden><i></i><i></i><i></i></div></div>
+    body: `${pinBar('d:' + user, msgs)}${schedBar('d:' + user)}<div class="dms" id="dms">${real ? `<p class="dmlock">${esc(t('ms.private'))}</p>` : ''}${ttlNote('d:' + user)}${msgs.map((m, i) => dmHTML(m, p, i, user, real && i === lastMine(msgs) ? `<small class="seen" id="dmseen">${seenText(user, m)}</small>` : '')).join('')}<div class="typing" id="typing" hidden><i></i><i></i><i></i></div></div>
       ${blocked ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('rp.youBlocked'))}</span><button class="btn soft" data-act="unblock" data-u="${esc(user)}">${esc(t('rp.unblock'))}</button></div>` : replyBar('d:' + user) + dmForm(user)}`,
   });
   fillDmTo(user); fillMedia(app); readyFor(p.lang);
@@ -3193,7 +3196,7 @@ function readIn(uid, ts) {
 document.addEventListener('visibilitychange', () => { const m = location.hash.match(/^#chat\/(.+)$/); if (m && !document.hidden) { readOut(decodeURIComponent(m[1])); readyFor(person(decodeURIComponent(m[1])).lang); } });
 
 /* ---------- Corriger, effacer, copier : le menu d'un message (appui long) ---------- */
-const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited', 'rp', 'rpt', 'opts', 'multi', 'fw', 'ttl', 'fn', 'lat', 'lon', 'acc', 'sz', 'ttx'];
+const DROP = ['text', 'mid', 'sticker', 'emoji', 'dur', 're', 'net', 'kind', 'w', 'h', 'code', 'video', 'edited', 'rp', 'rpt', 'opts', 'multi', 'fw', 'ttl', 'fn', 'lat', 'lon', 'acc', 'sz', 'ttx', 'once', 'op1'];
 function applyOp(x, k, text) {
   if (k === 'edit' && !x.del && (!x.kind || x.kind === 'text')) { x.text = text; x.edited = true; }
   if (k === 'del') { if (x.mid) idb.delMedia(x.mid).catch(() => {}); x.del = true; for (const f of DROP) delete x[f]; }
@@ -3235,7 +3238,7 @@ function msgMenu(el) {
     ${!notMsg(m) ? row('star', 'star', t(isStar(k, m) ? 'sm.unstar' : 'sm.star')) : ''}
     ${text ? row('copy', 'link', t('mm.copy')) : ''}
     ${!m.me && text && !sameLang(lang, S.me.lang) ? row('learn', 'translate', t('mm.learn')) : ''}
-    ${m.kind === 'img' && m.mid ? row('lens', 'camera', t('mm.lens')) : ''}
+    ${m.kind === 'img' && m.mid && !m.once ? row('lens', 'camera', t('mm.lens')) : ''}
     ${canDel && (!m.kind || m.kind === 'text') ? row('edit', 'keyboard', t('mm.edit')) : ''}
     ${canDel ? row('del', 'trash', t(real ? 'mm.del' : 'mm.delMe'), ' danger') : ''}</div>`, { cls: 'mms' });
   el2.addEventListener('click', async e => {
@@ -3681,7 +3684,7 @@ function groupChat(gid) {
       <button class="who gwhoh" data-act="ginfo" data-g="${esc(gid)}">${groupAv(gid, 34)}<span><b dir="auto">${esc(g.name)}</b><small>${esc(t('gr.members', { n: g.members.length }))}</small></span></button>
       ${out ? '' : `<button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="0" aria-label="${esc(t('gc.audio'))}" title="${esc(t('gc.audio'))}">${icon('phone')}</button><button class="ib accent" data-act="gcall" data-g="${esc(gid)}" data-v="1" aria-label="${esc(t('gc.video'))}" title="${esc(t('gc.video'))}">${icon('video')}</button>`}<button class="ib" data-act="csearch" data-g="${esc(gid)}" aria-label="${esc(t('sr.title'))}" title="${esc(t('sr.title'))}">${icon('search')}</button></header>`,
     nav: false, cls: 'chatv',
-    body: `${gjBar(gid)}${pinBar('g:' + gid, msgs)}<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${ttlNote('g:' + gid)}${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1], gid)).join('')}</div>
+    body: `${gjBar(gid)}${pinBar('g:' + gid, msgs)}${schedBar('g:' + gid)}<div class="dms gms" id="dms"><p class="dmlock">${esc(t('ms.private'))}</p>${ttlNote('g:' + gid)}${msgs.map((m, i) => gmHTML(m, i, msgs[i - 1], gid)).join('')}</div>
       ${out ? `<div class="dmblocked"><span>${icon('block')} ${esc(t('gm.out'))}</span></div>` : `${replyBar('g:' + gid)}<div class="mnt" id="mnt" hidden></div><form class="dmf" data-form="gmsg" data-g="${esc(gid)}"><button type="button" class="ib" data-act="gpoll" data-g="${esc(gid)}" aria-label="${esc(t('gp.new'))}" title="${esc(t('gp.new'))}">${icon('poll')}</button><button type="button" class="ib" data-act="attach" data-g="${esc(gid)}" aria-label="${esc(t('af.attach'))}" title="${esc(t('af.attach'))}">${icon('clip')}</button><input class="field" name="m" maxlength="1000" placeholder="${esc(t('gr.write'))}" aria-label="${esc(t('gr.write'))}" autocomplete="off" dir="auto"><button type="button" class="ib accent dmmic" data-act="vrec" data-g="${esc(gid)}" aria-label="${esc(t('vm.record'))}" title="${esc(t('vm.record'))}">${icon('mic')}</button><button class="ib accent dmsend" aria-label="${esc(t('g.send'))}">${icon('send', 'flip')}</button></form>`}`,
   });
   const box = $('#dms'); box.scrollTop = box.scrollHeight;
@@ -3979,7 +3982,7 @@ function starsSheet() {
 
 /* ----- Transférer : une copie du message (texte, sticker, message vocal, photo, vidéo), marquée « transféré » ----- */
 const fwHTML = m => m.fw && !m.del ? `<small class="fwd">↪ ${esc(t('mm.fwd'))}</small>` : '';
-const canFw = m => !m.del && (!m.kind || m.kind === 'text' || m.kind === 'sticker' || (m.kind === 'voice' && !!(m.mid || m.text)) || ((m.kind === 'img' || m.kind === 'vid' || m.kind === 'file') && !!m.mid) || m.kind === 'loc');
+const canFw = m => !m.del && !m.once && (!m.kind || m.kind === 'text' || m.kind === 'sticker' || (m.kind === 'voice' && !!(m.mid || m.text)) || ((m.kind === 'img' || m.kind === 'vid' || m.kind === 'file') && !!m.mid) || m.kind === 'loc');
 function fwSheet(x) {
   const m = x.m, media = m.kind === 'img' || m.kind === 'vid'; // photos et vidéos : en privé seulement (un groupe n'en reçoit pas)
   const ts = threads().map(([u]) => u);
@@ -4014,11 +4017,14 @@ function attachSheet(to) {
   const el = sheet(`<div class="menu attm">
     <label class="mmi">${icon('file')}<span><b>${esc(t('af.file'))}</b><small>${esc(t('af.fileH', { n: 8 }))}</small></span><input type="file" data-pick="file" ${d} hidden></label>
     <button data-a="loc">${icon('pin')}<span><b>${esc(t('lc.title'))}</b><small>${esc(t('lc.short'))}</small></span></button>
+    ${to.user && netTo(to.user) ? `<label class="mmi">${icon('once')}<span><b>${esc(t('vo.title'))}</b><small>${esc(t('vo.hint'))}</small></span><input type="file" accept="image/*" data-pick="once" ${d} hidden></label>` : ''}
+    <button data-a="sched">${icon('timer')}<span><b>${esc(t('sq.title'))}</b><small>${esc(t('sq.short'))}</small></span></button>
     <button data-a="close">${icon('close')}<span>${esc(t('g.cancel'))}</span></button></div>`);
   el.addEventListener('click', e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     if (a === 'close') return closeSheet();
     if (a === 'loc') return locSheet(to);
+    if (a === 'sched') return schedSheet(to);
   });
 }
 // Un fichier (PDF, document, archive…) : 8 Mo au plus. Il voyage chiffré comme une photo, toujours en
@@ -4227,7 +4233,7 @@ async function exportChat(k) {
 let LOCKED = false, HIDDEN_AT = 0;
 function lockShow() {
   if (LOCKED || !S.lock?.hash || !S.me) return;
-  LOCKED = true; closeSheet();
+  LOCKED = true; closeSheet(); onceClose();
   app.inert = true; layer.inert = true; document.documentElement.classList.add('locked');
   const el = document.createElement('div');
   el.className = 'lockov'; el.id = 'lockov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('lk.locked'));
@@ -4306,6 +4312,139 @@ async function lockSheet() {
     delete S.lock; save(); closeSheet(); toast(t('lk.offD')); if (location.hash === '#settings') settings();
   });
 }
+
+/* ----- Photo à voir une fois : elle s'ouvre une seule fois, puis elle est effacée de l'appareil ----- */
+// Chez moi, elle est effacée dès que le relais l'a (je ne peux plus la revoir). Chez l'autre, elle n'est pas
+// montrée dans la conversation : un bouton l'ouvre en plein écran, et à l'ouverture elle quitte l'appareil.
+// Rien n'empêche une capture d'écran ou une photo de l'écran : c'est écrit au moment de l'envoyer.
+async function sendOnce(user, file) {
+  if (!file || !user || !netTo(user)) return;
+  if (!/^image\//.test(file.type)) return toast('✕');
+  try { const r = await shrinkImage(file, 1440); pushDm(user, { kind: 'img', once: true, mid: await saveMedia(r.blob), w: r.w, h: r.h }); }
+  catch { toast('✕'); }
+}
+// envoyée : ma copie s'en va
+function onceSent(m) { if (m?.once && m.me && m.mid && !m.pend) { idb.delMedia(m.mid).catch(() => {}); delete m.mid; } }
+function onceHTML(m, user, i) {
+  const box = (ic, b, s, extra = '') => `<${extra ? 'button' : 'div'} class="oncec${m.net ? ' wait' : ''}"${extra}>${ic}<span><b>${esc(b)}</b><small>${esc(s)}</small></span></${extra ? 'button' : 'div'}>`;
+  if (m.me) return box(icon('once'), t('vo.photo'), t(m.mid ? 'vo.sending' : 'vo.mine'));
+  if (m.net) return box('<span class="spin"></span>', t('vo.photo'), t('vo.loading'));
+  if (m.mid) return box(icon('once'), t('vo.photo'), t('vo.tap'), ` data-act="vopen" data-u="${esc(user)}" data-i="${i}"`);
+  return box(icon('once'), t('vo.photo'), t('vo.opened'));
+}
+let ONCE = null;
+async function onceOpen(user, i) {
+  const m = S.threads[user]?.[i];
+  if (!m || m.me || !m.once || !m.mid) return;
+  const mid = m.mid, r = await idb.getMedia(mid).catch(() => null);
+  // ouverte : elle n'est plus sur l'appareil (même si la page se ferme pendant qu'on la regarde)
+  delete m.mid; m.op1 = true; save(); idb.delMedia(mid).catch(() => {});
+  dRedraw(user);
+  if (!r?.blob) return toast(t('af.gone'));
+  onceClose();
+  const url = URL.createObjectURL(r.blob), el = document.createElement('div');
+  el.className = 'oncev'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('vo.photo'));
+  el.innerHTML = `<img alt="${esc(t('vo.photo'))}" draggable="false"><p>${icon('once')} ${esc(t('vo.closeH'))}</p><button class="ib" data-a="x" aria-label="${esc(t('g.close'))}">${icon('close')}</button>`;
+  $('img', el).src = url;
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('click', e => { if (e.target.closest('[data-a=x]') || e.target === el) onceClose(); });
+  document.body.append(el);
+  ONCE = { el, url };
+  $('button', el).focus();
+}
+function onceClose() {
+  if (!ONCE) return;
+  const { el, url } = ONCE; ONCE = null;
+  $('img', el).removeAttribute('src'); el.remove(); URL.revokeObjectURL(url);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) onceClose(); });
+document.addEventListener('keydown', e => { if (ONCE && e.key === 'Escape') { e.preventDefault(); onceClose(); } }, true);
+
+/* ----- Message programmé : il part à l'heure choisie… si Multichat est ouvert à ce moment-là ----- */
+// Sans serveur, personne d'autre ne peut l'envoyer pour moi : s'il est fermé, le message part à la prochaine
+// ouverture. La liste est rangée à part (pas dans S) et relue à chaque fois : deux onglets ouverts ne
+// l'envoient pas deux fois (un seul onglet à la fois l'envoie, grâce à un verrou du navigateur).
+const SCHED_MAX = 50, SCHED_FAR = 366 * 864e5;
+const schedKey = () => 'un.sched.' + (S.me?.user || '');
+function schedAll() { try { const l = JSON.parse(localStorage.getItem(schedKey()) || '[]'); return Array.isArray(l) ? l.filter(x => x && typeof x.text === 'string' && /^[dg]:/.test(x.k) && Number.isFinite(x.at)) : []; } catch { return []; } }
+function schedPut(l) { try { localStorage.setItem(schedKey(), JSON.stringify(l)); return true; } catch { toast('⚠'); return false; } }
+const schedOf = k => schedAll().filter(x => x.k === k).sort((a, b) => a.at - b.at);
+const fmtWhen = ts => new Date(ts).toLocaleString(S.me?.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function schedBar(k) {
+  const l = schedOf(k); if (!l.length) return '';
+  return `<button type="button" class="schbar" data-act="schlist" data-k="${esc(k)}">${icon('timer')}<span>${esc(t('sq.n', { n: l.length }))} · <bdi>${esc(fmtWhen(l[0].at))}</bdi></span></button>`;
+}
+const localDT = ts => { const d = new Date(ts - new Date(ts).getTimezoneOffset() * 60e3); return d.toISOString().slice(0, 16); };
+function schedSheet(to) {
+  const k = to.gid ? 'g:' + to.gid : 'd:' + to.user;
+  const typed = $('.dmf input[name=m]')?.value || '', at = Math.ceil((Date.now() + 3600e3) / 300e3) * 300e3;
+  const el = sheet(`<h3>${icon('timer')} ${esc(t('sq.title'))}</h3>
+    <form class="schf" data-k="${esc(k)}"><textarea class="field" name="t" rows="3" maxlength="1000" dir="auto" placeholder="${esc(t('ms.write'))}" aria-label="${esc(t('ms.write'))}" required>${esc(typed)}</textarea>
+    <label class="schw"><span>${esc(t('sq.when'))}</span><input class="field" type="datetime-local" name="at" value="${localDT(at)}" min="${localDT(Date.now())}" required></label>
+    <p class="hint">${esc(t('sq.note'))}</p>
+    <button class="btn big">${icon("timer")} ${esc(t("sq.do"))}</button></form>`);
+  el.addEventListener('click', e => { if (e.target.closest('[data-a=close]')) closeSheet(); });
+  $('form', el).addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, text = f.t.value.trim(), when = new Date(f.at.value).getTime();
+    if (!text) return f.t.focus();
+    if (!Number.isFinite(when) || when < Date.now() + 30e3) { toast(t('sq.past')); return f.at.focus(); }
+    if (when > Date.now() + SCHED_FAR) { toast(t('sq.far')); return f.at.focus(); }
+    const l = schedAll(); if (l.length >= SCHED_MAX) return toast(t('sq.max', { n: SCHED_MAX }));
+    l.push({ id: rid(), k, text: text.slice(0, 1000), at: when, ts: Date.now() });
+    if (!schedPut(l)) return;
+    // ce qui était écrit en bas part dans le message programmé
+    const i = $('.dmf input[name=m]'); if (i && typed && i.value === typed) { i.value = ''; draftDrop(k); }
+    closeSheet(); toast(t('sq.ok', { when: fmtWhen(when) }));
+    schedRedraw(k);
+  });
+}
+function schedList(k) {
+  const l = schedOf(k); if (!l.length) return;
+  const el = sheet(`<h3>${icon('timer')} ${esc(t('sq.list'))}</h3><div class="grp schl">${l.map(x => `<div class="gi"><span><b><bdi>${esc(fmtWhen(x.at))}</bdi></b><small dir="auto">${esc(x.text)}</small></span><button class="btn soft sm" data-a="now" data-id="${esc(x.id)}">${esc(t('sq.now'))}</button><button class="ib" data-a="del" data-id="${esc(x.id)}" aria-label="${esc(t('sq.del'))}" title="${esc(t('sq.del'))}">${icon('trash')}</button></div>`).join('')}</div>
+    <p class="hint">${esc(t('sq.note'))}</p>`, { cls: 'tall' });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = b.dataset.id;
+    if (b.dataset.a === 'del') { schedPut(schedAll().filter(x => x.id !== id)); closeSheet(); schedRedraw(k); if (schedOf(k).length) schedList(k); }
+    if (b.dataset.a === 'now') { const all = schedAll(), x = all.find(y => y.id === id); if (!x) return; x.at = Date.now(); schedPut(all); closeSheet(); schedTick(); }
+  });
+}
+function schedRedraw(k) {
+  if (VR) return;
+  if (k.startsWith('d:') && location.hash === '#chat/' + k.slice(2)) dRedraw(k.slice(2));
+  if (k.startsWith('g:') && location.hash === '#grp/' + k.slice(2)) gRedraw(k.slice(2));
+}
+// un message programmé n'emporte pas la réponse en cours (celle qu'on prépare en bas)
+function schedSend(x) {
+  const keep = REPLY; REPLY = null;
+  try {
+    if (x.k.startsWith('d:')) { const u = x.k.slice(2); if (isBlocked(u) || (!PEOPLE[u] && !netTo(u))) return; pushDm(u, { text: x.text }); }
+    else { const g = x.k.slice(2); if (!S.groups[g] || S.groups[g].out) return; gPush(g, { text: x.text }); }
+  } finally { REPLY = keep; }
+  schedRedraw(x.k);
+}
+let schedBusy = false;
+function schedTick() {
+  if (!S.me || schedBusy) return;
+  const run = () => {
+    const now = Date.now(), all = schedAll(), due = all.filter(x => x.at <= now);
+    if (!due.length) return;
+    if (!schedPut(all.filter(x => x.at > now))) return; // retiré d'abord : jamais envoyé deux fois
+    for (const x of due.sort((a, b) => a.at - b.at)) { try { schedSend(x); } catch { /* le suivant part quand même */ } }
+    if (due.some(x => x.k.startsWith('g:')) && onMsgs()) messages(true);
+  };
+  if (!navigator.locks) return run();
+  schedBusy = true;
+  navigator.locks.request('un.sched', { ifAvailable: true }, async l => { if (l) run(); }).catch(() => {}).finally(() => { schedBusy = false; });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) schedTick(); });
+// un autre onglet a envoyé (ou changé) un message programmé : le bandeau de la conversation ouverte suit
+addEventListener('storage', e => {
+  if (!S.me || e.key !== schedKey()) return;
+  const u = location.hash.match(/^#chat\/(.+)$/), g = location.hash.match(/^#grp\/(.+)$/);
+  if (u) schedRedraw('d:' + decodeURIComponent(u[1])); else if (g) schedRedraw('g:' + decodeURIComponent(g[1]));
+});
 
 /* ----- Citer un membre (@nom) en écrivant dans un groupe : les membres proposés sous le doigt ----- */
 function mentionWire(gid) {
@@ -4679,6 +4818,7 @@ async function sendDm(user, e) {
   await openBoard();
   const ok = await board.dm(e.to, { ...e, blob }).catch(() => false);
   if (ok) delete e.pend; else e.pend = true;
+  onceSent(e);
   save();
   if (location.hash === '#chat/' + user && !VR) chat(user);
 }
@@ -4689,7 +4829,7 @@ function dmSent(id) {
   for (const [user, l] of Object.entries(S.threads)) {
     const m = l.find(y => y.id === id && y.me && y.pend);
     if (!m) continue;
-    delete m.pend; save();
+    delete m.pend; onceSent(m); save();
     if (location.hash === '#chat/' + user && !VR) chat(user);
     return;
   }
@@ -6577,6 +6717,8 @@ const ACT = {
   csearch: el => searchSheet(el.dataset.g ? 'g' : 'd', el.dataset.g || el.dataset.u),
   pingo: el => goMsg(el.dataset.r),
   stars: () => starsSheet(),
+  vopen: el => onceOpen(el.dataset.u, +el.dataset.i),
+  schlist: el => schedList(el.dataset.k),
   attach: el => attachSheet({ user: el.dataset.u, gid: el.dataset.g }),
   vtrans: el => vtrans(el),
   fdl: el => fileSave(el.dataset.mid, el.dataset.fn),
@@ -7075,6 +7217,7 @@ document.addEventListener('change', async e => {
     const kind = el.dataset.pick;
     try {
       if (kind === 'dm') return await sendFile(el.dataset.u, el.files[0]);
+      if (kind === 'once') { const fl = el.files[0], u = el.dataset.u; el.value = ''; closeSheet(); return await sendOnce(u, fl); }
       if (kind === 'file') { const fl = el.files[0], to = { user: el.dataset.u, gid: el.dataset.g }; el.value = ''; closeSheet(); return await sendDoc(to, fl); }
       if (kind === 'story') { const f = el.files[0]; closeSheet(); return await storyFromFile(f); }
       if (kind === 'lens') { const f = el.files[0]; el.value = ''; if (f) lensRun(f); return; }
@@ -7228,6 +7371,7 @@ async function loadMine(wait) {
   for (const ops of [S.dmOps, S.gOps]) for (const [k, o] of Object.entries(ops)) if (Date.now() - o.ts > (DM_DAYS + 1) * 864e5) delete ops[k];
   setInterval(purgeStories, 60e3); // une story vit 24 heures
   purgeTtl(); setInterval(purgeTtl, 30e3); // les messages éphémères
+  if (S.me) { setTimeout(schedTick, 4000); setInterval(schedTick, 15e3); } // les messages programmés
   myVoice();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   addEventListener('online', () => { if (R) netUI(); });

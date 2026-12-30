@@ -735,3 +735,13 @@ test('v80 : groupe — fichier (morceaux vérifiés, octet-stream seulement) et 
   assert.deepEqual(new Uint8Array(await got.arrayBuffer()), bytes, 'le fichier arrive entier');
   assert.equal(got.type, 'application/octet-stream');
 });
+
+test('v82 : photo à voir une fois — seulement une photo, et seulement « true »', () => {
+  const p = { kind: 'img', mt: 'image/jpeg', size: 5000, n: chunksOf(5000), w: 800, h: 600 };
+  assert.equal(cleanDmBody({ ...p, once: true }).once, true);
+  assert.equal(cleanDmBody(p).once, undefined, 'une photo ordinaire reste ordinaire');
+  for (const v of ['true', 1, {}, 'yes']) assert.equal(cleanDmBody({ ...p, once: v }).once, undefined, 'pas d’autre valeur que true');
+  assert.equal(cleanDmBody({ kind: 'text', text: 'hé', once: true }).once, undefined, 'un texte ne devient pas « une fois »');
+  assert.equal(cleanDmBody({ kind: 'vid', mt: 'video/mp4', size: 5000, n: chunksOf(5000), once: true }).once, undefined);
+  assert.equal(cleanDmBody({ kind: 'file', fn: 'a.pdf', mt: 'application/octet-stream', size: 10, n: 1, once: true }).once, undefined);
+});

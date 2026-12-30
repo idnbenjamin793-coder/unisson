@@ -210,7 +210,7 @@ export async function findAccount(bus, name, { uid, cid, bkId, bkKey, dh }, { ms
 const DM_KINDS = new Set(['text', 'sticker', 'voice', 'img', 'vid', 'call', 'callno', 'edit', 'del', 'grp', 'room', 'report', 'react', 'timer', 'pin', 'file', 'loc', 'gjoin']);
 const RDOOR = shape(/^[a-z0-9]{6}$/), RKEY = shape(/^[a-z2-9]{26}$/); // salon privé : son code (la porte) et sa vraie clé (js/door.js)
 const CALLC = shape(/^[a-z0-9]{6,40}$/), GID = shape(/^g[\w-]{4,40}$/), GKEY = shape(/^[A-Za-z0-9+/]{43}=$/);
-export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members', 'reason', 'tu', 'tuid', 'post', 'where', 'rp', 'rpt', 'ttl', 'fw', 'admins', 'gav', 'fn', 'lat', 'lon', 'acc'];
+export const DM_FIELDS = ['text', 'sticker', 'emoji', 'dur', 'w', 'h', 're', 'ref', 'code', 'video', 'gid', 'key', 'gname', 'members', 'reason', 'tu', 'tuid', 'post', 'where', 'rp', 'rpt', 'ttl', 'fw', 'admins', 'gav', 'fn', 'lat', 'lon', 'acc', 'once'];
 // les réactions possibles à un message (une par personne et par message)
 export const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 // une réponse à un message : son identifiant, et quelques mots de lui (s'il n'est pas sur l'appareil de l'autre)
@@ -302,6 +302,7 @@ export function cleanDmBody(b) {
   }
   if (kind === 'voice' || kind === 'vid') o.dur = int(b.dur, 0, 3600e3) ? b.dur : 0;
   if (typeof b.re === 'string' && b.re.length < 7000 && JPEG.test(b.re)) o.re = b.re; // réponse à une story : sa petite image
+  if (kind === 'img' && b.once === true) o.once = true; // photo à voir une fois
   if (kind === 'img' || kind === 'vid') { o.w = int(b.w, 1, 20000) ? b.w : 0; o.h = int(b.h, 1, 20000) ? b.h : 0; }
   if (b.mt !== undefined || kind === 'img' || kind === 'vid') {
     if (typeof b.mt !== 'string' || !DMT.test(b.mt) || !int(b.size, 1, MAX_MEDIA) || b.n !== chunksOf(b.size)) return null;
