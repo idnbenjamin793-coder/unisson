@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Bicaralah dalam bahasa Anda. Dunia mendengarkanmu.",
 "ob.sub":"Bagikan foto Anda dan bicaralah dengan lantang kepada seluruh dunia: semua orang berbicara dalam bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka sendiri, secara langsung.",
 "ob.start":"Mulailah",
@@ -1060,4 +1060,16 @@
 "sq.list":"Pesan terjadwal",
 "sq.n":"Dijadwalkan: {n}",
 "sq.now":"Kirim sekarang",
-"sq.del":"Batalkan pesan ini"}
+"sq.del":"Batalkan pesan ini",
+"cp.in":"Sematkan ke atas",
+"cp.out":"Lepas pin",
+"cp.done":"Disematkan ke bagian atas daftar",
+"cp.undone":"Lepas pin",
+"cp.max":"Anda dapat menyematkan hingga {n} percakapan",
+"mh.title":"Pesan",
+"mh.ph":"Cari orang dan pesan",
+"wp.title":"Wallpaper",
+"wp.hint":"Hanya di perangkat ini: orang lain tidak melihatnya.",
+"wp.pick":"Pilih",
+"wp.photo":"Pilih foto",
+"wp.none":"Tanpa wallpaper"}

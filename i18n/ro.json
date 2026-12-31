@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Vorbește limba ta. Lumea te aude.",
 "ob.sub":"Distribuie fotografiile tale și vorbește cu voce tare cu întreaga lume: fiecare își vorbește propria limbă și îi aude pe ceilalți în a lor, în direct.",
 "ob.start":"Începeți",
@@ -1060,4 +1060,16 @@
 "sq.list":"Mesaje programate",
 "sq.n":"Programat: {n}",
 "sq.now":"Trimite acum",
-"sq.del":"Anulați acest mesaj"}
+"sq.del":"Anulați acest mesaj",
+"cp.in":"Fixați sus",
+"cp.out":"Anulați fixarea",
+"cp.done":"Fixat în partea de sus a listei",
+"cp.undone":"Anulat",
+"cp.max":"Puteți fixa până la {n} conversații",
+"mh.title":"Mesaje",
+"mh.ph":"Căutați persoane și mesaje",
+"wp.title":"Imagine de fundal",
+"wp.hint":"Doar pe acest dispozitiv: cealaltă persoană nu îl vede.",
+"wp.pick":"Alegeți",
+"wp.photo":"Alegeți o fotografie",
+"wp.none":"Fără imagine de fundal"}

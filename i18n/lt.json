@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Kalbėkite savo kalba. Pasaulis tave girdi.",
 "ob.sub":"Dalinkitės savo nuotraukomis ir garsiai kalbėkite su visu pasauliu: visi kalba savo kalba ir girdi kitus savo kalba, gyvai.",
 "ob.start":"Pradėkite",
@@ -1060,4 +1060,16 @@
 "sq.list":"Suplanuoti pranešimai",
 "sq.n":"Suplanuota: {n}",
 "sq.now":"Siųsti dabar",
-"sq.del":"Atšaukti šį pranešimą"}
+"sq.del":"Atšaukti šį pranešimą",
+"cp.in":"Prisegti viršuje",
+"cp.out":"Atsegti",
+"cp.done":"Prisegtas sąrašo viršuje",
+"cp.undone":"Atsegtas",
+"cp.max":"Galite prisegti iki {n} pokalbių",
+"mh.title":"Žinutės",
+"mh.ph":"Ieškokite žmonių ir pranešimų",
+"wp.title":"Ekrano užsklanda",
+"wp.hint":"Tik šiame įrenginyje: kitas asmuo jo nemato.",
+"wp.pick":"Pasirinkite",
+"wp.photo":"Pasirinkite nuotrauką",
+"wp.none":"Nėra ekrano fono"}

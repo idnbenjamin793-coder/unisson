@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Hovorte svojím jazykom. Svet ťa počuje.",
 "ob.sub":"Zdieľajte svoje fotografie a rozprávajte sa nahlas s celým svetom: každý hovorí svojim vlastným jazykom a naživo počuje ostatných v ich jazyku.",
 "ob.start":"Začnite",
@@ -1060,4 +1060,16 @@
 "sq.list":"Naplánované správy",
 "sq.n":"Naplánované: {n}",
 "sq.now":"Odoslať teraz",
-"sq.del":"Zrušiť túto správu"}
+"sq.del":"Zrušiť túto správu",
+"cp.in":"Pripnúť na začiatok",
+"cp.out":"Odopnúť",
+"cp.done":"Pripnuté na začiatok zoznamu",
+"cp.undone":"Odopnuté",
+"cp.max":"Môžete pripnúť až {n} konverzácií",
+"mh.title":"Správy",
+"mh.ph":"Vyhľadávajte ľudí a správy",
+"wp.title":"Tapeta",
+"wp.hint":"Iba na tomto zariadení: druhá osoba to nevidí.",
+"wp.pick":"Vybrať",
+"wp.photo":"Vyberte fotografiu",
+"wp.none":"Žiadna tapeta"}

@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Tala ditt språk. Världen hör dig.",
 "ob.sub":"Dela dina bilder och prata högt med hela världen: alla talar sitt eget språk och hör de andra på sitt, live.",
 "ob.start":"Kom igång",
@@ -1060,4 +1060,16 @@
 "sq.list":"Schemalagda meddelanden",
 "sq.n":"Schemalagd: {n}",
 "sq.now":"Skicka nu",
-"sq.del":"Avbryt detta meddelande"}
+"sq.del":"Avbryt detta meddelande",
+"cp.in":"Fäst högst upp",
+"cp.out":"Lossa",
+"cp.done":"Fäst till toppen av listan",
+"cp.undone":"Lossad",
+"cp.max":"Du kan fästa upp till {n} konversationer",
+"mh.title":"Meddelanden",
+"mh.ph":"Sök efter personer och meddelanden",
+"wp.title":"Bakgrundsbild",
+"wp.hint":"Endast på den här enheten: den andra personen ser den inte.",
+"wp.pick":"Välj",
+"wp.photo":"Välj ett foto",
+"wp.none":"Ingen bakgrund"}

@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Govori svoj jezik. Svet te sliši.",
 "ob.sub":"Delite svoje fotografije in se na glas pogovarjajte s celim svetom: vsak govori svoj jezik in v živo sliši druge v njihovem.",
 "ob.start":"Začnite",
@@ -1060,4 +1060,16 @@
 "sq.list":"Načrtovana sporočila",
 "sq.n":"Načrtovano: {n}",
 "sq.now":"Pošlji zdaj",
-"sq.del":"Prekliči to sporočilo"}
+"sq.del":"Prekliči to sporočilo",
+"cp.in":"Pripni na vrh",
+"cp.out":"Odpni",
+"cp.done":"Pripet na vrh seznama",
+"cp.undone":"Odpeto",
+"cp.max":"Pripnete lahko do {n} pogovorov",
+"mh.title":"Sporočila",
+"mh.ph":"Iskanje oseb in sporočil",
+"wp.title":"Ozadje",
+"wp.hint":"Samo v tej napravi: druga oseba je ne vidi.",
+"wp.pick":"Izberite",
+"wp.photo":"Izberite fotografijo",
+"wp.none":"Brez ozadja"}

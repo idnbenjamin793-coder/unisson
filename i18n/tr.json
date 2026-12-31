@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Dilinizi konuşun. Dünya seni duyuyor.",
 "ob.sub":"Fotoğraflarınızı paylaşın ve tüm dünyayla yüksek sesle konuşun: Canlı olarak herkes kendi dilini konuşur ve diğerlerini kendi dilinde duyar.",
 "ob.start":"Başlayın",
@@ -1060,4 +1060,16 @@
 "sq.list":"Planlanmış mesajlar",
 "sq.n":"Planlandı: {n}",
 "sq.now":"Şimdi gönder",
-"sq.del":"Bu mesajı iptal et"}
+"sq.del":"Bu mesajı iptal et",
+"cp.in":"Başa sabitle",
+"cp.out":"Sabitlemeyi kaldır",
+"cp.done":"Listenin en üstüne sabitlendi",
+"cp.undone":"Sabitleme kaldırıldı",
+"cp.max":"En fazla {n} görüşmeyi sabitleyebilirsiniz",
+"mh.title":"Mesajlar",
+"mh.ph":"Kişileri ve mesajları arayın",
+"wp.title":"Duvar kağıdı",
+"wp.hint":"Yalnızca bu cihazda: diğer kişi onu görmez.",
+"wp.pick":"Seç",
+"wp.photo":"Bir fotoğraf seçin",
+"wp.none":"Duvar kağıdı yok"}

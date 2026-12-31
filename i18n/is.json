@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Talaðu tungumálið þitt. Heimurinn heyrir þig.",
 "ob.sub":"Deildu myndunum þínum og talaðu upphátt við allan heiminn: allir tala sitt eigið tungumál og heyra hina á sínu, í beinni útsendingu.",
 "ob.start":"Byrjaðu",
@@ -1060,4 +1060,16 @@
 "sq.list":"Áætluð skilaboð",
 "sq.n":"Áætlað: {n}",
 "sq.now":"Senda núna",
-"sq.del":"Hætta við þessi skilaboð"}
+"sq.del":"Hætta við þessi skilaboð",
+"cp.in":"Festu efst",
+"cp.out":"Losa",
+"cp.done":"Festist efst á listanum",
+"cp.undone":"Losað",
+"cp.max":"Þú getur fest allt að {n} samtöl",
+"mh.title":"Skilaboð",
+"mh.ph":"Leitaðu að fólki og skilaboðum",
+"wp.title":"Veggfóður",
+"wp.hint":"Aðeins á þessu tæki: hinn aðilinn sér það ekki.",
+"wp.pick":"Veldu",
+"wp.photo":"Veldu mynd",
+"wp.none":"Ekkert veggfóður"}

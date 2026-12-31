@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Nói ngôn ngữ của bạn. Thế giới nghe thấy bạn.",
 "ob.sub":"Chia sẻ ảnh của bạn và nói to với cả thế giới: mọi người nói ngôn ngữ riêng của họ và nghe trực tiếp những người khác bằng ngôn ngữ của họ.",
 "ob.start":"Bắt đầu",
@@ -1060,4 +1060,16 @@
 "sq.list":"Tin nhắn đã lên lịch",
 "sq.n":"Đã lên lịch: {n}",
 "sq.now":"Gửi ngay",
-"sq.del":"Hủy tin nhắn này"}
+"sq.del":"Hủy tin nhắn này",
+"cp.in":"Ghim lên đầu",
+"cp.out":"Bỏ ghim",
+"cp.done":"Đã ghim vào đầu danh sách",
+"cp.undone":"Đã bỏ ghim",
+"cp.max":"Bạn có thể ghim tối đa {n} cuộc trò chuyện",
+"mh.title":"Tin nhắn",
+"mh.ph":"Tìm kiếm người và tin nhắn",
+"wp.title":"Hình nền",
+"wp.hint":"Chỉ trên thiết bị này: người khác không nhìn thấy nó.",
+"wp.pick":"Chọn",
+"wp.photo":"Chọn một bức ảnh",
+"wp.none":"Không có hình nền"}

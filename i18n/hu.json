@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Beszélje a nyelvét. A világ hall téged.",
 "ob.sub":"Ossza meg fényképeit, és beszéljen hangosan az egész világgal: mindenki a saját nyelvén beszél, és élőben hallja a többieket a sajátján.",
 "ob.start":"Kezdje el",
@@ -1060,4 +1060,16 @@
 "sq.list":"Ütemezett üzenetek",
 "sq.n":"Ütemezett: {n}",
 "sq.now":"Küldés most",
-"sq.del":"Üzenet törlése"}
+"sq.del":"Üzenet törlése",
+"cp.in":"Rögzítés a tetejére",
+"cp.out":"Rögzítés feloldása",
+"cp.done":"A lista elejére rögzítve",
+"cp.undone":"Feloldva",
+"cp.max":"Legfeljebb {n} beszélgetést rögzíthet",
+"mh.title":"Üzenetek",
+"mh.ph":"Személyek és üzenetek keresése",
+"wp.title":"Háttérkép",
+"wp.hint":"Csak ezen az eszközön: a másik személy nem látja.",
+"wp.pick":"Kiválasztás",
+"wp.photo":"Válasszon egy fényképet",
+"wp.none":"Nincs háttérkép"}

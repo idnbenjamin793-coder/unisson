@@ -1854,3 +1854,14 @@ html.locked .oncev { display: none; }
 .schl .gi { display: flex; align-items: center; gap: 8px; }
 .schl .gi > span { display: grid; flex: 1; min-width: 0; }
 .schl .gi small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* v83 : conversations épinglées, chercher dans les messages, fond d'écran */
+.tn .cpi { width: 13px; height: 13px; flex: none; color: var(--mut); transform: rotate(35deg); }
+.mhit mark { background: color-mix(in srgb, var(--o) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.dms.wall { background: var(--wall); }
+.dms.wall .dmlock, .dms.wall .ttln, .dms.wall .gsys, .dms.wall .seen, .dms.wall .gwho, .dms.wall .trnote, .dms.wall .edited, .dms.wall .pend { background: color-mix(in srgb, var(--bg) 82%, transparent); border-radius: 12px; padding: 4px 10px; color: var(--ink); }
+.dms.wall .dmlock { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dms.wdark .dm.them p, .dms.wdark .dm.them .filec, .dms.wdark .dm.them .locc { box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.wpg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 14px; }
+.wps { aspect-ratio: 3/4; border-radius: 14px; border: 2px solid var(--line); cursor: pointer; }
+.wps.on { border-color: var(--o); box-shadow: 0 0 0 2px var(--o); }

@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Mluvte svým jazykem. Svět tě slyší.",
 "ob.sub":"Sdílejte své fotografie a mluvte nahlas s celým světem: každý mluví svým vlastním jazykem a slyší ostatní v jejich, živě.",
 "ob.start":"Začněte",
@@ -1060,4 +1060,16 @@
 "sq.list":"Naplánované zprávy",
 "sq.n":"Naplánováno: {n}",
 "sq.now":"Odeslat nyní",
-"sq.del":"Zrušit tuto zprávu"}
+"sq.del":"Zrušit tuto zprávu",
+"cp.in":"Připnout nahoru",
+"cp.out":"Odepnout",
+"cp.done":"Připnuto na začátek seznamu",
+"cp.undone":"Odepnuto",
+"cp.max":"Můžete připnout až {n} konverzací",
+"mh.title":"Zprávy",
+"mh.ph":"Hledejte lidi a zprávy",
+"wp.title":"Tapeta",
+"wp.hint":"Pouze na tomto zařízení: druhá osoba to nevidí.",
+"wp.pick":"Vybrat",
+"wp.photo":"Vyberte fotografii",
+"wp.none":"Žádná tapeta"}

@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Hitz egin zure hizkuntza. Munduak entzuten zaitu.",
 "ob.sub":"Partekatu zure argazkiak eta hitz egin ozen mundu osoarekin: bakoitzak bere hizkuntzan hitz egiten du eta besteak berean entzuten ditu, zuzenean.",
 "ob.start":"Hasi",
@@ -1060,4 +1060,16 @@
 "sq.list":"Programatutako mezuak",
 "sq.n":"Programatua: {n}",
 "sq.now":"Bidali orain",
-"sq.del":"Utzi mezu hau"}
+"sq.del":"Utzi mezu hau",
+"cp.in":"Ainguratu goian",
+"cp.out":"Kendu",
+"cp.done":"Zerrendaren goialdean ainguratuta",
+"cp.undone":"Ainguratu gabe",
+"cp.max":"{n} elkarrizketa aingura ditzakezu",
+"mh.title":"Mezuak",
+"mh.ph":"Bilatu jendea eta mezuak",
+"wp.title":"Horma-irudia",
+"wp.hint":"Gailu honetan bakarrik: beste pertsonak ez du ikusten.",
+"wp.pick":"Aukeratu",
+"wp.photo":"Aukeratu argazki bat",
+"wp.none":"Ez dago horma-paperik"}

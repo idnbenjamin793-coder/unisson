@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Habla tu idioma. El mundo te escucha.",
 "ob.sub":"Comparte tus fotos y habla en voz alta con todo el mundo: cada uno habla su propio idioma y escucha a los demás en el suyo, en vivo.",
 "ob.start":"Empezar",
@@ -1060,4 +1060,16 @@
 "sq.list":"Mensajes programados",
 "sq.n":"Programado: {n}",
 "sq.now":"Enviar ahora",
-"sq.del":"Cancelar este mensaje"}
+"sq.del":"Cancelar este mensaje",
+"cp.in":"Fijar arriba",
+"cp.out":"Desanclar",
+"cp.done":"Fijado en la parte superior de la lista",
+"cp.undone":"Desanclado",
+"cp.max":"Puedes fijar hasta {n} conversaciones",
+"mh.title":"Mensajes",
+"mh.ph":"Buscar personas y mensajes",
+"wp.title":"Fondo de pantalla",
+"wp.hint":"Sólo en este dispositivo: la otra persona no lo ve.",
+"wp.pick":"Elige",
+"wp.photo":"Elige una foto",
+"wp.none":"Sin fondo de pantalla"}

@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Khuluma ulimi lwakho. Umhlaba uyakuzwa.",
 "ob.sub":"Yabelana ngezithombe zakho futhi ukhulume kuzwakale nomhlaba wonke: wonke umuntu ukhuluma ulimi lwakhe futhi ezwa abanye ngolwabo, bukhoma.",
 "ob.start":"Qalisa",
@@ -1060,4 +1060,16 @@
 "sq.list":"Imilayezo ehleliwe",
 "sq.n":"Okuhleliwe: {n}",
 "sq.now":"Thumela manje",
-"sq.del":"Khansela lo mlayezo"}
+"sq.del":"Khansela lo mlayezo",
+"cp.in":"Phina phezulu",
+"cp.out":"Susa ukuphina",
+"cp.done":"Kuphinwe phezulu ohlwini",
+"cp.undone":"Kususwe ukuphina",
+"cp.max":"Ungakwazi ukuphina kufikela ezingxoxweni ezingu-{n}",
+"mh.title":"Imilayezo",
+"mh.ph":"Sesha abantu nemilayezo",
+"wp.title":"Iphephadonga",
+"wp.hint":"Kule divayisi kuphela: omunye umuntu akayiboni.",
+"wp.pick":"Khetha",
+"wp.photo":"Khetha isithombe",
+"wp.none":"Asikho isithombe sangemuva"}

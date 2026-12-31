@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Öz dilinizdə danışın. Dünya səni eşidir.",
 "ob.sub":"Şəkillərinizi paylaşın və bütün dünya ilə yüksək səslə danışın: hər kəs öz dilində danışır və başqalarını öz dilində eşidir, yaşayın.",
 "ob.start":"Başlayın",
@@ -1060,4 +1060,16 @@
 "sq.list":"Planlaşdırılmış mesajlar",
 "sq.n":"Planlaşdırılıb: {n}",
 "sq.now":"İndi göndər",
-"sq.del":"Bu mesajı ləğv edin"}
+"sq.del":"Bu mesajı ləğv edin",
+"cp.in":"Yuxarıya bərkidin",
+"cp.out":"Sancağı çıxarın",
+"cp.done":"Siyahının yuxarı hissəsinə bərkidildi",
+"cp.undone":"Sancağı çıxarıldı",
+"cp.max":"Siz {n} söhbətə qədər bağlaya bilərsiniz",
+"mh.title":"Mesajlar",
+"mh.ph":"İnsanları və mesajları axtarın",
+"wp.title":"Divar kağızı",
+"wp.hint":"Yalnız bu cihazda: digər şəxs onu görmür.",
+"wp.pick":"Seçin",
+"wp.photo":"Foto seçin",
+"wp.none":"Divar kağızı yoxdur"}

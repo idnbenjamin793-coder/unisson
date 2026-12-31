@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"O'z tilingizda gapiring. Dunyo sizni eshitadi.",
 "ob.sub":"Suratlaringizni baham ko'ring va butun dunyo bilan baland ovozda gaplashing: har kim o'z tilida gapiradi va boshqalarni o'z tilida eshitadi, jonli.",
 "ob.start":"Boshlash",
@@ -1060,4 +1060,16 @@
 "sq.list":"Rejalashtirilgan xabarlar",
 "sq.n":"Rejalashtirilgan: {n}",
 "sq.now":"Hozir yuborish",
-"sq.del":"Ushbu xabarni bekor qilish"}
+"sq.del":"Ushbu xabarni bekor qilish",
+"cp.in":"Yuqoriga mahkamlash",
+"cp.out":"Bekor qilish",
+"cp.done":"Roʻyxatning yuqori qismiga mahkamlangan",
+"cp.undone":"Olib tashlangan",
+"cp.max":"Siz {n} tagacha suhbatni mahkamlashingiz mumkin",
+"mh.title":"Xabarlar",
+"mh.ph":"Odamlar va xabarlarni qidiring",
+"wp.title":"Fon rasmi",
+"wp.hint":"Faqat ushbu qurilmada: boshqa odam uni ko'rmaydi.",
+"wp.pick":"Tanlang",
+"wp.photo":"Surat tanlang",
+"wp.none":"Fon rasmi yo'q"}

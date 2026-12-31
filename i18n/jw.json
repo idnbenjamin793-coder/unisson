@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Ngomong basa sampeyan. Donya krungu sampeyan.",
 "ob.sub":"Nuduhake foto lan omong-omongan kanthi banter karo jagad iki: saben wong nganggo basane dhewe-dhewe lan krungu wong liya ing basane dhewe-dhewe, urip.",
 "ob.start":"Miwiti",
@@ -1055,4 +1055,16 @@
 "sq.list":"Pesen sing dijadwalake",
 "sq.n":"Dijadwal: {n}",
 "sq.now":"Kirim saiki",
-"sq.del":"Batal pesen iki"}
+"sq.del":"Batal pesen iki",
+"cp.in":"Pin menyang ndhuwur",
+"cp.out":"Copot semat",
+"cp.done":"Pinned ing ndhuwur dhaftar",
+"cp.undone":"Ora disematake",
+"cp.max":"Sampeyan bisa pin nganti {n} obrolan",
+"mh.title":"Pesen",
+"mh.ph":"Telusuri wong lan pesen",
+"wp.title":"Wallpaper",
+"wp.hint":"Mung ing piranti iki: wong liya ora weruh.",
+"wp.pick":"Pilih",
+"wp.photo":"Pilih foto",
+"wp.none":"Ora ana wallpaper"}

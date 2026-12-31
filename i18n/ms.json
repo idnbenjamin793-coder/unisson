@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Cakap bahasa anda. Dunia mendengar anda.",
 "ob.sub":"Kongsi foto anda dan bercakap dengan lantang dengan seluruh dunia: setiap orang bercakap bahasa mereka sendiri dan mendengar orang lain dalam bahasa mereka, secara langsung.",
 "ob.start":"Mulakan",
@@ -1059,4 +1059,16 @@
 "sq.list":"Mesej berjadual",
 "sq.n":"Dijadualkan: {n}",
 "sq.now":"Hantar sekarang",
-"sq.del":"Batalkan mesej ini"}
+"sq.del":"Batalkan mesej ini",
+"cp.in":"Semat ke atas",
+"cp.out":"Nyahsemat",
+"cp.done":"Disemat pada bahagian atas senarai",
+"cp.undone":"Dinyahsemat",
+"cp.max":"Anda boleh menyematkan sehingga {n} perbualan",
+"mh.title":"Mesej",
+"mh.ph":"Cari orang dan mesej",
+"wp.title":"Kertas dinding",
+"wp.hint":"Hanya pada peranti ini: orang lain tidak melihatnya.",
+"wp.pick":"Pilih",
+"wp.photo":"Pilih foto",
+"wp.none":"Tiada kertas dinding"}

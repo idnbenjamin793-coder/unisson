@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Nyarios basa anjeun. Dunya ngadangu anjeun.",
 "ob.sub":"Bagikeun poto anjeun sareng ngobrol pisan sareng saalam dunya: sadayana nyarios basana sorangan sareng ngadangukeun anu sanés dina milikna, hirup.",
 "ob.start":"Mimitian",
@@ -1060,4 +1060,16 @@
 "sq.list":"Pesen anu dijadwalkeun",
 "sq.n":"Dijadwalkeun: {n}",
 "sq.now":"Kirim ayeuna",
-"sq.del":"Ngabatalkeun pesen ieu"}
+"sq.del":"Ngabatalkeun pesen ieu",
+"cp.in":"Pin ka luhur",
+"cp.out":"Cabut pin",
+"cp.done":"Pinned ka luhur daptar",
+"cp.undone":"Unpinned",
+"cp.max":"Anjeun tiasa pin nepi ka {n} paguneman",
+"mh.title":"Pesen",
+"mh.ph":"Milarian jalma sareng pesen",
+"wp.title":"Wallpaper",
+"wp.hint":"Ngan dina alat ieu: jalma séjén henteu ningali éta.",
+"wp.pick":"Pilih",
+"wp.photo":"Pilih poto",
+"wp.none":"Henteu aya wallpaper"}

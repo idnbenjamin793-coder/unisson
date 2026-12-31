@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Sprechen Sie Ihre Sprache. Die Welt hört Sie.",
 "ob.sub":"Teilen Sie Ihre Fotos und sprechen Sie laut mit der ganzen Welt: Jeder spricht seine eigene Sprache und hört die anderen live in ihrer eigenen.",
 "ob.start":"Fangen Sie an",
@@ -1059,4 +1059,16 @@
 "sq.list":"Geplante Nachrichten",
 "sq.n":"Geplant: {n}",
 "sq.now":"Jetzt senden",
-"sq.del":"Diese Nachricht abbrechen"}
+"sq.del":"Diese Nachricht abbrechen",
+"cp.in":"Oben anpinnen",
+"cp.out":"Lösen",
+"cp.done":"Oben in der Liste angepinnt",
+"cp.undone":"Nicht angepinnt",
+"cp.max":"Sie können bis zu {n} Konversationen anpinnen",
+"mh.title":"Nachrichten",
+"mh.ph":"Suchen Sie nach Personen und Nachrichten",
+"wp.title":"Hintergrundbild",
+"wp.hint":"Nur auf diesem Gerät: Die andere Person sieht es nicht.",
+"wp.pick":"Wählen",
+"wp.photo":"Wählen Sie ein Foto",
+"wp.none":"Kein Hintergrundbild"}

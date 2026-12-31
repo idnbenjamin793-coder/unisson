@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Zungumza lugha yako. Ulimwengu unakusikia.",
 "ob.sub":"Shiriki picha zako na uzungumze kwa sauti kubwa na ulimwengu mzima: kila mtu anazungumza lugha yake mwenyewe na kusikia zingine kwa lugha yake, moja kwa moja.",
 "ob.start":"Anza",
@@ -1060,4 +1060,16 @@
 "sq.list":"Ujumbe ulioratibiwa",
 "sq.n":"Imeratibiwa: {n}",
 "sq.now":"Tuma sasa",
-"sq.del":"Ghairi ujumbe huu"}
+"sq.del":"Ghairi ujumbe huu",
+"cp.in":"Bandika juu",
+"cp.out":"Bandua",
+"cp.done":"Imebandikwa juu ya orodha",
+"cp.undone":"Imebanduliwa",
+"cp.max":"Unaweza kubandika hadi mazungumzo {n}",
+"mh.title":"Ujumbe",
+"mh.ph":"Tafuta watu na ujumbe",
+"wp.title":"Karatasi",
+"wp.hint":"Kwenye kifaa hiki pekee: mtu mwingine haoni.",
+"wp.pick":"Chagua",
+"wp.photo":"Chagua picha",
+"wp.none":"Hakuna mandhari"}

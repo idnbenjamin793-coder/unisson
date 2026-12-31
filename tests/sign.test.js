@@ -124,7 +124,8 @@ test('effacer la publication d’un autre : impossible (sujet vidé, faux efface
   assert.ok(B.posts.has(post.id), 'aucun de ces effacements ne compte');
   assert.ok(A.soonT.has(url), 'et Alice va la remettre à sa place'); stop();
   // 3. Alice, elle, peut
-  await A.drop(post.id, 2); await tick();
+  await A.drop(post.id, 2);
+  for (let i = 0; i < 30 && B.posts.has(post.id); i++) await tick(); // vérifié chez B : parfois plus de 40 ms
   assert.ok(!B.posts.has(post.id));
 });
 

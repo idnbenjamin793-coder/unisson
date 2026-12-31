@@ -137,7 +137,7 @@ const DEF = { device: true, voice: true, likeVoice: true, rate: 1, mode: 'hands'
 const S = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
-  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gvotes: {}, greacts: {}, dreacts: {}, gOps: {}, gleft: {}, ttl: {}, pins: {}, stars: [], ment: {}, arch: {}, cdraft: {}, gjreq: {}, gjsent: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
+  return { me: null, likes: {}, saved: {}, follows: {}, comments: {}, threads: {}, tidx: {}, recent: [], seen: {}, blocked: {}, reports: [], meetOk: 0, contacts: {}, unread: {}, stories: [], seenSt: {}, stLiked: {}, readIn: {}, readOut: {}, dmOps: {}, words: [], groups: {}, gthreads: {}, gvotes: {}, greacts: {}, dreacts: {}, gOps: {}, gleft: {}, ttl: {}, pins: {}, stars: [], ment: {}, arch: {}, cpin: {}, wall: {}, cdraft: {}, gjreq: {}, gjsent: {}, close: {}, taste: null, seenP: {}, poll: {}, rooms: {}, asked: {}, ...saved, set: { ...DEF, ...(saved.set || {}) } };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠'); } }
 
@@ -473,7 +473,7 @@ function bannedPage() {
 
 /* ---------- Version et journal de diagnostic ---------- */
 // La version affichée dans les réglages (même numéro que le cache de sw.js : vérifié par tests/version.test.js).
-const VERSION = 'v82';
+const VERSION = 'v83';
 // La Rencontre (vidéo au hasard avec un inconnu) est EN PAUSE : elle reviendra avec une vraie modération par un serveur.
 // Pour la rallumer : MEET_LAUNCHED = true. Pour les essais, « mc.meet = 1 » la rallume aussi, mais seulement sur localhost.
 const MEET_LAUNCHED = false;
@@ -2849,6 +2849,8 @@ function messages(keep = false) {
   const compute = () => {
     all = [...threads().map(([u, msgs]) => ({ u, msgs, ts: msgs[msgs.length - 1].ts })),
       ...Object.entries(S.groups).map(([gid, g]) => { const l = S.gthreads[gid] || []; return { gid, g, last: l[l.length - 1], ts: l.length ? l[l.length - 1].ts : g.ts }; })].sort((a, b) => b.ts - a.ts);
+    const pin = x => S.cpin[x.gid ? 'g:' + x.gid : x.u] || 0;
+    all.sort((a, b) => (pin(b) - pin(a)) || 0); // les épinglées en haut (la dernière épinglée en premier), les autres gardent leur ordre
   };
   compute();
   const AR = location.hash === '#msgs/arch';
@@ -2859,11 +2861,11 @@ function messages(keep = false) {
       if (prev) { /* mon brouillon d'abord */ }
       else if (GSYS.includes(last?.kind)) prev = esc(gSys(last));
       else if (last) { const pv = last.kind === 'sticker' || last.kind === 'call' || last.kind === 'poll' || last.kind === 'voice' || last.kind === 'file' || last.kind === 'loc' ? preview(last) : null; prev = `${esc(last.me ? t('gr.you') : last.name.split(' ')[0])} : ` + (pv ? esc(pv) : `<span dir="auto">${esc(last.text)}</span>`); }
-      return `<a class="row thread${S.unread['g:' + x.gid] ? ' unread' : ''}" href="#grp/${esc(x.gid)}">${groupAv(x.gid, 50)}<span><span class="tn"><b dir="auto">${esc(x.g.name)}</b><span class="lc">${esc(t('gr.members', { n: x.g.members.length }))}</span>${x.g.mute ? icon('mute', 'gmut') : ''}${S.ment['g:' + x.gid] ? '<i class="gment">@</i>' : ''}<time>${esc(agoShort(x.ts))}</time></span><small class="one tb">${prev}</small></span></a>`;
+      return `<a class="row thread${S.unread['g:' + x.gid] ? ' unread' : ''}" href="#grp/${esc(x.gid)}">${groupAv(x.gid, 50)}<span><span class="tn"><b dir="auto">${esc(x.g.name)}</b><span class="lc">${esc(t('gr.members', { n: x.g.members.length }))}</span>${x.g.mute ? icon('mute', 'gmut') : ''}${S.ment['g:' + x.gid] ? '<i class="gment">@</i>' : ''}${S.cpin['g:' + x.gid] ? icon('pin', 'cpi') : ''}<time>${esc(agoShort(x.ts))}</time></span><small class="one tb">${prev}</small></span></a>`;
     }
     const { u, msgs } = x, p = person(u), last = msgs[msgs.length - 1], pv = preview(last);
     const dr = draftOf('d:' + u), prev = dr ? { body: dr } : pv ? { body: esc(pv) } : { body: `<span dir="auto">${esc(last.text)}</span>` };
-    return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span><time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
+    return `<a class="row thread${S.unread[u] ? ' unread' : ''}" href="#chat/${esc(u)}">${avatar(p, 50)}<span><span class="tn"><b>${esc(p.name)}</b><span class="lc">${lc(p.lang)}</span>${S.cpin[u] ? icon('pin', 'cpi') : ''}<time>${esc(agoShort(last.ts))}</time></span><small class="one tb">${prev.body}</small></span></a>`;
   };
   const listHTML = () => {
     const l = all.filter(x => !!S.arch[x.gid ? 'g:' + x.gid : x.u] === AR), n = AR ? 0 : all.length - l.length;
@@ -2875,7 +2877,7 @@ function messages(keep = false) {
   shell({
     head: AR ? topBar(esc(t('ar.title')), { back: true }) : topBar(esc(t('ms.title')), { right: `<button class="ib" data-act="stars" aria-label="${esc(t('sm.title'))}" title="${esc(t('sm.title'))}">${icon('star')}</button><button class="ib" data-act="newgrp" aria-label="${esc(t('gr.new'))}" title="${esc(t('gr.new'))}">${icon('users')}</button>${meBtn()}` }),
     body: `<p class="hint pad">${AR ? `${icon('archive')} ${esc(t('ar.hint'))}` : `${icon('translate')} ${esc(t('ms.hint'))}`}</p>`
-      + `<div class="msearch"><label class="searchbar">${icon('search')}<input id="msq" type="search" placeholder="${esc(t('ms.find'))}" aria-label="${esc(t('ms.find'))}" autocomplete="off" dir="auto"></label></div><div id="mres" aria-live="polite" hidden></div>`
+      + `<div class="msearch"><label class="searchbar">${icon('search')}<input id="msq" type="search" placeholder="${esc(t('mh.ph'))}" aria-label="${esc(t('mh.ph'))}" autocomplete="off" dir="auto"></label></div><div id="mres" aria-live="polite" hidden></div>`
       + `<div id="mlist">${listHTML()}</div>`,
     cls: 'feedv',
   });
@@ -2894,8 +2896,10 @@ function messages(keep = false) {
     }
     const f = fans.filter(x => matches(s, x.p.name + ' ' + x.by)).slice(0, 30);
     const c = all.filter(x => x.gid ? matches(s, x.g.name) : matches(s, person(x.u).name + ' ' + x.u));
+    const mh = msgHits(s);
     res.innerHTML = (f.length ? `<h4 class="sec">${esc(t('ms.fans'))}</h4>` + f.map(fanRow).join('') : '')
       + (c.length ? `<h4 class="sec">${esc(t('ms.convs'))}</h4>` + c.map(row).join('') : '')
+      + (mh.length ? `<h4 class="sec">${esc(t('mh.title'))}</h4>` + mh.map(x => hitRow(x, s)).join('') : '')
       || `<p class="empty">${esc(fans.length ? t('ex.none') : t('ms.fanNone'))}</p>`;
     hydrate(res); // les aperçus traduits des conversations trouvées
   };
@@ -2910,6 +2914,7 @@ function messages(keep = false) {
   }, 180));
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#mres a.row')?.click(); } });
   res.addEventListener('pointerdown', () => { keepOpen = true; });
+  res.addEventListener('click', e => { const h = e.target.closest('a.mhit'); if (h) JUMP = { h: h.getAttribute('href'), id: h.dataset.id }; });
   if (MSQ.v || MSQ.on) { draw(); if (MSQ.on && document.activeElement !== q) q.focus({ preventScroll: true }); }
 }
 async function newGroup(f) {
@@ -3015,6 +3020,7 @@ function chat(user) {
   input?.addEventListener('input', () => { $('.dmf')?.classList.toggle('typing', !!input.value.trim()); if (real) typeOut(user, !!input.value.trim()); });
   if (real) { typingUI(user, true); readOut(user); }
   flashPending('d:' + user, msgs);
+  wallApply('d:' + user); jumpDo();
   cleanup.push(() => { stopVoice(true); stopPlay(); if (real) typeOut(user, false); if (REPLY?.key === 'd:' + user && location.hash !== '#chat/' + user) REPLY = null; });
 }
 // « … écrit » entre vrais comptes : j'envoie « j'écris » (au plus toutes les 3 s), puis « j'ai fini » (message envoyé,
@@ -3692,6 +3698,7 @@ function groupChat(gid) {
   if (!out) mentionWire(gid);
   flashPending('g:' + gid, msgs);
   fillMedia(app);
+  wallApply('g:' + gid); jumpDo();
   const input = $('.dmf input[name=m]');
   draftWire('g:' + gid, input);
   input?.addEventListener('input', () => $('.dmf')?.classList.toggle('typing', !!input.value.trim()));
@@ -3712,7 +3719,7 @@ function groupInfo(gid) {
     <h4 class="sec">${esc(t('gr.members', { n: g.members.length }))}</h4>
     <div class="svl">${g.members.map(mem).join('')}</div>
     ${adm ? `<details class="gadd"><summary class="btn soft">${icon('add')} ${esc(t('gr.add'))}</summary><form class="gform" data-form="gaddp" data-g="${esc(gid)}">${pickList(others)}${others.length ? `<button class="btn">${esc(t('gr.add'))}</button>` : ''}</form></details>` : ''}
-    <div class="gmore"><button class="btn soft" data-a="arch">${icon('archive')} ${esc(t(S.arch['g:' + gid] ? 'ar.out' : 'ar.in'))}</button><button class="btn soft" data-a="xp">${icon('exportf')} ${esc(t('xp.title'))}</button></div>
+    <div class="gmore"><button class="btn soft" data-a="cpin">${icon('pin')} ${esc(t(S.cpin['g:' + gid] ? 'cp.out' : 'cp.in'))}</button><button class="btn soft" data-a="wall">${icon('image')} ${esc(t('wp.title'))}</button><button class="btn soft" data-a="arch">${icon('archive')} ${esc(t(S.arch['g:' + gid] ? 'ar.out' : 'ar.in'))}</button><button class="btn soft" data-a="xp">${icon('exportf')} ${esc(t('xp.title'))}</button></div>
     <button class="btn danger soft" data-a="leave">${esc(t(g.out ? 'gm.remove' : 'gr.leave'))}</button>`, { cls: 'tall gis' });
   el.addEventListener('change', e => {
     if (e.target.dataset.a !== 'mute') return;
@@ -3726,6 +3733,8 @@ function groupInfo(gid) {
     if (a === 'link') return gLinkSheet(gid);
     if (a === 'jok' || a === 'jno') { gjDecide(gid, b.dataset.uid, a === 'jok'); return groupInfo(gid); }
     if (a === 'arch') { closeSheet(); archToggle('g:' + gid); return; }
+    if (a === 'cpin') { closeSheet(); cpinToggle('g:' + gid); return; }
+    if (a === 'wall') return wallSheet('g:' + gid);
     if (a === 'xp') { closeSheet(); return exportChat('g:' + gid); }
     if (a !== 'leave') return;
     if (!await ask(t(g.out ? 'gm.remove' : 'gr.leaveQ'), t(g.out ? 'gm.remove' : 'gr.leave'))) return;
@@ -3737,7 +3746,8 @@ function groupInfo(gid) {
     }
     board.leaveGroup(gid);
     for (const o of [S.groups, S.gthreads, S.gvotes, S.greacts]) delete o[gid];
-    for (const o of [S.ttl, S.pins, S.ment, S.unread, S.arch, S.cdraft]) delete o['g:' + gid];
+    wallDrop('g:' + gid);
+    for (const o of [S.ttl, S.pins, S.ment, S.unread, S.arch, S.cpin, S.cdraft]) delete o['g:' + gid];
     delete S.gjreq[gid];
     S.gleft[gid] = 1; save();
     location.hash = '#msgs';
@@ -4182,7 +4192,7 @@ const isArch = k => !!S.arch[arKey(k)];
 const onMsgs = () => location.hash === '#msgs' || location.hash === '#msgs/arch'; // la liste, ou les archives : à redessiner quand un message arrive
 function archToggle(k) {
   const a = arKey(k);
-  if (S.arch[a]) delete S.arch[a]; else S.arch[a] = Date.now();
+  if (S.arch[a]) delete S.arch[a]; else { S.arch[a] = Date.now(); delete S.cpin[a]; }
   save(); badgeUI(); toast(t(S.arch[a] ? 'ar.done' : 'ar.undone'));
 }
 
@@ -4445,6 +4455,89 @@ addEventListener('storage', e => {
   const u = location.hash.match(/^#chat\/(.+)$/), g = location.hash.match(/^#grp\/(.+)$/);
   if (u) schedRedraw('d:' + decodeURIComponent(u[1])); else if (g) schedRedraw('g:' + decodeURIComponent(g[1]));
 });
+
+/* ----- Conversations épinglées : trois au plus, en haut de la liste (sur cet appareil) ----- */
+const CPIN_MAX = 3;
+const isCpin = k => !!S.cpin[arKey(k)];
+function cpinToggle(k) {
+  const a = arKey(k);
+  if (S.cpin[a]) { delete S.cpin[a]; save(); toast(t('cp.undone')); return true; }
+  if (Object.keys(S.cpin).length >= CPIN_MAX) { toast(t('cp.max', { n: CPIN_MAX })); return false; }
+  S.cpin[a] = Date.now(); delete S.arch[a]; // épinglée : elle sort des archives
+  save(); badgeUI(); toast(t('cp.done'));
+  return true;
+}
+
+/* ----- Chercher dans toutes les conversations : les mots des messages (et les noms de fichiers) ----- */
+const MHIT_MAX = 40;
+function msgHits(q) {
+  if (fold(q).trim().length < 2) return [];
+  const out = [], see = (m, x) => {
+    if (m.del || notMsg(m) || m.kind === 'poll') return;
+    const txt = [m.text, m.fn].filter(Boolean).join(' · ');
+    if (txt && matches(q, txt)) out.push({ ...x, m, txt });
+  };
+  for (const [u, l] of Object.entries(S.threads)) if (!isBlocked(u)) for (const m of l) see(m, { h: '#chat/' + u, u });
+  for (const [gid, l] of Object.entries(S.gthreads)) if (S.groups[gid]) for (const m of l) see(m, { h: '#grp/' + gid, gid });
+  return out.sort((a, b) => b.m.ts - a.m.ts).slice(0, MHIT_MAX);
+}
+// le morceau du message autour du premier mot trouvé, ce mot en évidence
+function hitSnip(txt, q) {
+  const w = fold(q).split(/\s+/).filter(Boolean)[0] || '', f = fold(txt);
+  // fold garde la longueur pour la plupart des écritures ; sinon, on montre le début
+  const i = f.length === txt.length ? f.indexOf(w) : -1;
+  if (i < 0) return esc(txt.slice(0, 120));
+  const a = Math.max(0, i - 30), pre = (a ? '…' : '') + txt.slice(a, i);
+  return esc(pre) + '<mark>' + esc(txt.slice(i, i + w.length)) + '</mark>' + esc(txt.slice(i + w.length, i + w.length + 80));
+}
+function hitRow(x, q) {
+  const who = x.m.me ? t('gr.you') : x.gid ? String(x.m.name || '').split(' ')[0] : person(x.u).name;
+  const title = x.gid ? S.groups[x.gid].name : person(x.u).name;
+  const av = x.gid ? groupAv(x.gid, 44) : avatar(person(x.u), 44);
+  return `<a class="row mhit" href="${esc(x.h)}" data-id="${esc(x.m.id || '')}">${av}<span><span class="tn"><b dir="auto">${esc(title)}</b><time>${esc(agoShort(x.m.ts))}</time></span><small class="one" dir="auto">${x.gid ? esc(who) + ' : ' : x.m.me ? esc(who) + ' : ' : ''}${hitSnip(x.txt, q)}</small></span></a>`;
+}
+// ouvrir la conversation sur le message trouvé
+let JUMP = null;
+function jumpDo() {
+  const j = JUMP; if (!j || location.hash !== j.h) return;
+  JUMP = null; if (!j.id) return;
+  const d = $(`#dms .dm[data-id="${CSS.escape(j.id)}"]`); if (d) flashMsg(d);
+}
+
+/* ----- Fond d'écran d'une conversation (sur cet appareil seulement) ----- */
+const WALLS = {
+  sun: 'linear-gradient(165deg,#ffe0b8,#ffb8b8)', sea: 'linear-gradient(165deg,#b8e4ff,#c9c2ff)', mint: 'linear-gradient(165deg,#d4f7dc,#b9e8e0)',
+  sand: 'radial-gradient(circle at 1px 1px,rgba(120,90,40,.18) 1px,transparent 0) 0 0/18px 18px,#f4ead8', rose: 'linear-gradient(165deg,#ffd9e8,#e7d4ff)',
+  dusk: 'linear-gradient(165deg,#3b2b63,#b0517a)', night: 'radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 0) 0 0/22px 22px,#141b2d', forest: 'linear-gradient(165deg,#1f3d33,#3f6b4e)',
+};
+const WALL_DARK = new Set(['dusk', 'night', 'forest']);
+const wallKey = k => k; // 'd:compte' ou 'g:groupe'
+function wallApply(k) {
+  const box = $('#dms'), w = S.wall[wallKey(k)]; if (!box) return;
+  box.classList.remove('wall', 'wdark'); box.style.removeProperty('--wall');
+  if (!w) return;
+  if (w.p && WALLS[w.p]) { box.style.setProperty('--wall', WALLS[w.p]); box.classList.add('wall'); if (WALL_DARK.has(w.p)) box.classList.add('wdark'); return; }
+  if (w.mid) mediaURL(w.mid).then(u => { if (!u || !box.isConnected) return; box.style.setProperty('--wall', `center/cover no-repeat url("${u}")`); box.classList.add('wall', 'wdark'); });
+}
+function wallDrop(k) { const w = S.wall[wallKey(k)]; if (w?.mid) idb.delMedia(w.mid).catch(() => {}); delete S.wall[wallKey(k)]; }
+function wallSet(k, w) { wallDrop(k); if (w) S.wall[wallKey(k)] = w; save(); wallApply(k); }
+function wallSheet(k) {
+  const cur = S.wall[wallKey(k)] || {};
+  const el = sheet(`<h3>${icon('image')} ${esc(t('wp.title'))}</h3><p class="hint">${esc(t('wp.hint'))}</p>
+    <div class="wpg">${Object.entries(WALLS).map(([id, bg]) => `<button class="wps${cur.p === id ? ' on' : ''}" data-p="${id}" style="background:${bg}" aria-label="${esc(t('wp.pick'))} ${id}" aria-pressed="${cur.p === id}"></button>`).join('')}</div>
+    <label class="btn soft">${icon('image')} ${esc(t('wp.photo'))}<input type="file" accept="image/*" data-pick="wall" data-k="${esc(k)}" hidden></label>
+    ${cur.p || cur.mid ? `<button class="btn soft" data-a="none">${icon('close')} ${esc(t('wp.none'))}</button>` : ''}`);
+  el.addEventListener('click', e => {
+    const p = e.target.closest('[data-p]')?.dataset.p;
+    if (p && WALLS[p]) { wallSet(k, { p }); closeSheet(); return; }
+    if (e.target.closest('[data-a=none]')) { wallSet(k, null); closeSheet(); }
+  });
+}
+async function wallPhoto(k, file) {
+  if (!file || !/^image\//.test(file.type) || !/^[dg]:/.test(k)) return toast('✕');
+  try { const r = await shrinkImage(file, 1440); wallSet(k, { mid: await saveMedia(r.blob) }); }
+  catch { toast('✕'); }
+}
 
 /* ----- Citer un membre (@nom) en écrivant dans un groupe : les membres proposés sous le doigt ----- */
 function mentionWire(gid) {
@@ -6508,6 +6601,8 @@ function userMenu(user) {
   const p = person(user), blocked = isBlocked(user);
   const s = sheet(`<div class="menu"><div class="mhead">${avatar(p, 40)}<b>${esc(p.name)}</b></div>
     ${S.threads[user]?.length || netTo(user) ? `<button data-a="ttl">${icon('timer')}<span>${esc(t('dz.title'))} · ${esc(ttlName(ttlOf('d:' + user)))}</span></button>` : ''}
+    ${S.threads[user]?.length ? `<button data-a="cpin">${icon('pin')}<span>${esc(t(S.cpin[user] ? 'cp.out' : 'cp.in'))}</span></button>` : ''}
+    ${S.threads[user]?.length || netTo(user) ? `<button data-a="wall">${icon('image')}<span>${esc(t('wp.title'))}</span></button>` : ''}
     ${S.threads[user]?.length ? `<button data-a="arch">${icon('archive')}<span>${esc(t(S.arch[user] ? 'ar.out' : 'ar.in'))}</span></button><button data-a="xp">${icon('exportf')}<span>${esc(t('xp.title'))}</span></button>` : ''}
     <button data-a="report">${icon('flag')}<span>${esc(t('rp.report'))}</span></button>
     <button data-a="block" class="danger">${icon('block')}<span>${esc(t(blocked ? 'rp.unblock' : 'rp.block'))}</span></button>
@@ -6517,6 +6612,8 @@ function userMenu(user) {
     if (a === 'close') return closeSheet();
     if (a === 'ttl') return ttlSheet('d:' + user);
     if (a === 'arch') { closeSheet(); archToggle('d:' + user); return; }
+    if (a === 'cpin') { closeSheet(); cpinToggle('d:' + user); return; }
+    if (a === 'wall') return wallSheet('d:' + user);
     if (a === 'xp') { closeSheet(); return exportChat('d:' + user); }
     if (a === 'report') return reportSheet({ id: user, user, uid: uidOf(user), name: p.name, where: 'profile', onDone: () => render() });
     if (blocked) { unblockUser(user); closeSheet(); toast(t('rp.unblocked', { name: p.name })); return render(); }
@@ -7217,6 +7314,7 @@ document.addEventListener('change', async e => {
     const kind = el.dataset.pick;
     try {
       if (kind === 'dm') return await sendFile(el.dataset.u, el.files[0]);
+      if (kind === 'wall') { const fl = el.files[0], k = el.dataset.k; el.value = ''; closeSheet(); return await wallPhoto(k, fl); }
       if (kind === 'once') { const fl = el.files[0], u = el.dataset.u; el.value = ''; closeSheet(); return await sendOnce(u, fl); }
       if (kind === 'file') { const fl = el.files[0], to = { user: el.dataset.u, gid: el.dataset.g }; el.value = ''; closeSheet(); return await sendDoc(to, fl); }
       if (kind === 'story') { const f = el.files[0]; closeSheet(); return await storyFromFile(f); }

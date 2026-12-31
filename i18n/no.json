@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Snakk språket ditt. Verden hører deg.",
 "ob.sub":"Del bildene dine og snakk høyt med hele verden: alle snakker sitt eget språk og hører de andre på sitt, live.",
 "ob.start":"Kom i gang",
@@ -1060,4 +1060,16 @@
 "sq.list":"Planlagte meldinger",
 "sq.n":"Planlagt: {n}",
 "sq.now":"Send nå",
-"sq.del":"Avbryt denne meldingen"}
+"sq.del":"Avbryt denne meldingen",
+"cp.in":"Fest til toppen",
+"cp.out":"Løsne",
+"cp.done":"Festet til toppen av listen",
+"cp.undone":"Løsnede",
+"cp.max":"Du kan feste opptil {n} samtaler",
+"mh.title":"Meldinger",
+"mh.ph":"Søk etter personer og meldinger",
+"wp.title":"Bakgrunn",
+"wp.hint":"Bare på denne enheten: den andre personen ser den ikke.",
+"wp.pick":"Velg",
+"wp.photo":"Velg et bilde",
+"wp.none":"Ingen bakgrunn"}

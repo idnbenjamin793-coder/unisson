@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Govori svojim jezikom. Svijet te čuje.",
 "ob.sub":"Podijelite svoje fotografije i razgovarajte naglas s cijelim svijetom: svatko govori svojim jezikom i čuje druge na njihovom, uživo.",
 "ob.start":"Započnite",
@@ -1060,4 +1060,16 @@
 "sq.list":"Zakazane poruke",
 "sq.n":"Zakazano: {n}",
 "sq.now":"Pošalji sada",
-"sq.del":"Otkaži ovu poruku"}
+"sq.del":"Otkaži ovu poruku",
+"cp.in":"Prikvači na vrh",
+"cp.out":"Otkvači",
+"cp.done":"Prikvačeno na vrh popisa",
+"cp.undone":"Otkvačeno",
+"cp.max":"Možete prikvačiti do {n} razgovora",
+"mh.title":"Poruke",
+"mh.ph":"Pretraživanje ljudi i poruka",
+"wp.title":"Pozadina",
+"wp.hint":"Samo na ovom uređaju: druga osoba ga ne vidi.",
+"wp.pick":"Odaberite",
+"wp.photo":"Odaberite fotografiju",
+"wp.none":"Nema pozadine"}

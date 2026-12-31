@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Praat jou taal. Die wêreld hoor jou.",
 "ob.sub":"Deel jou foto's en praat hardop met die hele wêreld: almal praat hul eie taal en hoor die ander in hulle s'n, regstreeks.",
 "ob.start":"Begin",
@@ -1060,4 +1060,16 @@
 "sq.list":"Geskeduleerde boodskappe",
 "sq.n":"Geskeduleer: {n}",
 "sq.now":"Stuur nou",
-"sq.del":"Kanselleer hierdie boodskap"}
+"sq.del":"Kanselleer hierdie boodskap",
+"cp.in":"Speld na bo",
+"cp.out":"Ontspeld",
+"cp.done":"Boaan die lys vasgespeld",
+"cp.undone":"Ontspeld",
+"cp.max":"Jy kan tot {n} gesprekke vasspeld",
+"mh.title":"Boodskappe",
+"mh.ph":"Soek mense en boodskappe",
+"wp.title":"Wallpaper",
+"wp.hint":"Net op hierdie toestel: die ander persoon sien dit nie.",
+"wp.pick":"Kies",
+"wp.photo":"Kies 'n foto",
+"wp.none":"Geen plakpapier"}

@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Puhu omaa kieltäsi. Maailma kuulee sinua.",
 "ob.sub":"Jaa valokuvasi ja puhu ääneen koko maailman kanssa: jokainen puhuu omaa kieltään ja kuulee muut omaansa, livenä.",
 "ob.start":"Aloita",
@@ -1060,4 +1060,16 @@
 "sq.list":"Ajoitetut viestit",
 "sq.n":"Ajoitettu: {n}",
 "sq.now":"Lähetä nyt",
-"sq.del":"Peruuta tämä viesti"}
+"sq.del":"Peruuta tämä viesti",
+"cp.in":"Kiinnitä ylös",
+"cp.out":"Irrota",
+"cp.done":"Kiinnitetty luettelon alkuun",
+"cp.undone":"Irrotettu",
+"cp.max":"Voit kiinnittää enintään {n} keskustelua",
+"mh.title":"Viestit",
+"mh.ph":"Etsi ihmisiä ja viestejä",
+"wp.title":"Taustakuva",
+"wp.hint":"Vain tällä laitteella: toinen henkilö ei näe sitä.",
+"wp.pick":"Valitse",
+"wp.photo":"Valitse valokuva",
+"wp.none":"Ei taustakuvaa"}

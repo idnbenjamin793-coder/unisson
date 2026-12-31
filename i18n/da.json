@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Tal dit sprog. Verden hører dig.",
 "ob.sub":"Del dine billeder og tal højt med hele verden: alle taler deres eget sprog og hører de andre på deres, live.",
 "ob.start":"Kom godt i gang",
@@ -1060,4 +1060,16 @@
 "sq.list":"Planlagte beskeder",
 "sq.n":"Planlagt: {n}",
 "sq.now":"Send nu",
-"sq.del":"Annuller denne besked"}
+"sq.del":"Annuller denne besked",
+"cp.in":"Fastgør til toppen",
+"cp.out":"Frigør",
+"cp.done":"Fastgjort til toppen af ​​listen",
+"cp.undone":"Frigjort",
+"cp.max":"Du kan fastgøre op til {n} samtaler",
+"mh.title":"Beskeder",
+"mh.ph":"Søg efter personer og beskeder",
+"wp.title":"Baggrund",
+"wp.hint":"Kun på denne enhed: den anden person kan ikke se den.",
+"wp.pick":"Vælg",
+"wp.photo":"Vælg et foto",
+"wp.none":"Intet tapet"}

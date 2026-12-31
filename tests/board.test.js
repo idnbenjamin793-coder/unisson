@@ -102,7 +102,8 @@ test('publier, voir, aimer, commenter, effacer (relais simulé)', async () => {
   assert.equal(A.likeCount('m1'), 1); assert.equal(A.comments.get('m1').get('c1').text, 'Top');
   await B.like('m1', false); await tick();
   assert.equal(A.likeCount('m1'), 0);
-  await A.drop('m1', 3); await tick();
+  await A.drop('m1', 3);
+  for (let i = 0; i < 40 && B.posts.has('m1'); i++) await tick(); // l'effacement signé est vérifié chez B : parfois plus de 30 ms
   assert.ok(!B.posts.has('m1')); assert.ok(ev.includes('gone:m1'));
   // depuis la v39 : plus aucun morceau ; à la place de la publication, de son commentaire et du « j'aime », un effacement signé
   assert.equal([...bus.kept.keys()].filter(t => t.includes('/d/m1/')).length, 0, 'les morceaux sont vidés');
@@ -137,7 +138,8 @@ test('story publiée : les autres la voient et la regardent, je sais qui l’a v
   assert.ok(await B.view('s1')); await tick();
   assert.equal(A.views.get('s1').get('uB').by, 'bob.t');
   assert.ok(evA.some(e => e[0] === 'view' && e[1] === 's1'));
-  await A.dropStory('s1', 2); await tick();
+  await A.dropStory('s1', 2);
+  for (let i = 0; i < 40 && B.stories.has('s1'); i++) await tick(); // l'effacement signé est vérifié chez B : parfois plus de 30 ms
   assert.ok(!B.stories.has('s1')); assert.ok(evB.some(e => e[0] === 'storygone' && e[1] === 's1'));
   assert.deepEqual([...bus.kept.keys()].filter(t => t.includes('/s1')).map(t => t.slice(A.prefix.length)), ['/s/s1'], 'plus rien : morceaux et vues vidés');
   assert.deepEqual(await tombs(bus, B.key, '/s1'), ['/s/s1'], 'à la place de la story : son effacement signé');
@@ -164,7 +166,8 @@ test('story « amis proches » : seul le compte choisi l’ouvre, les autres ne 
   const fake = await seal(k, { v: 1, cf: 1, id: 'sc2', from: 'uA', keys: { uB: 'AAAA'.repeat(20) }, box: 'AAAA' });
   bus.retain(A.prefix + '/s/sc2', fake); await tick();
   assert.ok(!B.stories.has('sc2'));
-  await A.dropStory('sc1', 2); await tick();
+  await A.dropStory('sc1', 2);
+  for (let i = 0; i < 40 && B.stories.has('sc1'); i++) await tick();
   assert.ok(!B.stories.has('sc1'));
 });
 

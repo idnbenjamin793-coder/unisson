@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Parla la tua lingua. Il mondo ti ascolta.",
 "ob.sub":"Condividi le tue foto e parla ad alta voce con il mondo intero: ognuno parla la propria lingua e sente gli altri nella propria, dal vivo.",
 "ob.start":"Inizia",
@@ -1060,4 +1060,16 @@
 "sq.list":"Messaggi pianificati",
 "sq.n":"Pianificato: {n}",
 "sq.now":"Invia ora",
-"sq.del":"Annulla questo messaggio"}
+"sq.del":"Annulla questo messaggio",
+"cp.in":"Aggiungi in alto",
+"cp.out":"Sblocca",
+"cp.done":"Appuntato in cima all'elenco",
+"cp.undone":"Non appuntato",
+"cp.max":"Puoi fissare fino a {n} conversazioni",
+"mh.title":"Messaggi",
+"mh.ph":"Cerca persone e messaggi",
+"wp.title":"Sfondo",
+"wp.hint":"Solo su questo dispositivo: l'altra persona non lo vede.",
+"wp.pick":"Scegli",
+"wp.photo":"Scegli una foto",
+"wp.none":"Nessuno sfondo"}

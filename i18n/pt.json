@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Fale sua língua. O mundo ouve você.",
 "ob.sub":"Compartilhe suas fotos e fale em voz alta com o mundo inteiro: cada um fala sua língua e ouve os outros na sua, ao vivo.",
 "ob.start":"Comece",
@@ -1060,4 +1060,16 @@
 "sq.list":"Mensagens agendadas",
 "sq.n":"Agendado: {n}",
 "sq.now":"Enviar agora",
-"sq.del":"Cancelar esta mensagem"}
+"sq.del":"Cancelar esta mensagem",
+"cp.in":"Fixar no topo",
+"cp.out":"Desafixar",
+"cp.done":"Fixado no topo da lista",
+"cp.undone":"Desafixado",
+"cp.max":"Você pode fixar até {n} conversas",
+"mh.title":"Mensagens",
+"mh.ph":"Pesquise pessoas e mensagens",
+"wp.title":"Papel de parede",
+"wp.hint":"Somente neste dispositivo: a outra pessoa não vê.",
+"wp.pick":"Escolha",
+"wp.photo":"Escolha uma foto",
+"wp.none":"Sem papel de parede"}

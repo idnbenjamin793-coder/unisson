@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Parla el teu idioma. El món t'escolta.",
 "ob.sub":"Comparteix les teves fotos i parla en veu alta amb tot el món: cadascú parla la seva llengua i escolta els altres en la seva, en directe.",
 "ob.start":"Comença",
@@ -1060,4 +1060,16 @@
 "sq.list":"Missatges programats",
 "sq.n":"Programat: {n}",
 "sq.now":"Envia ara",
-"sq.del":"Cancel·la aquest missatge"}
+"sq.del":"Cancel·la aquest missatge",
+"cp.in":"Fixa a la part superior",
+"cp.out":"Desenganxa",
+"cp.done":"Fixat a la part superior de la llista",
+"cp.undone":"Sense fixar",
+"cp.max":"Pots fixar fins a {n} converses",
+"mh.title":"Missatges",
+"mh.ph":"Cerca persones i missatges",
+"wp.title":"Fons de pantalla",
+"wp.hint":"Només en aquest dispositiu: l'altra persona no el veu.",
+"wp.pick":"Tria",
+"wp.photo":"Tria una foto",
+"wp.none":"Sense fons de pantalla"}

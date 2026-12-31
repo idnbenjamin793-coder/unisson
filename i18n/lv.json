@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Runājiet savā valodā. Pasaule tevi dzird.",
 "ob.sub":"Kopīgojiet savus fotoattēlus un runājiet skaļi ar visu pasauli: katrs runā savā valodā un dzird citus savā valodā, tiešraidē.",
 "ob.start":"Sāciet darbu",
@@ -1020,4 +1020,16 @@
 "sq.list":"Plānotie ziņojumi",
 "sq.n":"Ieplānots: {n}",
 "sq.now":"Sūtīt tūlīt",
-"sq.del":"Atcelt šo ziņojumu"}
+"sq.del":"Atcelt šo ziņojumu",
+"cp.in":"Piespraust augšā",
+"cp.out":"Atspraust",
+"cp.done":"Piesprausts saraksta augšdaļā",
+"cp.undone":"Atsprausta",
+"cp.max":"Varat piespraust līdz {n} sarunām",
+"mh.title":"Ziņojumi",
+"mh.ph":"Meklēt cilvēkus un ziņas",
+"wp.title":"Fona attēls",
+"wp.hint":"Tikai šajā ierīcē: otra persona to neredz.",
+"wp.pick":"Izvēlieties",
+"wp.photo":"Izvēlieties fotoattēlu",
+"wp.none":"Nav fona tapetes"}

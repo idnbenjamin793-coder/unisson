@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Sabihin ang iyong wika. Naririnig ka ng mundo.",
 "ob.sub":"Ibahagi ang iyong mga larawan at makipag-usap nang malakas sa buong mundo: lahat ay nagsasalita ng kanilang sariling wika at naririnig ang iba sa kanila, live.",
 "ob.start":"Magsimula",
@@ -1060,4 +1060,16 @@
 "sq.list":"Mga naka-iskedyul na mensahe",
 "sq.n":"Naka-iskedyul: {n}",
 "sq.now":"Ipadala na ngayon",
-"sq.del":"Kanselahin ang mensaheng ito"}
+"sq.del":"Kanselahin ang mensaheng ito",
+"cp.in":"I-pin sa itaas",
+"cp.out":"I-unpin",
+"cp.done":"Naka-pin sa itaas ng listahan",
+"cp.undone":"Na-unpin",
+"cp.max":"Maaari kang mag-pin ng hanggang {n} (na) pag-uusap",
+"mh.title":"Mga Mensahe",
+"mh.ph":"Maghanap ng mga tao at mensahe",
+"wp.title":"Wallpaper",
+"wp.hint":"Sa device na ito lang: hindi ito nakikita ng ibang tao.",
+"wp.pick":"Pumili",
+"wp.photo":"Pumili ng larawan",
+"wp.none":"Walang wallpaper"}

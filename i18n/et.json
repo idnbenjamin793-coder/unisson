@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Rääkige oma keelt. Maailm kuuleb sind.",
 "ob.sub":"Jagage oma fotosid ja rääkige valjusti kogu maailmaga: igaüks räägib oma keelt ja kuuleb teisi oma keeles, otse-eetris.",
 "ob.start":"Alustage",
@@ -1060,4 +1060,16 @@
 "sq.list":"Ajastatud sõnumid",
 "sq.n":"Ajastatud: {n}",
 "sq.now":"Saada kohe",
-"sq.del":"Tühista see sõnum"}
+"sq.del":"Tühista see sõnum",
+"cp.in":"Kinnita üles",
+"cp.out":"Vabasta",
+"cp.done":"Kinnitatud loendi ülaossa",
+"cp.undone":"Vabastatud",
+"cp.max":"Saate kinnitada kuni {n} vestlust",
+"mh.title":"Sõnumid",
+"mh.ph":"Otsige inimesi ja sõnumeid",
+"wp.title":"Taustpilt",
+"wp.hint":"Ainult selles seadmes: teine ​​inimene ei näe seda.",
+"wp.pick":"Vali",
+"wp.photo":"Valige foto",
+"wp.none":"Taustpilt puudub"}

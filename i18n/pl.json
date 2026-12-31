@@ -1,4 +1,4 @@
-{"_v":"20261230T2232-1063",
+{"_v":"20261230T2319-1075",
 "ob.tag":"Mów swoim językiem. Świat Cię słyszy.",
 "ob.sub":"Dziel się swoimi zdjęciami i rozmawiaj głośno z całym światem: każdy mówi w swoim języku i słyszy innych w swoim, na żywo.",
 "ob.start":"Zacznij",
@@ -1060,4 +1060,16 @@
 "sq.list":"Zaplanowane wiadomości",
 "sq.n":"Zaplanowano: {n}",
 "sq.now":"Wyślij teraz",
-"sq.del":"Anuluj tę wiadomość"}
+"sq.del":"Anuluj tę wiadomość",
+"cp.in":"Przypnij do góry",
+"cp.out":"Odepnij",
+"cp.done":"Przypięte na górze listy",
+"cp.undone":"Odpięte",
+"cp.max":"Możesz przypiąć maksymalnie {n} rozmów",
+"mh.title":"Wiadomości",
+"mh.ph":"Szukaj osób i wiadomości",
+"wp.title":"Tapeta",
+"wp.hint":"Tylko na tym urządzeniu: druga osoba tego nie widzi.",
+"wp.pick":"Wybierz",
+"wp.photo":"Wybierz zdjęcie",
+"wp.none":"Brak tapety"}
